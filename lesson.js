@@ -215,11 +215,11 @@ function showFb(r) {
   $('#lxFoot').className = 'lx-foot ' + (r.ok ? 'ok' : 'bad');
   let h;
   if (r.ok) {
-    h = `<h3>${ic('check')} ${esc(s.combo >= 5 && !r.warn ? 'Jsi v ráži!' : pick(OKS))}</h3>`;
+    h = `<h3>${mascot(r.warn ? 'wink' : 'happy', 46)}${esc(s.combo >= 5 && !r.warn ? 'Jsi v ráži!' : pick(OKS))}</h3>`;
     if (r.warn) h += `<p class="note">${esc(r.warn)}</p>`;
     if (r.show) h += `<p class="note">${esc(r.show)}</p>`;
   } else {
-    h = `<h3>${ic('x')} ${r.warn ? 'Skoro!' : 'Ještě ne'}</h3>`;
+    h = `<h3>${mascot('oops', 46)}${r.warn ? 'Skoro!' : 'Ještě ne'}</h3>`;
     if (r.warn) h += `<p class="note">${esc(r.warn)}</p>`;
     if (r.correct) h += `<p class="ans"><b>Správně:</b> <span${it && r.correct === it.disp ? ` lang="${it.lang}"` : ''}>${esc(r.correct)}</span></p>`;
     if (it && it.note) h += `<p class="note">${esc(it.note)}</p>`;
@@ -327,7 +327,7 @@ function showDone(r) {
   const title = s.kind === 'test' ? (r.testPass ? 'Test zvládnutý!' : 'Tentokrát to nevyšlo') : s.kind === 'lesson' ? (r.unitDone ? 'Stanice projetá!' : 'Lekce hotová!') : 'Opakování hotové!';
   const sub = s.kind === 'test' ? (r.testPass ? `Přeskakuješ až za stanici ${s.unit.station}.` : 'Na přeskočení je potřeba aspoň 80 %. Projeď si lekce a zkus to znovu.') : (s.title || '');
   const mm = Math.floor(r.mins), ss = Math.round((r.mins - mm) * 60) % 60, st = liveStreak(p);
-  $('#lxBody').innerHTML = `<div class="done">
+  $('#lxBody').innerHTML = `<div class="done"><div class="done-hero">${mascot(s.kind === 'test' && !r.testPass ? 'oops' : 'cheer', 132, 'hop')}</div>
   ${s.kind === 'lesson' ? `<div class="bigstars" role="img" aria-label="${r.stars} ze 3 hvězd">${[1, 2, 3].map(i => ic('star', i <= r.stars ? '' : 'off')).join('')}</div>` : ''}
   <div class="ticket"><div class="t1">${esc(title)}</div><div class="t2">${esc(sub)}</div><div class="perf"></div>
   <div class="st"><div><b>+${r.xp}</b><span>XP</span></div><div><b>${Math.round(r.acc * 100)} %</b><span>přesnost</span></div><div><b>${mm}:${String(ss).padStart(2, '0')}</b><span>čas</span></div></div></div>
@@ -337,6 +337,7 @@ function showDone(r) {
   </div>`;
   const b = $('#lxBtn'); b.hidden = false; b.disabled = false; b.className = 'btn'; b.textContent = 'Pokračovat';
   $('#lxSkip').hidden = true;
+  if (s.kind !== 'test' || r.testPass) confetti();
   setTimeout(() => b.focus({ preventScroll: true }), 30);
 }
 

@@ -20,7 +20,7 @@ function confirmDlg(title, text, okLabel, fn, cancelLabel, danger) {
   openDlg(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn ghost" data-act="dlgClose">${esc(cancelLabel || 'Zrušit')}</button><button class="btn${danger ? ' badb' : ''}" id="cOk">${esc(okLabel)}</button></div>`, d => { $('#cOk', d).onclick = () => { closeDlg(); fn(); }; }, title);
 }
 async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } }
-const trainLogo = () => `<svg class="ic" style="width:34px;height:34px;color:var(--c);--hole:var(--bg)" aria-hidden="true"><use href="#i-train"/></svg>`;
+const trainLogo = () => mascot('happy', 40);
 const starsHTML = n => `<span class="stars" role="img" aria-label="${n} ze 3 hvězd">${[1, 2, 3].map(i => ic('star', i <= n ? '' : 'off')).join('')}</span>`;
 const kpi = (v, l) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
 const STAMP_COLORS = ['#c92a2a', '#1f4fd1', '#1d7f47', '#7b3fe4', '#d9480f', '#0b7285'];
@@ -72,7 +72,7 @@ function renderTab() {
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const views = { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   main.innerHTML = (views[V.tab] || vRoute)(p);
-  if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight - 40) n.scrollIntoView({ block: 'center' }); }); }
+  if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight * 1.6) n.scrollIntoView({ block: 'center' }); }); }
   if (V.tab === 'review') bindWordSearch(p);
 }
 function afterSession() {
@@ -91,7 +91,7 @@ function linesSVG() {
   <path d="M70 330h174l68-68h138" fill="none" stroke="#2050d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
   ${st(de)}${st(en)}
   <circle cx="70" cy="330" r="17" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/><text x="70" y="378" text-anchor="middle" class="big">Praha</text>
-  <use href="#i-train" x="196" y="140" width="40" height="40" style="color:var(--ink);--hole:var(--bg)"/>
+  <svg x="184" y="122" width="62" height="62" viewBox="0 0 120 120">${mascotInner('happy')}</svg>
   </svg><figcaption class="row wrap small" style="justify-content:center;gap:18px;margin-top:6px"><span class="row" style="gap:6px">${flag('de')} Němčina: 12 stanic</span><span class="row" style="gap:6px">${flag('en')} Angličtina: 12 stanic</span></figcaption></figure>`;
 }
 function renderWelcome(root) {
@@ -114,7 +114,7 @@ function renderWelcome(root) {
 function renderPicker(root) {
   document.body.dataset.lang = 'de';
   const ps = profilesList();
-  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>Jazykový expres</span></div><h1 style="margin:20px 0 18px">Kdo se dnes učí?</h1>
+  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>Jazykový expres</span></div><div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo se dnes učí?</h1></div>
   <div class="pcards">${ps.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}">${avatar(p, 'lg')}<b>${esc(p.name)}</b><span class="meta"><span style="color:#e8590c">${ic('flame')}${liveStreak(p)}</span><span>${todayXP(p)} z ${p.goal} XP</span></span><span class="meta">${p.langs.map(flag).join(' ')}</span></button>`).join('')}
   <button class="pcard add" data-act="newProfile">${ic('plus')}<b>Přidat člena</b></button></div></div>`;
 }
@@ -134,20 +134,21 @@ function noticesHTML() {
 function vRoute(p) {
   const lang = V.lang, g = prog(p.id, lang), units = COURSE[lang].units, nx = nextLesson(p, lang);
   const due = dueList(p.id, lang).length, tx = todayXP(p), goal = p.goal || 20, started = Object.keys(g.done).length > 0;
-  let h = `<section class="today" aria-label="Dnes">${ring(Math.min(1, tx / goal), tx, goal)}<div>
+  const artI = nx ? nx.ui : units.length - 1;
+  let h = `<section class="today" aria-label="Dnes"><div class="today-art">${scene(lang, artI, { train: tx >= goal ? 'cheer' : 'happy', label: 'Další zastávka: ' + units[artI].station })}<span class="sign">${esc(nx ? units[artI].station : 'Cíl trasy')}</span></div><div class="today-body"><div class="today-top"><div>
   <h2>${tx >= goal ? 'Denní cíl splněný!' : started ? `Ahoj, ${esc(p.name)}!` : `Vítej na palubě, ${esc(p.name)}!`}</h2>
-  <p>${tx >= goal ? 'Paráda. Opakováním si to ještě upevníš.' : nx ? `Další zastávka: ${esc(nx.unit.station)}, lekce ${nx.li + 1}. Do denního cíle chybí ${goal - tx} XP.` : `Do denního cíle chybí ${goal - tx} XP.`}</p>
+  <p>${tx >= goal ? 'Paráda. Opakováním si to ještě upevníš.' : nx ? `Další zastávka: ${esc(nx.unit.station)}, lekce ${nx.li + 1}. Do denního cíle chybí ${goal - tx} XP.` : `Do denního cíle chybí ${goal - tx} XP.`}</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
   <div class="acts">${nx ? `<button class="btn" data-act="go" data-u="${nx.ui}" data-l="${nx.li}">${ic('train')} ${started ? 'Pokračovat' : 'Začít první lekci'}</button>` : ''}${due ? `<button class="btn tr" data-act="rev" data-mode="due">${ic('review')} Opakovat (${due})</button>` : ''}</div></div></section>`;
   h += noticesHTML();
   h += `<div class="row wrap" style="margin-top:14px">${nx ? `<button class="pill" data-act="duo">${ic('skip')} Úroveň z Duolinga</button>` : ''}<button class="pill" data-act="hand">${ic('book')} Příručka gramatiky</button><button class="pill" data-act="custom">${ic('plus')} Vlastní slovíčka</button></div>`;
   h += `<ol class="route" aria-label="Trasa – ${LANGS[lang].name}">`;
   units.forEach((u, ui) => {
     const dc = u.lessons.filter((_, li) => g.done[u.key + 'l' + li]).length, full = dc === u.lessons.length, locked = nx ? ui > nx.ui : false;
-    h += `<li class="rt station${locked ? '' : ' past'}${ui === 0 ? ' first' : ''}"><div class="node stn${full ? ' done' : ''}" aria-hidden="true">${u.n}</div><div class="lbl"><span class="sign">${esc(u.station)}</span><b>${esc(u.title)}</b><span class="mut">${dc} z ${u.lessons.length} lekcí${full ? ' · hotovo' : ''}</span><div class="unit-acts"><button class="pill" data-act="guide" data-u="${ui}">${ic('book')} Průvodce</button>${locked ? `<button class="pill" data-act="testout" data-u="${ui}">${ic('skip')} Přeskočit sem</button>` : ''}</div></div></li>`;
+    h += `<li class="rt station${locked ? '' : ' past'}${ui === 0 ? ' first' : ''}"><div class="node stn${full ? ' done' : ''}" aria-hidden="true">${u.n}</div><div class="lbl">${postcard(lang, ui, u.station)}<b>${esc(u.title)}</b><span class="mut">${dc} z ${u.lessons.length} lekcí${full ? ' · hotovo' : ''}</span><div class="unit-acts"><button class="pill" data-act="guide" data-u="${ui}">${ic('book')} Průvodce</button>${locked ? `<button class="pill" data-act="testout" data-u="${ui}">${ic('skip')} Přeskočit sem</button>` : ''}</div></div></li>`;
     u.lessons.forEach((les, li) => {
       const st = g.done[u.key + 'l' + li], cur = !!nx && nx.ui === ui && nx.li === li, open = !!st || cur;
       h += `<li class="rt${st ? ' past' : ''}">` + (open
-        ? `<button class="node ${cur ? 'cur' : 'done'}" data-act="go" data-u="${ui}" data-l="${li}" aria-label="Lekce ${li + 1}${st ? ', hotová' : ''}">${ic(cur ? 'train' : 'check')}</button><button class="lbl" data-act="go" data-u="${ui}" data-l="${li}"><b>Lekce ${li + 1} ${st ? starsHTML(st) : ''}</b><span class="mut">${esc(preview(les))}</span>${cur ? `<span class="go">${started ? 'Pokračovat' : 'Začít'} ${ic('next')}</span>` : ''}</button>`
+        ? `<button class="node ${cur ? 'cur' : 'done'}" data-act="go" data-u="${ui}" data-l="${li}" aria-label="Lekce ${li + 1}${st ? ', hotová' : ''}">${cur ? mascot('happy', 52) : ic('check')}</button><button class="lbl" data-act="go" data-u="${ui}" data-l="${li}"><b>Lekce ${li + 1} ${st ? starsHTML(st) : ''}</b><span class="mut">${esc(preview(les))}</span>${cur ? `<span class="go">${started ? 'Pokračovat' : 'Začít'} ${ic('next')}</span>` : ''}</button>`
         : `<span class="node" aria-hidden="true">${ic('lock')}</span><div class="lbl"><b class="mut">Lekce ${li + 1}</b><span class="mut">${esc(preview(les))}</span></div>`) + '</li>';
     });
     const story = COURSE[lang].stories.find(s => s.after === u.n), dl = COURSE[lang].dialogs.find(d => d.after === u.n);
@@ -159,11 +160,11 @@ function vRoute(p) {
 function customHTML(p, lang, g) {
   const cu = customUnits(lang, p.id);
   let h = `<div class="custom-head"><div><h2>Vlastní lekce</h2><p class="mut small">Slovíčka ze školy, z práce nebo na dovolenou – pro celou rodinu nebo jen pro někoho.</p></div><button class="btn sm soft" data-act="custom">${ic('plus')} Přidat</button></div>`;
-  if (!cu.length) return h + '<p class="empty">Zatím tu nic není. Přidejte třeba slovíčka na písemku.</p>';
+  if (!cu.length) return h + `<div class="empty">${mascot('sleep', 76)}<p>Zatím tu nic není. Přidejte třeba slovíčka na písemku.</p></div>`;
   h += '<ol class="route">';
   cu.forEach((u, i) => {
     const dc = u.lessons.filter((_, li) => g.done[u.key + 'l' + li]).length;
-    h += `<li class="rt station past${i === 0 ? ' first' : ''}"><div class="node stn${dc && dc === u.lessons.length ? ' done' : ''}" aria-hidden="true">${ic('star')}</div><div class="lbl"><span class="sign">${esc(u.title)}</span><span class="mut">${u.lessons.flat().length} položek · ${dc} z ${u.lessons.length} lekcí${u.for !== 'all' ? ' · jen pro ' + esc((S.profiles[u.for] || {}).name || '?') : ''}</span><div class="unit-acts"><button class="pill" data-act="custom" data-id="${u.id}">${ic('edit')} Upravit</button></div></div></li>`;
+    h += `<li class="rt station past${i === 0 ? ' first' : ''}"><div class="node stn${dc && dc === u.lessons.length ? ' done' : ''}" aria-hidden="true">${ic('star')}</div><div class="lbl">${postcard(lang, i, u.title, { custom: true })}<span class="mut">${u.lessons.flat().length} položek · ${dc} z ${u.lessons.length} lekcí${u.for !== 'all' ? ' · jen pro ' + esc((S.profiles[u.for] || {}).name || '?') : ''}</span><div class="unit-acts"><button class="pill" data-act="custom" data-id="${u.id}">${ic('edit')} Upravit</button></div></div></li>`;
     u.lessons.forEach((les, li) => {
       const st = g.done[u.key + 'l' + li];
       h += `<li class="rt past"><button class="node ${st ? 'done' : 'open'}" data-act="go" data-c="${u.id}" data-l="${li}" aria-label="Lekce ${li + 1}">${st ? ic('check') : li + 1}</button><button class="lbl" data-act="go" data-c="${u.id}" data-l="${li}"><b>Lekce ${li + 1} ${st ? starsHTML(st) : ''}</b><span class="mut">${esc(preview(les))}</span></button></li>`;
@@ -193,7 +194,7 @@ function bindWordSearch(p) {
   const draw = () => {
     const q = foldCZ(V.wq.toLowerCase().trim());
     const rows = all.filter(x => !q || foldCZ(x.it.cz.toLowerCase()).includes(q) || foldCZ(x.it.disp.toLowerCase()).includes(q)).slice(0, 250);
-    list.innerHTML = rows.length ? rows.map(x => { const s = strength(x.c); return `<div class="wrow">${spk(x.it.disp, lang) || '<span></span>'}<div><div class="t" lang="${lang}">${wordHTML(x.it)}</div><div class="c">${esc(x.it.cz)}</div></div><div class="str" role="img" aria-label="Síla ${s} z 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div></div>`; }).join('') : `<p class="empty">${all.length ? 'Nic nenalezeno.' : 'Zatím prázdný – plní se s každou lekcí.'}</p>`;
+    list.innerHTML = rows.length ? rows.map(x => { const s = strength(x.c); return `<div class="wrow">${spk(x.it.disp, lang) || '<span></span>'}<div><div class="t" lang="${lang}">${wordHTML(x.it)}</div><div class="c">${esc(x.it.cz)}</div></div><div class="str" role="img" aria-label="Síla ${s} z 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div></div>`; }).join('') : `<div class="empty">${all.length ? '' : mascot('sleep', 70)}<p>${all.length ? 'Nic nenalezeno.' : 'Zatím prázdný – plní se s každou lekcí.'}</p></div>`;
   };
   inp.addEventListener('input', () => { V.wq = inp.value; draw(); });
   draw();
@@ -206,7 +207,7 @@ function vRead(p) {
   let h = `<h1>Příběhy</h1><p class="mut" style="margin-top:6px">Krátké příběhy z dosavadních slovíček. Čtěte, poslouchejte a pak odpovězte na otázky. Klepnutím na větu uvidíte překlad.</p><div class="storyl sec">`;
   COURSE[lang].stories.forEach((s, i) => {
     const open = unitDone(s.after), best = g.stories[s.id], u = COURSE[lang].units.find(x => x.n === s.after);
-    h += `<button class="sitem${open ? '' : ' locked'}" data-act="story" data-id="${s.id}"${open ? '' : ' disabled'}><span class="num">${i + 1}</span><span><b>${esc(s.title)}</b><span class="small mut" style="display:block">${open ? `${s.lines.length} vět${best != null ? ` · otázky ${best}/${s.qs.length}` : ''}` : `Odemkne se po stanici ${esc(u ? u.station : '')}`}</span></span>${open ? (best != null ? ic('check') : ic('next')) : ic('lock')}</button>`;
+    h += `<button class="sitem${open ? '' : ' locked'}" data-act="story" data-id="${s.id}"${open ? '' : ' disabled'}><span class="thumb">${scene(lang, Math.max(0, s.after - 1))}</span><span><b>${esc(s.title)}</b><span class="small mut" style="display:block">${open ? `${s.lines.length} vět${best != null ? ` · otázky ${best}/${s.qs.length}` : ''}` : `Odemkne se po stanici ${esc(u ? u.station : '')}`}</span></span>${open ? (best != null ? ic('check') : ic('next')) : ic('lock')}</button>`;
   });
   h += '</div>';
   if (AI.on) h += `<section class="sec card"><h2>${ic('spark')} Příběh na míru</h2><p class="mut small" style="margin:6px 0 12px">AI napíše nový příběh hlavně ze slovíček, která už znáte.</p><button class="btn" data-act="aistory">Napsat nový příběh</button></section>`;
@@ -259,8 +260,8 @@ function openStory(id, data) {
     if (st.id !== 'ai') g.stories[st.id] = Math.max(g.stories[st.id] || 0, ok);
     p.stats.stories++; addXP(p, xp); const fresh = checkAch(p); touch(g); touch(p);
     SFX.play('win'); foot.className = 'lx-foot'; fb.innerHTML = ''; $('#stBar').style.width = '100%';
-    body.innerHTML = `<div class="done"><div class="ticket"><div class="t1">Příběh přečtený!</div><div class="t2">${esc(st.title)}</div><div class="perf"></div><div class="st"><div><b>+${xp}</b><span>XP</span></div><div><b>${ok}/${st.qs.length}</b><span>otázky</span></div><div><b>${st.lines.length}</b><span>vět</span></div></div></div>${fresh.length ? `<div class="stamps" style="width:100%">${fresh.map(a => stampHTML(a, true)).join('')}</div>` : ''}</div>`;
-    setBtn('Hotovo', () => { closeOverlay(); afterSession(); });
+    body.innerHTML = `<div class="done"><div class="done-hero">${mascot('cheer', 120, 'hop')}</div><div class="ticket"><div class="t1">Příběh přečtený!</div><div class="t2">${esc(st.title)}</div><div class="perf"></div><div class="st"><div><b>+${xp}</b><span>XP</span></div><div><b>${ok}/${st.qs.length}</b><span>otázky</span></div><div><b>${st.lines.length}</b><span>vět</span></div></div></div>${fresh.length ? `<div class="stamps" style="width:100%">${fresh.map(a => stampHTML(a, true)).join('')}</div>` : ''}</div>`;
+    setBtn('Hotovo', () => { closeOverlay(); afterSession(); }); confetti();
   };
   $('#stClose').onclick = () => { closeOverlay(); if (phase === 'q' || i > 0) render(); };
   bar(); setBtn('Začít číst', nextLine);
@@ -284,7 +285,7 @@ function vTalk(p) {
   let h = `<h1>Mluvit</h1><p class="mut" style="margin-top:6px">Hotové rozhovory fungují i offline: aplikace mluví, vy vybíráte, co odpovíte – a slyšíte to nahlas.</p><div class="storyl sec">`;
   COURSE[lang].dialogs.forEach((d, i) => {
     const open = unitDone(d.after), u = COURSE[lang].units.find(x => x.n === d.after), best = g.stories['d:' + d.id];
-    h += `<button class="sitem${open ? '' : ' locked'}" data-act="dialog" data-id="${d.id}"${open ? '' : ' disabled'}><span class="num">${ic('chat')}</span><span><b>${esc(d.title)}</b><span class="small mut" style="display:block">${open ? esc(d.desc) + (best != null ? ' · hotovo' : '') : `Odemkne se po stanici ${esc(u ? u.station : '')}`}</span></span>${open ? (best != null ? ic('check') : ic('next')) : ic('lock')}</button>`;
+    h += `<button class="sitem${open ? '' : ' locked'}" data-act="dialog" data-id="${d.id}"${open ? '' : ' disabled'}><span class="thumb">${scene(lang, Math.max(0, d.after - 1), { train: 'happy', trainX: 128 })}</span><span><b>${esc(d.title)}</b><span class="small mut" style="display:block">${open ? esc(d.desc) + (best != null ? ' · hotovo' : '') : `Odemkne se po stanici ${esc(u ? u.station : '')}`}</span></span>${open ? (best != null ? ic('check') : ic('next')) : ic('lock')}</button>`;
   });
   h += `</div><section class="sec"><h2>${ic('spark')} Volná konverzace s AI</h2><p class="mut small" style="margin:6px 0 14px">${AI.on ? 'AI hraje roli, píše vaší úrovní, opravuje chyby česky a napoví, co odpovědět.' : 'AI chat (Claude, ChatGPT, Gemini…) zahraje roli a opraví vaše chyby. Aplikace vám připraví zadání přesně pro vaši úroveň – stačí ho vložit do chatu.'}</p><div class="scen">${SCEN.map(s => `<button data-act="scen" data-id="${s.id}"><b>${esc(s.t)}</b><span class="small mut">${esc(s.d)}</span></button>`).join('')}</div></section>`;
   return h;
@@ -325,9 +326,9 @@ function openDialog(id) {
     g.stories['d:' + d.id] = Math.max(g.stories['d:' + d.id] || 0, good);
     p.stats.talks++; addXP(p, xp); const fresh = checkAch(p); touch(g); touch(p);
     SFX.play('win'); $('#dlBar').style.width = '100%';
-    win.insertAdjacentHTML('beforeend', `<div class="done"><div class="ticket"><div class="t1">Rozhovor zvládnutý!</div><div class="t2">${esc(d.title)}</div><div class="perf"></div><div class="st"><div><b>+${xp}</b><span>XP</span></div><div><b>${good}/${total}</b><span>napoprvé</span></div><div><b>${d.turns.length}</b><span>replik</span></div></div></div>${fresh.length ? `<div class="stamps" style="width:100%">${fresh.map(a => stampHTML(a, true)).join('')}</div>` : ''}</div>`);
+    win.insertAdjacentHTML('beforeend', `<div class="done"><div class="done-hero">${mascot('cheer', 110, 'hop')}</div><div class="ticket"><div class="t1">Rozhovor zvládnutý!</div><div class="t2">${esc(d.title)}</div><div class="perf"></div><div class="st"><div><b>+${xp}</b><span>XP</span></div><div><b>${good}/${total}</b><span>napoprvé</span></div><div><b>${d.turns.length}</b><span>replik</span></div></div></div>${fresh.length ? `<div class="stamps" style="width:100%">${fresh.map(a => stampHTML(a, true)).join('')}</div>` : ''}</div>`);
     win.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    row.innerHTML = '<button class="btn" id="dlEnd">Hotovo</button>'; $('#dlEnd').onclick = () => { closeOverlay(); afterSession(); };
+    row.innerHTML = '<button class="btn" id="dlEnd">Hotovo</button>'; $('#dlEnd').onclick = () => { closeOverlay(); afterSession(); }; confetti();
   };
   $('#dlClose').onclick = () => { closeOverlay(); };
   step();
@@ -561,7 +562,7 @@ function dlgLang(p) {
 }
 function dlgGuide(ui) {
   const u = COURSE[V.lang].units[ui], lang = V.lang; if (!u) return;
-  openDlg(`<h2>${esc(u.station)}: ${esc(u.title)}</h2><p class="tip note-box">${esc(u.tip)}</p><h3 style="margin:18px 0 10px">Slovíčka a věty</h3><div class="words">${u.lessons.flat().map(it => `<div class="wrow">${spk(it.disp, lang) || '<span></span>'}<div><div class="t" lang="${lang}">${wordHTML(it)}</div><div class="c">${esc(it.cz)}${it.note ? ' · ' + esc(it.note) : ''}</div></div><span></span></div>`).join('')}</div><div class="acts"><button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, 'Průvodce stanicí');
+  openDlg(`<div class="guide-art">${postcard(lang, ui, u.station)}</div><h2>${esc(u.title)}</h2><p class="tip note-box">${esc(u.tip)}</p><h3 style="margin:18px 0 10px">Slovíčka a věty</h3><div class="words">${u.lessons.flat().map(it => `<div class="wrow">${spk(it.disp, lang) || '<span></span>'}<div><div class="t" lang="${lang}">${wordHTML(it)}</div><div class="c">${esc(it.cz)}${it.note ? ' · ' + esc(it.note) : ''}</div></div><span></span></div>`).join('')}</div><div class="acts"><button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, 'Průvodce stanicí');
 }
 function dlgTest(ui) {
   const u = COURSE[V.lang].units[ui]; if (!u) return;

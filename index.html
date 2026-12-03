@@ -118,8 +118,13 @@ main.wrap{max-width:760px;margin:0 auto;padding:16px max(14px,3vw) 32px}
 .brand svg{width:34px;height:34px;color:var(--c)}
 
 /* hero / today */
-.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--c);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
-.today::after{content:"";position:absolute;right:-30px;bottom:-34px;width:190px;height:120px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 6px,transparent 6px 22px);transform:skewX(-18deg);pointer-events:none}
+.today{background:var(--c);color:#fff;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 10px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+.today-art{position:relative;aspect-ratio:8/3;max-height:240px;width:100%;border-bottom:4px solid rgba(0,0,0,.12)}
+.today-art .scene{position:absolute;inset:0;width:100%;height:100%}
+.today-art .sign{position:absolute;right:12px;top:12px;font-size:20px}
+.today-body{padding:16px 18px 18px}
+.today-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.today-top .ring{order:2}
 .today h2{font:700 26px/1.05 "Barlow Condensed",sans-serif}
 .today p{opacity:.92;font-size:15px}
 .today .btn{background:#fff;color:var(--c);margin-top:12px;position:relative;z-index:1}
@@ -141,10 +146,10 @@ main.wrap{max-width:760px;margin:0 auto;padding:16px max(14px,3vw) 32px}
 .node .ic{width:20px;height:20px}
 .node.done{background:var(--c);color:#fff}
 .node.open{background:var(--bg);color:var(--cT);box-shadow:inset 0 0 0 3px var(--c)}
-.node.cur{width:60px;height:60px;background:var(--c);color:#fff;box-shadow:0 0 0 6px var(--cSoft)}
-.node.cur .ic{width:30px;height:30px}
+.node.cur{width:64px;height:64px;background:var(--bg);color:#fff;border:0;box-shadow:0 0 0 4px var(--c),0 0 0 10px var(--cSoft)}
+.node.cur .mascot{width:52px;height:52px;margin-top:-2px}
 @media (prefers-reduced-motion:no-preference){.node.cur{animation:pulse 2.2s ease-in-out infinite}}
-@keyframes pulse{50%{box-shadow:0 0 0 12px var(--cSoft)}}
+@keyframes pulse{50%{box-shadow:0 0 0 4px var(--c),0 0 0 15px var(--cSoft)}}
 .node.stn{width:54px;height:54px;border-radius:14px;background:var(--ink);color:var(--bg);font:700 24px/1 "Barlow Condensed",sans-serif}
 .node.stn.done{background:var(--c);color:#fff}
 .rt .lbl{padding:10px 0;display:grid;gap:2px}
@@ -309,9 +314,12 @@ main.wrap{max-width:760px;margin:0 auto;padding:16px max(14px,3vw) 32px}
 .facts div{display:flex;gap:10px;align-items:flex-start}
 .facts .ic{color:var(--c);margin-top:2px}
 .storyl{display:grid;gap:10px}
-.sitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--srf);border:0;text-align:left;width:100%}
+.sitem{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--srf);border:0;text-align:left;width:100%}
 .sitem .num{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--c);color:#fff;font:700 26px/1 "Barlow Condensed",sans-serif}
 .sitem.locked .num{background:var(--srf2);color:var(--mut)}
+.thumb{display:block;width:84px;height:62px;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.thumb .scene{width:100%;height:100%}
+.sitem.locked .thumb{filter:grayscale(1);opacity:.55}
 .sline{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .sline .t{font-size:20px;line-height:1.4;padding-top:6px}
 .sline .cz{font-size:15px;color:var(--mut);margin-top:4px}
@@ -388,8 +396,27 @@ code{background:var(--srf);padding:2px 6px;border-radius:6px;font-size:14px;over
 .stack>h3{display:flex;align-items:center;gap:8px}
 .stamp>div{display:grid;justify-items:center}
 .fix{white-space:pre-wrap}
+body[data-lang=de]{--mc:#e0322a;--mcd:#8e140e}
+body[data-lang=en]{--mc:#2f62e0;--mcd:#132f80}
+.mascot{display:block;flex:none;overflow:visible}
+@media (prefers-reduced-motion:no-preference){.mascot.bob{animation:bob 2.6s ease-in-out infinite}.mascot.hop{animation:hop .9s ease-in-out 3}@keyframes bob{50%{transform:translateY(-6px)}}@keyframes hop{30%{transform:translateY(-14px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}}
+.postcard{position:relative;display:block;width:100%;max-width:440px;aspect-ratio:8/3;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.05),0 10px 22px rgba(0,0,0,.10);transform:rotate(var(--tilt,0deg))}
+.postcard .scene{position:absolute;inset:0;width:100%;height:100%}
+.postcard .sign{position:absolute;left:10px;top:10px;font-size:20px}
+.rt .postcard{margin:2px 0 4px}
+.rt.station:nth-child(4n+1) .postcard{--tilt:-.6deg}.rt.station:nth-child(4n+3) .postcard{--tilt:.6deg}
+.fb h3 .mascot{width:46px;height:46px;margin:-6px 0 -6px -4px}
+.done-hero{position:relative;display:grid;justify-items:center}
+.done-hero .mascot{width:132px;height:132px}
+.empty .mascot{margin:0 auto 8px}
+.welcome .hero-m{display:flex;align-items:flex-end;gap:12px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:95}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation-name:conf;animation-timing-function:cubic-bezier(.3,.6,.5,1);animation-fill-mode:forwards}
+@keyframes conf{to{transform:translate(var(--dx),108vh) rotate(var(--rot))}}
+.picker-head{display:flex;align-items:center;gap:14px;margin:18px 0}
+.guide-art{margin:-4px 0 14px}
 @media (max-width:600px){.dlg .acts{flex-direction:column-reverse}.dlg .acts .btn{width:100%;margin:0!important}}
-@media (max-width:600px){.ex-q{font-size:20px}.prompt{font-size:19px}.today{grid-template-columns:1fr}.today .ring{position:absolute;right:14px;top:14px;width:70px;height:70px}.today h2{padding-right:80px}}
+@media (max-width:600px){.ex-q{font-size:20px}.prompt{font-size:19px}.today .ring{width:70px;height:70px}.today .ring b{font-size:22px}}
 </style>
 </head>
 <body data-lang="de">
@@ -441,6 +468,7 @@ code{background:var(--srf);padding:2px 6px;border-radius:6px;font-size:14px;over
 <script src="course.js"></script>
 <script src="core.js"></script>
 <script src="lesson.js"></script>
+<script src="art.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
