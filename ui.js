@@ -150,7 +150,7 @@ function vHub(p) {
   let h = `<section class="today hubhero"><div class="today-body"><div class="today-top"><div class="row" style="gap:12px;align-items:center">${mascot(tx >= goal ? 'cheer' : 'happy', 76, 'bob')}<div><h2>Ahoj, ${esc(p.name)}!</h2><p>${tx >= goal ? 'Denní cíl máš splněný. Paráda!' : 'Co se dnes budeme učit?'}${st ? ` Série: ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě.` : ''}</p></div></div>${ring(Math.min(1, tx / goal), tx, goal)}</div></div></section>`;
   h += noticesHTML();
   if (Sync.ready && !Sync.linked) h += `<div class="notice">${ic('cloud')}<div class="grow"><b>Propojte zařízení celé rodiny</b><p class="small mut">Profily a postup budou na všech telefonech a tabletech, žebříček uvidí každý.</p></div><button class="btn sm" data-act="tab" data-tab="family">Propojit</button></div>`;
-  h += `<h2 class="hubh">Předměty</h2><div class="hub-grid">${SUBJECTS.map(s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MATH.badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; }).join('')}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
+  h += `<h2 class="hubh">Předměty</h2><div class="hub-grid">${SUBJECTS.map(s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MATH.badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; }).join('')}${PWA.standalone ? '' : `<button class="stile soon inst" data-act="install"><span class="sbody"><b>${ic('device')} Nainstalovat do telefonu</b><span class="small mut">${PWA.ios ? 'iPhone: Sdílet → Přidat na plochu.' : 'Android: jedním klepnutím, nebo Chrome → ⋮ → Instalovat aplikaci.'} Pak aplikace funguje i bez internetu.</span></span></button>`}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
   h += `<section class="sec"><div class="row"><h2 class="grow">Rodinný žebříček týdne</h2><button class="pill" data-act="tab" data-tab="family">Celá rodina ${ic('next')}</button></div>${boardHTML(p, 'w', 5)}</section>`;
   return h;
 }
@@ -713,6 +713,7 @@ function dlgCustom(id) {
     if (del) del.onclick = () => { closeDlg(); confirmDlg('Smazat vlastní lekci?', `„${c.title}“ zmizí z trasy všem členům.`, 'Smazat', () => { c.deleted = true; touch(c); rebuildCustom(); renderTab(); }, 'Nechat', true); };
   }, 'Vlastní lekce');
 }
+const APP_URL = 'myckakralupy-coder.github.io/jazykovy-expres';
 function dlgInstall(kind) {
   const step = (n, html) => `<li><span class="sn">${n}</span><div>${html}</div></li>`;
   const sets = {
@@ -722,21 +723,22 @@ function dlgInstall(kind) {
       `Sjeďte níž a vyberte <b>Přidat na plochu</b> <span class="kbd">${ic('plussq')}</span>.`,
       'Nechte zapnuté <b>Otevřít jako webovou aplikaci</b> a klepněte na <b>Přidat</b>. Na ploše se objeví ikona Expres.'
     ], 'Důležité: na iPhonu má aplikace z plochy vlastní úložiště, oddělené od Safari. Učte se proto vždy přes ikonu na ploše. Pokud už máte postup v Safari, přeneste ho zálohou (Já → Zálohovat a v aplikaci z plochy Obnovit).'],
-    android: ['Přidat na plochu Androidu', [
-      'Otevřete stránku v <b>Chrome</b>.',
-      `Klepněte na menu <b>⋮</b> vpravo nahoře.`,
-      'Vyberte <b>Přidat na plochu</b> nebo <b>Instalovat aplikaci</b> a potvrďte.'
-    ], 'Pak aplikaci spouštějte z ikony – funguje i bez internetu.'],
+    android: ['Instalace na Android', [
+      `Otevřete v <b>Chrome</b> adresu <b>${APP_URL}</b> (ne uvnitř WhatsAppu nebo jiné aplikace – tam klepněte na ⋮ a <b>Otevřít v Chrome</b>).`,
+      'Klepněte na menu <b>⋮</b> vpravo nahoře.',
+      'Vyberte <b>Instalovat aplikaci</b> (u některých telefonů <b>Přidat na plochu</b>) a potvrďte <b>Instalovat</b>.',
+      'Aplikace Expres se objeví na ploše i mezi ostatními aplikacemi. Spouštějte ji odtud – funguje i bez internetu.'
+    ], 'Samsung Internet: menu ☰ → <b>Přidat stránku na</b> → <b>Domovská obrazovka</b>. Postup zůstane v telefonu, jen se z prohlížeče přesune do aplikace – kdyby ne, přeneste ho zálohou (Já → Zálohovat, v aplikaci Obnovit).'],
     desktop: ['Nainstalovat do počítače', [
       'Otevřete stránku v <b>Chrome</b> nebo <b>Edge</b>.',
       'V adresním řádku klikněte na ikonu instalace (monitor se šipkou), nebo v menu <b>⋮</b> zvolte <b>Instalovat aplikaci</b>.',
       'Aplikace se otevře ve vlastním okně a najdete ji mezi programy.'
     ], 'Safari na Macu: Soubor → Přidat do Docku.'],
-    embedded: ['Instalace z vlastní adresy', [
-      'Teď je aplikace otevřená uvnitř Claude. Tady ji na plochu přidat nejde.',
-      'Nahrajte soubory aplikace na bezplatný hosting (např. GitHub Pages) – návod je v souboru <b>NAVOD.md</b>.',
-      'Otevřete vzniklou adresu v telefonu a použijte tlačítko <b>Přidat na plochu</b>.'
-    ], 'Postup z Claude do vlastní adresy přenesete zálohou (Zálohovat → Kopírovat kód, pak Obnovit).']
+    embedded: ['Instalace do telefonu', [
+      'Teď je aplikace otevřená uvnitř Claude – odtud ji nainstalovat nejde.',
+      `V telefonu otevřete adresu <b>${APP_URL}</b> – na Androidu v Chrome, na iPhonu v Safari.`,
+      'Na Androidu: menu <b>⋮</b> → <b>Instalovat aplikaci</b>. Na iPhonu: <b>Sdílet</b> → <b>Přidat na plochu</b>.'
+    ], 'Postup odsud přenesete zálohou (Zálohovat → Kopírovat kód, v telefonu Obnovit).']
   };
   const [title, steps, note] = sets[kind];
   openDlg(`<h2>${title}</h2><ol class="steps">${steps.map((s, i) => step(i + 1, s)).join('')}</ol><p class="note-box small" style="margin-top:14px">${note}</p><div class="acts"><button class="btn" data-act="dlgClose">Rozumím</button></div>`, null, title);

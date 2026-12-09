@@ -1,7 +1,7 @@
 {
   "name": "Jazykový expres",
   "short_name": "Expres",
-  "description": "Rodinná aplikace na němčinu a angličtinu. Funguje i offline.",
+  "description": "Rodinná aplikace na němčinu, angličtinu a matematiku. Funguje i offline.",
   "lang": "cs",
   "id": "./",
   "start_url": "./",
