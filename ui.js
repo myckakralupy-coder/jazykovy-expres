@@ -34,6 +34,10 @@ function ring(pct, val, goal) {
   return `<div class="ring" role="img" aria-label="Dnes ${val} z ${goal} XP"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${(c * (1 - pct)).toFixed(1)}"/></svg><b>${val}<small>z ${goal} XP</small></b></div>`;
 }
 function seg(k, cur, opts) { return `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(String(cur) === String(v))}">${l}</button>`).join('')}</div>`; }
+/* kolik příkladů v jednom kole (matematika, čeština) */
+const ROUND_N = [5, 10, 15, 20];
+const roundN = p => (p && p.set && ROUND_N.includes(+p.set.n) ? +p.set.n : 10);
+const roundSeg = p => `<div class="nseg"><span class="small mut">Příkladů v kole:</span>${seg('n', roundN(p), ROUND_N.map(n => [n, String(n)]))}</div>`;
 const tog = (k, label, on) => `<button data-act="set" data-k="${k}" data-v="${on ? '0' : '1'}" aria-pressed="${on}">${on ? ic('check') : ''}${label}</button>`;
 function setThemeColor() { const m = $('meta[name="theme-color"]'); if (m) m.content = V.lang === 'ma' ? '#6a3fd2' : V.lang === 'en' ? '#2050d6' : V.lang === 'hub' ? '#17181c' : '#d7261e'; }
 
@@ -845,7 +849,7 @@ const ACT = {
   set(el) {
     const p = CUR(), k = el.dataset.k, v = el.dataset.v;
     if (k === 'goal') p.goal = +v;
-    else if (k === 'rate') p.set.rate = +v;
+    else if (k === 'rate' || k === 'n') p.set[k] = +v;
     else if (k === 'sfx' || k === 'listen' || k === 'speak') p.set[k] = v === '1';
     else p.set[k] = v;
     if (k === 'accent') TTS.cache = {};

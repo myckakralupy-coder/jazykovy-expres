@@ -337,6 +337,152 @@ const MATH = (() => {
     return out;
   }
 
+  /* ===================== co se popletlo a jak to napravit ===================== */
+  const negQ = q => Q(-q.n, q.d), absQ = q => Q(Math.abs(q.n), q.d);
+  const mkQ = (n, d) => (d ? red(Q(n, d)) : null);
+  /* typické chyby v jednom kroku: f vrátí chybné výsledky, co = co se popletlo, jak = jak to napravit */
+  const MIST = [
+    { ops: '+-', when: (a, b) => a.d !== b.d && a.d > 1 && b.d > 1, f: (a, b, op) => [mkQ(op === '+' ? a.n + b.n : a.n - b.n, op === '+' ? a.d + b.d : a.d - b.d)],
+      co: op => `se ${op === '+' ? 'sečetli' : 'odečetli'} zvlášť čitatelé a zvlášť jmenovatelé`, jak: 'Zlomky jde sčítat a odčítat jen se stejným jmenovatelem (stejně velké díly). Nejdřív je převeď na společného jmenovatele, pak počítej jen s čitateli a jmenovatel opiš.' },
+    { ops: '+-', when: (a, b) => a.d !== b.d && a.d > 1 && b.d > 1, f: (a, b, op) => { const s = op === '+' ? 1 : -1; return [mkQ(a.n + s * b.n, a.d * b.d), mkQ(a.n + s * b.n, lcm(a.d, b.d))]; },
+      co: () => 'se jmenovatelé vynásobili, ale čitatelé se nerozšířili', jak: 'Když jmenovatele vynásobíš nějakým číslem, musíš stejným číslem vynásobit i čitatele – jinak se hodnota zlomku změní.' },
+    { ops: '+-', when: (a, b) => a.d !== b.d && a.d > 1 && b.d > 1, f: (a, b, op) => { const s = op === '+' ? 1 : -1, L = a.d * b.d, M = lcm(a.d, b.d); return [mkQ(a.n * b.d + s * b.n, L), mkQ(a.n + s * b.n * a.d, L), mkQ(a.n * (M / a.d) + s * b.n, M), mkQ(a.n + s * b.n * (M / b.d), M)]; },
+      co: () => 'se na společného jmenovatele rozšířil jen jeden zlomek', jak: 'Rozšířit se musí oba zlomky: každý čitatel vynásob stejným číslem, kterým jsi vynásobil jeho jmenovatele.' },
+    { ops: '+-', when: (a, b) => (a.d === 1) !== (b.d === 1), f: (a, b, op) => [mkQ(op === '+' ? a.n + b.n : a.n - b.n, a.d === 1 ? b.d : a.d)],
+      co: op => `se celé číslo ${op === '+' ? 'přičetlo' : 'odečetlo'} jen k čitateli`, jak: 'Celé číslo nejdřív převeď na zlomek se stejným jmenovatelem (třeba 2 = 6/3). Teprve potom počítej s čitateli.' },
+    { ops: '-', when: (a, b) => b.n < 0, f: (a, b) => [OPF['+'](a, b)], co: () => 'se při odčítání záporného čísla nezměnilo znaménko', jak: 'Odečíst záporné číslo je totéž jako přičíst kladné: − (−5) = + 5.' },
+    { ops: '+', when: (a, b) => b.n < 0, f: (a, b) => [OPF['-'](a, b)], co: () => 'se záporné číslo přičetlo, jako by bylo kladné', jak: 'Přičíst záporné číslo je totéž jako odečíst kladné: + (−5) = − 5.' },
+    { ops: '+-', when: (a, b, op) => { const y = op === '+' ? b.n : -b.n; return a.n !== 0 && y !== 0 && (a.n < 0) !== (y < 0); }, f: (a, b, op) => { const s = OPF['+'](absQ(a), absQ(b)); return [s, negQ(s)]; },
+      co: () => 'se čísla s různými znaménky sečetla, místo aby se odečetla', jak: 'Různá znaménka: od větší absolutní hodnoty odečti menší a výsledek má znaménko čísla s větší absolutní hodnotou (−3 + 5 = 2).' },
+    { ops: '+-', when: (a, b, op) => { const y = op === '+' ? b.n : -b.n; return a.n < 0 && y < 0; }, f: (a, b) => { const s = OPF['-'](absQ(a), absQ(b)); return [s, negQ(s)]; },
+      co: () => 'se dvě záporná čísla odečetla, místo aby se sečetla', jak: 'Dvě záporná čísla: sečti jejich absolutní hodnoty a dej minus (−3 + (−5) = −8).' },
+    { ops: '*', when: (a, b) => a.d === b.d && a.d > 1, f: (a, b) => [mkQ(a.n * b.n, a.d)], co: () => 'se jmenovatel jen opsal', jak: 'Při násobení zlomků se násobí čitatel s čitatelem a jmenovatel se jmenovatelem. Jmenovatel se opisuje jen při sčítání a odčítání.' },
+    { ops: '*', when: (a, b) => a.d > 1 && b.d > 1, f: (a, b) => [mkQ(a.n * b.n, a.d + b.d)], co: () => 'se čitatelé vynásobili, ale jmenovatelé sečetli', jak: 'Při násobení zlomků se násobí obojí: čitatel · čitatel a jmenovatel · jmenovatel.' },
+    { ops: '*', when: (a, b) => a.d > 1 || b.d > 1, f: (a, b) => [OPF[':'](a, b)], co: () => 'se násobilo do kříže, jako při dělení', jak: 'Při násobení: čitatel · čitatel a jmenovatel · jmenovatel. Převrací se jen při dělení.' },
+    { ops: '*', when: (a, b) => (a.d === 1) !== (b.d === 1) && Math.abs((a.d === 1 ? a : b).n) > 1, f: (a, b) => [a.d === 1 ? b : a], co: () => 'se celým číslem vynásobil čitatel i jmenovatel', jak: 'Celé číslo násobí jen čitatele (3 · 2/7 = 6/7). Vynásobit čitatele i jmenovatele je rozšiřování – hodnota se tím nezmění.' },
+    { ops: ':', when: (a, b) => b.n !== 0, f: (a, b) => [OPF['*'](a, b)], co: () => 'se dělitel nepřevrátil a rovnou se násobilo', jak: 'Dělení zlomkem: zlomek za dvojtečkou (dělitele) otoč a pak násob – a/b : c/d = a/b · d/c.' },
+    { ops: ':', when: (a, b) => a.n !== 0 && b.n !== 0, f: (a, b) => [OPF['*'](Q(a.d, a.n), b)], co: () => 'se převrátil první zlomek místo druhého', jak: 'Převrací se jen dělitel – zlomek za dvojtečkou. První zlomek zůstává, jak je.' },
+    { ops: '+-*:', when: (a, b, op) => a.n < 0 || b.n < 0 || (OPF[op](a, b) || Q(0)).n < 0, f: (a, b, op) => { const r = OPF[op](a, b); return r && r.n ? [negQ(r)] : []; },
+      co: () => 'je obráceně znaménko', jak: (a, b, op) => (op === '*' || op === ':' ? 'Při násobení a dělení: stejná znaménka → plus, různá znaménka → minus.' : signAdd(a, b, op) || 'Zkontroluj znaménko výsledku.') }
+  ];
+  const opNodes = e => { const out = []; (function w(x) { if (x && x.k === 'o') { w(x.a); w(x.b); out.push(x); } })(e); return out; };
+  const inside = (x, y) => x === y || (x.k === 'o' && (inside(x.a, y) || inside(x.b, y)));
+  const plain = n => Object.assign({}, n, { br: false });
+  function evAlt(e, alt) {
+    if (alt.has(e)) return alt.get(e);
+    if (e.k === 'n') return e.q;
+    if (e.k !== 'o') return null;
+    const a = evAlt(e.a, alt), b = evAlt(e.b, alt);
+    return a && b ? OPF[e.op](a, b) : null;
+  }
+  /* co muselo vyjít v jedné části, když ta druhá byla spočítaná správně */
+  function implied(op, side, u, a, b) {
+    if (op === '+') return OPF['-'](u, side === 'a' ? b : a);
+    if (op === '-') return side === 'a' ? OPF['+'](u, b) : OPF['-'](a, u);
+    if (op === '*') return side === 'a' ? (b.n ? OPF[':'](u, b) : null) : (a.n ? OPF[':'](u, a) : null);
+    if (op === ':') return side === 'a' ? OPF['*'](u, b) : (u.n ? OPF[':'](a, u) : null);
+    return null;
+  }
+  function natDen(C) { const a = ev(C.a), b = ev(C.b); if (!a || !b) return 0; return C.op === ':' ? a.d * Math.abs(b.n) : a.d * b.d; }
+  const plaus = (C, v) => { const nd = natDen(C), r = red(v); return !!nd && nd % r.d === 0 && Math.abs(r.n) <= 30 * nd; };
+  /* najde, kde a jak se žák nejspíš spletl: E = výraz (zadání nebo poslední správný řádek), user = jeho výsledek */
+  function findMist(E, user, pa, depth = 0) {
+    if (!E || !user || E.k !== 'o' || depth > 4) return null;
+    const right = ev(E); if (!right || same(user, right)) return null;
+    const nodes = opNodes(E), cands = [];
+    for (const nd of nodes) {
+      if (nd.fx) continue;
+      const a = ev(nd.a), b = ev(nd.b), r = a && b ? OPF[nd.op](a, b) : null; if (!r) continue;
+      for (const m of MIST) if (m.ops.includes(nd.op) && m.when(a, b, nd.op)) for (const w of m.f(a, b, nd.op)) if (w && !same(w, r)) cands.push({ nd, m, w, a, b });
+    }
+    if (depth === 0 && !nodes.some(n => n.fx)) {
+      if (countBr(E)) { const v = evNoBr(E, true); if (v && same(v, user)) return { model: true, co: 'se nejdřív nespočítala závorka', jak: 'Co je v závorce, se počítá jako první. Potom násobení a dělení, nakonec sčítání a odčítání.' }; }
+      const v = evNoBr(E, false); if (v && same(v, user)) return { model: true, co: 'se počítalo popořadě zleva doprava', jak: 'Násobení a dělení má přednost před sčítáním a odčítáním – když nejsou závorky, počítá se jako první.' };
+    }
+    const out = c => ({ model: true, at: c.nd, top: c.nd === E && depth === 0, co: c.m.co(c.nd.op), jak: typeof c.m.jak === 'function' ? c.m.jak(c.a, c.b, c.nd.op) : c.m.jak });
+    for (const c of cands) { const v = evAlt(E, new Map([[c.nd, c.w]])); if (v && same(v, user)) return out(c); }
+    for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) {
+      const c = cands[i], d = cands[j];
+      if (c.m !== d.m || inside(c.nd, d.nd) || inside(d.nd, c.nd)) continue;
+      const v = evAlt(E, new Map([[c.nd, c.w], [d.nd, d.w]])); if (v && same(v, user)) return Object.assign(out(c), { twice: true });
+    }
+    if (depth === 0) {
+      for (const nd of nodes) if (nd !== E) { const v = ev(nd); if (v && same(v, user)) return { model: true, at: nd, noMeth: true, co: 'je spočítaná jen tahle část příkladu', jak: 'Výsledek té části dosaď zpátky do příkladu a počítej dál, dokud nezůstane jedno číslo.' }; }
+      if (right.n && same(user, Q(right.d, right.n))) return { model: true, co: 'je výsledek převrácený – čitatel a jmenovatel jsou prohozené', jak: 'Převrací se jen dělitel (zlomek za dvojtečkou) a výsledek už se pak nepřevrací.' };
+      if (same(negQ(user), right)) return { model: true, co: 'je u výsledku obráceně znaménko', jak: 'Projdi znaménka krok po kroku: minus krát minus je plus, odečíst záporné číslo = přičíst kladné.' };
+    }
+    if (!E.fx) {
+      const a = ev(E.a), b = ev(E.b), tries = [];
+      if (a && b) for (const s of ['a', 'b']) if (E[s].k === 'o') { const v = implied(E.op, s, user, a, b); if (v && !same(v, ev(E[s]))) tries.push({ C: E[s], v, ok: plaus(E[s], v) }); }
+      tries.sort((x, y) => y.ok - x.ok);
+      for (const t of tries) { const sub = findMist(t.C, t.v, null, depth + 1); if (sub && (sub.model || t.ok)) return sub; }
+      for (const t of tries) if (t.ok) return { model: false, at: t.C, got: red(t.v), text: `V části <span class="mq inl">${hx(plain(t.C))}</span> podle výsledku vyšlo <span class="mq inl">${hq(red(t.v))}</span> – a to nesedí.`, jak: 'Přepočítej tuhle část znovu, pomalu krok po kroku.' };
+    }
+    if (depth === 0 && pa && pa.raw && !pa.mixed && (user.n < 0) === (right.n < 0)) {
+      const r0 = red(right), U = pa.raw, rn = Math.abs(r0.n);
+      if (U.d % r0.d === 0 && rn * (U.d / r0.d) !== U.n) return { model: false, text: `Jmenovatel ${U.d} je v pořádku – chyba je v čitateli.`, jak: 'Projdi, jak vznikl čitatel: při rozšiřování se čitatel násobí stejným číslem jako jmenovatel, pak se čitatelé sčítají (odčítají) nebo násobí.' };
+      if (rn && U.n % rn === 0 && r0.d * (U.n / rn) !== U.d) return { model: false, text: `Čitatel ${U.n} je v pořádku – chyba je ve jmenovateli.`, jak: 'Projdi, jak vznikl jmenovatel: při sčítání a odčítání se (společný) jmenovatel jen opíše, při násobení se jmenovatelé násobí.' };
+    }
+    return null;
+  }
+  /* chybný řádek: porovná ho s předchozím správným a najde část, která se změnila */
+  function lineMist(P, B) {
+    if (!P || !B) return null;
+    let p = P, b = B;
+    for (let k = 0; k < 16; k++) {
+      if (p.k === 'o' && b.k === 'o' && p.op === b.op && !p.fx && !b.fx) {
+        const sa = same(ev(p.a), ev(b.a)), sb = same(ev(p.b), ev(b.b));
+        if (sa && !sb) { p = p.b; b = b.b; continue; }
+        if (sb && !sa) { p = p.a; b = b.a; continue; }
+      }
+      break;
+    }
+    if (p === P) return null;
+    const v = ev(b); if (!v) return null;
+    if (p.k === 'n') return { model: true, text: `Při opisování se číslo <span class="mq inl">${hq(p.q)}</span> změnilo na <span class="mq inl">${hx(b)}</span>.`, jak: 'Čísla, se kterými v tomhle kroku nepočítáš, jen přesně opiš.' };
+    if (p.k !== 'o') return null;
+    return findMist(p, v, null, 1) || { model: false, at: p, text: `V části <span class="mq inl">${hx(plain(p))}</span> ti vyšlo <span class="mq inl">${hx(b)}</span>${b.k === 'n' ? '' : ` = ${hq(v)}`} – a to nesedí.`, jak: 'Přepočítej tuhle část znovu, pomalu krok po kroku.' };
+  }
+  /* rovnice: typická chyba v opačné operaci + zkouška dosazením */
+  function eqMist(it, user) {
+    if (!it || !it.eq || !user || !it.expr || it.expr.k !== 'eq') return null;
+    const w = (it.wrong || []).find(([q]) => same(q, user)), L = it.expr.l, C = it.expr.r.q;
+    let zk = '';
+    try { const sl = subst(L, user), lv = ev(sl); if (lv) zk = `Zkouška: když dosadíš x = ${hq(user)}, vyjde <span class="mq inl">${hx(sl)}${opH('=')}${hq(lv)}</span>, ale na pravé straně je <span class="mq inl">${hq(C)}</span>. `; } catch (e) { zk = ''; }
+    const g = it.sol.groups[0], rule = g ? String(g.title).replace(/\.\s*$/, '') + '.' : '';
+    return { model: !!w, text: w ? w[1] : `Pro x = ${hq(user)} rovnice neplatí.`, jak: `${zk}${eqRoles(it.expr) || rule}` };
+  }
+  /* rovnice: kdo je kdo (sčítanec, menšenec…) s čísly z příkladu */
+  function eqRoles(eq) {
+    const L = eq && eq.l; if (!L || L.k !== 'o' || !eq.r || eq.r.k !== 'n') return '';
+    const xLeft = hasX(L.a), xp = xLeft ? L.a : L.b, other = xLeft ? L.b : L.a, op = L.op;
+    if (xp.k !== 'x' || other.k !== 'n') return '';
+    const o = hq(other.q), ow = hq(other.q, true), c = hq(eq.r.q), cw = hq(eq.r.q, true), f = t => `<span class="mq inl">${VX}${opH('=')}${t}</span>`;
+    if (op === '+') return `${VX} je sčítanec, ${o} druhý sčítanec a ${c} součet. Sčítanec zjistíš tak, že od součtu odečteš druhý sčítanec: ${f(c + opH('-') + ow)}.`;
+    if (op === '-' && xLeft) return `${VX} je menšenec (od něj se odčítá), ${o} menšitel a ${c} rozdíl. Menšenec = rozdíl + menšitel: ${f(c + opH('+') + ow)}.`;
+    if (op === '-') return `${VX} je menšitel (ten se odčítá), ${o} menšenec a ${c} rozdíl. Menšitel = menšenec − rozdíl: ${f(o + opH('-') + cw)}.`;
+    if (op === '*') return `${VX} je činitel, ${o} druhý činitel a ${c} součin. Činitel = součin : druhý činitel: ${f(c + opH(':') + ow)}.`;
+    if (op === ':' && xLeft) return `${VX} je dělenec, ${o} dělitel a ${c} podíl. Dělenec = podíl · dělitel: ${f(c + opH('*') + ow)}.`;
+    return `${VX} je dělitel, ${o} dělenec a ${c} podíl. Dělitel = dělenec : podíl: ${f(o + opH(':') + cw)}.`;
+  }
+  function methodHTML(m, full) {
+    try {
+      const s = solve(plain(m.at)); if (!s.groups.length) return '';
+      if (full) return `Správně: <span class="mq inl">${s.lines.map(l => l.h).join(opH('='))}</span>`;
+      const g = m.model ? s.groups[s.groups.length - 1] : s.groups[0], ns = g.notes.filter(Boolean);
+      if (m.top && s.groups.length === 1 && ns.length < 2) return '';
+      return ns[0] || '';
+    } catch (e) { return ''; }
+  }
+  function mistHTML(m, full, pre) {
+    if (!m) return '';
+    const where = m.at ? `<span class="mq inl">${hx(plain(m.at))}</span>` : '';
+    const co = m.text || (where ? `U kroku ${where} to vypadá, že ${m.co}${m.twice ? ' – a stejně i v dalším kroku' : ''}.` : `Vypadá to, že ${m.co}.`);
+    const meth = m.at && !m.noMeth ? methodHTML(m, full) : '';
+    return `<p class="note"><b>Co se popletlo:</b> ${pre || ''}${co}</p><p class="note"><b>Jak to napravit:</b> ${m.jak}${meth ? ' ' + meth : ''}</p>`;
+  }
+  const reduceTip = pa => (pa && pa.raw && !pa.mixed && gcd(pa.raw.n, pa.raw.d) > 1 ? `<p class="note">A ještě: ${fr(pa.raw.n, pa.raw.d)} by šlo zkrátit – výsledek na konci vždycky zkrať.</p>` : '');
+
   /* ===================== generátory příkladů ===================== */
   const DEN = [[2, 3, 4, 5, 6], [2, 3, 4, 5, 6, 8, 9, 10], [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15]];
   function rf(lvl, imp) {
@@ -974,8 +1120,10 @@ const MATH = (() => {
       if (!v) { toast('Nulou dělit nejde.'); return null; }
       if (SE.kind !== 'test' && !same(v, target)) {
         SE.helped = true; SE.lineErr = (SE.lineErr || 0) + 1; SE.inp = parts.slice(i).join(' = '); updAns();
+        const P0 = SE.phase === 'g' ? ((it.sol.groups[SE.gi] || {}).node || null) : (curTree(it) || (it.eq ? null : it.expr));
         if (SE.phase === 'q') SE.lastBad = { prev: curTree(it), bad: e };
-        foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p><p class="note">Tahle část už nemá stejnou hodnotu jako zadání. Oprav ji (šipkou vlevo mažeš), nebo klepni na <b>Co dál?</b> – ukáže, kde je chyba.</p>`);
+        let m = null; try { m = P0 ? (lineMist(P0, e) || findMist(P0, v)) : it.eq ? eqMist(it, v) : null; } catch (x) { m = null; }
+        foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p>${m ? mistHTML(m) : `<p class="note">Tenhle řádek už nemá stejnou hodnotu jako ${SE.phase === 'q' && SE.lines.length ? 'předchozí řádek' : 'zadání'} – při úpravě se něco změnilo. Klepni na <b>Co dál?</b> – vysvětlí, jak správně pokračovat.</p>`}<p class="note">Řádek oprav (šipkou vlevo mažeš) a zapiš ho znovu.</p>`);
         return null;
       }
       SE.lastBad = null;
@@ -1066,7 +1214,7 @@ const MATH = (() => {
     $('#maBar').style.width = (100 * SE.i / SE.items.length) + '%';
     const multi = it.sol.groups.length > 1;
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${test ? `Příklad ${SE.i + 1} z ${SE.items.length} · čas <span id="maTime">${clock()}</span>` : `${esc(TOP[it.topic] ? TOP[it.topic].t : '')} · ${SE.i + 1}/${SE.items.length}`}</p>
-      <p class="mtask2">${esc(it.task)}</p><div class="mq" id="maQ">${it.html}</div><div id="maLines"></div>
+      <p class="mtask2">${esc(it.task)}</p><div class="mq" id="maQ">${it.html}</div>${SE.kind === 'learn' && SE.i === 0 ? '<p class="lhint">Piš postup řádek po řádku a každý řádek potvrď (Zapsat řádek). Hned ti řeknu, jestli sedí – a když ne, vysvětlím, co se popletlo.</p>' : ''}<div id="maLines"></div>
       ${test ? '' : `<div class="mtools">${multi ? `<button class="pill" id="maGd">${ic('next')} Řešit po krocích</button>` : ''}<button class="pill" id="maHint">${ic('spark')} Co dál?</button></div>`}
       ${it.check === 'cmp' ? `<div class="cmpbtns" role="group" aria-label="Vyber znak">${['<', '=', '>'].map(c => `<button type="button" class="key cmpk" data-c="${c}" aria-pressed="false" aria-label="${{ '<': 'je menší než', '=': 'se rovná', '>': 'je větší než' }[c]}">${SYM[c]}</button>`).join('')}</div>` : `<div class="mans" id="maAns" aria-live="polite"></div>${padHTML()}`}</div>`;
     bindPad(); foot('', '');
@@ -1082,42 +1230,67 @@ const MATH = (() => {
     for (let k = 1; k < s.lines.length; k++) if (s.lines[k].h.indexOf('class="cn"') < 0) return s.lines[k].h;
     return null;
   }
-  function nextHelp() {
-    const it = SE.items[SE.i];
-    if (SE.fx) {
-      if (!fxOk(SE.fx.top)) return { t: 'Dopiš čitatel', x: 'Píšeš zlomek. Nahoru napiš čitatel, pak klávesou <b>↓ dolů</b> přejdi do jmenovatele.' };
-      if (!fxOk(SE.fx.bot)) return { t: 'Dopiš jmenovatel', x: 'Klepni na <b>↓ dolů</b> a napiš jmenovatel. Pak klávesa a/b zlomek uzavře.' };
-      return { t: 'Zlomek je hotový', x: 'Klepni na <b>zlomek hotový</b> a piš dál, nebo dej <b>Zapsat řádek</b>.' };
+  /* proč se dělá zrovna tenhle krok */
+  function whyOf(g) {
+    const n = g.node, out = [];
+    if (/závorka/.test(g.title)) out.push('Závorka má přednost – nejdřív se spočítá, co je v ní.');
+    else if (/Přednost/.test(g.title)) out.push('Násobení a dělení má přednost před sčítáním a odčítáním.');
+    if (n && n.k === 'o') {
+      const a = ev(n.a), b = ev(n.b);
+      if (n.fx) out.push('Zlomková čára znamená dělení: spočítej, co je nahoře a co dole, a zlomek pak zkrať.');
+      else if (a && b && (n.op === '+' || n.op === '-') && (a.d > 1 || b.d > 1)) out.push(a.d === b.d ? 'Stejný jmenovatel znamená stejně velké díly – stačí sečíst (odečíst), kolik jich je, tedy čitatele. Jmenovatel zůstává.' : 'Sčítat a odčítat jde jen stejně velké díly, proto zlomky nejdřív převedeme na společného jmenovatele. Rozšířením se hodnota zlomku nezmění.');
+      else if (a && b && n.op === '*' && (a.d > 1 || b.d > 1)) out.push('Zlomky násobíme: čitatel · čitatel, jmenovatel · jmenovatel. Když to jde, nejdřív krátíme (číslo nahoře s číslem dole) – počítá se pak s menšími čísly.');
+      else if (a && b && n.op === ':' && (a.d > 1 || b.d > 1 || a.n % b.n)) out.push('Dělit zlomkem je totéž jako násobit převráceným zlomkem – proto dělitele (zlomek za dvojtečkou) otočíme.');
     }
-    if (SE.lastBad) {
-      const { prev, bad } = SE.lastBad, pv = prev && ev(prev), bv = ev(bad);
-      const d = prev && pv && bv ? diagnose({ expr: prev, ans: pv }, bv) : '';
-      return { t: 'Kde je chyba', x: `Řádek <span class="mq inl">${hx(bad)}</span> má jinou hodnotu než ${prev ? `předchozí <span class="mq inl">${hx(prev)}</span>` : 'zadání'}. ${d || 'Zkontroluj rozšiřování, sčítání čitatelů a násobení – hodnota se nesmí změnit.'} Smaž ho a zkus to znovu.`, n: prev ? nextLine(prev) : it.sol.lines[1] && it.sol.lines[1].h };
-    }
-    if (it.check !== 'val' || !it.expr) {
-      const g = it.sol.groups[0];
-      return { t: g.title, x: g.notes[0] || '', n: it.sol.lines.length > 1 ? it.sol.lines[it.sol.lines.length - 1].h : null };
-    }
-    if (SE.inp.trim()) return { t: 'Dopiš řádek', x: 'Máš rozepsaný řádek. Dopiš ho a dej <b>Zapsat řádek</b>. Když nevíš, smaž ho šipkou vlevo a klepni znovu na <b>Co dál?</b>' };
-    const E = curTree(it);
-    if (!E) { const g = it.sol.groups[0], ns = g.notes.filter(n => n && n.trim() !== g.title.trim()); return { t: g.title, x: ns.slice(0, 1).join(' ') || 'Napiš, čemu se rovná x, a spočítej to.', n: it.sol.lines[1] ? it.sol.lines[1].h : null, st: true }; }
+    return out.join(' ');
+  }
+  /* co udělat teď s výrazem E (zadání nebo poslední řádek) */
+  function stepHelp(E, it) {
     if (E.k === 'n') {
       const q = E.q, r = red(q);
-      if (r.d !== q.d) return { t: 'Ještě zkrať', x: `Výsledek ${hq(q, false, false, true)} jde zkrátit – čitatel i jmenovatel vydělíš číslem ${q.d / r.d}.`, n: hq(r) };
-      return { t: 'Máš výsledek', x: `${it.eq ? 'x = ' : ''}${hq(q)} – napiš ho a dej <b>Zkontrolovat</b>.` };
+      if (r.d !== q.d) return { t: 'Ještě zkrať', x: `Výsledek ${hq(q, false, false, true)} jde zkrátit: čitatel i jmenovatel vyděl číslem ${q.d / r.d}.`, why: 'Zkrácením se hodnota nezmění, jen se zlomek zapíše co nejmenšími čísly. Nezkrácený výsledek je v testu jen za půl bodu.', n: hq(r) };
+      return { t: 'Máš výsledek', x: `${it.eq ? 'x = ' : ''}${hq(q)} – napiš ho jako výsledek a dej <b>Zkontrolovat</b>.` };
     }
     const L = SE.lines[SE.lines.length - 1], cp = L && cutPair(L);
-    if (cp) return { t: 'Zkus krátit', x: `V posledním řádku jde krátit: ${cp[0]} nahoře a ${cp[1]} dole jdou obě vydělit ${cp[2]}. Klepni u řádku na <b>krátit</b>.`, n: null };
+    if (cp) return { t: 'Zkrať před násobením', x: `V posledním řádku se násobí a ${cp[0]} nahoře a ${cp[1]} dole jdou obě vydělit ${cp[2]}. Klepni u řádku na <b>krátit</b> a zkrať je.`, why: 'Při násobení smíš krátit kterékoli číslo nahoře s kterýmkoli číslem dole. Počítáš pak s menšími čísly a výsledek vyjde rovnou zkrácený.' };
     const s = solve(E), g = s.groups[0];
     if (!g) return { t: 'Dopočítej', x: 'Spočítej, co zbývá, a napiš výsledek.' };
     const tip = !L && g.notes.some(n => n.indexOf('krátíme') >= 0) ? ' Tip: opiš si příklad jako řádek, dej Zapsat řádek a krať přímo v něm.' : '';
-    return { t: g.title, x: `Teď: <span class="mq inl">${g.sub}</span>. ${g.notes[0] || ''}${tip}`, n: nextLine(E) };
+    return { t: g.title, x: `Teď počítáš <span class="mq inl">${g.sub}</span>. ${g.notes[0] || ''}${tip}`, why: whyOf(g), more: g.notes.slice(1).join(' '), n: nextLine(E) };
+  }
+  function nextHelp() {
+    const it = SE.items[SE.i];
+    const prevT = () => curTree(it) || (it.eq ? null : it.expr);
+    /* rozepsaný řádek: je zatím správně, nebo už je v něm chyba? */
+    if (it.check === 'val' && it.expr && !SE.fx && SE.inp.trim()) {
+      const parts = splitInp(SE.inp), lp = parts[parts.length - 1] || '', e = isExpr(lp) ? parseUser(lp.replace(/ /g, '')) : null, v = e && ev(e);
+      if (v) {
+        if (!same(v, it.ans)) {
+          const P0 = prevT(); let m = null; try { m = P0 ? (lineMist(P0, e) || findMist(P0, v)) : eqMist(it, v); } catch (x) { m = null; }
+          return { t: 'V rozepsaném řádku je chyba', raw: true, x: `<p class="ans"><span class="mq inl">${hx(e)}</span></p>${m ? mistHTML(m) : `<p class="note">Hodnota se při úpravě změnila. ${P0 && P0.k === 'o' ? stepHelp(P0, it).x : ''}</p>`}<p class="note">Řádek oprav (šipkou vlevo mažeš).</p>`, n: P0 && P0.k === 'o' ? nextLine(P0) : null };
+        }
+        const h = stepHelp(e, it); h.pre = 'Rozepsaný řádek je zatím správně. Další krok: '; return h;
+      }
+    }
+    if (it.check !== 'val' || !it.expr) {
+      const g = it.sol.groups[0];
+      return { t: g.title, x: g.notes[0] || '', more: g.notes.slice(1).join(' '), n: it.sol.lines.length > 1 ? it.sol.lines[it.sol.lines.length - 1].h : null };
+    }
+    const E = curTree(it);
+    let h;
+    if (!E) {
+      const g = it.sol.groups[0], roles = eqRoles(it.expr), ns = g.notes.filter(n => n && n.trim() !== String(g.title).trim());
+      h = { t: roles ? 'Co je x v rovnici' : g.title, x: roles || ns.slice(0, 1).join(' ') || g.title, why: 'Rovnice je jako příklad, ve kterém chybí jedno číslo. Dopočítáš ho opačnou operací – a zkouškou (dosadíš x zpátky) si ověříš, že sedí.', n: it.sol.lines[1] ? it.sol.lines[1].h : null, st: true };
+    } else h = stepHelp(E, it);
+    if (SE.fx) h.post = 'Rozepsaný zlomek dopíšeš takhle: nahoru čitatel, klávesou ↓ dolů jmenovatel, pak a/b.';
+    else if (SE.inp.trim()) h.post = 'Rozepsaný řádek dopiš podle toho a dej Zapsat řádek.';
+    return h;
   }
   function hint(level) {
     const it = SE.items[SE.i]; SE.helped = true;
     let r; try { r = nextHelp(); } catch (e) { const g = it.sol.groups[0]; r = { t: g.title, x: g.notes[0] || '' }; }
     const eqp = it.eq ? VX : '';
-    foot('hint', `<h3>${ic('spark')} ${r.t}</h3><p class="note">${r.x}</p>${r.n ? (level >= 2 ? `<p class="ans">Další řádek: <span class="mq inl">${r.st ? '' : eqp + opH('=')}${r.n}</span></p>` : '<p class="note"><button class="linkb" id="maNext">Pořád nevím – ukaž další řádek</button></p>') : ''}`);
+    foot('hint', `<h3>${ic('spark')} ${r.t}</h3>${r.raw ? r.x : `<p class="note">${r.pre || ''}${r.x}</p>`}${r.why ? `<p class="note"><b>Proč:</b> ${r.why}</p>` : ''}${level >= 2 && r.more ? `<p class="note">${r.more}</p>` : ''}${r.post ? `<p class="note small mut">${r.post}</p>` : ''}${r.n ? (level >= 2 ? `<p class="ans">Další řádek: <span class="mq inl">${r.st ? '' : eqp + opH('=')}${r.n}</span></p>` : '<p class="note"><button class="linkb" id="maNext">Pořád nevím – ukaž další řádek</button></p>') : ''}`);
     const b = $('#maNext'); if (b) b.onclick = () => hint(2);
   }
   function record(it, first, ok) {
@@ -1144,8 +1317,8 @@ const MATH = (() => {
     const ok = r.v === 'ok';
     if (!ok) {
       SFX.play('bad'); SE.tries = (SE.tries || 0) + 1; SE.helped = true; SE.lastAns = SE.inp; SE.phase = 'fbx';
-      const d = diagnose(it, r.pa && r.pa.q);
-      foot('bad', `<h3>${mascot('oops', 40)} Tohle není ono</h3>${d ? `<p class="note">${d}</p>` : ''}<p class="note">Zkus chybu najít a opravit – výsledek i řádky postupu se dají upravit (${ic('edit')} u řádku). Nebo si nech ukázat řešení.</p>`);
+      const m = wrongWhy(it, r.pa);
+      foot('bad', `<h3>${mascot('oops', 40)} Tohle není ono</h3>${m}${reduceTip(r.pa)}<p class="note">Oprav výsledek${SE.lines.length ? ` (nebo řádek ${ic('edit')})` : ''} a zkus to znovu – nebo si nech ukázat řešení.</p>`);
       row('Opravit', 'Ukázat řešení', revealSol);
       return;
     }
@@ -1157,6 +1330,19 @@ const MATH = (() => {
       $('#maShow').onclick = () => { solBox(it); $('#maShow').remove(); };
     }
     row(SE.i + 1 < SE.items.length ? 'Pokračovat' : 'Dokončit');
+  }
+  /* vysvětlení špatného výsledku v procvičování */
+  function wrongWhy(it, pa) {
+    const u = pa && pa.q; if (!u) return '';
+    let m = null, pre = '';
+    try {
+      const E = curTree(it);
+      if (it.eq && !E) m = eqMist(it, u);
+      else if (E && E.k === 'n') return `<p class="note"><b>Co se popletlo:</b> Poslední řádek <span class="mq inl">${hq(E.q, false, false, true)}</span> máš správně – chyba je až při přepisu nebo krácení výsledku.</p><p class="note"><b>Jak to napravit:</b> Čitatel i jmenovatel vyděl stejným číslem (jejich společným dělitelem).</p>`;
+      else { m = findMist(E || it.expr, u, pa); if (E && SE.lines.length) pre = 'Řádky postupu máš správně, chyba je až v posledním kroku. '; if (!m && it.eq) m = eqMist(it, u); }
+    } catch (e) { m = null; }
+    if (m) return mistHTML(m, false, pre);
+    return `<p class="note"><b>Co se popletlo:</b> ${SE.lines.length ? 'Řádky postupu máš správně, chyba je až v posledním kroku.' : 'Přesně to nepoznám – ve výsledku je chyba v počítání.'}</p><p class="note"><b>Jak to napravit:</b> ${SE.lines.length ? 'Spočítej poslední krok znovu a pomalu.' : 'Piš postup po řádcích (mezi kroky =) – u každého řádku hned uvidíš, jestli sedí, a když ne, vysvětlím co.'} Když nevíš, klepni na <b>Co dál?</b></p>`;
   }
   function fixAgain() { SE.phase = 'q'; SE.inp = SE.lastAns || ''; foot('hint', `<h3>${ic('edit')} Oprav to</h3><p class="note">Uprav výsledek v okénku${SE.lines.length ? ', nebo klepni na ✎ u řádku, kde je chyba' : ''}. Když nevíš, klepni na <b>Co dál?</b></p>`); qRow(); drawLines(); updAns(); }
   function revealSol() {
@@ -1190,7 +1376,8 @@ const MATH = (() => {
     if (!ok) SE.gerr++;
     SE.phase = 'gfb';
     const notes = g.notes.filter(Boolean).map(n => `<li>${n}</li>`).join('');
-    foot(ok ? 'ok' : pa ? 'bad' : 'hint', `<h3>${mascot(ok ? 'happy' : pa ? 'oops' : 'wink', 40)} ${ok ? (reducedForm(pa) ? 'Správně!' : 'Správně – a zkrácené:') : pa ? 'Ještě ne' : 'Takhle se to počítá'}</h3><p class="ans"><span class="mq inl">${g.sub}${opH('=')}${ansH(g.res)}</span></p><ul class="gnotes">${notes}</ul>`);
+    let mh = ''; if (!ok && pa && g.node) { try { const m = findMist(g.node, pa.q, pa); if (m) mh = `<p class="note"><b>Co se popletlo:</b> ${m.text || `Vypadá to, že ${m.co}.`}</p><p class="note">${m.jak}</p>`; } catch (e) { mh = ''; } }
+    foot(ok ? 'ok' : pa ? 'bad' : 'hint', `<h3>${mascot(ok ? 'happy' : pa ? 'oops' : 'wink', 40)} ${ok ? (reducedForm(pa) ? 'Správně!' : 'Správně – a zkrácené:') : pa ? 'Ještě ne' : 'Takhle se to počítá'}</h3><p class="ans"><span class="mq inl">${g.sub}${opH('=')}${ansH(g.res)}</span></p>${mh}<ul class="gnotes">${notes}</ul>`);
     if (pa) SFX.play(ok ? 'ok' : 'bad');
     row(SE.gi + 1 < it.sol.groups.length ? 'Další krok' : 'Dokončit příklad');
   }
@@ -1219,6 +1406,7 @@ const MATH = (() => {
     const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.4 ? 1 : 0;
     if (SE.topic) { const t = tst(g, SE.topic); t.stars = Math.max(t.stars || 0, stars); if (acc >= 0.8 && t.lvl < 3) t.lvl++; else if (acc < 0.4 && t.lvl > 1) t.lvl--; }
     if (SE.kind === 'notebook') g.seen.nb = dayNum();
+    if (SE.kind === 'learn') g.seen.learn = dayNum();
     const xp = SE.xp + (stars === 3 ? 3 : 0);
     addXP(p, xp); p.stats = p.stats || {}; p.stats.math = (p.stats.math || 0) + 1; touch(p); g.updatedAt = Date.now(); save();
     SE.phase = 'end'; $('#maBar').style.width = '100%';
@@ -1228,6 +1416,25 @@ const MATH = (() => {
     if (stars >= 2) confetti();
   }
   function nextTest() { SE.i++; if (SE.i >= SE.items.length) finishTest(); else showQ(); }
+  function testDiag(it, i) {
+    const r = SE.res[i], pa = parseAns(r.inp);
+    try {
+      if (r.v === 'reduce' && pa && pa.raw) { const g = gcd(pa.raw.n, pa.raw.d); return `<p class="note"><b>Co se popletlo:</b> Výsledek je správně, jen není zkrácený.</p><p class="note"><b>Jak to napravit:</b> Čitatel i jmenovatel vyděl číslem ${g}: <span class="mq inl">${fr(pa.raw.n, pa.raw.d)}${opH('=')}${hq(red(Q(pa.raw.n, pa.raw.d)))}</span>. Na konci vždycky zkontroluj, jestli jde výsledek zkrátit.</p>`; }
+      if (r.v !== 'bad') return '';
+      const lines = (SE.draft && SE.draft[i] && SE.draft[i].lines) || [];
+      let prev = it.eq ? null : it.expr;
+      for (let k = 0; k < lines.length; k++) {
+        const T = treeWithCuts(lines[k].e, lines[k].cuts || {}), v = ev(T);
+        if (v && !same(v, it.ans)) { const m = prev ? (lineMist(prev, T) || findMist(prev, v)) : eqMist(it, v); return `<p class="note"><b>Chyba je v ${k + 1}. řádku:</b> <span class="mq inl">${hx(T)}</span> – ${k ? 'řádek před ním byl ještě správně' : 'má jinou hodnotu než zadání'}.</p>${mistHTML(m, true) || '<p class="note">Porovnej ho s postupem níže.</p>'}`; }
+        prev = T;
+      }
+      if (!pa) return '';
+      if (prev && prev.k === 'n') return `<p class="note"><b>Co se popletlo:</b> Postup je správně až k <span class="mq inl">${hq(prev.q, false, false, true)}</span> – chyba je až v posledním kroku (přepis nebo krácení).</p>`;
+      let m = prev ? findMist(prev, pa.q, pa) : null;
+      if (!m && it.eq) m = eqMist(it, pa.q);
+      return (mistHTML(m, true, lines.length ? 'Řádky postupu jsou správně, chyba je až ve výsledku. ' : '') || '<p class="note"><b>Co se popletlo:</b> Přesně to nepoznám – projdi si postup níže krok po kroku a porovnej ho se svým.</p>') + reduceTip(pa);
+    } catch (e) { return ''; }
+  }
   function finishTest() {
     clearInterval(SE.tm); SE.done = true;
     const p = CUR(), g = mp(p.id), max = SE.items.length, pts = SE.res.reduce((a, r) => a + (r ? r.pts : 0), 0);
@@ -1243,7 +1450,7 @@ const MATH = (() => {
       <h2 style="text-align:center">${grade === 1 ? 'Jednička! Na test jsi připravený.' : grade === 2 ? 'Dvojka – skoro to máš.' : grade === 3 ? 'Trojka – ještě to chce procvičit.' : 'Tohle chce ještě trénink.'}</h2>
       <div class="kpis" style="margin:14px 0">${kpi(`${String(pts).replace('.', ',')} z ${max}`, 'bodů')}${kpi(pc + ' %', 'úspěšnost')}${kpi(`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 'čas')}</div>
       <p class="mut small">Známkování: 90 % a víc = 1, 75 % = 2, 50 % = 3, 30 % = 4. Nezkrácený výsledek = půl bodu.</p>
-      <ol class="tres">${SE.items.map((it, i) => { const r = SE.res[i] || { v: 'skip', inp: '' }; return `<li class="${r.v}"><div class="mq inl">${it.html}</div><p class="small">Tvoje odpověď: <span class="mq inl">${r.inp ? inHTML(r.inp, true) : '—'}</span> ${mark(r.v)}${r.v === 'ok' ? '' : ` · správně: <span class="mq inl">${ansH(it.ans)}</span>`}</p>${r.v !== 'ok' && it.expr ? `<p class="small note2">${diagnose(it, (parseAns(r.inp) || {}).q)}</p>` : ''}<details><summary>Postup</summary>${solHTML(it.sol)}</details></li>`; }).join('')}</ol></div>`;
+      <ol class="tres">${SE.items.map((it, i) => { const r = SE.res[i] || { v: 'skip', inp: '' }; return `<li class="${r.v}"><div class="mq inl">${it.html}</div><p class="small">Tvoje odpověď: <span class="mq inl">${r.inp ? inHTML(r.inp, true) : '—'}</span> ${mark(r.v)}${r.v === 'ok' ? '' : ` · správně: <span class="mq inl">${ansH(it.ans)}</span>`}</p>${r.v !== 'ok' && r.v !== 'skip' ? `<div class="mdiag">${testDiag(it, i)}</div>` : ''}<details><summary>Postup</summary>${solHTML(it.sol)}</details></li>`; }).join('')}</ol></div>`;
     foot('', '');
     SE.wrong = wrong;
     row('Hotovo', wrong.length ? `Procvičit chyby (${wrong.length})` : null, () => { const w = SE.wrong; closeSE(); fixMistakes(w); });
@@ -1251,18 +1458,25 @@ const MATH = (() => {
   }
 
   /* ===================== spouštění ===================== */
+  const nRound = () => (typeof roundN === 'function' ? roundN(CUR()) : 10);
   function practice(topic) {
-    const g = mp(CUR().id), t = tst(g, topic), items = [];
-    for (let i = 0; i < 8; i++) { const p = TOP[topic].gen(t.lvl); if (p) items.push(p); }
+    const g = mp(CUR().id), t = tst(g, topic), items = [], n = nRound();
+    for (let i = 0; i < n; i++) { const p = TOP[topic].gen(t.lvl); if (p) items.push(p); }
     openSE({ kind: 'practice', topic, title: TOP[topic].t, items });
   }
   function mix() {
-    const items = [gScit(2), gNas(2), gDel(2), gZav(2), gZav(2), gRov(2), gZav(2), gRov(2)].filter(Boolean);
-    openSE({ kind: 'mix', title: 'Rychlý mix', items });
+    const F = [() => gScit(2), () => gNas(2), () => gDel(2), () => gZav(2), () => gZav(2), () => gRov(2), () => gZav(2), () => gRov(2)], n = nRound();
+    openSE({ kind: 'mix', title: 'Rychlý mix', items: Array.from({ length: n }, (_, i) => F[i % F.length]()).filter(Boolean) });
   }
   function mixAll() {
-    const g = mp(CUR().id), ids = Object.keys(TOP).sort(() => Math.random() - 0.5).slice(0, 10);
-    openSE({ kind: 'mix', title: 'Souhrnná cvičení', items: ids.map(id => TOP[id].gen(Math.min(2, tst(g, id).lvl))).filter(Boolean) });
+    const g = mp(CUR().id), ids = Object.keys(TOP).sort(() => Math.random() - 0.5), n = nRound();
+    openSE({ kind: 'mix', title: 'Souhrnná cvičení', items: Array.from({ length: n }, (_, i) => ids[i % ids.length]).map(id => TOP[id].gen(Math.min(2, tst(g, id).lvl))).filter(Boolean) });
+  }
+  /* učení na test: stejné typy příkladů jako v testu, ale každý řádek se hned kontroluje a chyba se vysvětlí */
+  function learn() {
+    const n = nRound(), items = [];
+    for (let i = 0; i < n; i++) { const [f, t] = TEST[i % TEST.length]; const p = f(2, t); if (p) items.push(p); }
+    openSE({ kind: 'learn', title: 'Učení na test', items });
   }
   function notebook() { openSE({ kind: 'notebook', title: 'Příklady ze sešitu', items: notebookItems() }); }
   function test() { const items = TEST.map(([f, t]) => f(2, t)).filter(Boolean); openSE({ kind: 'test', title: 'Test nanečisto', items }); }
@@ -1313,9 +1527,10 @@ const MATH = (() => {
     const step = (done, txt, act, lab) => `<li class="${done ? 'pdone' : ''}"><span class="ck">${done ? ic('check') : ''}</span><span class="grow">${txt}</span>${act ? `<button class="pill" data-act="${act}">${lab}</button>` : ''}</li>`;
     const tt = testTopics(), tdone = tt.filter(k => (g.topics[k] || {}).stars >= 2).length;
     let h = `<section class="today mhero"><div class="today-art">${heroArt()}<span class="sign">7. ročník</span></div><div class="today-body"><div class="today-top"><div><h2>Matematika – ${esc(p.name)}</h2><p>Zlomky, celá a racionální čísla podle učebnice Odvárko (Prometheus). Každý příklad má postup krok za krokem.</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
-      <div class="acts"><button class="btn" data-act="maNb">${ic('book')} Příklady ze sešitu</button><button class="btn tr" data-act="maTest">${ic('check')} Test nanečisto</button></div></div></section>`;
+      <div class="acts"><button class="btn" data-act="maLearn">${ic('spark')} Učení na test</button><button class="btn tr" data-act="maNb">${ic('book')} Příklady ze sešitu</button><button class="btn tr" data-act="maTest">${ic('check')} Test nanečisto</button></div></div></section>`;
+    h += `<div class="card mlearn" style="margin-top:14px"><div class="row wrap" style="gap:12px;align-items:center"><div class="grow"><h3>Učení na test – s vysvětlením chyb</h3><p class="small mut">Stejné příklady jako v testu, ale bez známky. Každý řádek postupu hned zkontroluju, a když je špatně, vysvětlím, co se popletlo a jak to napravit. Na test nanečisto přijde řada, až to půjde.</p></div><button class="btn" data-act="maLearn">${ic('next')} Začít učení</button></div><div style="margin-top:10px">${typeof roundSeg === 'function' ? roundSeg(p) : ''}</div></div>`;
     h += `<div class="card mplan" style="margin-top:14px"><h3>Příprava na test: počítání se zlomky a rovnice</h3><div class="ready"><span class="small">Připravenost</span><div class="mbar"><i style="width:${ready}%"></i></div><b>${ready} %</b></div>
-      <ol class="plan">${step(g.seen.sheet === today, 'Projdi si tahák s pravidly', 'maSheet', 'Tahák')}${step(g.seen.nb === today, 'Vyřeš příklady ze sešitu (s postupem)', 'maNb', 'Spustit')}${step(tdone === tt.length, `Procvič témata z testu na 2 hvězdy (${tdone} z ${tt.length})`, 'maMix', 'Rychlý mix')}${step(bt <= 1, bt < 9 ? `Test nanečisto – dnes nejlépe ${bt}, cíl jednička` : 'Test nanečisto – cíl jednička', 'maTest', 'Spustit')}</ol></div>`;
+      <ol class="plan">${step(g.seen.sheet === today, 'Projdi si tahák s pravidly', 'maSheet', 'Tahák')}${step(g.seen.learn === today, 'Uč se na příkladech z testu – chyby se hned vysvětlí', 'maLearn', 'Učení')}${step(g.seen.nb === today, 'Vyřeš příklady ze sešitu (s postupem)', 'maNb', 'Spustit')}${step(tdone === tt.length, `Procvič témata z testu na 2 hvězdy (${tdone} z ${tt.length})`, 'maMix', 'Rychlý mix')}${step(bt <= 1, bt < 9 ? `Test nanečisto – dnes nejlépe ${bt}, cíl jednička` : 'Test nanečisto – cíl jednička', 'maTest', 'Spustit')}</ol></div>`;
     CH.forEach(c => { h += `<div class="mch"><h2>${c.n} · ${esc(c.t)}</h2><p class="mut small">${esc(c.d)}</p></div><div class="mtopics">${c.topics.map(id => topicCard(g, id)).join('')}</div>`; });
     h += `<div class="card" style="margin-top:22px"><h3>7 · Souhrnná cvičení</h3><p class="mut small">Příklady napříč celou učebnicí – zlomky, celá i racionální čísla.</p><button class="btn" data-act="maMixAll" style="margin-top:10px">${ic('spark')} Souhrnný mix</button></div>`;
     return h;
@@ -1324,7 +1539,7 @@ const MATH = (() => {
     const g = mp(p.id), ts = g.tests.slice().reverse();
     return `<h1 class="ph1">Test nanečisto</h1><div class="card"><p>10 příkladů jako v sešitě: 6× počítání se zlomky a závorkami, 4× rovnice s x. Žádné nápovědy, výsledek se ukáže až na konci – se známkou a postupem u každého příkladu.</p>
       <ul class="mrules small"><li>Piš si postup na papír, sem zadávej jen výsledek.</li><li>Výsledek vždycky zkrať (nezkrácený = půl bodu).</li><li>U rovnic si udělej zkoušku.</li></ul>
-      <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="maTest">${ic('check')} Spustit test</button><button class="btn ghost" data-act="maMix">Rychlý mix na rozehřátí</button></div></div>
+      <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="maTest">${ic('check')} Spustit test</button><button class="btn ghost" data-act="maLearn">${ic('spark')} Nejdřív se učit (chyby se hned vysvětlí)</button></div></div>
       <h2 style="margin-top:20px">Moje testy</h2>${ts.length ? `<div class="thist">${ts.map(t => `<div class="trow"><span class="grade sm g${t.grade}">${t.grade}</span><span class="grow"><b>${String(t.pts).replace('.', ',')} z ${t.max} bodů</b><span class="mut small">${esc(ago(t.at))} · ${Math.floor(t.sec / 60)} min ${t.sec % 60} s</span></span></div>`).join('')}</div>` : '<p class="mut">Zatím žádný test. Až ho napíšeš, uvidíš tu známky.</p>'}`;
   }
   function vSheet(p) {
@@ -1337,6 +1552,7 @@ const MATH = (() => {
     maNb: () => notebook(),
     maTest: () => test(),
     maMix: () => mix(),
+    maLearn: () => learn(),
     maMixAll: () => mixAll(),
     maSheet: () => { V.tab = 'msheet'; renderTab(); window.scrollTo(0, 0); }
   };
@@ -1350,6 +1566,6 @@ const MATH = (() => {
   return {
     tabs, badge, acts, summary, views: { mhome: vHome, mtest: vTest, msheet: vSheet }, isTab: t => ['mhome', 'mtest', 'msheet'].includes(t),
     /* pro testy */
-    _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, TEST, decStr, se: () => SE, parseUser, cutRender, fullInp: () => fullInp() }
+    _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, findMist, lineMist, eqMist, mistHTML, testDiag, learn, TEST, decStr, se: () => SE, parseUser, cutRender, fullInp: () => fullInp() }
   };
 })();
