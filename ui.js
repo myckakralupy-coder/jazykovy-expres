@@ -35,7 +35,7 @@ function ring(pct, val, goal) {
 }
 function seg(k, cur, opts) { return `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(String(cur) === String(v))}">${l}</button>`).join('')}</div>`; }
 const tog = (k, label, on) => `<button data-act="set" data-k="${k}" data-v="${on ? '0' : '1'}" aria-pressed="${on}">${on ? ic('check') : ''}${label}</button>`;
-function setThemeColor() { const m = $('meta[name="theme-color"]'); if (m) m.content = V.lang === 'en' ? '#2050d6' : '#d7261e'; }
+function setThemeColor() { const m = $('meta[name="theme-color"]'); if (m) m.content = V.lang === 'ma' ? '#6a3fd2' : V.lang === 'en' ? '#2050d6' : '#d7261e'; }
 
 /* ---------- hlavní vykreslení ---------- */
 function render() {
@@ -43,17 +43,17 @@ function render() {
   if (!profilesList().length) { renderWelcome(root); return; }
   const p = CUR();
   if (!p) { renderPicker(root); return; }
-  if (!p.langs.includes(V.lang)) V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0];
+  if (V.lang !== 'ma' && !p.langs.includes(V.lang)) V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0];
   document.body.dataset.lang = V.lang; setThemeColor();
   root.innerHTML = shellHTML(p);
   renderTab();
 }
 function shellHTML(p) {
-  const st = liveStreak(p), due = dueList(p.id, V.lang).length;
-  const tabs = [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const ma = V.lang === 'ma', st = liveStreak(p), due = ma ? 0 : dueList(p.id, V.lang).length;
+  const tabs = ma ? MATH.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   return `<div class="shell">
   <header class="top">
-    <button class="langbtn" data-act="lang" aria-label="Jazyk: ${LANGS[V.lang].name}, změnit">${flag(V.lang)}<span>${LANGS[V.lang].name}</span>${p.langs.length > 1 ? ic('swap') : ic('plus')}</button>
+    <button class="langbtn" data-act="lang" aria-label="Předmět: ${ma ? 'Matematika' : LANGS[V.lang].name}, změnit">${ma ? MATH.badge() : flag(V.lang)}<span>${ma ? 'Matematika' : LANGS[V.lang].name}</span>${ic('swap')}</button>
     <span class="grow"></span>
     ${navigator.onLine === false ? `<span class="chip" title="Bez internetu funguje vše kromě AI">${ic('cloud')} Offline</span>` : ''}
     <span class="stat fl${st ? '' : ' off'}" title="Série dní v řadě" aria-label="Série ${st} dní">${ic('flame')}${st}</span>
@@ -69,9 +69,11 @@ function shellHTML(p) {
 }
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
+  const ma = V.lang === 'ma';
+  const views = ma ? Object.assign({ family: vFamily, me: vMe }, MATH.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  if (!views[V.tab]) V.tab = ma ? 'mhome' : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const views = { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
-  main.innerHTML = (views[V.tab] || vRoute)(p);
+  main.innerHTML = views[V.tab](p);
   if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight * 1.6) n.scrollIntoView({ block: 'center' }); }); }
   if (V.tab === 'review') bindWordSearch(p);
 }
@@ -108,6 +110,7 @@ function renderWelcome(root) {
     <div>${ic('review')}<span>Opakování podle algoritmu FSRS: slovíčko se vrátí, právě když se vytrácí z paměti</span></div>
     <div>${ic('speaker')}<span>Výslovnost hlasem zařízení, diktáty, mluvení, příběhy a hotové rozhovory</span></div>
     <div>${ic('people')}<span>Profil pro každého, rodinný žebříček a společná týdenní výzva</span></div>
+    <div>${ic('math')}<span>Navíc matematika pro 7. ročník: zlomky, celá a racionální čísla, příprava na test</span></div>
     <div>${ic('device')}<span>Funguje offline, data zůstávají ve vašem zařízení, týdenní záloha na Disk Google</span></div>
   </div></div>`;
 }
@@ -140,7 +143,8 @@ function vRoute(p) {
   <p>${tx >= goal ? 'Paráda. Opakováním si to ještě upevníš.' : nx ? `Další zastávka: ${esc(nx.unit.station)}, lekce ${nx.li + 1}. Do denního cíle chybí ${goal - tx} XP.` : `Do denního cíle chybí ${goal - tx} XP.`}</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
   <div class="acts">${nx ? `<button class="btn" data-act="go" data-u="${nx.ui}" data-l="${nx.li}">${ic('train')} ${started ? 'Pokračovat' : 'Začít první lekci'}</button>` : ''}${due ? `<button class="btn tr" data-act="rev" data-mode="due">${ic('review')} Opakovat (${due})</button>` : ''}</div></div></section>`;
   h += noticesHTML();
-  h += `<div class="row wrap" style="margin-top:14px">${nx ? `<button class="pill" data-act="duo">${ic('skip')} Úroveň z Duolinga</button>` : ''}<button class="pill" data-act="hand">${ic('book')} Příručka gramatiky</button><button class="pill" data-act="custom">${ic('plus')} Vlastní slovíčka</button></div>`;
+  if (!(p.flags && p.flags.maSeen)) h += `<div class="notice">${MATH.badge()}<div class="grow"><b>Nové: matematika pro 7. ročník</b><p class="small mut">Zlomky, celá a racionální čísla. Příprava na test s postupem krok za krokem.</p></div><button class="btn sm" data-act="subjMa">Otevřít</button></div>`;
+  h += `<div class="row wrap" style="margin-top:14px">${nx ? `<button class="pill" data-act="duo">${ic('skip')} Úroveň z Duolinga</button>` : ''}<button class="pill" data-act="hand">${ic('book')} Příručka gramatiky</button><button class="pill" data-act="custom">${ic('plus')} Vlastní slovíčka</button><button class="pill" data-act="subjMa">${ic('math')} Matematika 7</button></div>`;
   h += `<ol class="route" aria-label="Trasa – ${LANGS[lang].name}">`;
   units.forEach((u, ui) => {
     const dc = u.lessons.filter((_, li) => g.done[u.key + 'l' + li]).length, full = dc === u.lessons.length, locked = nx ? ui > nx.ui : false;
@@ -553,7 +557,18 @@ function dlgDuo() {
     };
   }, 'Úroveň z Duolinga');
 }
-function switchLang(l) { const p = CUR(); V.lang = l; p.cur = l; touch(p); V.scrollCur = true; V.wq = ''; render(); }
+function switchLang(l) {
+  const p = CUR(); V.lang = l; p.cur = l;
+  if (l === 'ma') { p.flags = p.flags || {}; p.flags.maSeen = 1; if (!MATH.isTab(V.tab)) V.tab = 'mhome'; } else if (MATH.isTab(V.tab)) V.tab = 'route';
+  touch(p); V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0);
+}
+function dlgSubj(p) {
+  const it = (l, name, sub) => `<button class="subj${V.lang === l ? ' on' : ''}" data-subj="${l}">${l === 'ma' ? MATH.badge() : flag(l)}<span class="grow"><b>${name}</b><span class="small mut">${sub}</span></span>${V.lang === l ? ic('check') : ''}</button>`;
+  const lsub = l => p.langs.includes(l) ? '12 stanic – od pozdravů po cestování' : 'Přidat – ostatní postup zůstane';
+  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+    d.querySelectorAll('[data-subj]').forEach(b => { b.onclick = () => { const l = b.dataset.subj; closeDlg(); if (l !== 'ma' && !p.langs.includes(l)) p.langs = p.langs.concat(l); switchLang(l); }; });
+  }, 'Vybrat předmět');
+}
 function dlgLang(p) {
   const other = p.langs[0] === 'de' ? 'en' : 'de';
   openDlg(`<h2>Přidat ${LANGS[other].acc}?</h2><p>Postup v ${LANGS[p.langs[0]].ins === 'v němčině' ? 'němčině' : 'angličtině'} zůstane. Mezi jazyky pak přepnete klepnutím na vlajku.</p><div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="lgAdd">${flag(other)} Přidat ${LANGS[other].acc}</button></div>`, d => {
@@ -713,7 +728,8 @@ function driveErr(e) {
 /* ---------- akce ---------- */
 const ACT = {
   tab(el) { V.tab = el.dataset.tab; if (V.tab === 'route') V.scrollCur = true; renderTab(); window.scrollTo(0, 0); },
-  lang() { const p = CUR(); if (p.langs.length > 1) switchLang(p.langs.find(l => l !== V.lang)); else dlgLang(p); },
+  lang() { dlgSubj(CUR()); },
+  subjMa() { switchLang('ma'); },
   go(el) {
     const p = CUR(), li = +el.dataset.l;
     const unit = el.dataset.c ? customUnits(V.lang, p.id).find(u => u.id === el.dataset.c) : COURSE[V.lang].units[+el.dataset.u];
@@ -738,7 +754,7 @@ const ACT = {
   backup: () => dlgBackup(),
   restore() { closeDlg(); dlgRestore(); },
   dlgClose: () => closeDlg(),
-  pick(el) { setCur(el.dataset.id); const p = CUR(); V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0]; V.tab = 'route'; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
+  pick(el) { setCur(el.dataset.id); const p = CUR(); V.lang = p.cur === 'ma' || p.langs.includes(p.cur) ? p.cur : p.langs[0]; V.tab = V.lang === 'ma' ? 'mhome' : 'route'; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
   switch() { setCur(null); render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
   editProfile: el => dlgProfile(S.profiles[el.dataset.id] || CUR()),
@@ -803,6 +819,8 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
+Object.assign(ACT, MATH.acts);
+
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
@@ -825,7 +843,7 @@ BUS.addEventListener('backup', () => { if (CUR() && !$('#layer').firstChild && V
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;
   else if (ps.length === 1) CURPID = ps[0].id;
-  const p = CUR(); if (p) V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0];
+  const p = CUR(); if (p) { V.lang = p.cur === 'ma' || p.langs.includes(p.cur) ? p.cur : p.langs[0]; if (V.lang === 'ma') V.tab = 'mhome'; }
   render();
   AI.init();
   if (Drive.ready && Drive.linked && navigator.onLine !== false) Drive.load().catch(() => {});
