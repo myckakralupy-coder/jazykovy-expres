@@ -123,12 +123,13 @@ const MATH = (() => {
           : `${hq(a)} ${OPS[op]} ${hq(b, true)} = ${hq(Q(r))}`;
       return [{ node: NQ(Q(r)), note: (sa ? sa + ' ' : '') + rw + '.' }];
     }
-    const L = lcm(a.d, b.d), A = a.n * (L / a.d), Bv = b.n * (L / b.d), out = [];
+    const L = a.d === b.d ? a.d : a.d === 1 || b.d === 1 ? a.d * b.d : a.d * b.d, A = a.n * (L / a.d), Bv = b.n * (L / b.d), out = [];
     let note;
     if (a.d === b.d) note = `Stejný jmenovatel ${L}: čitatele ${op === '+' ? 'sečteme' : 'odečteme'}, jmenovatel opíšeme.`;
     else {
-      const conv = [[a, A], [b, Bv]].filter(([q]) => q.d !== L).map(([q, v]) => `${hq(q)} = ${hq(Q(v, L), false, false, true)}`);
-      note = a.d === 1 || b.d === 1 ? `Celé číslo zapíšeme jako zlomek se jmenovatelem ${L}: ${conv.join(', ')}.` : `Společný jmenovatel je ${L} – nejmenší společný násobek čísel ${a.d} a ${b.d}. Rozšíříme: ${conv.join(', ')}.`;
+      const conv = [[a, A], [b, Bv]].filter(([q]) => q.d !== L).map(([q, v]) => q.d === 1 ? `${hq(q)} = ${hq(Q(v, L), false, false, true)}` : `${hq(q)} = ${fr(`${Math.abs(q.n)} · ${L / q.d}`, `${q.d} · ${L / q.d}`)} = ${hq(Q(v, L))}`);
+      const m = lcm(a.d, b.d);
+      note = a.d === 1 || b.d === 1 ? `Celé číslo zapíšeme jako zlomek se jmenovatelem ${L}: ${conv.join(', ')}.` : `Společný jmenovatel najdeme tak, že vynásobíme jmenovatele: ${a.d} · ${b.d} = ${L}. Každý zlomek rozšíříme jmenovatelem toho druhého: ${conv.join(', ')}.${m < L ? ` (Šlo by to i s menším jmenovatelem ${m}, výsledek je stejný.)` : ''}`;
     }
     const sa = signAdd(a, b, op); if (sa) note = sa + ' ' + note;
     const t1 = A < 0 ? MI + (-A) : String(A), t2 = Bv < 0 ? `(${MI}${-Bv})` : String(Bv), top = `${t1} ${OPS[op]} ${t2}`, r = Q(A + sg * Bv, L);
@@ -187,7 +188,7 @@ const MATH = (() => {
       else if ((node.op === '*' || node.op === ':') && parent && (parent.op === '+' || parent.op === '-')) title = `Přednost má ${OPN[node.op]}`;
       else title = `Teď ${OPN[node.op]}`;
       const g = { title, sub: hx(Object.assign({}, node, { br: false })), before: cur, node, notes: [], from: lines.length - 1 };
-      if ((node.op === '+' || node.op === '-') && !node.a.dec) maxL = Math.max(maxL, lcm(node.a.q.d, node.b.q.d));
+      if ((node.op === '+' || node.op === '-') && !node.a.dec) maxL = Math.max(maxL, node.a.q.d === node.b.q.d ? node.a.q.d : node.a.q.d * node.b.q.d);
       if (node.op === ':' && node.b.q.n === 0) return { lines, groups, ans: null, maxL };
       const steps = node.a.dec || node.b.dec ? decSteps(node)
         : node.op === '+' || node.op === '-' ? addSteps(node.a.q, node.b.q, node.op, node.br)
@@ -400,7 +401,7 @@ const MATH = (() => {
       else { a = rf(lvl); b = rf(lvl); }
       if (op === '-' && OPF['-'](a, b).n < 0) [a, b] = [b, a];
       return calcP('scit', `${fs(a)} ${op} ${fs(b)}`, { tpl: 'scit' });
-    }, p => nice(p.sol, { dl: lvl === 1 ? 24 : lvl === 2 ? 40 : 60, an: 50, ad: 60 }));
+    }, p => nice(p.sol, { dl: lvl === 1 ? 30 : lvl === 2 ? 60 : 90, an: 50, ad: 60, lim: 150 }));
   }
   const cancels = p => p.sol.lines.some(l => l.h.indexOf('class="cn"') >= 0);
   function gNas(lvl) {
@@ -436,7 +437,7 @@ const MATH = (() => {
   function gZav(lvl, tpl) {
     const pool = tpl && ZAV[tpl] ? [tpl] : lvl === 1 ? ['T1', 'T5', 'T7', 'T8'] : lvl === 2 ? ['T1', 'T2', 'T3', 'T4', 'T5', 'T7', 'T8'] : ['T2', 'T3', 'T4', 'T6', 'T7', 'T8'];
     return tryGen(() => { const t = P(pool), s = ZAV[t](Math.min(lvl, 2)); return s ? calcP('zav', s, { tpl: t }) : null; },
-      p => nice(p.sol, { dl: lvl === 1 ? 30 : 40, an: 40, ad: 45, lim: 90 }));
+      p => nice(p.sol, { dl: lvl === 1 ? 36 : 60, an: 40, ad: 45, lim: 150 }));
   }
   /* rovnice – typy jako v sešitě */
   const ROV = {
@@ -478,8 +479,8 @@ const MATH = (() => {
     if ((a.n < 0) !== (b.n < 0)) { out.push({ h: '', note: 'Záporné číslo je vždy menší než kladné – na číselné ose leží vlevo od nuly.' }); return out; }
     if (dec && decStr(a) && decStr(b)) out.push({ h: `${decStr(a)}<span class="op cmpq">?</span>${decStr(b)}`, note: 'Zapíšeme obě čísla jako desetinná čísla.' });
     else if (a.d !== 1 || b.d !== 1) {
-      const L = lcm(a.d, b.d), A = a.n * L / a.d, B = b.n * L / b.d;
-      if (a.d !== b.d) out.push({ h: `${hq(Q(A, L), false, false, true)}<span class="op cmpq">?</span>${hq(Q(B, L), false, false, true)}`, note: `Převedeme na společný jmenovatel ${L}.` });
+      const L = a.d === b.d ? a.d : a.d * b.d, A = a.n * L / a.d, B = b.n * L / b.d;
+      if (a.d !== b.d) out.push({ h: `${hq(Q(A, L), false, false, true)}<span class="op cmpq">?</span>${hq(Q(B, L), false, false, true)}`, note: `Společný jmenovatel: ${a.d} · ${b.d} = ${L}.` });
       out.push({ h: '', note: `Při stejném jmenovateli porovnáme čitatele: ${A < 0 ? MI + (-A) : A} a ${B < 0 ? MI + (-B) : B}.` });
     }
     if (a.n < 0) out.push({ h: '', note: 'Obě čísla jsou záporná: větší je to, které je blíž nule – má menší absolutní hodnotu.' });
@@ -601,7 +602,7 @@ const MATH = (() => {
       if (lvl >= 3 && r < 0.6) return calcP('rac2', `(${fs(sf(lvl))} ${P(['+', '-'])} ${fs(sf(lvl))}) * ${fs(sf(lvl))}`, { tpl: 'rac-br', task: 'Vypočítej. Výsledek zkrať.' });
       const op = P(lvl === 1 ? ['+', '-', '+', '*'] : ['+', '-', '*', ':']);
       return calcP('rac2', `${fs(sf(lvl))} ${op} ${fs(sf(lvl))}`, { tpl: 'rac', task: 'Vypočítej. Výsledek zkrať.' });
-    }, p => nice(p.sol, { pos: false, an: 60, ad: 60, dl: 40 }) && (p.sol.ans.n < 0 || Math.random() < 0.6));
+    }, p => nice(p.sol, { pos: false, an: 60, ad: 60, dl: 60, lim: 150 }) && (p.sol.ans.n < 0 || Math.random() < 0.6));
   }
 
   /* ===================== obsah: témata, sešit, test, tahák ===================== */
@@ -648,11 +649,11 @@ const MATH = (() => {
     { id: 'zl', t: 'Zlomek a celek', items: ['Zlomek {3/4}: čitatel 3 (kolik dílů máme) nad jmenovatelem 4 (na kolik dílů je celek rozdělený).', 'Zlomková čára znamená dělení: {3/4} = 3 : 4.', 'Celek jako zlomek: 1 = {3/3} = {4/4} = {10/10}. Celé číslo: 2 = {2/1} = {6/3}.'] },
     { id: 'krat', t: 'Krácení', items: ['Čitatele i jmenovatele vydělíme stejným číslem. Hodnota zlomku se nezmění: {12/18} = {2/3} (krátíme šesti).', 'Základní tvar = zlomek, který už nejde krátit. Výsledky vždycky zkrať!', 'Nevíš, čím krátit? Zkoušej postupně 2, 3, 5, 7…'], ex: () => krP(24, 36) },
     { id: 'roz', t: 'Rozšiřování', items: ['Čitatele i jmenovatele vynásobíme stejným číslem: {3/4} = {15/20} (rozšiřujeme pěti).', 'Rozšiřujeme, když hledáme společného jmenovatele.', 'Celé číslo převedeme na zlomek se stejným jmenovatelem: 1 − {2/5} = {5/5} − {2/5} = {3/5}.'], ex: () => calcP('roz', '1 - 2/5') },
-    { id: 'scit', t: 'Sčítání a odčítání', items: ['Stejný jmenovatel: čitatele sečteme (odečteme), jmenovatel opíšeme: {2/7} + {3/7} = {5/7}.', 'Různé jmenovatele: najdi společného jmenovatele (nejmenší společný násobek), zlomky rozšiř a sečti čitatele: {1/2} + {1/5} = {5/10} + {2/10} = {7/10}.', 'Pozor: {1/2} + {1/3} není {2/5}! Jmenovatele se nesčítají.'], ex: () => calcP('scit', '5/6 - 3/4') },
+    { id: 'scit', t: 'Sčítání a odčítání', items: ['Stejný jmenovatel: čitatele sečteme (odečteme), jmenovatel opíšeme: {2/7} + {3/7} = {5/7}.', 'Různé jmenovatele: společný jmenovatel najdeš tak, že jmenovatele vynásobíš (2 · 5 = 10). Každý zlomek rozšíříš jmenovatelem toho druhého a sečteš čitatele: {1/2} + {1/5} = {5/10} + {2/10} = {7/10}.', 'Na klávesnici to napíšeš celé jako v sešitě: (1·5 + 1·2)/(2·5) → ' + 'a pak zkrať výsledek.', 'Pozor: {1/2} + {1/3} není {2/5}! Jmenovatele se nesčítají.'], ex: () => calcP('scit', '5/6 - 3/4') },
     { id: 'nas', t: 'Násobení', items: ['Čitatel krát čitatel, jmenovatel krát jmenovatel: {2/3} · {4/5} = {8/15}.', 'Nejdřív krať – i do kříže (čitatel jednoho zlomku s jmenovatelem druhého): {2/7} · {7/10} = {1/5}.', 'Celé číslo · zlomek: násobíme jen čitatele: 3 · {2/7} = {6/7}.'], ex: () => calcP('nas', '4/9 * 3/8') },
     { id: 'del', t: 'Dělení', items: ['Dělit zlomkem = násobit převráceným zlomkem (dělitele otočíme): {2/3} : {1/6} = {2/3} · {6/1} = 4.', 'Otáčí se jen dělitel – zlomek za dvojtečkou. První zlomek zůstane, jak je.', 'Dělení celým číslem: {3/4} : 2 = {3/4} · {1/2} = {3/8}.'], ex: () => calcP('del', '9/10 : 3/5') },
     { id: 'zav', t: 'Závorky a pořadí operací', items: ['1. závorky, 2. násobení a dělení (zleva doprava), 3. sčítání a odčítání (zleva doprava).', 'U (a + b) · (c − d) nejdřív spočítej obě závorky, pak výsledky vynásob.', 'Mezivýsledky průběžně krať – počítá se pak s menšími čísly.'], ex: () => calcP('zav', '(4/9 + 2/3) * (5/6 - 1/2)') },
-    { id: 'por', t: 'Porovnávání zlomků', items: ['Stejný jmenovatel: větší je zlomek s větším čitatelem: {3/7} < {5/7}.', 'Různé jmenovatele: převeď na společný jmenovatel a porovnej čitatele: {2/3} ? {3/4} → {8/12} < {9/12}.', 'Stejný čitatel: větší je zlomek s menším jmenovatelem: {1/3} > {1/5}.'], ex: () => cmpP('por', Q(5, 6), Q(7, 9), hq(Q(5, 6)), hq(Q(7, 9)), 'ex') },
+    { id: 'por', t: 'Porovnávání zlomků', items: ['Stejný jmenovatel: větší je zlomek s větším čitatelem: {3/7} < {5/7}.', 'Různé jmenovatele: vynásob jmenovatele (3 · 4 = 12), převeď a porovnej čitatele: {2/3} ? {3/4} → {8/12} < {9/12}.', 'Stejný čitatel: větší je zlomek s menším jmenovatelem: {1/3} > {1/5}.'], ex: () => cmpP('por', Q(5, 6), Q(7, 9), hq(Q(5, 6)), hq(Q(7, 9)), 'ex') },
     { id: 'smis', t: 'Smíšená a desetinná čísla', items: ['Nepravý zlomek → smíšené číslo: vyděl čitatele jmenovatelem. {17/5}: 17 : 5 = 3, zbytek 2 → 3 {2/5}.', 'Smíšené číslo → zlomek: celou část vynásob jmenovatelem a přičti čitatele: 2 {3/4} = {11/4}.', 'Zlomek → desetinné číslo: rozšiř na jmenovatel 10, 100…: {3/4} = {75/100} = 0,75.', 'Desetinné číslo → zlomek: 0,35 = {35/100} = {7/20}.', 'Na klávesnici zapíšeš smíšené číslo takto: celá část, klávesa „smíšené číslo“, pak zlomek.'], ex: () => smisP(0, 1) },
     { id: 'cel1', t: 'Celá čísla', items: ['Celá čísla: … −3, −2, −1, 0, 1, 2, 3 … Záporná čísla leží na číselné ose vlevo od nuly.', 'Absolutní hodnota je vzdálenost od nuly: |−7| = 7, |5| = 5. Nikdy není záporná.', 'Opačné číslo: k 5 je −5, k −8 je 8.', 'Větší je číslo, které leží na ose víc vpravo: −3 > −7, −1 < 0 < 2.'], ex: () => cmpP('cel1', Q(-3), Q(-7), hq(Q(-3)), hq(Q(-7)), 'ex') },
     { id: 'cel2', t: 'Sčítání a odčítání celých čísel', items: ['Přičíst záporné číslo = odečíst: 5 + (−3) = 5 − 3 = 2.', 'Odečíst záporné číslo = přičíst: 5 − (−3) = 5 + 3 = 8.', 'Stejná znaménka: sečti absolutní hodnoty, znaménko zůstane: −4 + (−6) = −10.', 'Různá znaménka: menší absolutní hodnotu odečti od větší, znaménko má číslo s větší absolutní hodnotou: −9 + 4 = −5.'], ex: () => calcP('cel2', '(-7) - (-12)', { task: 'Vypočítej.' }) },
@@ -682,7 +683,7 @@ const MATH = (() => {
     const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
     const cls = k => (/\d/.test(k) ? '' : '+-*:()'.includes(k) ? ' ko' : ' kf');
     return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>
-      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Na konci napiš jen výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
+      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Společný jmenovatel vynásobením: ${fr('a', 'b')} a pak závorka, třeba <b>(4·3 + 2·9)/(9·3)</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Na konci napiš jen výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
   }
   function inHTML(s, noCar) {
     if (!s) return noCar ? '—' : '<span class="ph">Napiš výsledek – nebo postup řádek po řádku</span>';
@@ -690,11 +691,12 @@ const MATH = (() => {
     const m = s.match(/^(-?)(\d+) (\d*)(\/?)(\d*)$/);
     if (m) return (m[1] ? MI : '') + `<span class="mw">${m[2]}</span>` + (m[4] ? fr(m[3] || '?', m[5] + car) : m[3] + car);
     /* (5+2)/10 = zlomek, který má v čitateli součet – jako v sešitě */
-    const re = /\(([^()]*)\)\/(\d*)/;
+    const re = /(?:\(([^()]*)\)|(\d+))\/(?:\(([^()]*)(\)?)|(\d*))/;
     let out = '', rest = s, mm;
     while ((mm = rest.match(re))) {
-      const atEnd = mm.index + mm[0].length === rest.length;
-      out += flatH(rest.slice(0, mm.index), '') + fr(flatH(mm[1], ''), (mm[2] || '') + (atEnd ? car : ''));
+      const atEnd = mm.index + mm[0].length === rest.length, num = mm[1] !== undefined ? flatH(mm[1], '') : mm[2];
+      const den = mm[3] !== undefined ? (mm[4] ? flatH(mm[3], '') + (atEnd ? car : '') : flatH(mm[3], atEnd ? car : '')) : (mm[5] || '') + (atEnd ? car : '');
+      out += flatH(rest.slice(0, mm.index), '') + fr(num, den);
       rest = rest.slice(mm.index + mm[0].length);
     }
     return out + (rest || !out ? flatH(rest, car) : '');
@@ -722,16 +724,22 @@ const MATH = (() => {
       if (k === undefined) throw new Error('end');
       if (k === '(') {
         const e = expr(); if (next() !== ')') throw new Error('par');
-        if (peek() === '/') { next(); const d = next(); if (!/^\d+$/.test(d || '') || !+d) throw new Error('den'); return Object.assign(O(':', e.k === 'o' ? Object.assign({}, e, { br: false }) : e, N(+d)), { fx: true }); }
+        if (peek() === '/') { next(); return Object.assign(O(':', e.k === 'o' ? Object.assign({}, e, { br: false }) : e, den()), { fx: true }); }
         return e.k === 'o' ? Object.assign(e, { br: true }) : e;
       }
       if (k === '-') { const f = factor(); return f.k === 'n' ? NQ(Q(-f.q.n, f.q.d), { dec: f.dec }) : O('*', N(-1), f); }
+      if (/^\d+$/.test(k) && peek() === '/') { next(); return Object.assign(O(':', N(+k), den()), { fx: true }); }
       if (/^\d/.test(k)) {
         if (k.includes('/')) { const [a, b] = k.split('/').map(Number); if (!b) throw new Error('zero'); return N(a, b); }
         if (k.includes(',')) { const [w, f] = k.split(','); return NQ(Q(+(w + f), 10 ** f.length), { dec: true }); }
         return N(+k);
       }
       throw new Error('tok');
+    }
+    function den() {
+      const d = next();
+      if (d === '(') { const e = expr(); if (next() !== ')') throw new Error('par'); if (!ev(e) || ev(e).n === 0) throw new Error('zero'); return e.k === 'o' ? Object.assign({}, e, { br: false }) : e; }
+      if (!/^\d+$/.test(d || '') || !+d) throw new Error('den'); return N(+d);
     }
     function term() { let e = factor(); while (peek() === '*' || peek() === ':') { const op = next(); e = O(op, e, factor()); } return e; }
     function expr() { let e = term(); while (peek() === '+' || peek() === '-') { const op = next(); e = O(op, e, term()); } return e; }
@@ -812,7 +820,7 @@ const MATH = (() => {
     if (k === 'del') s = s.slice(0, -1);
     else if (k === '-') { if (s === '' || /[-+*:(]$/.test(s)) { if (!/-$/.test(s)) s += '-'; } else if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += '-'; }
     else if ('+*:'.includes(k)) { if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += k; }
-    else if (k === '(') { if (exprOk && (s === '' || /[-+*:(]$/.test(s))) s += '('; }
+    else if (k === '(') { if (exprOk && (s === '' || /[-+*:(/]$/.test(s))) s += '('; }
     else if (k === ')') { if (/[\d)]$/.test(s) && opens > closes) s += ')'; }
     else if (k === '/') { if ((end && !tok.includes('/') && !tok.includes(',')) || /\)$/.test(s)) s += '/'; }
     else if (k === 'sp') { if (/^-?\d+$/.test(s)) s += ' '; }
