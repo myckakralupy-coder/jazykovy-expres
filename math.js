@@ -169,6 +169,11 @@ const MATH = (() => {
     const note = b.d === 1 ? `Dělit číslem ${hq(b)} je totéž jako násobit zlomkem ${hq(rb)} (převrácené číslo).` : `Dělit zlomkem = násobit převráceným zlomkem dělitele: ${hq(b)} otočíme na ${hq(rb, false, false, true)}.`;
     return [{ node: O('*', NQ(a), NQ(rb, { f1: rb.d === 1 }), br), note }].concat(mulSteps(a, rb, br, [false, rb.d === 1]));
   }
+  function fxSteps(a, b) {
+    const r = Q(a.n * b.d, a.d * b.n), rr = red(r), out = [{ node: NQ(r, { f1: r.d === 1 }), note: `Nahoře vyšlo ${hq(a)}, dole ${hq(b)} – zlomek ${hq(r, false, false, true)}.` }];
+    if (rr.d !== r.d || rr.n !== r.n) out.push({ node: NQ(rr), note: rr.d === 1 ? `${hq(r, false, false, true)} je celé číslo ${hq(rr)}.` : `Zkrátíme číslem ${r.d / rr.d}: ${hq(r)} = ${hq(rr)}.` });
+    return out;
+  }
   function decSteps(node) {
     const a = node.a.q, b = node.b.q, op = node.op, r = OPF[op](a, b), d = x => decStr(x) || hq(x);
     const note = op === '+' || op === '-'
@@ -184,13 +189,14 @@ const MATH = (() => {
       const path = findRed(cur); if (!path) break;
       const node = getAt(cur, path), parent = path.length ? getAt(cur, path.slice(0, -1)) : null;
       let title;
-      if (node.br) { nb++; title = tb > 1 ? `${nb}. závorka` : 'Nejdřív závorka'; }
+      if (node.fx) title = 'Dopočítej zlomek';
+      else if (node.br) { nb++; title = tb > 1 ? `${nb}. závorka` : 'Nejdřív závorka'; }
       else if ((node.op === '*' || node.op === ':') && parent && (parent.op === '+' || parent.op === '-')) title = `Přednost má ${OPN[node.op]}`;
       else title = `Teď ${OPN[node.op]}`;
       const g = { title, sub: hx(Object.assign({}, node, { br: false })), before: cur, node, notes: [], from: lines.length - 1 };
       if ((node.op === '+' || node.op === '-') && !node.a.dec) maxL = Math.max(maxL, node.a.q.d === node.b.q.d ? node.a.q.d : node.a.q.d * node.b.q.d);
       if (node.op === ':' && node.b.q.n === 0) return { lines, groups, ans: null, maxL };
-      const steps = node.a.dec || node.b.dec ? decSteps(node)
+      const steps = node.fx ? fxSteps(node.a.q, node.b.q) : node.a.dec || node.b.dec ? decSteps(node)
         : node.op === '+' || node.op === '-' ? addSteps(node.a.q, node.b.q, node.op, node.br)
           : node.op === '*' ? mulSteps(node.a.q, node.b.q, node.br, [!!node.a.f1, !!node.b.f1]) : divSteps(node.a.q, node.b.q, node.br);
       for (const st of steps) { cur = setAt(cur, path, st.node); lines.push({ h: hx(cur), note: st.note }); g.notes.push(st.note); }
@@ -857,10 +863,31 @@ const MATH = (() => {
   }
   const curV = (L, i) => (L.cuts[i] !== undefined ? L.cuts[i] : L.atoms[i].v);
   /* jde v řádku ještě něco krátit? (číslo nahoře a dole ve stejném součinu se společným dělitelem) */
-  function canCut(L) {
-    const A = L.atoms || [];
-    for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) if (A[i].pos === 'n' && A[j].pos === 'd' && A[i].ch === A[j].ch && gcd(curV(L, i), curV(L, j)) > 1) return true;
-    return false;
+  function cutPair(L) {
+    if (!L.atoms) cutRender(L.e, { cuts: L.cuts, sel: [], inter: false, atoms: L.atoms = [], chains: 0 });
+    const A = L.atoms;
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) if (A[i].pos === 'n' && A[j].pos === 'd' && A[i].ch === A[j].ch && gcd(curV(L, i), curV(L, j)) > 1) return [curV(L, i), curV(L, j), gcd(curV(L, i), curV(L, j))];
+    return null;
+  }
+  const canCut = L => !!cutPair(L);
+  const prodOnlyT = x => (x.k === 'n' && !x.raw && !x.dec && x.q.d === 1 && x.q.n > 0) || (x.k === 'o' && x.op === '*' && !x.br && !x.fx && prodOnlyT(x.a) && prodOnlyT(x.b));
+  /* stejné pořadí čísel jako cutRender: dosadí škrtnutá (zkrácená) čísla */
+  function treeWithCuts(e, cuts) {
+    let id = 0;
+    const val = v => { const c = cuts[id]; id++; return c !== undefined ? c : v; };
+    const prod = x => (x.k === 'n' ? N(val(x.q.n)) : Object.assign({}, x, { a: prod(x.a), b: prod(x.b) }));
+    function rec(x) {
+      if (x.k === 'n') {
+        if (x.raw || x.dec) return x;
+        const sg = x.q.n < 0 ? -1 : 1, n = val(Math.abs(x.q.n));
+        if (x.q.d === 1 && !x.f1) return NQ(Q(sg * n, 1));
+        return NQ(Q(sg * n, val(x.q.d)), { f1: true });
+      }
+      if (x.k !== 'o') return x;
+      if (x.fx) return Object.assign({}, x, { a: prodOnlyT(x.a) ? prod(x.a) : x.a, b: prodOnlyT(x.b) ? prod(x.b) : x.b });
+      return Object.assign({}, x, { a: rec(x.a), b: rec(x.b) });
+    }
+    return rec(e);
   }
   const noCutMsg = it => `<h3>${ic('check')} Tady už se nic krátit nedá</h3><p class="note">Žádné číslo nahoře nemá s číslem dole společného dělitele. Dej <b>Hotovo</b> a ${it && it.eq ? 'dopočítej' : 'vynásob, co zbylo: čitatel · čitatel a jmenovatel · jmenovatel'}.</p>`;
   function qRow() { if (SE.kind === 'test') row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat'); }
@@ -917,9 +944,11 @@ const MATH = (() => {
       if (!v) { toast('Nulou dělit nejde.'); return null; }
       if (SE.kind !== 'test' && !same(v, target)) {
         SE.helped = true; SE.lineErr = (SE.lineErr || 0) + 1; SE.inp = parts.slice(i).join(' = '); updAns();
-        foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p><p class="note">Tahle část už nemá stejnou hodnotu jako zadání. Oprav ji (šipkou vlevo mažeš), nebo si otevři nápovědu.</p>`);
+        if (SE.phase === 'q') SE.lastBad = { prev: curTree(it), bad: e };
+        foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p><p class="note">Tahle část už nemá stejnou hodnotu jako zadání. Oprav ji (šipkou vlevo mažeš), nebo klepni na <b>Co dál?</b> – ukáže, kde je chyba.</p>`);
         return null;
       }
+      SE.lastBad = null;
       onOk(hx(e), e);
     }
     if (allLines) { SE.inp = ''; updAns(); if (SE.kind !== 'test') foot('hint', `<h3>${ic('check')} ${lines.length > 1 ? 'Řádky sedí' : 'Řádek sedí'}</h3><p class="note">Pokračuj dál, dokud nedojdeš k výsledku – jednomu číslu nebo zlomku.</p>`); return null; }
@@ -954,7 +983,7 @@ const MATH = (() => {
     else if (k === 'sp') { if (/(^|=\s*)-?\d+$/.test(s)) s += ' '; }
     else if (k === ',') { if (end && !tok.includes('/') && !tok.includes(',') && !part.trim().includes(' ')) s += ','; }
     else if (/^\d$/.test(k) && s.replace(/\D/g, '').length < 30 && !/[)x]$/.test(s)) s += k;
-    SE.inp = s; updAns();
+    SE.inp = s; if (!s) SE.lastBad = null; updAns();
   }
   function pressFx(k) {
     const f = SE.fx; let t = f[f.at];
@@ -1001,23 +1030,63 @@ const MATH = (() => {
   function closeSE() { document.removeEventListener('keydown', keys); if (SE) clearInterval(SE.tm); SE = null; closeOverlay(); afterSession(); }
   function showQ() {
     const it = SE.items[SE.i], test = SE.kind === 'test';
-    Object.assign(SE, { inp: '', fx: null, cut: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
+    Object.assign(SE, { inp: '', fx: null, cut: null, lastBad: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
     $('#maBar').style.width = (100 * SE.i / SE.items.length) + '%';
     const multi = it.sol.groups.length > 1;
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${test ? `Příklad ${SE.i + 1} z ${SE.items.length} · čas <span id="maTime">${clock()}</span>` : `${esc(TOP[it.topic] ? TOP[it.topic].t : '')} · ${SE.i + 1}/${SE.items.length}`}</p>
       <p class="mtask2">${esc(it.task)}</p><div class="mq" id="maQ">${it.html}</div><div id="maLines"></div>
-      ${test ? '' : `<div class="mtools">${multi ? `<button class="pill" id="maGd">${ic('next')} Řešit po krocích</button>` : ''}<button class="pill" id="maHint">${ic('spark')} Nápověda</button></div>`}
+      ${test ? '' : `<div class="mtools">${multi ? `<button class="pill" id="maGd">${ic('next')} Řešit po krocích</button>` : ''}<button class="pill" id="maHint">${ic('spark')} Co dál?</button></div>`}
       ${it.check === 'cmp' ? `<div class="cmpbtns" role="group" aria-label="Vyber znak">${['<', '=', '>'].map(c => `<button type="button" class="key cmpk" data-c="${c}" aria-pressed="false" aria-label="${{ '<': 'je menší než', '=': 'se rovná', '>': 'je větší než' }[c]}">${SYM[c]}</button>`).join('')}</div>` : `<div class="mans" id="maAns" aria-live="polite"></div>${padHTML()}`}</div>`;
     bindPad(); foot('', '');
     { const xk = $('#maBody .key[data-k="x"]'); if (xk && !it.eq) xk.disabled = true; }
     $$('#maBody .cmpk').forEach(b => { b.onclick = () => pickCmp(b.dataset.c); });
     qRow();
     updAns();
-    if (!test) { $('#maHint').onclick = hint; if (multi) $('#maGd').onclick = startG; }
+    if (!test) { $('#maHint').onclick = () => hint(1); if (multi) $('#maGd').onclick = startG; }
   }
-  function hint() {
-    const it = SE.items[SE.i], g = it.sol.groups[0]; SE.helped = true;
-    foot('hint', `<h3>${ic('spark')} Nápověda</h3><p class="note"><b>${g.title}.</b> ${g.notes[0] || ''}</p>`);
+  function curTree(it) { const L = SE.lines[SE.lines.length - 1]; return L ? treeWithCuts(L.e, L.cuts) : it.eq ? null : it.expr || null; }
+  function nextLine(E) {
+    const s = solve(E);
+    for (let k = 1; k < s.lines.length; k++) if (s.lines[k].h.indexOf('class="cn"') < 0) return s.lines[k].h;
+    return null;
+  }
+  function nextHelp() {
+    const it = SE.items[SE.i];
+    if (SE.fx) {
+      if (!fxOk(SE.fx.top)) return { t: 'Dopiš čitatel', x: 'Píšeš zlomek. Nahoru napiš čitatel, pak klávesou <b>↓ dolů</b> přejdi do jmenovatele.' };
+      if (!fxOk(SE.fx.bot)) return { t: 'Dopiš jmenovatel', x: 'Klepni na <b>↓ dolů</b> a napiš jmenovatel. Pak klávesa a/b zlomek uzavře.' };
+      return { t: 'Zlomek je hotový', x: 'Klepni na <b>zlomek hotový</b> a piš dál, nebo dej <b>Zapsat řádek</b>.' };
+    }
+    if (SE.lastBad) {
+      const { prev, bad } = SE.lastBad, pv = prev && ev(prev), bv = ev(bad);
+      const d = prev && pv && bv ? diagnose({ expr: prev, ans: pv }, bv) : '';
+      return { t: 'Kde je chyba', x: `Řádek <span class="mq inl">${hx(bad)}</span> má jinou hodnotu než ${prev ? `předchozí <span class="mq inl">${hx(prev)}</span>` : 'zadání'}. ${d || 'Zkontroluj rozšiřování, sčítání čitatelů a násobení – hodnota se nesmí změnit.'} Smaž ho a zkus to znovu.`, n: prev ? nextLine(prev) : it.sol.lines[1] && it.sol.lines[1].h };
+    }
+    if (it.check !== 'val' || !it.expr) {
+      const g = it.sol.groups[0];
+      return { t: g.title, x: g.notes[0] || '', n: it.sol.lines.length > 1 ? it.sol.lines[it.sol.lines.length - 1].h : null };
+    }
+    if (SE.inp.trim()) return { t: 'Dopiš řádek', x: 'Máš rozepsaný řádek. Dopiš ho a dej <b>Zapsat řádek</b>. Když nevíš, smaž ho šipkou vlevo a klepni znovu na <b>Co dál?</b>' };
+    const E = curTree(it);
+    if (!E) { const g = it.sol.groups[0], ns = g.notes.filter(n => n && n.trim() !== g.title.trim()); return { t: g.title, x: ns.slice(0, 1).join(' ') || 'Napiš, čemu se rovná x, a spočítej to.', n: it.sol.lines[1] ? it.sol.lines[1].h : null, st: true }; }
+    if (E.k === 'n') {
+      const q = E.q, r = red(q);
+      if (r.d !== q.d) return { t: 'Ještě zkrať', x: `Výsledek ${hq(q, false, false, true)} jde zkrátit – čitatel i jmenovatel vydělíš číslem ${q.d / r.d}.`, n: hq(r) };
+      return { t: 'Máš výsledek', x: `${it.eq ? 'x = ' : ''}${hq(q)} – napiš ho a dej <b>Zkontrolovat</b>.` };
+    }
+    const L = SE.lines[SE.lines.length - 1], cp = L && cutPair(L);
+    if (cp) return { t: 'Zkus krátit', x: `V posledním řádku jde krátit: ${cp[0]} nahoře a ${cp[1]} dole jdou obě vydělit ${cp[2]}. Klepni u řádku na <b>krátit</b>.`, n: null };
+    const s = solve(E), g = s.groups[0];
+    if (!g) return { t: 'Dopočítej', x: 'Spočítej, co zbývá, a napiš výsledek.' };
+    const tip = !L && g.notes.some(n => n.indexOf('krátíme') >= 0) ? ' Tip: opiš si příklad jako řádek, dej Zapsat řádek a krať přímo v něm.' : '';
+    return { t: g.title, x: `Teď: <span class="mq inl">${g.sub}</span>. ${g.notes[0] || ''}${tip}`, n: nextLine(E) };
+  }
+  function hint(level) {
+    const it = SE.items[SE.i]; SE.helped = true;
+    let r; try { r = nextHelp(); } catch (e) { const g = it.sol.groups[0]; r = { t: g.title, x: g.notes[0] || '' }; }
+    const eqp = it.eq ? VX : '';
+    foot('hint', `<h3>${ic('spark')} ${r.t}</h3><p class="note">${r.x}</p>${r.n ? (level >= 2 ? `<p class="ans">Další řádek: <span class="mq inl">${r.st ? '' : eqp + opH('=')}${r.n}</span></p>` : '<p class="note"><button class="linkb" id="maNext">Pořád nevím – ukaž další řádek</button></p>') : ''}`);
+    const b = $('#maNext'); if (b) b.onclick = () => hint(2);
   }
   function record(it, first, ok) {
     const p = CUR(), g = mp(p.id), t = tst(g, it.topic);
