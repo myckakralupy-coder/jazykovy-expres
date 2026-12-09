@@ -86,7 +86,7 @@ const MATH = (() => {
       case 'x': s = VX; break;
       case 'fx': s = fr(e.top === 'x' ? VX : e.top, e.bot === 'x' ? VX : e.bot); break;
       case 'cx': s = e.br ? par(e.html) : e.html; break;
-      case 'o': s = hx(e.a, e.br ? true : first, hl) + opH(e.op) + hx(e.b, false, hl); if (e.br) s = par(s); break;
+      case 'o': s = e.fx ? fr(hx(e.a, true, hl), hx(e.b, true, hl)) : hx(e.a, e.br ? true : first, hl) + opH(e.op) + hx(e.b, false, hl); if (e.br) s = par(s); break;
       case 'eq': s = hx(e.l, true, hl) + opH('=') + hx(e.r, true, hl); break;
       default: s = '';
     }
@@ -681,13 +681,25 @@ const MATH = (() => {
   function padHTML() {
     const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
     const cls = k => (/\d/.test(k) ? '' : '+-*:()'.includes(k) ? ' ko' : ' kf');
-    return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>`;
+    return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>
+      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Na konci napiš jen výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
   }
   function inHTML(s, noCar) {
     if (!s) return noCar ? '—' : '<span class="ph">Napiš výsledek – nebo postup řádek po řádku</span>';
     const car = noCar ? '' : '<i class="car"></i>';
     const m = s.match(/^(-?)(\d+) (\d*)(\/?)(\d*)$/);
     if (m) return (m[1] ? MI : '') + `<span class="mw">${m[2]}</span>` + (m[4] ? fr(m[3] || '?', m[5] + car) : m[3] + car);
+    /* (5+2)/10 = zlomek, který má v čitateli součet – jako v sešitě */
+    const re = /\(([^()]*)\)\/(\d*)/;
+    let out = '', rest = s, mm;
+    while ((mm = rest.match(re))) {
+      const atEnd = mm.index + mm[0].length === rest.length;
+      out += flatH(rest.slice(0, mm.index), '') + fr(flatH(mm[1], ''), (mm[2] || '') + (atEnd ? car : ''));
+      rest = rest.slice(mm.index + mm[0].length);
+    }
+    return out + (rest || !out ? flatH(rest, car) : '');
+  }
+  function flatH(s, car) {
     const parts = s.match(/\d+(?:,\d*)?(?:\/\d*)?|[-+*:() ]/g) || [];
     let h = '';
     parts.forEach((t, i) => {
@@ -701,14 +713,18 @@ const MATH = (() => {
   }
   /* výraz, který napsal žák: zlomky a/b, celá a desetinná čísla, + − · : a závorky */
   function parseUser(str) {
-    const t = str.match(/\d+\/\d+|\d+(?:,\d+)?|[-+*:()]/g) || [];
+    const t = str.match(/\d+\/\d+|\d+(?:,\d+)?|[-+*:()\/]/g) || [];
     if (t.join('') !== str) return null;
     let i = 0;
     const peek = () => t[i], next = () => t[i++];
     function factor() {
       const k = next();
       if (k === undefined) throw new Error('end');
-      if (k === '(') { const e = expr(); if (next() !== ')') throw new Error('par'); return e.k === 'o' ? Object.assign(e, { br: true }) : e; }
+      if (k === '(') {
+        const e = expr(); if (next() !== ')') throw new Error('par');
+        if (peek() === '/') { next(); const d = next(); if (!/^\d+$/.test(d || '') || !+d) throw new Error('den'); return Object.assign(O(':', e.k === 'o' ? Object.assign({}, e, { br: false }) : e, N(+d)), { fx: true }); }
+        return e.k === 'o' ? Object.assign(e, { br: true }) : e;
+      }
       if (k === '-') { const f = factor(); return f.k === 'n' ? NQ(Q(-f.q.n, f.q.d), { dec: f.dec }) : O('*', N(-1), f); }
       if (/^\d/.test(k)) {
         if (k.includes('/')) { const [a, b] = k.split('/').map(Number); if (!b) throw new Error('zero'); return N(a, b); }
@@ -764,7 +780,7 @@ const MATH = (() => {
     const b = $('#maBtn');
     if (b && (SE.phase === 'q' || SE.phase === 'g')) {
       b.disabled = !(/\d/.test(SE.inp) || /^[<=>]$/.test(SE.inp));
-      if (SE.kind !== 'test') b.textContent = isExpr(SE.inp) ? 'Zapsat řádek' : 'Zkontrolovat';
+      b.textContent = isExpr(SE.inp) ? 'Zapsat řádek' : SE.kind === 'test' ? 'Další' : 'Zkontrolovat';
     }
   }
   /* postup řádek po řádku: každý řádek musí mít stejnou hodnotu jako výsledek */
@@ -773,9 +789,9 @@ const MATH = (() => {
     return L.length ? `<ol class="mlines">${L.map(l => `<li>${it.eq ? VX : ''}${opH('=')}${l}<span class="okm">${ic('check')}</span></li>`).join('')}</ol>` : '';
   }
   function lineStep(it, target, onOk) {
-    if (SE.kind === 'test') { toast('Do testu napiš jen výsledek – postup si piš na papír.'); return true; }
     const e = parseUser(SE.inp.replace(/ /g, ''));
     if (!e) { toast('Řádek ještě není celý – zkontroluj čísla, znaménka a závorky.'); return true; }
+    if (SE.kind === 'test') { SE.inp = ''; onOk(hx(e)); updAns(); return true; }
     const v = ev(e);
     if (!v) { toast('Nulou dělit nejde.'); return true; }
     if (same(v, target)) {
@@ -792,13 +808,13 @@ const MATH = (() => {
     if (!SE || (SE.phase !== 'q' && SE.phase !== 'g')) return;
     let s = SE.inp;
     const end = /\d$/.test(s), tok = s.split(/[-+*:() ]/).pop(), opens = (s.match(/\(/g) || []).length, closes = (s.match(/\)/g) || []).length;
-    const it = SE.items[SE.i], exprOk = SE.kind !== 'test' && it && it.check !== 'exact';
+    const it = SE.items[SE.i], exprOk = !!it && it.check !== 'cmp';
     if (k === 'del') s = s.slice(0, -1);
     else if (k === '-') { if (s === '' || /[-+*:(]$/.test(s)) { if (!/-$/.test(s)) s += '-'; } else if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += '-'; }
     else if ('+*:'.includes(k)) { if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += k; }
     else if (k === '(') { if (exprOk && (s === '' || /[-+*:(]$/.test(s))) s += '('; }
     else if (k === ')') { if (/[\d)]$/.test(s) && opens > closes) s += ')'; }
-    else if (k === '/') { if (end && !tok.includes('/') && !tok.includes(',')) s += '/'; }
+    else if (k === '/') { if ((end && !tok.includes('/') && !tok.includes(',')) || /\)$/.test(s)) s += '/'; }
     else if (k === 'sp') { if (/^-?\d+$/.test(s)) s += ' '; }
     else if (k === ',') { if (end && !tok.includes('/') && !tok.includes(',') && !s.includes(' ')) s += ','; }
     else if (/^\d$/.test(k) && s.replace(/\D/g, '').length < 24 && !/\)$/.test(s)) s += k;
