@@ -244,7 +244,7 @@ function mergeEntry(kind, cur, inc) {
     base.best = Math.max(base.best || 0, other.best || 0);
     if ((other.lastDay || 0) > (base.lastDay || 0)) { base.lastDay = other.lastDay; base.streak = other.streak; }
     base.stats = maxMap(base.stats, other.stats); base.ach = Object.assign({}, other.ach || {}, base.ach || {}); base.flags = maxMap(base.flags, other.flags);
-  } else if (kind === 'progress' && base.lang === 'ma') {
+  } else if (kind === 'progress' && (base.lang === 'ma' || base.lang === 'cz')) {
     const tp = Object.assign({}, other.topics || {});
     for (const [k, t] of Object.entries(base.topics || {})) tp[k] = !tp[k] || (t.n || 0) >= (tp[k].n || 0) ? Object.assign({}, t, { stars: Math.max(t.stars || 0, (tp[k] || {}).stars || 0), lvl: Math.max(t.lvl || 1, (tp[k] || {}).lvl || 1) }) : Object.assign({}, tp[k], { stars: Math.max(t.stars || 0, tp[k].stars || 0) });
     base.topics = tp;

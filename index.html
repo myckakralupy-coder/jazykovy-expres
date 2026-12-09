@@ -606,6 +606,27 @@ body[data-lang=hub]{--c:#d7261e}
 .codebox{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--srf);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;user-select:all}
 .codebox.big{font-size:20px;letter-spacing:1px;text-align:center;font-weight:700}
 .lhint{margin:6px auto 0;max-width:520px;text-align:center;font-size:14px;color:var(--cT);background:var(--cSoft);border-radius:12px;padding:8px 12px}
+body[data-lang=cz]{--c:#12805c;--cT:#0e6b4c;--cSoft:#e3f5ee;--cDeep:#0a3d2c;--mc:#1a9a6e;--mcd:#0a4d37}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body[data-lang=cz]{--cT:#7fd8b4;--cSoft:#13281f;--cDeep:#c4f0de}}
+:root[data-theme=dark] body[data-lang=cz]{--cT:#7fd8b4;--cSoft:#13281f;--cDeep:#c4f0de}
+.mbadge.czb{background:#12805c;font:700 14px/1 Lexend,sans-serif}
+.stile .stop .mbadge.czb{background:#fff;color:var(--sc);font-size:18px}
+.schip .mbadge.czb{font-size:10px}
+.czq{font-size:24px;font-weight:500;text-align:center;line-height:1.5;padding:14px 4px 18px}
+.czq.sm{font-size:17px;text-align:left;padding:0}
+.czq .hlw{color:var(--cT);font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.czq .gap{display:inline-block;min-width:2.2em;padding:0 4px;border-bottom:3px solid var(--c);text-align:center;color:var(--cT);font-weight:700}
+.czq .gap.ok{color:var(--ok);border-color:var(--ok)}
+.czq .gap.fix{color:var(--bad);border-color:var(--bad)}
+.czq .gap.in{min-width:1.1em;padding:0 1px}
+.czopts.many{grid-template-columns:1fr 1fr}
+.czopts .opt{font-size:19px}
+.czopts.many .opt{font-size:16px;min-height:50px;padding:8px 10px}
+.czwhere{margin-top:14px;border:2px solid var(--c)}
+.czwhere .chips{margin-top:8px}
+.cztops .pill{font-size:13px;background:var(--bg);border:2px solid var(--line)}
+.czhero .today-art svg{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:600px){.czq{font-size:21px}}
 .lx-foot .fb{max-height:46vh;overflow-y:auto}
 .mdiag{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--bg)}
 .mdiag .note{margin:4px 0 0;font-size:15px;line-height:1.55}
@@ -667,6 +688,7 @@ body[data-lang=hub]{--c:#d7261e}
 <script src="lesson.js"></script>
 <script src="art.js"></script>
 <script src="math.js"></script>
+<script src="cz.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
