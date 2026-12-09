@@ -78,6 +78,7 @@ function renderTab() {
   if (V.tab === 'review') bindWordSearch(p);
 }
 function afterSession() {
+  if (PWA.pendingReload) { PWA.pendingReload(); return; }
   V.scrollCur = V.tab === 'route'; render(); Drive.auto();
   /* týdenní záloha: jednou za týden po lekci sama nabídne uložení */
   if (Backup.due() && !(Drive.ready && Drive.linked) && lsGet('jx1:bkask') !== String(dayNum())) { lsSet('jx1:bkask', String(dayNum())); setTimeout(() => { if (!$('#dlg').firstChild && !$('#layer').firstChild) dlgBackup(true); }, 450); }

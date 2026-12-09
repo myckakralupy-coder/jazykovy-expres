@@ -625,6 +625,16 @@ const PWA = {
   android: /android/i.test(navigator.userAgent),
   init() {
     if (!this.embedded && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    /* nová verze aplikace: po převzetí novým service workerem se stránka sama obnoví (ne uprostřed lekce) */
+    if (!this.embedded && 'serviceWorker' in navigator) {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!had || PWA.reloading) return;
+        const go = () => { if (PWA.reloading) return; PWA.reloading = true; try { flushLocal(); } catch (e) { /* nic */ } location.reload(); };
+        const busy = document.querySelector('#layer') && document.querySelector('#layer').firstChild || document.querySelector('#dlg') && document.querySelector('#dlg').firstChild;
+        if (busy) PWA.pendingReload = go; else go();
+      });
+    }
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.deferred = e; emit('pwa'); });
     addEventListener('appinstalled', () => { this.deferred = null; this.standalone = true; emit('pwa'); });
     addEventListener('online', () => emit('net'));
