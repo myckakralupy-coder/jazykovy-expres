@@ -856,11 +856,19 @@ const MATH = (() => {
     $$('#maLines .atom').forEach(b => { b.onclick = () => pickAtom(+b.dataset.a); });
   }
   const curV = (L, i) => (L.cuts[i] !== undefined ? L.cuts[i] : L.atoms[i].v);
+  /* jde v řádku ještě něco krátit? (číslo nahoře a dole ve stejném součinu se společným dělitelem) */
+  function canCut(L) {
+    const A = L.atoms || [];
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) if (A[i].pos === 'n' && A[j].pos === 'd' && A[i].ch === A[j].ch && gcd(curV(L, i), curV(L, j)) > 1) return true;
+    return false;
+  }
+  const noCutMsg = it => `<h3>${ic('check')} Tady už se nic krátit nedá</h3><p class="note">Žádné číslo nahoře nemá s číslem dole společného dělitele. Dej <b>Hotovo</b> a ${it && it.eq ? 'dopočítej' : 'vynásob, co zbylo: čitatel · čitatel a jmenovatel · jmenovatel'}.</p>`;
   function qRow() { if (SE.kind === 'test') row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat'); }
   function startCut(li) {
     if (SE.fx && !closeFx()) return;
     SE.cut = { li, sel: [], inp: '' }; SE.phase = 'cut';
     drawLines();
+    if (!canCut(SE.lines[li])) { foot('hint', noCutMsg(SE.items[SE.i])); row('Krátit', 'Hotovo', endCut); updCut(); return; }
     foot('hint', `<h3>${ic('edit')} Krácení</h3><p class="note">Ťukni na číslo nahoře a na číslo dole, které chceš zkrátit (škrtnout). Krátit se smí jen při násobení nebo v jednom zlomku.</p>`);
     row('Krátit', 'Hotovo', endCut); updCut();
   }
@@ -888,6 +896,8 @@ const MATH = (() => {
     if (vi % d || vj % d) { c.inp = ''; updCut(); foot('warn', `<h3>${mascot('wink', 40)} Číslem ${d} to nejde</h3><p class="note">Číslem ${d} nejde vydělit obě čísla (${vi} a ${vj}). Zkus jiné.</p>`); return; }
     L.cuts[i] = vi / d; L.cuts[j] = vj / d; c.sel = []; c.inp = '';
     const g = gcd(vi / d, vj / d);
+    drawLines();
+    if (!canCut(L)) { foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}. Víc už se krátit nedá – dej <b>Hotovo</b> a ${SE.items[SE.i].eq ? 'dopočítej' : 'vynásob, co zbylo'}.</p>`); updCut(); return; }
     foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}.${g > 1 && SE.kind !== 'test' ? ` Ještě jde krátit číslem ${g}.` : ''} Vyber další dvojici, nebo dej Hotovo a napiš další řádek.</p>`);
     drawLines(); updCut();
   }
