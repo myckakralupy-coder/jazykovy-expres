@@ -598,9 +598,10 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
   };
   function nowCard(p, g) {
     const now = g.now && TOP[g.now.id] ? g.now : null;
-    if (now) return `<div class="card czwhere"><h3>Teď ve škole: ${esc(TOP[now.id].t)}</h3>${now.note ? `<p class="small mut">${esc(now.note)}</p>` : ''}<div class="row wrap" style="margin-top:10px"><button class="btn" data-act="czGo" data-id="${now.id}">${ic('next')} Procvičit</button><button class="pill" data-act="czHow" data-id="${now.id}">${ic('book')} Jak na to</button><button class="pill" data-act="czTest" data-id="${now.id}">${ic('check')} Test</button><button class="pill" data-act="czNowOff">Změnit</button></div></div>`;
+    if (now) return `<div class="card czwhere"><h3>Teď ve škole: ${esc(TOP[now.id].t)}</h3>${now.note ? `<p class="small mut">${esc(now.note)}</p>` : ''}<div class="row wrap" style="margin-top:10px"><button class="btn" data-act="czGo" data-id="${now.id}">${ic('next')} Procvičit</button><button class="pill" data-act="czHow" data-id="${now.id}">${ic('book')} Jak na to</button><button class="pill" data-act="czTest" data-id="${now.id}">${ic('check')} Test</button><button class="pill" data-act="czNowOff">Změnit</button>${typeof Foto !== 'undefined' ? Foto.btn('cz', 'Vyfotit úlohu') : ''}</div></div>`;
     return `<div class="card czwhere"><h3>Kde teď v češtině jste?</h3><p class="small mut">Napiš, co právě berete (třeba „pády“, „vzory“, „mě, mně“), a aplikace to nabídne k procvičení.</p>
       <div class="row" style="margin-top:10px;gap:8px"><input class="inp" id="czWhere" placeholder="např. koncovky přídavných jmen" autocomplete="off"><button class="btn" data-act="czFind">Najít</button></div><div id="czFound"></div>
+      ${typeof Foto !== 'undefined' ? `<div style="margin-top:10px">${Foto.btn('cz', 'Vyfotit úlohu ze sešitu – poznám téma')}</div>` : ''}
       <p class="small mut" style="margin-top:10px">Nebo vyber rovnou:</p><div class="chips cztops">${Object.keys(TOP).map(id => `<button class="pill" data-act="czNow" data-id="${id}">${esc(TOP[id].t)}</button>`).join('')}</div></div>`;
   }
   function vHome(p) {
@@ -643,7 +644,7 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
   }
   return {
     tabs, badge, acts, summary, views: { chome: vHome, ctest: vTest, csheet: vSheet }, isTab: t => ['chome', 'ctest', 'csheet'].includes(t),
-    findTopics, TOP, practice, isOpen: () => !!SE,
+    findTopics, TOP, practice, howTo, isOpen: () => !!SE, chapterOf: id => (CHS.find(c => c.topics.includes(id)) || {}).t || '',
     _: { TOP, itemsFor, findTopics, whyNot, se: () => SE, all: () => [].concat(PADY, TELO, ME, CAPS, SZ, SHODA, DRUHY, VETY, PODM, CLEN), gen: { gVzory, gAdj, gDruhyPJ } }
   };
 })();

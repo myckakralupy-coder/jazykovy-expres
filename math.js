@@ -53,7 +53,8 @@ const MATH = (() => {
     function term() { let e = factor(); while (peek() === '*' || peek() === ':') { const op = next(); e = O(op, e, factor()); } return e; }
     function expr() { let e = term(); while (peek() === '+' || peek() === '-') { const op = next(); e = O(op, e, term()); } return e; }
     const l = expr();
-    if (peek() === '=') { next(); return EQ(l, expr()); }
+    if (peek() === '=') { next(); const r = expr(); parse.left = t.length - i; return EQ(l, r); }
+    parse.left = t.length - i;
     return l;
   }
   const fs = q => (q.d === 1 ? (q.n < 0 ? `(-${-q.n})` : `${q.n}`) : (q.n < 0 ? `(-${-q.n}/${q.d})` : `${q.n}/${q.d}`));
@@ -1484,10 +1485,10 @@ const MATH = (() => {
     try {
       if (s.includes('=')) {
         if (!s.includes('x') || (s.match(/=/g) || []).length > 1) return null;
-        const p = eqP('rov', s, 'own'); return p && p.ans && p.sol.ok ? Object.assign(p, { own: true }) : null;
+        const p = eqP('rov', s, 'own'); return p && p.ans && p.sol.ok && !parse.left ? Object.assign(p, { own: true }) : null;
       }
       if (s.includes('x')) return null;
-      const e = parse(s); if (!e || e.k !== 'o' || !ev(e)) return null;
+      const e = parse(s); if (!e || e.k !== 'o' || !ev(e) || parse.left) return null;
       const ops = new Set(s.replace(/^-|([-+*:(])-/g, '$1').match(/[-+*:]/g) || []);
       const topic = ops.size === 1 ? ({ '+': 'scit', '-': 'scit', '*': 'nas', ':': 'del' })[[...ops][0]] : 'zav';
       const p = calcP(topic, s, { tpl: 'own' }); return p && p.ans ? Object.assign(p, { own: true }) : null;
@@ -1552,6 +1553,7 @@ const MATH = (() => {
     const tt = testTopics(), tdone = tt.filter(k => (g.topics[k] || {}).stars >= 2).length;
     let h = `<section class="today mhero"><div class="today-art">${heroArt()}<span class="sign">7. ročník</span></div><div class="today-body"><div class="today-top"><div><h2>Matematika – ${esc(p.name)}</h2><p>Zlomky, celá a racionální čísla podle učebnice Odvárko (Prometheus). Každý příklad má postup krok za krokem.</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
       <div class="acts"><button class="btn" data-act="maLearn">${ic('spark')} Učení na test</button><button class="btn tr" data-act="maNb">${ic('book')} Příklady ze sešitu</button><button class="btn tr" data-act="maTest">${ic('check')} Test nanečisto</button></div></div></section>`;
+    if (typeof Foto !== 'undefined') h += `<div class="row wrap" style="margin-top:12px">${Foto.btn('ma', 'Vyfotit příklady ze sešitu')}</div>`;
     h += `<div class="card mlearn" style="margin-top:14px"><div class="row wrap" style="gap:12px;align-items:center"><div class="grow"><h3>Učení na test – s vysvětlením chyb</h3><p class="small mut">Stejné příklady jako v testu, ale bez známky. Každý řádek postupu hned zkontroluju, a když je špatně, vysvětlím, co se popletlo a jak to napravit. Na test nanečisto přijde řada, až to půjde.</p></div><button class="btn" data-act="maLearn">${ic('next')} Začít učení</button></div><div style="margin-top:10px">${typeof roundSeg === 'function' ? roundSeg(p) : ''}</div></div>`;
     h += `<div class="card mplan" style="margin-top:14px"><h3>Příprava na test: počítání se zlomky a rovnice</h3><div class="ready"><span class="small">Připravenost</span><div class="mbar"><i style="width:${ready}%"></i></div><b>${ready} %</b></div>
       <ol class="plan">${step(g.seen.sheet === today, 'Projdi si tahák s pravidly', 'maSheet', 'Tahák')}${step(g.seen.learn === today, 'Uč se na příkladech z testu – chyby se hned vysvětlí', 'maLearn', 'Učení')}${step(g.seen.nb === today, 'Vyřeš příklady ze sešitu (s postupem)', 'maNb', 'Spustit')}${step(tdone === tt.length, `Procvič témata z testu na 2 hvězdy (${tdone} z ${tt.length})`, 'maMix', 'Rychlý mix')}${step(bt <= 1, bt < 9 ? `Test nanečisto – dnes nejlépe ${bt}, cíl jednička` : 'Test nanečisto – cíl jednička', 'maTest', 'Spustit')}</ol></div>`;
@@ -1589,7 +1591,7 @@ const MATH = (() => {
   }
   return {
     tabs, badge, acts, summary, views: { mhome: vHome, mtest: vTest, msheet: vSheet }, isTab: t => ['mhome', 'mtest', 'msheet'].includes(t),
-    customItem, addNext, openCustom, isOpen: () => !!SE, preview: it => it.html,
+    customItem, addNext, openCustom, isOpen: () => !!SE, preview: it => it.html, practice, howTo, TOP,
     /* pro testy */
     _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, findMist, lineMist, eqMist, mistHTML, testDiag, learn, TEST, decStr, se: () => SE, parseUser, cutRender, fullInp: () => fullInp() }
   };
