@@ -444,7 +444,10 @@ body[data-lang=ma]{--c:#6a3fd2;--cT:#5530b5;--cSoft:#efe9fc;--cDeep:#2f1a73;--mc
 .car{display:inline-block;width:2px;height:1em;background:var(--c);margin-left:2px;vertical-align:middle;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:460px;margin:0 auto}
-.key.k2{grid-column:span 2}
+.fxbox{display:inline-block;min-width:1.1em;min-height:1.05em;border-radius:6px;padding:0 .12em}
+.fxbox.emp,.fxbox.on{background:var(--cSoft)}
+.fxbox.emp{min-width:1.5em}
+.fxbox.on{box-shadow:0 0 0 2px var(--c)}
 .key:disabled{opacity:.35}
 .key.ko{background:var(--srf2);font-size:26px}
 .padhelp{max-width:440px;margin:10px auto 0;font-size:14px;color:var(--mut)}

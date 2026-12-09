@@ -4,5 +4,8 @@
    sync – propojení zařízení rodiny (Supabase). Adresa projektu a veřejný klíč; když jsou prázdné, propojení se nezobrazí. */
 window.JX_CONFIG = {
   googleClientId: '',
-  sync: { url: '', key: '' }
+  sync: {
+    url: 'https://xmooikwmmnzpqwfckflg.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhtb29pa3dtbW56cHF3ZmNrZmxnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzQ3MTcsImV4cCI6MjExMjMxMDcxN30.BSnlfsk2xI412ys5301xcwn8xUjRJ7hbVs1OlTVYm1Q'
+  }
 };

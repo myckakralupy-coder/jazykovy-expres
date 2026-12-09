@@ -677,13 +677,13 @@ const MATH = (() => {
 
   /* ===================== přehrávač příkladů ===================== */
   let SE = null;
-  const PADK = ['1', '2', '3', '+', '-', 'del', '4', '5', '6', '*', ':', '/', '7', '8', '9', '(', ')', '=', 'sp', '0', ',', 'x'];
-  const PADA = { del: 'Smazat', '/': 'Zlomková čára', '+': 'Plus', '-': 'Minus', '*': 'Krát', ':': 'Děleno', '(': 'Levá závorka', ')': 'Pravá závorka', '=': 'Rovná se', x: 'Neznámá x', sp: 'Mezera – smíšené číslo', ',': 'Desetinná čárka' };
+  const PADK = ['1', '2', '3', '+', '-', 'del', '4', '5', '6', '*', ':', '/', '7', '8', '9', '(', ')', '=', 'sp', '0', ',', 'x', 'up', 'dn'];
+  const PADA = { del: 'Smazat', '/': 'Zlomková čára', '+': 'Plus', '-': 'Minus', '*': 'Krát', ':': 'Děleno', '(': 'Levá závorka', ')': 'Pravá závorka', '=': 'Rovná se', x: 'Neznámá x', up: 'Psát nahoru do čitatele', dn: 'Psát dolů do jmenovatele', sp: 'Mezera – smíšené číslo', ',': 'Desetinná čárka' };
   function padHTML() {
-    const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', '=': '=', x: VX, sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
-    const cls = k => (k === '0' || k === 'sp' ? ' k2' : '') + (/\d/.test(k) ? '' : '+-*:()='.includes(k) ? ' ko' : ' kf');
+    const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', '=': '=', x: VX, up: '<span class="ksm">↑ nahoru</span>', dn: '<span class="ksm">↓ dolů</span>', sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
+    const cls = k => (/\d/.test(k) ? '' : '+-*:()='.includes(k) ? ' ko' : ' kf');
     return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>
-      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Společný jmenovatel vynásobením: ${fr('a', 'b')} a pak závorka, třeba <b>(4·3 + 2·9)/(9·3)</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Rovná se: můžeš psát i víc kroků za sebou, třeba <b>2/7 · 7/10 = 1/5</b>. Aplikace zkontroluje každou část.</li><li>U rovnic můžeš začít <b>x =</b>, třeba <b>x = 12 + 2 = 14</b>.</li><li>Na konci napiš výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
+      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: klávesa ${fr('a', 'b')} – pak píšeš <b>nahoru</b> do čitatele, klávesou <b>↓ dolů</b> přejdeš do jmenovatele, <b>↑ nahoru</b> zpátky. Nahoru i dolů můžeš psát i součet nebo součin (5 + 2, 9 · 3). Zlomek uzavřeš znovu klávesou ${fr('a', 'b')} (zlomek hotový).</li><li>Rychle: napiš číslo a dej <b>↓ dolů</b> – číslo se stane čitatelem a píšeš jmenovatel.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Společný jmenovatel jako ve škole: ${fr('a', 'b')}, nahoru <b>4·3 + 2·9</b>, ↓ dolů <b>9·3</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Rovná se: můžeš psát i víc kroků za sebou, třeba <b>2/7 · 7/10 = 1/5</b>. Aplikace zkontroluje každou část.</li><li>U rovnic můžeš začít <b>x =</b>, třeba <b>x = 12 + 2 = 14</b>.</li><li>Na konci napiš výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
   }
   function inHTML(s, noCar) {
     if (!s) return noCar ? '—' : '<span class="ph">Napiš výsledek – nebo postup řádek po řádku</span>';
@@ -784,12 +784,22 @@ const MATH = (() => {
     $('#maBtn').onclick = onMain; if (ghost) $('#maGhost').onclick = onGhost;
   }
   function bindPad() { $$('#maBody .key').forEach(b => { b.onclick = () => press(b.dataset.k); }); }
+  /* rozepsaný zlomek: SE.fx = { pre, top, bot, at } – píše se nahoru nebo dolů podle volby */
+  const wrapFx = x => (/^\d+$/.test(x) ? x : `(${x})`);
+  function fullInp() { return SE.fx ? SE.fx.pre + wrapFx(SE.fx.top || '0') + '/' + wrapFx(SE.fx.bot || '0') : SE.inp; }
+  function closeFx() { if (!SE.fx) return; const f = SE.fx; SE.fx = null; SE.inp = (f.top || f.bot) ? f.pre + wrapFx(f.top || '0') + '/' + wrapFx(f.bot || '0') : f.pre; }
+  function fxHTML() {
+    const f = SE.fx, box = (t, on) => `<span class="fxbox${on ? ' on' : ''}${t ? '' : ' emp'}">${t ? flatH(t, on ? '<i class="car"></i>' : '') : (on ? '<i class="car"></i>' : '&nbsp;')}</span>`;
+    return (f.pre ? inHTML(f.pre, true) : '') + fr(box(f.top, f.at === 'top'), box(f.bot, f.at === 'bot'));
+  }
   function updAns() {
-    const a = $('#maAns'); if (a) a.innerHTML = inHTML(SE.inp);
+    const a = $('#maAns'); if (a) a.innerHTML = SE.fx ? fxHTML() : inHTML(SE.inp);
+    $$('#maBody .key[data-k="/"]').forEach(k => { k.innerHTML = SE.fx ? '<span class="ksm">zlomek<br>hotový</span>' : fr('a', 'b'); });
     const b = $('#maBtn');
     if (b && (SE.phase === 'q' || SE.phase === 'g')) {
-      b.disabled = !(/\d/.test(SE.inp) || /^[<=>]$/.test(SE.inp));
-      b.textContent = lineMode(SE.inp) ? 'Zapsat řádek' : SE.kind === 'test' ? 'Další' : 'Zkontrolovat';
+      const fi = fullInp();
+      b.disabled = !(/\d/.test(fi) || /^[<=>]$/.test(fi));
+      b.textContent = lineMode(fi) ? 'Zapsat řádek' : SE.kind === 'test' ? 'Další' : 'Zkontrolovat';
     }
   }
   /* postup řádek po řádku: každý řádek musí mít stejnou hodnotu jako výsledek */
@@ -823,6 +833,15 @@ const MATH = (() => {
   function pickCmp(c) { if (!SE || SE.phase !== 'q') return; SE.inp = c; $$('#maBody .cmpk').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c))); updAns(); }
   function press(k) {
     if (!SE || (SE.phase !== 'q' && SE.phase !== 'g')) return;
+    if (SE.fx) { pressFx(k); return; }
+    if (k === 'up') return;
+    if (k === '/' || k === 'dn') {
+      const it0 = SE.items[SE.i]; if (it0 && it0.check === 'cmp') return;
+      const m = SE.inp.match(/(-?\d+)$/);
+      if (m && !/[\d,/]$/.test(SE.inp.slice(0, -m[1].length).slice(-1)) && !SE.inp.endsWith(',' + m[1])) { SE.fx = { pre: SE.inp.slice(0, -m[1].length), top: m[1], bot: '', at: 'bot' }; updAns(); return; }
+      if (k === '/' && (SE.inp === '' || /[-+*:(=]\s*$/.test(SE.inp))) { SE.fx = { pre: SE.inp, top: '', bot: '', at: 'top' }; updAns(); return; }
+      if (k === 'dn') return;
+    }
     let s = SE.inp;
     const part = s.split('=').pop(), end = /\d$/.test(s), tok = s.split(/[-+*:() =]/).pop();
     const opens = (part.match(/\(/g) || []).length, closes = (part.match(/\)/g) || []).length;
@@ -840,13 +859,30 @@ const MATH = (() => {
     else if (/^\d$/.test(k) && s.replace(/\D/g, '').length < 30 && !/[)x]$/.test(s)) s += k;
     SE.inp = s; updAns();
   }
+  function pressFx(k) {
+    const f = SE.fx; let t = f[f.at];
+    /* jednoduchý zlomek (číslo nad číslem): znaménko za jmenovatelem zlomek uzavře a pokračuje se vedle */
+    if (f.at === 'bot' && /^\d+$/.test(t) && /^-?\d+$/.test(f.top) && '+-*:=)'.includes(k)) { closeFx(); press(k); return; }
+    if (k === 'up') f.at = 'top';
+    else if (k === 'dn') f.at = 'bot';
+    else if (k === '/') closeFx();
+    else if (k === '=') { closeFx(); SE.fx = null; if (/[\d)]$/.test(SE.inp)) SE.inp += ' = '; }
+    else if (k === 'del') { if (t) f[f.at] = t.slice(0, -1); else if (f.at === 'bot') f.at = 'top'; else if (!f.bot) { SE.fx = null; SE.inp = f.pre; } }
+    else if (/^\d$/.test(k)) { if (!/\)$/.test(t) && t.replace(/\D/g, '').length < 12) f[f.at] = t + k; }
+    else if ('+*:'.includes(k)) { if (/[\d)]$/.test(t)) f[f.at] = t + k; }
+    else if (k === '-') { if (t === '' || /[-+*:(]$/.test(t)) { if (!/-$/.test(t)) f[f.at] = t + '-'; } else if (/[\d)]$/.test(t)) f[f.at] = t + '-'; }
+    else if (k === '(') { if (t === '' || /[-+*:(]$/.test(t)) f[f.at] = t + '('; }
+    else if (k === ')') { if (/[\d)]$/.test(t) && (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length) f[f.at] = t + ')'; }
+    else if (k === ',') { if (/\d$/.test(t) && !/,\d*$/.test(t)) f[f.at] = t + ','; }
+    updAns();
+  }
   function keys(e) {
     if (!SE || $('#dlg').firstChild) return;
     if (e.key === 'Escape') { e.preventDefault(); quit(); return; }
     if (e.key === 'Enter') { const b = $('#maBtn'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if ('<=>'.includes(e.key) && e.key.length === 1 && SE.phase === 'q' && $('#maBody .cmpk')) { e.preventDefault(); pickCmp(e.key); return; }
-    const map = { Backspace: 'del', '/': '/', '-': '-', ' ': 'sp', ',': ',', '.': ',', '+': '+', '*': '*', x: 'x', X: 'x', ':': ':', '(': '(', ')': ')', '=': '=' };
+    const map = { ArrowUp: 'up', ArrowDown: 'dn', Backspace: 'del', '/': '/', '-': '-', ' ': 'sp', ',': ',', '.': ',', '+': '+', '*': '*', x: 'x', X: 'x', ':': ':', '(': '(', ')': ')', '=': '=' };
     const k = /^\d$/.test(e.key) ? e.key : map[e.key];
     if (k && (SE.phase === 'q' || SE.phase === 'g')) { e.preventDefault(); press(k); }
   }
@@ -868,7 +904,7 @@ const MATH = (() => {
   function closeSE() { document.removeEventListener('keydown', keys); if (SE) clearInterval(SE.tm); SE = null; closeOverlay(); afterSession(); }
   function showQ() {
     const it = SE.items[SE.i], test = SE.kind === 'test';
-    Object.assign(SE, { inp: '', phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
+    Object.assign(SE, { inp: '', fx: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
     $('#maBar').style.width = (100 * SE.i / SE.items.length) + '%';
     const multi = it.sol.groups.length > 1;
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${test ? `Příklad ${SE.i + 1} z ${SE.items.length} · čas <span id="maTime">${clock()}</span>` : `${esc(TOP[it.topic] ? TOP[it.topic].t : '')} · ${SE.i + 1}/${SE.items.length}`}</p>
@@ -895,6 +931,7 @@ const MATH = (() => {
   function regen(it) { const T = TOP[it.topic]; if (!T) return null; const lvl = tst(mp(CUR().id), it.topic).lvl; return T.gen(Math.max(1, Math.min(lvl, 2)), it.tpl === 'nb' ? null : it.tpl); }
   function solBox(it, title) { const b = $('#maBody .mwrap'); if (!b) return; $$('#maBody .pad, #maBody .mtools').forEach(x => x.remove()); const a = $('#maAns'); if (a) a.remove(); b.insertAdjacentHTML('beforeend', `<div class="msolbox"><h4>${title || 'Postup'}</h4>${solHTML(it.sol)}</div>`); }
   function check() {
+    closeFx();
     const it = SE.items[SE.i];
     if (it.check !== 'cmp' && (isExpr(SE.inp) || SE.inp.includes('='))) {
       const fin = runParts(it, it.ans, h => { SE.lines.push(h); $('#maLines').innerHTML = linesHTML(it); });
@@ -924,13 +961,14 @@ const MATH = (() => {
   }
   function startG() { SE.phase = 'g'; SE.gi = 0; SE.gerr = 0; SE.helped = true; renderG(); }
   function renderG() {
-    const it = SE.items[SE.i], g = it.sol.groups[SE.gi]; SE.inp = ''; SE.phase = 'g';
+    const it = SE.items[SE.i], g = it.sol.groups[SE.gi]; SE.inp = ''; SE.fx = null; SE.phase = 'g';
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${esc(it.task)} · po krocích</p>
       <div class="gstep"><p class="gk">Krok ${SE.gi + 1} z ${it.sol.groups.length}: <b>${g.title}</b></p><div class="mq">${g.before ? hx(g.before, true, g.node) : it.html}</div><p class="gq">Spočítej: <span class="mq inl">${g.sub}</span><span class="op">=</span>?</p><ol class="mlines" id="maGl"></ol></div>
       <div class="mans" id="maAns" aria-live="polite"></div>${padHTML()}</div>`;
     bindPad(); foot('', ''); row('Zkontrolovat', 'Ukázat krok', () => gAns(null)); updAns();
   }
   function gCheck() {
+    closeFx();
     const it = SE.items[SE.i], g = it.sol.groups[SE.gi];
     if (isExpr(SE.inp) || SE.inp.includes('=')) {
       const fin = runParts(it, g.res, h => { const el = $('#maGl'); if (el) el.insertAdjacentHTML('beforeend', `<li>${opH('=')}${h}<span class="okm">${ic('check')}</span></li>`); });
