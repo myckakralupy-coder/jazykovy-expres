@@ -1,7 +1,7 @@
 /* Jazykový expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v18';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'math.js', 'cz.js', 'ui.js', 'live.js', 'foto.js', 'manifest.webmanifest',
+const CACHE = 'expres-v19';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'math.js', 'cz.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2',
   'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-ext-700-normal.woff2'];
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && !k.startsWith('jx-keep')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 /* nejdřív z telefonu (rychlé a offline), na pozadí si stáhne novější verzi pro příští spuštění */
 self.addEventListener('fetch', e => {
@@ -23,4 +23,32 @@ self.addEventListener('fetch', e => {
   });
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || net.catch(() => (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
   e.waitUntil(net.then(() => {}, () => {}));
+});
+
+/* připomínka učení: server pošle prázdné upozornění, text složíme tady podle posledního stavu aplikace */
+const DNY = n => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let st = {};
+    try { const c = await caches.open('jx-keep-notify'), r = await c.match('state'); if (r) st = await r.json(); } catch (x) { /* nic */ }
+    const h = new Date().getHours(), today = new Date().toLocaleDateString('sv-SE'), done = st.day === today && st.xp >= st.goal;
+    const hi = st.name ? st.name + ', ' : '';
+    const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
+    let title, body;
+    if (done) { title = 'Dnes máš splněno 🎉'; body = 'Denní cíl je hotový. Jestli chceš, můžeš si ještě něco zopakovat.'; }
+    else if (st.day === today && st.xp > 0) { title = 'Ještě kousek 💪'; body = `${hi}dnes máš ${st.xp} z ${st.goal} XP. Ještě jedna lekce a cíl je splněný.`; }
+    else if (h >= 19) {
+      if (st.streak > 0) { title = 'Neztrať sérii 🔥'; body = `${hi}máš ${st.streak} ${DNY(st.streak)} v řadě. Jedna krátká lekce a série vydrží.`; }
+      else { title = 'Ještě dnes to stihneš ✨'; body = `${hi}krátká lekce před spaním – a zítra už to bude série.`; }
+    } else { title = 'Čas na učení 📚'; body = `${hi}stačí pár minut – ${tips[st.subj] || 'třeba jedna krátká lekce'}.`; }
+    await self.registration.showNotification(title, { body, icon: 'icons/icon-192.png', tag: 'jx-remind', renotify: true, data: { url: './' } });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) if ('focus' in c) return c.focus();
+    return self.clients.openWindow(self.registration.scope);
+  })());
 });

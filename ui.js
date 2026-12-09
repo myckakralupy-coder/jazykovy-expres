@@ -88,6 +88,7 @@ function renderTab() {
   if (V.tab === 'review') bindWordSearch(p);
 }
 function afterSession() {
+  if (typeof Remind !== 'undefined') Remind.seen();
   if (PWA.pendingReload) { PWA.pendingReload(); return; }
   V.scrollCur = V.tab === 'route'; render(); Drive.auto();
   /* týdenní záloha: jednou za týden po lekci sama nabídne uložení */
@@ -164,6 +165,7 @@ function vHub(p) {
   const tx = todayXP(p), goal = p.goal || 20, st = liveStreak(p);
   let h = `<section class="today hubhero"><div class="today-body"><div class="today-top"><div class="row" style="gap:12px;align-items:center">${mascot(tx >= goal ? 'cheer' : 'happy', 76, 'bob')}<div><h2>Ahoj, ${esc(p.name)}!</h2><p>${tx >= goal ? 'Denní cíl máš splněný. Paráda!' : 'Co se dnes budeme učit?'}${st ? ` Série: ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě.` : ''}</p></div></div>${ring(Math.min(1, tx / goal), tx, goal)}</div></div></section>`;
   h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
+  h += typeof Remind !== 'undefined' ? Remind.hubHTML() : '';
   h += noticesHTML();
   if (Sync.ready && !Sync.linked) h += `<div class="notice">${ic('cloud')}<div class="grow"><b>Propojte zařízení celé rodiny</b><p class="small mut">Profily a postup budou na všech telefonech a tabletech, žebříček uvidí každý.</p></div><button class="btn sm" data-act="tab" data-tab="family">Propojit</button></div>`;
   h += `<h2 class="hubh">Předměty</h2><div class="hub-grid">${SUBJECTS.map(s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; }).join('')}${typeof Foto !== 'undefined' ? `<button class="stile soon ftile" data-act="foto" data-subj="auto"><span class="sbody"><b>${ic('device')} Vyfotit úlohu</b><span class="small mut">Vyfoť příklad nebo cvičení ze sešitu – aplikace pozná, o jaké učivo jde, ukáže ho v učebnici a nabídne procvičení. Příklady z matiky rovnou spočítá s vysvětlením.</span></span></button>` : ''}${PWA.standalone ? '' : `<button class="stile soon inst" data-act="install"><span class="sbody"><b>${ic('device')} Nainstalovat do telefonu</b><span class="small mut">${PWA.ios ? 'iPhone: Sdílet → Přidat na plochu.' : 'Android: jedním klepnutím, nebo Chrome → ⋮ → Instalovat aplikaci.'} Pak aplikace funguje i bez internetu.</span></span></button>`}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
@@ -553,6 +555,7 @@ function vMe(p) {
     ${AI.state !== 'off' ? `<div><b>Úroveň pro AI</b>${seg('ai', p.set.ai || 'auto', [['auto', 'Automaticky'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2']])}</div>` : ''}
     <p class="small mut">${!TTS.ok ? 'Tento prohlížeč neumí číst nahlas.' : TTS.can('de') && TTS.can('en') ? 'Výslovnost používá hlasy tohoto zařízení – fungují i offline.' : 'Některý hlas v zařízení chybí. Stáhnete ho v nastavení telefonu (Převod textu na řeč / Mluvený obsah).'}</p>
   </div></section>
+  ${typeof Remind !== 'undefined' ? `<section class="sec"><h2>Připomínky</h2>${Remind.cardHTML()}</section>` : ''}
   <section class="sec"><h2>Aplikace a data</h2><div class="grid2">
     <div class="card stack"><h3>${ic('device')} Instalace a offline</h3>${inst}<p class="small mut">${PWA.persisted ? 'Úložiště je trvalé, prohlížeč data sám nesmaže.' : 'Postup se ukládá v tomto zařízení.'}${navigator.onLine === false ? ' Teď jste offline – funguje vše kromě AI.' : ''}</p></div>
     <div class="card stack"><h3>${ic('cloud')} Záloha postupu</h3><p class="small mut">${S.family.lastBackup ? 'Poslední záloha ' + esc(ago(S.family.lastBackup)) + '.' : 'Zatím žádná záloha.'} Záloha obsahuje všechny členy na tomto zařízení.</p><div class="row wrap"><button class="btn sm" data-act="backup">Zálohovat</button><button class="btn sm ghost" data-act="restore">Obnovit</button></div></div>
