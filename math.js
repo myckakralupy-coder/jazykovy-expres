@@ -677,13 +677,13 @@ const MATH = (() => {
 
   /* ===================== přehrávač příkladů ===================== */
   let SE = null;
-  const PADK = ['1', '2', '3', '/', 'del', '4', '5', '6', '+', '-', '7', '8', '9', '*', ':', 'sp', '0', ',', '(', ')'];
-  const PADA = { del: 'Smazat', '/': 'Zlomková čára', '+': 'Plus', '-': 'Minus', '*': 'Krát', ':': 'Děleno', '(': 'Levá závorka', ')': 'Pravá závorka', sp: 'Mezera – smíšené číslo', ',': 'Desetinná čárka' };
+  const PADK = ['1', '2', '3', '+', '-', 'del', '4', '5', '6', '*', ':', '/', '7', '8', '9', '(', ')', '=', 'sp', '0', ',', 'x'];
+  const PADA = { del: 'Smazat', '/': 'Zlomková čára', '+': 'Plus', '-': 'Minus', '*': 'Krát', ':': 'Děleno', '(': 'Levá závorka', ')': 'Pravá závorka', '=': 'Rovná se', x: 'Neznámá x', sp: 'Mezera – smíšené číslo', ',': 'Desetinná čárka' };
   function padHTML() {
-    const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
-    const cls = k => (/\d/.test(k) ? '' : '+-*:()'.includes(k) ? ' ko' : ' kf');
+    const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', '=': '=', x: VX, sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
+    const cls = k => (k === '0' || k === 'sp' ? ' k2' : '') + (/\d/.test(k) ? '' : '+-*:()='.includes(k) ? ' ko' : ' kf');
     return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>
-      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Společný jmenovatel vynásobením: ${fr('a', 'b')} a pak závorka, třeba <b>(4·3 + 2·9)/(9·3)</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Na konci napiš jen výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
+      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: čitatel, klávesa ${fr('a', 'b')}, jmenovatel – třeba <b>3/4</b>.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Součet nahoře ve zlomku jako v sešitě: závorka, <b>5 + 2</b>, závorka, ${fr('a', 'b')}, 10 → ${fr('5 + 2', '10')}</li><li>Společný jmenovatel vynásobením: ${fr('a', 'b')} a pak závorka, třeba <b>(4·3 + 2·9)/(9·3)</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Rovná se: můžeš psát i víc kroků za sebou, třeba <b>2/7 · 7/10 = 1/5</b>. Aplikace zkontroluje každou část.</li><li>U rovnic můžeš začít <b>x =</b>, třeba <b>x = 12 + 2 = 14</b>.</li><li>Na konci napiš výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
   }
   function inHTML(s, noCar) {
     if (!s) return noCar ? '—' : '<span class="ph">Napiš výsledek – nebo postup řádek po řádku</span>';
@@ -702,12 +702,13 @@ const MATH = (() => {
     return out + (rest || !out ? flatH(rest, car) : '');
   }
   function flatH(s, car) {
-    const parts = s.match(/\d+(?:,\d*)?(?:\/\d*)?|[-+*:() ]/g) || [];
+    const parts = s.match(/\d+(?:,\d*)?(?:\/\d*)?|[-+*:() =x]/g) || [];
     let h = '';
     parts.forEach((t, i) => {
       const c = i === parts.length - 1 ? car : '';
       if (/^\d/.test(t)) { if (t.includes('/')) { const [a, b] = t.split('/'); h += fr(a, (b || '') + c); } else h += t + c; }
-      else if (t === '-' && (i === 0 || /[-+*:(]/.test(parts[i - 1]))) h += MI + c;
+      else if (t === '-' && (i === 0 || /[-+*:(=]/.test(parts[i - 1]))) h += MI + c;
+      else if (t === 'x') h += VX + c;
       else if (t === '(' || t === ')') h += `<span class="par">${t}</span>` + c;
       else if (t !== ' ') h += opH(t) + c;
     });
@@ -788,7 +789,7 @@ const MATH = (() => {
     const b = $('#maBtn');
     if (b && (SE.phase === 'q' || SE.phase === 'g')) {
       b.disabled = !(/\d/.test(SE.inp) || /^[<=>]$/.test(SE.inp));
-      b.textContent = isExpr(SE.inp) ? 'Zapsat řádek' : SE.kind === 'test' ? 'Další' : 'Zkontrolovat';
+      b.textContent = lineMode(SE.inp) ? 'Zapsat řádek' : SE.kind === 'test' ? 'Další' : 'Zkontrolovat';
     }
   }
   /* postup řádek po řádku: každý řádek musí mít stejnou hodnotu jako výsledek */
@@ -796,36 +797,47 @@ const MATH = (() => {
     const L = SE.lines || [];
     return L.length ? `<ol class="mlines">${L.map(l => `<li>${it.eq ? VX : ''}${opH('=')}${l}<span class="okm">${ic('check')}</span></li>`).join('')}</ol>` : '';
   }
-  function lineStep(it, target, onOk) {
-    const e = parseUser(SE.inp.replace(/ /g, ''));
-    if (!e) { toast('Řádek ještě není celý – zkontroluj čísla, znaménka a závorky.'); return true; }
-    if (SE.kind === 'test') { SE.inp = ''; onOk(hx(e)); updAns(); return true; }
-    const v = ev(e);
-    if (!v) { toast('Nulou dělit nejde.'); return true; }
-    if (same(v, target)) {
-      SE.inp = ''; onOk(hx(e)); updAns();
-      foot('hint', `<h3>${ic('check')} Řádek sedí</h3><p class="note">Pokračuj dalším řádkem, dokud nedojdeš k výsledku – jednomu číslu nebo zlomku.</p>`);
-    } else {
-      SE.helped = true; SE.lineErr = (SE.lineErr || 0) + 1;
-      foot('warn', `<h3>${mascot('wink', 40)} V tomhle řádku je chyba</h3><p class="note">Hodnota se oproti zadání změnila. Oprav řádek (šipkou vlevo mažeš), nebo si otevři nápovědu.</p>`);
+  const splitInp = s => s.split('=').map(p => p.trim()).filter(p => p && p !== 'x');
+  const lineMode = s => { const p = splitInp(s); return isExpr(p[p.length - 1] || '') || /=\s*$/.test(s) && p.length > 0; };
+  /* zpracuje řádky postupu (oddělené tlačítkem Zapsat řádek nebo znakem =); vrátí výsledek na konci, pokud tam je */
+  function runParts(it, target, onOk) {
+    const parts = splitInp(SE.inp);
+    if (!parts.length) { toast('Napiš řádek postupu nebo výsledek.'); return null; }
+    const last = parts[parts.length - 1], allLines = isExpr(last) || /=\s*$/.test(SE.inp);
+    const lines = allLines ? parts : parts.slice(0, -1);
+    for (let i = 0; i < lines.length; i++) {
+      const e = parseUser(lines[i].replace(/ /g, ''));
+      if (!e) { SE.inp = parts.slice(i).join(' = '); updAns(); toast('Řádek ještě není celý – zkontroluj čísla, znaménka a závorky.'); return null; }
+      const v = ev(e);
+      if (!v) { toast('Nulou dělit nejde.'); return null; }
+      if (SE.kind !== 'test' && !same(v, target)) {
+        SE.helped = true; SE.lineErr = (SE.lineErr || 0) + 1; SE.inp = parts.slice(i).join(' = '); updAns();
+        foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p><p class="note">Tahle část už nemá stejnou hodnotu jako zadání. Oprav ji (šipkou vlevo mažeš), nebo si otevři nápovědu.</p>`);
+        return null;
+      }
+      onOk(hx(e));
     }
-    return true;
+    if (allLines) { SE.inp = ''; updAns(); if (SE.kind !== 'test') foot('hint', `<h3>${ic('check')} ${lines.length > 1 ? 'Řádky sedí' : 'Řádek sedí'}</h3><p class="note">Pokračuj dál, dokud nedojdeš k výsledku – jednomu číslu nebo zlomku.</p>`); return null; }
+    return last;
   }
   function pickCmp(c) { if (!SE || SE.phase !== 'q') return; SE.inp = c; $$('#maBody .cmpk').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c))); updAns(); }
   function press(k) {
     if (!SE || (SE.phase !== 'q' && SE.phase !== 'g')) return;
     let s = SE.inp;
-    const end = /\d$/.test(s), tok = s.split(/[-+*:() ]/).pop(), opens = (s.match(/\(/g) || []).length, closes = (s.match(/\)/g) || []).length;
+    const part = s.split('=').pop(), end = /\d$/.test(s), tok = s.split(/[-+*:() =]/).pop();
+    const opens = (part.match(/\(/g) || []).length, closes = (part.match(/\)/g) || []).length;
     const it = SE.items[SE.i], exprOk = !!it && it.check !== 'cmp';
-    if (k === 'del') s = s.slice(0, -1);
-    else if (k === '-') { if (s === '' || /[-+*:(]$/.test(s)) { if (!/-$/.test(s)) s += '-'; } else if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += '-'; }
-    else if ('+*:'.includes(k)) { if (exprOk && /[\d)]$/.test(s) && !s.includes(' ')) s += k; }
-    else if (k === '(') { if (exprOk && (s === '' || /[-+*:(/]$/.test(s))) s += '('; }
+    if (k === 'del') s = s.replace(/ ?= ?$/, '=').slice(0, -1);
+    else if (k === '-') { if (s === '' || /[-+*:(=]\s*$/.test(s)) { if (!/-$/.test(s)) s += '-'; } else if (exprOk && /[\d)]$/.test(s) && !part.includes(' ')) s += '-'; }
+    else if ('+*:'.includes(k)) { if (exprOk && /[\d)]$/.test(s) && !part.trim().includes(' ')) s += k; }
+    else if (k === '(') { if (exprOk && (s === '' || /[-+*:(/=]\s*$/.test(s))) s += '('; }
     else if (k === ')') { if (/[\d)]$/.test(s) && opens > closes) s += ')'; }
     else if (k === '/') { if ((end && !tok.includes('/') && !tok.includes(',')) || /\)$/.test(s)) s += '/'; }
-    else if (k === 'sp') { if (/^-?\d+$/.test(s)) s += ' '; }
-    else if (k === ',') { if (end && !tok.includes('/') && !tok.includes(',') && !s.includes(' ')) s += ','; }
-    else if (/^\d$/.test(k) && s.replace(/\D/g, '').length < 24 && !/\)$/.test(s)) s += k;
+    else if (k === '=') { if (exprOk && (s === '' || /[\d)x]$/.test(s)) && opens === closes) s += s === '' ? '=' : ' = '; }
+    else if (k === 'x') { if (it && it.eq && (s === '' || /=\s*$/.test(s))) s += 'x'; }
+    else if (k === 'sp') { if (/(^|=\s*)-?\d+$/.test(s)) s += ' '; }
+    else if (k === ',') { if (end && !tok.includes('/') && !tok.includes(',') && !part.trim().includes(' ')) s += ','; }
+    else if (/^\d$/.test(k) && s.replace(/\D/g, '').length < 30 && !/[)x]$/.test(s)) s += k;
     SE.inp = s; updAns();
   }
   function keys(e) {
@@ -834,7 +846,7 @@ const MATH = (() => {
     if (e.key === 'Enter') { const b = $('#maBtn'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if ('<=>'.includes(e.key) && e.key.length === 1 && SE.phase === 'q' && $('#maBody .cmpk')) { e.preventDefault(); pickCmp(e.key); return; }
-    const map = { Backspace: 'del', '/': '/', '-': '-', ' ': 'sp', ',': ',', '.': ',', '+': '+', '*': '*', x: '*', X: '*', ':': ':', '(': '(', ')': ')' };
+    const map = { Backspace: 'del', '/': '/', '-': '-', ' ': 'sp', ',': ',', '.': ',', '+': '+', '*': '*', x: 'x', X: 'x', ':': ':', '(': '(', ')': ')', '=': '=' };
     const k = /^\d$/.test(e.key) ? e.key : map[e.key];
     if (k && (SE.phase === 'q' || SE.phase === 'g')) { e.preventDefault(); press(k); }
   }
@@ -864,6 +876,7 @@ const MATH = (() => {
       ${test ? '' : `<div class="mtools">${multi ? `<button class="pill" id="maGd">${ic('next')} Řešit po krocích</button>` : ''}<button class="pill" id="maHint">${ic('spark')} Nápověda</button></div>`}
       ${it.check === 'cmp' ? `<div class="cmpbtns" role="group" aria-label="Vyber znak">${['<', '=', '>'].map(c => `<button type="button" class="key cmpk" data-c="${c}" aria-pressed="false" aria-label="${{ '<': 'je menší než', '=': 'se rovná', '>': 'je větší než' }[c]}">${SYM[c]}</button>`).join('')}</div>` : `<div class="mans" id="maAns" aria-live="polite"></div>${padHTML()}`}</div>`;
     bindPad(); foot('', '');
+    { const xk = $('#maBody .key[data-k="x"]'); if (xk && !it.eq) xk.disabled = true; }
     $$('#maBody .cmpk').forEach(b => { b.onclick = () => pickCmp(b.dataset.c); });
     if (test) row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat');
     updAns();
@@ -883,7 +896,11 @@ const MATH = (() => {
   function solBox(it, title) { const b = $('#maBody .mwrap'); if (!b) return; $$('#maBody .pad, #maBody .mtools').forEach(x => x.remove()); const a = $('#maAns'); if (a) a.remove(); b.insertAdjacentHTML('beforeend', `<div class="msolbox"><h4>${title || 'Postup'}</h4>${solHTML(it.sol)}</div>`); }
   function check() {
     const it = SE.items[SE.i];
-    if (it.check !== 'cmp' && isExpr(SE.inp)) { lineStep(it, it.ans, h => { SE.lines.push(h); $('#maLines').innerHTML = linesHTML(it); }); return; }
+    if (it.check !== 'cmp' && (isExpr(SE.inp) || SE.inp.includes('='))) {
+      const fin = runParts(it, it.ans, h => { SE.lines.push(h); $('#maLines').innerHTML = linesHTML(it); });
+      if (fin === null) return;
+      SE.inp = fin;
+    }
     const r = verdict(it, SE.inp);
     if (r.v === 'parse') { toast('Takhle výsledek zapsat nejde. Zkus třeba 3/4, 2 nebo 1 1/2.'); return; }
     if (SE.kind === 'test') { SE.res[SE.i] = { v: r.v, inp: SE.inp, pts: r.v === 'ok' ? 1 : r.v === 'reduce' ? 0.5 : 0 }; nextTest(); return; }
@@ -915,7 +932,11 @@ const MATH = (() => {
   }
   function gCheck() {
     const it = SE.items[SE.i], g = it.sol.groups[SE.gi];
-    if (isExpr(SE.inp)) { lineStep(it, g.res, h => { const el = $('#maGl'); if (el) el.insertAdjacentHTML('beforeend', `<li>${opH('=')}${h}<span class="okm">${ic('check')}</span></li>`); }); return; }
+    if (isExpr(SE.inp) || SE.inp.includes('=')) {
+      const fin = runParts(it, g.res, h => { const el = $('#maGl'); if (el) el.insertAdjacentHTML('beforeend', `<li>${opH('=')}${h}<span class="okm">${ic('check')}</span></li>`); });
+      if (fin === null) return;
+      SE.inp = fin;
+    }
     const pa = parseAns(SE.inp); if (!pa) { toast('Takhle výsledek zapsat nejde. Zkus třeba 3/4 nebo 2.'); return; } gAns(pa);
   }
   function gAns(pa) {
