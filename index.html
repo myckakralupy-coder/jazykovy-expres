@@ -627,6 +627,46 @@ body[data-lang=cz]{--c:#12805c;--cT:#0e6b4c;--cSoft:#e3f5ee;--cDeep:#0a3d2c;--mc
 .cztops .pill{font-size:13px;background:var(--bg);border:2px solid var(--line)}
 .czhero .today-art svg{position:absolute;inset:0;width:100%;height:100%}
 @media (max-width:600px){.czq{font-size:21px}}
+.livecard .lvlist{display:grid;gap:8px;margin-top:10px}
+.lvrow{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px 10px}
+.lvrow .grow,.lvhead .grow{display:flex;flex-direction:column;min-width:0}
+.okc{color:var(--ok);font-weight:600}
+.livenote{border:2px solid var(--ok)}
+.livebub{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:95;width:min(94vw,520px);background:#1f2430;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);animation:bubIn .25s ease-out}
+.livebub b{display:flex;align-items:center;gap:6px;font-size:14px;opacity:.9}
+.livebub b .ic{width:18px;height:18px}
+.livebub p{margin:6px 0 10px;font-size:18px;line-height:1.4}
+.livebub .mq.inl{color:#fff;font-size:20px}
+.livebub .row{gap:8px;flex-wrap:wrap}
+.livebub button{min-height:40px;padding:4px 16px;border-radius:12px;border:0;font-weight:600;background:#fff;color:#1f2430}
+.livebub button.gh{background:rgba(255,255,255,.16);color:#fff}
+@keyframes bubIn{from{transform:translate(-50%,-16px);opacity:0}}
+.livewatch{position:fixed;top:max(10px,env(safe-area-inset-top));right:64px;z-index:90;background:#1f2430;color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:4px 10px 4px 8px;display:flex;gap:6px;align-items:center;pointer-events:none;opacity:.92}
+.livewatch .ic{width:16px;height:16px}
+.livev .lx-top{align-items:center}
+.lvlive{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--bad);flex:none}
+.lvlive i{width:9px;height:9px;border-radius:50%;background:var(--bad);animation:lvp 1.4s infinite}
+@keyframes lvp{50%{opacity:.25}}
+.lvhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.livescr{border:3px solid var(--line);border-radius:20px;padding:8px 10px 14px;background:var(--bg);pointer-events:none}
+.livescr .lvbtn{display:flex}
+.livefb{margin-top:10px;border-radius:16px;padding:10px 12px;background:var(--cSoft)}
+.livefb.ok{background:var(--okBg)}.livefb.bad{background:var(--badBg)}.livefb.warn{background:#fff3cf}
+.livefb .note{font-size:14px;margin-top:4px}
+.lvidle{text-align:center;padding:24px 8px}
+.lvidle p{margin-top:8px}
+.lvctl{border-top:2px solid var(--line);padding:10px max(14px,calc((100vw - 660px)/2)) max(12px,env(safe-area-inset-bottom));background:var(--bg);display:grid;gap:8px}
+.lvchat{display:flex;flex-direction:column;gap:4px;max-height:22vh;overflow-y:auto}
+.lvchat:empty{display:none}
+.lvm{align-self:flex-start;background:var(--srf);border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;max-width:85%}
+.lvm.me{align-self:flex-end;background:var(--cSoft);border-radius:14px 14px 4px 14px}
+.lvack{display:block;font-size:11px;color:var(--mut);text-align:right}
+.lvquick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.lvquick .pill{flex:none;white-space:nowrap}
+.lvsend{gap:8px}
+.lvsend .inp{flex:1}
+.lvtask{gap:8px}
+.lvprev{min-height:52px;font-size:26px}
 .lx-foot .fb{max-height:46vh;overflow-y:auto}
 .mdiag{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--bg)}
 .mdiag .note{margin:4px 0 0;font-size:15px;line-height:1.55}
@@ -690,5 +730,6 @@ body[data-lang=cz]{--c:#12805c;--cT:#0e6b4c;--cSoft:#e3f5ee;--cDeep:#0a3d2c;--mc
 <script src="math.js"></script>
 <script src="cz.js"></script>
 <script src="ui.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

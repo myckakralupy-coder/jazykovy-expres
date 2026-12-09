@@ -1472,6 +1472,30 @@ const MATH = (() => {
     const g = mp(CUR().id), ids = Object.keys(TOP).sort(() => Math.random() - 0.5), n = nRound();
     openSE({ kind: 'mix', title: 'Souhrnná cvičení', items: Array.from({ length: n }, (_, i) => ids[i % ids.length]).map(id => TOP[id].gen(Math.min(2, tst(g, id).lvl))).filter(Boolean) });
   }
+  /* příklad, který poslal někdo z rodiny: zápis jako 2/3 + 1/4, (1/2 - 1/3) * 6, x - 1/2 = 3/4 */
+  function customItem(text) {
+    const s0 = String(text || '').trim().replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/÷/g, ':').replace(/X/g, 'x').replace(/\s+/g, ' ');
+    const s = s0.replace(/ /g, '');
+    if (!s || s.length > 60) return null;
+    const toks = s.match(/\d+\/\d+|x\/\d+|\d+\/x|\d+(?:,\d+)?|x|[-+*:()=]/g) || [];
+    if (toks.join('') !== s) return null;
+    let depth = 0; for (const t of toks) { if (t === '(') depth++; if (t === ')') depth--; if (depth < 0) return null; } if (depth) return null;
+    if (/\/0(?!\d)/.test(s)) return null;
+    try {
+      if (s.includes('=')) {
+        if (!s.includes('x') || (s.match(/=/g) || []).length > 1) return null;
+        const p = eqP('rov', s, 'own'); return p && p.ans && p.sol.ok ? Object.assign(p, { own: true }) : null;
+      }
+      if (s.includes('x')) return null;
+      const e = parse(s); if (!e || e.k !== 'o' || !ev(e)) return null;
+      const ops = new Set(s.replace(/^-|([-+*:(])-/g, '$1').match(/[-+*:]/g) || []);
+      const topic = ops.size === 1 ? ({ '+': 'scit', '-': 'scit', '*': 'nas', ':': 'del' })[[...ops][0]] : 'zav';
+      const p = calcP(topic, s, { tpl: 'own' }); return p && p.ans ? Object.assign(p, { own: true }) : null;
+    } catch (e) { return null; }
+  }
+  /* zařadí příklad hned za ten, který se teď počítá (když běží procvičování), jinak vrátí false */
+  function addNext(item) { if (!SE || SE.kind === 'test' || SE.phase === 'end') return false; SE.items.splice(SE.i + 1, 0, item); const b = $('#maBar'); if (b) b.style.width = (100 * SE.i / SE.items.length) + '%'; return true; }
+  function openCustom(items, title) { openSE({ kind: 'learn', title: title || 'Příklad od rodiny', items }); }
   /* učení na test: stejné typy příkladů jako v testu, ale každý řádek se hned kontroluje a chyba se vysvětlí */
   function learn() {
     const n = nRound(), items = [];
@@ -1565,6 +1589,7 @@ const MATH = (() => {
   }
   return {
     tabs, badge, acts, summary, views: { mhome: vHome, mtest: vTest, msheet: vSheet }, isTab: t => ['mhome', 'mtest', 'msheet'].includes(t),
+    customItem, addNext, openCustom, isOpen: () => !!SE, preview: it => it.html,
     /* pro testy */
     _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, findMist, lineMist, eqMist, mistHTML, testDiag, learn, TEST, decStr, se: () => SE, parseUser, cutRender, fullInp: () => fullInp() }
   };

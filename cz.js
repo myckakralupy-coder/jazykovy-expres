@@ -643,7 +643,7 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
   }
   return {
     tabs, badge, acts, summary, views: { chome: vHome, ctest: vTest, csheet: vSheet }, isTab: t => ['chome', 'ctest', 'csheet'].includes(t),
-    findTopics, TOP, practice,
+    findTopics, TOP, practice, isOpen: () => !!SE,
     _: { TOP, itemsFor, findTopics, whyNot, se: () => SE, all: () => [].concat(PADY, TELO, ME, CAPS, SZ, SHODA, DRUHY, VETY, PODM, CLEN), gen: { gVzory, gAdj, gDruhyPJ } }
   };
 })();

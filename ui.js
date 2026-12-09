@@ -163,6 +163,7 @@ function subjInfo(p, s) {
 function vHub(p) {
   const tx = todayXP(p), goal = p.goal || 20, st = liveStreak(p);
   let h = `<section class="today hubhero"><div class="today-body"><div class="today-top"><div class="row" style="gap:12px;align-items:center">${mascot(tx >= goal ? 'cheer' : 'happy', 76, 'bob')}<div><h2>Ahoj, ${esc(p.name)}!</h2><p>${tx >= goal ? 'Denní cíl máš splněný. Paráda!' : 'Co se dnes budeme učit?'}${st ? ` Série: ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě.` : ''}</p></div></div>${ring(Math.min(1, tx / goal), tx, goal)}</div></div></section>`;
+  h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
   h += noticesHTML();
   if (Sync.ready && !Sync.linked) h += `<div class="notice">${ic('cloud')}<div class="grow"><b>Propojte zařízení celé rodiny</b><p class="small mut">Profily a postup budou na všech telefonech a tabletech, žebříček uvidí každý.</p></div><button class="btn sm" data-act="tab" data-tab="family">Propojit</button></div>`;
   h += `<h2 class="hubh">Předměty</h2><div class="hub-grid">${SUBJECTS.map(s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; }).join('')}${PWA.standalone ? '' : `<button class="stile soon inst" data-act="install"><span class="sbody"><b>${ic('device')} Nainstalovat do telefonu</b><span class="small mut">${PWA.ios ? 'iPhone: Sdílet → Přidat na plochu.' : 'Android: jedním klepnutím, nebo Chrome → ⋮ → Instalovat aplikaci.'} Pak aplikace funguje i bez internetu.</span></span></button>`}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
@@ -210,7 +211,7 @@ function dlgSyncJoin(pre) {
     $('#sjGo', d).onclick = go; $('#sjC', d).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }, 'Připojit se k rodině');
 }
-function afterJoin() { const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = 'hub'; render(); window.scrollTo(0, 0); }
+function afterJoin() { if (typeof Live !== 'undefined') Live.start(); const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = 'hub'; render(); window.scrollTo(0, 0); }
 
 /* ---------- Trasa ---------- */
 function nextLesson(p, lang) {
@@ -507,6 +508,7 @@ function vFamily(p) {
   <div class="meter" style="height:16px"><i style="width:${Math.min(100, Math.round(100 * total / goal))}%"></i></div>
   <p style="margin-top:8px"><b class="disp" style="font-size:30px">${total}</b> z ${goal} XP${won ? ' · výzva splněná!' : ''}</p></section>
   ${syncCardHTML()}
+  ${typeof Live !== 'undefined' ? Live.cardHTML() : ''}
   <section class="sec"><div class="row"><h2 class="grow">Žebříček</h2><div class="seg" role="group"><button data-act="famMode" data-v="w" aria-pressed="${(V.fam || 'w') === 'w'}">Tento týden</button><button data-act="famMode" data-v="t" aria-pressed="${V.fam === 't'}">Celkem</button></div></div>${boardHTML(p, V.fam || 'w')}</section>
   <section class="sec" hidden><div class="board">${rows.map((r, i) => `<div class="brow${r.id === p.id ? ' me' : ''}"><span class="pos">${i + 1}.</span>${avatar({ name: r.n, color: r.c })}<div><b>${esc(r.n)}</b><div class="small mut row" style="gap:6px">${r.l.map(flag).join('')}${r.s ? `<span style="color:#e8590c">${ic('flame')}${r.s}</span>` : ''}${r.at ? `<span>${esc(ago(r.at))}</span>` : ''}</div></div><span class="xp">${r.w} XP</span></div>`).join('')}</div></section>
   <section class="sec"><h2>${Sync.linked ? 'Členové rodiny' : 'Členové na tomto zařízení'}</h2><div class="board">${profilesList().map(x => `<div class="brow"><span></span>${avatar(x)}<div><b>${esc(x.name)}</b><div class="small mut">${AGES[x.age]} · ${x.xp || 0} XP celkem</div></div><div class="row" style="gap:4px">${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button></div></div>`).join('')}</div>
@@ -827,11 +829,11 @@ const ACT = {
   subj(el) { const p = CUR(), id = el.dataset.id; if (!modOf(id) && !p.langs.includes(id)) p.langs = p.langs.concat(id); switchLang(id); },
   subjMa() { switchLang('ma'); },
   famMode(el) { V.fam = el.dataset.v; renderTab(); },
-  async syncCreate(el) { el.disabled = true; el.textContent = 'Propojuji…'; try { await Sync.create(); renderTab(); dlgSyncShare(); } catch (e) { toast(e.message || 'Propojení se nepovedlo.'); renderTab(); } },
+  async syncCreate(el) { el.disabled = true; el.textContent = 'Propojuji…'; try { await Sync.create(); if (typeof Live !== 'undefined') Live.start(); renderTab(); dlgSyncShare(); } catch (e) { toast(e.message || 'Propojení se nepovedlo.'); renderTab(); } },
   syncJoin: () => dlgSyncJoin(),
   syncShare: () => dlgSyncShare(),
   async syncNow(el) { el.disabled = true; await Sync.run(); toast(Sync.err ? Sync.err : 'Synchronizováno.'); renderTab(); },
-  syncLeave() { confirmDlg('Odpojit toto zařízení?', 'Profily a postup tu zůstanou, jen se přestanou synchronizovat s ostatními zařízeními. Znovu se připojíte kódem.', 'Odpojit', () => { Sync.leave(); renderTab(); }); },
+  syncLeave() { confirmDlg('Odpojit toto zařízení?', 'Profily a postup tu zůstanou, jen se přestanou synchronizovat s ostatními zařízeními. Znovu se připojíte kódem.', 'Odpojit', () => { if (typeof Live !== 'undefined') Live.stop(); Sync.leave(); renderTab(); }); },
   go(el) {
     const p = CUR(), li = +el.dataset.l;
     const unit = el.dataset.c ? customUnits(V.lang, p.id).find(u => u.id === el.dataset.c) : COURSE[V.lang].units[+el.dataset.u];
