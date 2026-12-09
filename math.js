@@ -785,9 +785,9 @@ const MATH = (() => {
     return `<ol class="msol">${li}</ol>${sol.check ? `<p class="mchk">${sol.check}</p>` : ''}${sol.tip ? `<p class="mtip">${sol.tip}</p>` : ''}`;
   }
   function foot(cls, html) { const f = $('#maFoot'); if (!f) return; f.className = 'lx-foot' + (cls ? ' ' + cls : ''); $('#maFb').innerHTML = html; }
-  function row(main, ghost, onGhost) {
-    $('#maRow').innerHTML = `${ghost ? `<button class="btn ghost" id="maGhost">${ghost}</button>` : ''}<button class="btn" id="maBtn">${main}</button>`;
-    $('#maBtn').onclick = onMain; if (ghost) $('#maGhost').onclick = onGhost;
+  function row(main, ghost, onGhost, onBack) {
+    $('#maRow').innerHTML = `${onBack ? `<button class="btn ghost back" id="maBack" aria-label="Zpět na předchozí příklad">${ic('back')}</button>` : ''}${ghost ? `<button class="btn ghost" id="maGhost">${ghost}</button>` : ''}<button class="btn" id="maBtn">${main}</button>`;
+    $('#maBtn').onclick = onMain; if (ghost) $('#maGhost').onclick = onGhost; if (onBack) $('#maBack').onclick = onBack;
   }
   function bindPad() { $$('#maBody .key').forEach(b => { b.onclick = () => press(b.dataset.k); }); }
   /* rozepsaný zlomek: SE.fx = { pre, top, bot, at } – píše se nahoru nebo dolů podle volby */
@@ -852,13 +852,14 @@ const MATH = (() => {
     return L.length ? `<ol class="mlines">${L.map((l, i) => {
       const inter = !!SE.cut && SE.cut.li === i, st = { cuts: l.cuts, sel: inter ? SE.cut.sel : [], inter, atoms: [], chains: 0 }, h = cutRender(l.e, st);
       l.atoms = st.atoms;
-      return `<li class="${inter ? 'cutting' : ''}">${it.eq ? VX : ''}${opH('=')}${h}${SE.kind !== 'test' ? `<span class="okm">${ic('check')}</span>` : ''}${st.atoms.length > 1 && !SE.cut && SE.phase === 'q' ? `<button type="button" class="cutb" data-cut="${i}">krátit</button>` : ''}</li>`;
+      return `<li class="${inter ? 'cutting' : ''}">${it.eq ? VX : ''}${opH('=')}${h}${SE.kind !== 'test' ? `<span class="okm">${ic('check')}</span>` : ''}${st.atoms.length > 1 && !SE.cut && SE.phase === 'q' ? `<button type="button" class="cutb" data-cut="${i}">krátit</button>` : ''}${!SE.cut && (SE.phase === 'q' || SE.phase === 'fbx') && l.raw ? `<button type="button" class="edb" data-ed="${i}" aria-label="Upravit řádek">${ic('edit')}</button>` : ''}</li>`;
     }).join('')}</ol>` : '';
   }
   function drawLines() {
     const it = SE.items[SE.i], el = $('#maLines'); if (!el || !it) return;
     el.innerHTML = linesHTML(it);
     $$('#maLines .cutb').forEach(b => { b.onclick = () => startCut(+b.dataset.cut); });
+    $$('#maLines .edb').forEach(b => { b.onclick = () => editLine(+b.dataset.ed); });
     $$('#maLines .atom').forEach(b => { b.onclick = () => pickAtom(+b.dataset.a); });
   }
   const curV = (L, i) => (L.cuts[i] !== undefined ? L.cuts[i] : L.atoms[i].v);
@@ -890,7 +891,23 @@ const MATH = (() => {
     return rec(e);
   }
   const noCutMsg = it => `<h3>${ic('check')} Tady už se nic krátit nedá</h3><p class="note">Žádné číslo nahoře nemá s číslem dole společného dělitele. Dej <b>Hotovo</b> a ${it && it.eq ? 'dopočítej' : 'vynásob, co zbylo: čitatel · čitatel a jmenovatel · jmenovatel'}.</p>`;
-  function qRow() { if (SE.kind === 'test') row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat'); }
+  function saveDraft() {
+    if (SE.kind !== 'test') return;
+    if (SE.fx) closeFx(true);
+    SE.draft = SE.draft || {}; SE.draft[SE.i] = { inp: SE.inp, lines: SE.lines.slice() };
+    const it = SE.items[SE.i], r = SE.inp && !isExpr(SE.inp) && !SE.inp.includes('=') ? verdict(it, SE.inp) : { v: 'parse' };
+    SE.res[SE.i] = r.v === 'parse' ? { v: 'skip', inp: SE.inp, pts: 0 } : { v: r.v, inp: SE.inp, pts: r.v === 'ok' ? 1 : r.v === 'reduce' ? 0.5 : 0 };
+  }
+  function testBack() { saveDraft(); SE.i = Math.max(0, SE.i - 1); showQ(); }
+  function qRow() { if (SE.kind === 'test') row('Další', 'Přeskočit', () => { saveDraft(); SE.res[SE.i] = { v: 'skip', inp: SE.inp, pts: 0 }; nextTest(); }, SE.i > 0 ? testBack : null); else row('Zkontrolovat'); }
+  function editLine(i) {
+    const L = SE.lines[i]; if (!L) return;
+    const removed = SE.lines.length - i - 1;
+    SE.fx = null; SE.inp = L.raw || ''; SE.lines = SE.lines.slice(0, i); SE.lastBad = null; SE.cut = null;
+    if (SE.phase === 'fbx') SE.phase = 'q';
+    SE.phase = 'q'; qRow(); drawLines(); updAns();
+    foot('hint', `<h3>${ic('edit')} Řádek je zpátky v okénku</h3><p class="note">Oprav ho (šipkou vlevo mažeš) a dej <b>Zapsat řádek</b>.${removed ? ` ${removed === 1 ? 'Řádek pod ním navazoval, tak jsem ho smazal.' : 'Řádky pod ním navazovaly, tak jsem je smazal.'}` : ''}</p>`);
+  }
   function startCut(li) {
     if (SE.fx && !closeFx()) return;
     SE.cut = { li, sel: [], inp: '' }; SE.phase = 'cut';
@@ -921,12 +938,25 @@ const MATH = (() => {
     const c = SE.cut, L = SE.lines[c.li], d = +c.inp, [i, j] = c.sel, vi = curV(L, i), vj = curV(L, j);
     if (d < 2) { toast('Krátí se číslem větším než 1.'); return; }
     if (vi % d || vj % d) { c.inp = ''; updCut(); foot('warn', `<h3>${mascot('wink', 40)} Číslem ${d} to nejde</h3><p class="note">Číslem ${d} nejde vydělit obě čísla (${vi} a ${vj}). Zkus jiné.</p>`); return; }
+    L.hist = L.hist || []; L.hist.push([i, j, L.cuts[i], L.cuts[j]]);
     L.cuts[i] = vi / d; L.cuts[j] = vj / d; c.sel = []; c.inp = '';
     const g = gcd(vi / d, vj / d);
     drawLines();
-    if (!canCut(L)) { foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}. Víc už se krátit nedá – dej <b>Hotovo</b> a ${SE.items[SE.i].eq ? 'dopočítej' : 'vynásob, co zbylo'}.</p>`); updCut(); return; }
-    foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}.${g > 1 && SE.kind !== 'test' ? ` Ještě jde krátit číslem ${g}.` : ''} Vyber další dvojici, nebo dej Hotovo a napiš další řádek.</p>`);
-    drawLines(); updCut();
+    const undo = '<p class="note"><button class="linkb" id="maUndo">Vrátit poslední škrtnutí</button></p>';
+    if (!canCut(L)) { foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}. Víc už se krátit nedá – dej <b>Hotovo</b> a ${SE.items[SE.i].eq ? 'dopočítej' : 'vynásob, co zbylo'}.</p>${undo}`); bindUndo(); updCut(); return; }
+    foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}.${g > 1 && SE.kind !== 'test' ? ` Ještě jde krátit číslem ${g}.` : ''} Vyber další dvojici, nebo dej Hotovo a napiš další řádek.</p>${undo}`);
+    bindUndo(); drawLines(); updCut();
+  }
+  function bindUndo() { const u = $('#maUndo'); if (u) u.onclick = undoCut; }
+  function undoCut() {
+    const c = SE.cut; if (!c) return;
+    const L = SE.lines[c.li], h = (L.hist || []).pop(); if (!h) return;
+    const [i, j, pi, pj] = h;
+    if (pi === undefined) delete L.cuts[i]; else L.cuts[i] = pi;
+    if (pj === undefined) delete L.cuts[j]; else L.cuts[j] = pj;
+    c.sel = []; c.inp = '';
+    foot('hint', `<h3>${ic('back')} Škrtnutí je vrácené</h3><p class="note">Vyber znovu číslo nahoře a dole, nebo dej Hotovo.</p>${(L.hist || []).length ? '<p class="note"><button class="linkb" id="maUndo">Vrátit i předchozí škrtnutí</button></p>' : ''}`);
+    bindUndo(); drawLines(); updCut();
   }
   function endCut() { SE.cut = null; SE.phase = 'q'; drawLines(); foot('', ''); qRow(); updAns(); }
   const splitInp = s => s.split('=').map(p => p.trim()).filter(p => p && p !== 'x');
@@ -949,13 +979,14 @@ const MATH = (() => {
         return null;
       }
       SE.lastBad = null;
-      onOk(hx(e), e);
+      onOk(hx(e), e, lines[i]);
     }
     if (allLines) { SE.inp = ''; updAns(); if (SE.kind !== 'test') foot('hint', `<h3>${ic('check')} ${lines.length > 1 ? 'Řádky sedí' : 'Řádek sedí'}</h3><p class="note">Pokračuj dál, dokud nedojdeš k výsledku – jednomu číslu nebo zlomku.</p>`); return null; }
     return last;
   }
   function pickCmp(c) { if (!SE || SE.phase !== 'q') return; SE.inp = c; $$('#maBody .cmpk').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c))); updAns(); }
   function press(k) {
+    if (SE && SE.phase === 'fbx') { fixAgain(); if (/^\d$/.test(k)) SE.inp = ''; }
     if (SE && SE.phase === 'cut') { const c = SE.cut; if (/^\d$/.test(k) && c.sel.length === 2 && c.inp.length < 4) c.inp += k; else if (k === 'del') c.inp = c.inp.slice(0, -1); updCut(); return; }
     if (!SE || (SE.phase !== 'q' && SE.phase !== 'g')) return;
     if (SE.fx) { pressFx(k); return; }
@@ -1030,7 +1061,8 @@ const MATH = (() => {
   function closeSE() { document.removeEventListener('keydown', keys); if (SE) clearInterval(SE.tm); SE = null; closeOverlay(); afterSession(); }
   function showQ() {
     const it = SE.items[SE.i], test = SE.kind === 'test';
-    Object.assign(SE, { inp: '', fx: null, cut: null, lastBad: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
+    Object.assign(SE, { inp: '', fx: null, cut: null, lastBad: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0, tries: 0 });
+    if (test && SE.draft && SE.draft[SE.i]) { SE.inp = SE.draft[SE.i].inp || ''; SE.lines = (SE.draft[SE.i].lines || []).slice(); }
     $('#maBar').style.width = (100 * SE.i / SE.items.length) + '%';
     const multi = it.sol.groups.length > 1;
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${test ? `Příklad ${SE.i + 1} z ${SE.items.length} · čas <span id="maTime">${clock()}</span>` : `${esc(TOP[it.topic] ? TOP[it.topic].t : '')} · ${SE.i + 1}/${SE.items.length}`}</p>
@@ -1041,7 +1073,7 @@ const MATH = (() => {
     { const xk = $('#maBody .key[data-k="x"]'); if (xk && !it.eq) xk.disabled = true; }
     $$('#maBody .cmpk').forEach(b => { b.onclick = () => pickCmp(b.dataset.c); });
     qRow();
-    updAns();
+    drawLines(); updAns();
     if (!test) { $('#maHint').onclick = () => hint(1); if (multi) $('#maGd').onclick = startG; }
   }
   function curTree(it) { const L = SE.lines[SE.lines.length - 1]; return L ? treeWithCuts(L.e, L.cuts) : it.eq ? null : it.expr || null; }
@@ -1100,29 +1132,39 @@ const MATH = (() => {
     if (!closeFx()) return;
     const it = SE.items[SE.i];
     if (it.check !== 'cmp' && (isExpr(SE.inp) || SE.inp.includes('='))) {
-      const fin = runParts(it, it.ans, (h, e) => { SE.lines.push({ e, cuts: {} }); drawLines(); });
+      const fin = runParts(it, it.ans, (h, e, raw) => { SE.lines.push({ e, cuts: {}, raw }); drawLines(); });
       if (fin === null) return;
       SE.inp = fin;
     }
     const r = verdict(it, SE.inp);
     if (r.v === 'parse') { toast('Takhle výsledek zapsat nejde. Zkus třeba 3/4, 2 nebo 1 1/2.'); return; }
-    if (SE.kind === 'test') { SE.res[SE.i] = { v: r.v, inp: SE.inp, pts: r.v === 'ok' ? 1 : r.v === 'reduce' ? 0.5 : 0 }; nextTest(); return; }
+    if (SE.kind === 'test') { SE.draft = SE.draft || {}; SE.draft[SE.i] = { inp: SE.inp, lines: SE.lines.slice() }; SE.res[SE.i] = { v: r.v, inp: SE.inp, pts: r.v === 'ok' ? 1 : r.v === 'reduce' ? 0.5 : 0 }; nextTest(); return; }
     if (r.v === 'reduce') { SE.helped = true; foot('warn', `<h3>${mascot('wink', 40)} Skoro!</h3><p class="note">Výsledek je správně, jen ho ještě zkrať na základní tvar.</p>`); return; }
     if (r.v === 'form') { foot('warn', `<h3>${mascot('wink', 40)} Hodnota sedí</h3><p class="note">${it.check === 'exact' ? `Napiš ji ale jako zlomek se jmenovatelem ${it.exact.d}.` : it.check === 'mix' ? 'Napiš ji ale jako smíšené číslo: celá část, klávesa „smíšené číslo“ a zlomek.' : it.check === 'decv' ? 'Napiš ji ale jako desetinné číslo (s čárkou).' : 'Napiš ji ale jako zlomek, třeba 7/20.'}</p>`); return; }
     const ok = r.v === 'ok';
+    if (!ok) {
+      SFX.play('bad'); SE.tries = (SE.tries || 0) + 1; SE.helped = true; SE.lastAns = SE.inp; SE.phase = 'fbx';
+      const d = diagnose(it, r.pa && r.pa.q);
+      foot('bad', `<h3>${mascot('oops', 40)} Tohle není ono</h3>${d ? `<p class="note">${d}</p>` : ''}<p class="note">Zkus chybu najít a opravit – výsledek i řádky postupu se dají upravit (${ic('edit')} u řádku). Nebo si nech ukázat řešení.</p>`);
+      row('Opravit', 'Ukázat řešení', revealSol);
+      return;
+    }
     record(it, ok && !SE.helped, ok);
     SE.phase = 'fb';
     if (ok) {
       SFX.play('ok'); SE.xp += SE.helped ? 1 : 2;
       foot('ok', `<h3>${mascot('happy', 40)} ${P(['Správně!', 'Výborně!', 'Paráda!', 'Přesně tak!'])}</h3>${it.sol.tip ? `<p class="note">${it.sol.tip}</p>` : ''}<p class="note"><button class="linkb" id="maShow">Ukázat postup</button></p>`);
       $('#maShow').onclick = () => { solBox(it); $('#maShow').remove(); };
-    } else {
-      SFX.play('bad');
-      const d = diagnose(it, r.pa && r.pa.q);
-      foot('bad', `<h3>${mascot('oops', 40)} Tohle není ono</h3><p class="ans">Správně: <span class="mq inl">${ansDisp(it)}</span></p>${d ? `<p class="note">${d}</p>` : '<p class="note">Projdi si postup nahoře – krok po kroku.</p>'}`);
-      solBox(it, 'Takhle se to počítá');
-      if (SE.req < 3 && SE.kind !== 'notebook') { const np = regen(it); if (np) { SE.items.push(np); SE.req++; } }
     }
+    row(SE.i + 1 < SE.items.length ? 'Pokračovat' : 'Dokončit');
+  }
+  function fixAgain() { SE.phase = 'q'; SE.inp = SE.lastAns || ''; foot('hint', `<h3>${ic('edit')} Oprav to</h3><p class="note">Uprav výsledek v okénku${SE.lines.length ? ', nebo klepni na ✎ u řádku, kde je chyba' : ''}. Když nevíš, klepni na <b>Co dál?</b></p>`); qRow(); drawLines(); updAns(); }
+  function revealSol() {
+    const it = SE.items[SE.i];
+    record(it, false, false); SE.phase = 'fb';
+    foot('bad', `<h3>${mascot('oops', 40)} Takhle se to počítá</h3><p class="ans">Správně: <span class="mq inl">${ansDisp(it)}</span></p><p class="note">Projdi si postup nahoře – krok po kroku.</p>`);
+    solBox(it, 'Takhle se to počítá');
+    if (SE.req < 3 && SE.kind !== 'notebook') { const np = regen(it); if (np) { SE.items.push(np); SE.req++; } }
     row(SE.i + 1 < SE.items.length ? 'Pokračovat' : 'Dokončit');
   }
   function startG() { SE.cut = null; SE.phase = 'g'; SE.gi = 0; SE.gerr = 0; SE.helped = true; renderG(); }
@@ -1165,6 +1207,7 @@ const MATH = (() => {
   function onMain() {
     if (!SE) return;
     if (SE.phase === 'q') return check();
+    if (SE.phase === 'fbx') return fixAgain();
     if (SE.phase === 'cut') return applyCut();
     if (SE.phase === 'g') return gCheck();
     if (SE.phase === 'gfb') return gNext();
