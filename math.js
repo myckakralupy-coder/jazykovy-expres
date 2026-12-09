@@ -683,7 +683,7 @@ const MATH = (() => {
     const lab = { del: ic('back'), '/': `${fr('a', 'b')}`, '+': '+', '-': MI, '*': '·', ':': ':', '=': '=', x: VX, up: '<span class="ksm">↑ nahoru</span>', dn: '<span class="ksm">↓ dolů</span>', sp: '<span class="ksm">smíšené<br>číslo</span>', ',': ',' };
     const cls = k => (/\d/.test(k) ? '' : '+-*:()='.includes(k) ? ' ko' : ' kf');
     return `<div class="pad" role="group" aria-label="Klávesnice">${PADK.map(k => `<button type="button" class="key${cls(k)}" data-k="${k}" aria-label="${PADA[k] || k}">${lab[k] || k}</button>`).join('')}</div>
-      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: klávesa ${fr('a', 'b')} – pak píšeš <b>nahoru</b> do čitatele, klávesou <b>↓ dolů</b> přejdeš do jmenovatele, <b>↑ nahoru</b> zpátky. Nahoru i dolů můžeš psát i součet nebo součin (5 + 2, 9 · 3). Zlomek uzavřeš znovu klávesou ${fr('a', 'b')} (zlomek hotový).</li><li>Rychle: napiš číslo a dej <b>↓ dolů</b> – číslo se stane čitatelem a píšeš jmenovatel.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Společný jmenovatel jako ve škole: ${fr('a', 'b')}, nahoru <b>4·3 + 2·9</b>, ↓ dolů <b>9·3</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Rovná se: můžeš psát i víc kroků za sebou, třeba <b>2/7 · 7/10 = 1/5</b>. Aplikace zkontroluje každou část.</li><li>U rovnic můžeš začít <b>x =</b>, třeba <b>x = 12 + 2 = 14</b>.</li><li>Na konci napiš výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
+      <details class="padhelp"><summary>Jak psát postup?</summary><ul><li>Zlomek: klávesa ${fr('a', 'b')} – pak píšeš <b>nahoru</b> do čitatele, klávesou <b>↓ dolů</b> přejdeš do jmenovatele, <b>↑ nahoru</b> zpátky. Nahoru i dolů můžeš psát i součet nebo součin (5 + 2, 9 · 3). Zlomek uzavřeš znovu klávesou ${fr('a', 'b')} (zlomek hotový).</li><li>Rychle: napiš číslo a dej <b>↓ dolů</b> – číslo se stane čitatelem a píšeš jmenovatel.</li><li>Řádek postupu napiš se znaménky + − · : a potvrď <b>Zapsat řádek</b>. Aplikace řekne, jestli sedí.</li><li>Společný jmenovatel jako ve škole: ${fr('a', 'b')}, nahoru <b>4·3 + 2·9</b>, ↓ dolů <b>9·3</b> → ${fr('4 · 3 + 2 · 9', '9 · 3')}</li><li>Krácení (škrtání): napiš řádek, třeba <b>2/7 · 7/10</b>, dej <b>Zapsat řádek</b>, pak u řádku klepni na <b>krátit</b>. Ťukni na číslo nahoře a číslo dole, napiš, čím krátíš, a dej <b>Krátit</b>. Nakonec <b>Hotovo</b> a napiš výsledek.</li><li>Rovná se: můžeš psát i víc kroků za sebou, třeba <b>2/7 · 7/10 = 1/5</b>. Aplikace zkontroluje každou část.</li><li>U rovnic můžeš začít <b>x =</b>, třeba <b>x = 12 + 2 = 14</b>.</li><li>Na konci napiš výsledek (jeden zlomek nebo číslo) a dej <b>Zkontrolovat</b>.</li></ul></details>`;
   }
   function inHTML(s, noCar) {
     if (!s) return noCar ? '—' : '<span class="ph">Napiš výsledek – nebo postup řádek po řádku</span>';
@@ -785,16 +785,29 @@ const MATH = (() => {
   }
   function bindPad() { $$('#maBody .key').forEach(b => { b.onclick = () => press(b.dataset.k); }); }
   /* rozepsaný zlomek: SE.fx = { pre, top, bot, at } – píše se nahoru nebo dolů podle volby */
-  const wrapFx = x => (/^\d+$/.test(x) ? x : `(${x})`);
+  const wrapFx = x => (/^-?\d+$/.test(x) ? x : `(${x})`);
   function fullInp() { return SE.fx ? SE.fx.pre + wrapFx(SE.fx.top || '0') + '/' + wrapFx(SE.fx.bot || '0') : SE.inp; }
-  function closeFx() { if (!SE.fx) return; const f = SE.fx; SE.fx = null; SE.inp = (f.top || f.bot) ? f.pre + wrapFx(f.top || '0') + '/' + wrapFx(f.bot || '0') : f.pre; }
+  /* uzavře rozepsaný zlomek; když chybí čitatel nebo jmenovatel, nechá ho otevřený a vrátí false */
+  const fxOk = t => !!t && /\d/.test(t) && !/[-+*:(,]$/.test(t) && (t.match(/\(/g) || []).length === (t.match(/\)/g) || []).length;
+  function closeFx(silent) {
+    if (!SE.fx) return true;
+    const f = SE.fx;
+    if (!f.top && !f.bot) { SE.fx = null; SE.inp = f.pre; return true; }
+    if (!fxOk(f.top) || !fxOk(f.bot)) {
+      f.at = fxOk(f.top) ? 'bot' : 'top';
+      if (!silent) { updAns(); toast(f.at === 'bot' ? 'Zlomek ještě nemá jmenovatel – napiš ho dolů.' : 'Zlomek ještě nemá hotový čitatel – doplň ho nahoře.'); }
+      return false;
+    }
+    SE.fx = null; SE.inp = f.pre + wrapFx(f.top) + '/' + wrapFx(f.bot);
+    return true;
+  }
   function fxHTML() {
     const f = SE.fx, box = (t, on) => `<span class="fxbox${on ? ' on' : ''}${t ? '' : ' emp'}">${t ? flatH(t, on ? '<i class="car"></i>' : '') : (on ? '<i class="car"></i>' : '&nbsp;')}</span>`;
     return (f.pre ? inHTML(f.pre, true) : '') + fr(box(f.top, f.at === 'top'), box(f.bot, f.at === 'bot'));
   }
   function updAns() {
     const a = $('#maAns'); if (a) a.innerHTML = SE.fx ? fxHTML() : inHTML(SE.inp);
-    $$('#maBody .key[data-k="/"]').forEach(k => { k.innerHTML = SE.fx ? '<span class="ksm">zlomek<br>hotový</span>' : fr('a', 'b'); });
+    $$('#maBody .key[data-k="/"]').forEach(k => { k.innerHTML = !SE.fx ? fr('a', 'b') : SE.fx.at === 'top' ? '<span class="ksm">↓ psát<br>dolů</span>' : '<span class="ksm">zlomek<br>hotový</span>'; });
     const b = $('#maBtn');
     if (b && (SE.phase === 'q' || SE.phase === 'g')) {
       const fi = fullInp();
@@ -803,10 +816,82 @@ const MATH = (() => {
     }
   }
   /* postup řádek po řádku: každý řádek musí mít stejnou hodnotu jako výsledek */
+  /* řádek postupu s čísly, která jde škrtat (krátit): čitatel s jmenovatelem v jednom součinu nebo v jednom zlomku */
+  function cutRender(e, st) {
+    const newChain = () => ++st.chains;
+    const atom = (v, pos, ch) => {
+      const id = st.atoms.length; st.atoms.push({ v, pos, ch });
+      const cur = st.cuts[id], txt = cur !== undefined ? `<span class="cn"><s>${v}</s><i class="${pos === 'n' ? 'up' : 'dn'}">${cur}</i></span>` : String(v);
+      return st.inter ? `<button type="button" class="atom${st.sel.includes(id) ? ' on' : ''}" data-a="${id}" aria-label="${pos === 'n' ? 'čitatel' : 'jmenovatel'} ${v}">${txt}</button>` : txt;
+    };
+    const prodOnly = x => (x.k === 'n' && !x.raw && !x.dec && x.q.d === 1 && x.q.n > 0) || (x.k === 'o' && x.op === '*' && !x.br && !x.fx && prodOnly(x.a) && prodOnly(x.b));
+    const prod = (x, pos, ch) => (x.k === 'n' ? atom(x.q.n, pos, ch) : prod(x.a, pos, ch) + opH('*') + prod(x.b, pos, ch));
+    function rec(x, first, chain) {
+      if (x.k === 'n') {
+        if (x.raw || x.dec) return hx(x, first);
+        const ch = chain || newChain(), q = x.q, sg = q.n < 0 ? MI : '';
+        const h = q.d === 1 && !x.f1 ? sg + atom(Math.abs(q.n), 'n', ch) : sg + fr(atom(Math.abs(q.n), 'n', ch), atom(q.d, 'd', ch));
+        return !first && q.n < 0 ? par(h) : h;
+      }
+      if (x.k !== 'o') return hx(x, first);
+      if (x.fx) { const ch = chain || newChain(); return fr(prodOnly(x.a) ? prod(x.a, 'n', ch) : hx(x.a), prodOnly(x.b) ? prod(x.b, 'd', ch) : hx(x.b)); }
+      const ch = x.op === '*' ? (chain && !x.br ? chain : newChain()) : null;
+      const h = rec(x.a, x.br ? true : first, ch) + opH(x.op) + rec(x.b, false, ch);
+      return x.br ? par(h) : h;
+    }
+    return rec(e, true, null);
+  }
   function linesHTML(it) {
     const L = SE.lines || [];
-    return L.length ? `<ol class="mlines">${L.map(l => `<li>${it.eq ? VX : ''}${opH('=')}${l}<span class="okm">${ic('check')}</span></li>`).join('')}</ol>` : '';
+    return L.length ? `<ol class="mlines">${L.map((l, i) => {
+      const inter = !!SE.cut && SE.cut.li === i, st = { cuts: l.cuts, sel: inter ? SE.cut.sel : [], inter, atoms: [], chains: 0 }, h = cutRender(l.e, st);
+      l.atoms = st.atoms;
+      return `<li class="${inter ? 'cutting' : ''}">${it.eq ? VX : ''}${opH('=')}${h}${SE.kind !== 'test' ? `<span class="okm">${ic('check')}</span>` : ''}${st.atoms.length > 1 && !SE.cut && SE.phase === 'q' ? `<button type="button" class="cutb" data-cut="${i}">krátit</button>` : ''}</li>`;
+    }).join('')}</ol>` : '';
   }
+  function drawLines() {
+    const it = SE.items[SE.i], el = $('#maLines'); if (!el || !it) return;
+    el.innerHTML = linesHTML(it);
+    $$('#maLines .cutb').forEach(b => { b.onclick = () => startCut(+b.dataset.cut); });
+    $$('#maLines .atom').forEach(b => { b.onclick = () => pickAtom(+b.dataset.a); });
+  }
+  const curV = (L, i) => (L.cuts[i] !== undefined ? L.cuts[i] : L.atoms[i].v);
+  function qRow() { if (SE.kind === 'test') row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat'); }
+  function startCut(li) {
+    if (SE.fx && !closeFx()) return;
+    SE.cut = { li, sel: [], inp: '' }; SE.phase = 'cut';
+    drawLines();
+    foot('hint', `<h3>${ic('edit')} Krácení</h3><p class="note">Ťukni na číslo nahoře a na číslo dole, které chceš zkrátit (škrtnout). Krátit se smí jen při násobení nebo v jednom zlomku.</p>`);
+    row('Krátit', 'Hotovo', endCut); updCut();
+  }
+  function updCut() {
+    const c = SE.cut, a = $('#maAns'), b = $('#maBtn'); if (!c) return;
+    if (a) a.innerHTML = c.sel.length === 2 ? `<span class="ph">krátím číslem&nbsp;</span>${c.inp}<i class="car"></i>` : `<span class="ph">${c.sel.length ? 'a teď číslo na druhém řádku zlomku' : 'vyber v řádku nahoře dvě čísla'}</span>`;
+    if (b) { b.disabled = !(c.sel.length === 2 && /^\d+$/.test(c.inp)); b.textContent = 'Krátit'; }
+  }
+  function pickAtom(id) {
+    const c = SE.cut; if (!c) return;
+    const L = SE.lines[c.li];
+    if (c.sel.includes(id)) c.sel = c.sel.filter(x => x !== id); else if (c.sel.length < 2) c.sel.push(id); else c.sel = [id];
+    c.inp = '';
+    if (c.sel.length === 2) {
+      const [x, y] = c.sel.map(i => L.atoms[i]);
+      if (x.pos === y.pos) { foot('warn', `<h3>${mascot('wink', 40)} Takhle ne</h3><p class="note">Krátí se vždycky číslo nahoře (v čitateli) s číslem dole (ve jmenovateli).</p>`); c.sel = [id]; }
+      else if (x.ch !== y.ch) { foot('warn', `<h3>${mascot('wink', 40)} Tahle dvě čísla krátit nejde</h3><p class="note">Krátit smíš jen při násobení nebo v jednom zlomku – ne přes plus, mínus nebo dělení.</p>`); c.sel = [id]; }
+      else foot('hint', `<h3>${ic('edit')} Čím krátíš ${curV(L, c.sel[0])} a ${curV(L, c.sel[1])}?</h3><p class="note">Napiš číslo, kterým jdou obě vydělit, a dej Krátit.</p>`);
+    }
+    drawLines(); updCut();
+  }
+  function applyCut() {
+    const c = SE.cut, L = SE.lines[c.li], d = +c.inp, [i, j] = c.sel, vi = curV(L, i), vj = curV(L, j);
+    if (d < 2) { toast('Krátí se číslem větším než 1.'); return; }
+    if (vi % d || vj % d) { c.inp = ''; updCut(); foot('warn', `<h3>${mascot('wink', 40)} Číslem ${d} to nejde</h3><p class="note">Číslem ${d} nejde vydělit obě čísla (${vi} a ${vj}). Zkus jiné.</p>`); return; }
+    L.cuts[i] = vi / d; L.cuts[j] = vj / d; c.sel = []; c.inp = '';
+    const g = gcd(vi / d, vj / d);
+    foot('hint', `<h3>${ic('check')} Zkráceno</h3><p class="note">${vi} : ${d} = ${vi / d} a ${vj} : ${d} = ${vj / d}.${g > 1 && SE.kind !== 'test' ? ` Ještě jde krátit číslem ${g}.` : ''} Vyber další dvojici, nebo dej Hotovo a napiš další řádek.</p>`);
+    drawLines(); updCut();
+  }
+  function endCut() { SE.cut = null; SE.phase = 'q'; drawLines(); foot('', ''); qRow(); updAns(); }
   const splitInp = s => s.split('=').map(p => p.trim()).filter(p => p && p !== 'x');
   const lineMode = s => { const p = splitInp(s); return isExpr(p[p.length - 1] || '') || /=\s*$/.test(s) && p.length > 0; };
   /* zpracuje řádky postupu (oddělené tlačítkem Zapsat řádek nebo znakem =); vrátí výsledek na konci, pokud tam je */
@@ -825,20 +910,22 @@ const MATH = (() => {
         foot('warn', `<h3>${mascot('wink', 40)} Tady je chyba</h3><p class="ans"><span class="mq inl">${hx(e)}</span></p><p class="note">Tahle část už nemá stejnou hodnotu jako zadání. Oprav ji (šipkou vlevo mažeš), nebo si otevři nápovědu.</p>`);
         return null;
       }
-      onOk(hx(e));
+      onOk(hx(e), e);
     }
     if (allLines) { SE.inp = ''; updAns(); if (SE.kind !== 'test') foot('hint', `<h3>${ic('check')} ${lines.length > 1 ? 'Řádky sedí' : 'Řádek sedí'}</h3><p class="note">Pokračuj dál, dokud nedojdeš k výsledku – jednomu číslu nebo zlomku.</p>`); return null; }
     return last;
   }
   function pickCmp(c) { if (!SE || SE.phase !== 'q') return; SE.inp = c; $$('#maBody .cmpk').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c))); updAns(); }
   function press(k) {
+    if (SE && SE.phase === 'cut') { const c = SE.cut; if (/^\d$/.test(k) && c.sel.length === 2 && c.inp.length < 4) c.inp += k; else if (k === 'del') c.inp = c.inp.slice(0, -1); updCut(); return; }
     if (!SE || (SE.phase !== 'q' && SE.phase !== 'g')) return;
     if (SE.fx) { pressFx(k); return; }
     if (k === 'up') return;
     if (k === '/' || k === 'dn') {
       const it0 = SE.items[SE.i]; if (it0 && it0.check === 'cmp') return;
-      const m = SE.inp.match(/(-?\d+)$/);
-      if (m && !/[\d,/]$/.test(SE.inp.slice(0, -m[1].length).slice(-1)) && !SE.inp.endsWith(',' + m[1])) { SE.fx = { pre: SE.inp.slice(0, -m[1].length), top: m[1], bot: '', at: 'bot' }; updAns(); return; }
+      let m = SE.inp.match(/(\d+)$/), num = m && m[1];
+      if (m) { const before = SE.inp.slice(0, -num.length); if (/(^|[-+*:(=]\s*)-$/.test(before) && /^-$|[-+*:(=]\s*-$/.test(before)) num = '-' + num; }
+      if (m && !/[\d,/]$/.test(SE.inp.slice(0, -num.length).slice(-1))) { SE.fx = { pre: SE.inp.slice(0, -num.length), top: num, bot: '', at: 'bot' }; updAns(); return; }
       if (k === '/' && (SE.inp === '' || /[-+*:(=]\s*$/.test(SE.inp))) { SE.fx = { pre: SE.inp, top: '', bot: '', at: 'top' }; updAns(); return; }
       if (k === 'dn') return;
     }
@@ -862,11 +949,11 @@ const MATH = (() => {
   function pressFx(k) {
     const f = SE.fx; let t = f[f.at];
     /* jednoduchý zlomek (číslo nad číslem): znaménko za jmenovatelem zlomek uzavře a pokračuje se vedle */
-    if (f.at === 'bot' && /^\d+$/.test(t) && /^-?\d+$/.test(f.top) && '+-*:=)'.includes(k)) { closeFx(); press(k); return; }
+    if (f.at === 'bot' && /^\d+$/.test(t) && /^-?\d+$/.test(f.top) && '+-*:=)'.includes(k)) { if (closeFx()) press(k); return; }
     if (k === 'up') f.at = 'top';
     else if (k === 'dn') f.at = 'bot';
-    else if (k === '/') closeFx();
-    else if (k === '=') { closeFx(); SE.fx = null; if (/[\d)]$/.test(SE.inp)) SE.inp += ' = '; }
+    else if (k === '/') { if (f.at === 'top') { if (fxOk(t)) f.at = 'bot'; else toast('Nejdřív napiš čitatel nahoru.'); } else closeFx(); }
+    else if (k === '=') { if (closeFx() && /[\d)]$/.test(SE.inp)) SE.inp += ' = '; }
     else if (k === 'del') { if (t) f[f.at] = t.slice(0, -1); else if (f.at === 'bot') f.at = 'top'; else if (!f.bot) { SE.fx = null; SE.inp = f.pre; } }
     else if (/^\d$/.test(k)) { if (!/\)$/.test(t) && t.replace(/\D/g, '').length < 12) f[f.at] = t + k; }
     else if ('+*:'.includes(k)) { if (/[\d)]$/.test(t)) f[f.at] = t + k; }
@@ -884,7 +971,7 @@ const MATH = (() => {
     if ('<=>'.includes(e.key) && e.key.length === 1 && SE.phase === 'q' && $('#maBody .cmpk')) { e.preventDefault(); pickCmp(e.key); return; }
     const map = { ArrowUp: 'up', ArrowDown: 'dn', Backspace: 'del', '/': '/', '-': '-', ' ': 'sp', ',': ',', '.': ',', '+': '+', '*': '*', x: 'x', X: 'x', ':': ':', '(': '(', ')': ')', '=': '=' };
     const k = /^\d$/.test(e.key) ? e.key : map[e.key];
-    if (k && (SE.phase === 'q' || SE.phase === 'g')) { e.preventDefault(); press(k); }
+    if (k && (SE.phase === 'q' || SE.phase === 'g' || SE.phase === 'cut')) { e.preventDefault(); press(k); }
   }
   const clock = () => { const s = Math.floor((Date.now() - SE.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   function openSE(o) {
@@ -904,7 +991,7 @@ const MATH = (() => {
   function closeSE() { document.removeEventListener('keydown', keys); if (SE) clearInterval(SE.tm); SE = null; closeOverlay(); afterSession(); }
   function showQ() {
     const it = SE.items[SE.i], test = SE.kind === 'test';
-    Object.assign(SE, { inp: '', fx: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
+    Object.assign(SE, { inp: '', fx: null, cut: null, phase: 'q', helped: false, gi: 0, gerr: 0, lines: [], lineErr: 0 });
     $('#maBar').style.width = (100 * SE.i / SE.items.length) + '%';
     const multi = it.sol.groups.length > 1;
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${test ? `Příklad ${SE.i + 1} z ${SE.items.length} · čas <span id="maTime">${clock()}</span>` : `${esc(TOP[it.topic] ? TOP[it.topic].t : '')} · ${SE.i + 1}/${SE.items.length}`}</p>
@@ -914,7 +1001,7 @@ const MATH = (() => {
     bindPad(); foot('', '');
     { const xk = $('#maBody .key[data-k="x"]'); if (xk && !it.eq) xk.disabled = true; }
     $$('#maBody .cmpk').forEach(b => { b.onclick = () => pickCmp(b.dataset.c); });
-    if (test) row('Další', 'Přeskočit', () => { SE.res[SE.i] = { v: 'skip', inp: '', pts: 0 }; nextTest(); }); else row('Zkontrolovat');
+    qRow();
     updAns();
     if (!test) { $('#maHint').onclick = hint; if (multi) $('#maGd').onclick = startG; }
   }
@@ -931,10 +1018,10 @@ const MATH = (() => {
   function regen(it) { const T = TOP[it.topic]; if (!T) return null; const lvl = tst(mp(CUR().id), it.topic).lvl; return T.gen(Math.max(1, Math.min(lvl, 2)), it.tpl === 'nb' ? null : it.tpl); }
   function solBox(it, title) { const b = $('#maBody .mwrap'); if (!b) return; $$('#maBody .pad, #maBody .mtools').forEach(x => x.remove()); const a = $('#maAns'); if (a) a.remove(); b.insertAdjacentHTML('beforeend', `<div class="msolbox"><h4>${title || 'Postup'}</h4>${solHTML(it.sol)}</div>`); }
   function check() {
-    closeFx();
+    if (!closeFx()) return;
     const it = SE.items[SE.i];
     if (it.check !== 'cmp' && (isExpr(SE.inp) || SE.inp.includes('='))) {
-      const fin = runParts(it, it.ans, h => { SE.lines.push(h); $('#maLines').innerHTML = linesHTML(it); });
+      const fin = runParts(it, it.ans, (h, e) => { SE.lines.push({ e, cuts: {} }); drawLines(); });
       if (fin === null) return;
       SE.inp = fin;
     }
@@ -959,7 +1046,7 @@ const MATH = (() => {
     }
     row(SE.i + 1 < SE.items.length ? 'Pokračovat' : 'Dokončit');
   }
-  function startG() { SE.phase = 'g'; SE.gi = 0; SE.gerr = 0; SE.helped = true; renderG(); }
+  function startG() { SE.cut = null; SE.phase = 'g'; SE.gi = 0; SE.gerr = 0; SE.helped = true; renderG(); }
   function renderG() {
     const it = SE.items[SE.i], g = it.sol.groups[SE.gi]; SE.inp = ''; SE.fx = null; SE.phase = 'g';
     $('#maBody').innerHTML = `<div class="mwrap"><p class="mtask">${esc(it.task)} · po krocích</p>
@@ -968,7 +1055,7 @@ const MATH = (() => {
     bindPad(); foot('', ''); row('Zkontrolovat', 'Ukázat krok', () => gAns(null)); updAns();
   }
   function gCheck() {
-    closeFx();
+    if (!closeFx()) return;
     const it = SE.items[SE.i], g = it.sol.groups[SE.gi];
     if (isExpr(SE.inp) || SE.inp.includes('=')) {
       const fin = runParts(it, g.res, h => { const el = $('#maGl'); if (el) el.insertAdjacentHTML('beforeend', `<li>${opH('=')}${h}<span class="okm">${ic('check')}</span></li>`); });
@@ -999,6 +1086,7 @@ const MATH = (() => {
   function onMain() {
     if (!SE) return;
     if (SE.phase === 'q') return check();
+    if (SE.phase === 'cut') return applyCut();
     if (SE.phase === 'g') return gCheck();
     if (SE.phase === 'gfb') return gNext();
     if (SE.phase === 'fb') { SE.i++; return SE.i >= SE.items.length ? finish() : showQ(); }
@@ -1140,6 +1228,6 @@ const MATH = (() => {
   return {
     tabs, badge, acts, summary, views: { mhome: vHome, mtest: vTest, msheet: vSheet }, isTab: t => ['mhome', 'mtest', 'msheet'].includes(t),
     /* pro testy */
-    _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, TEST, decStr, se: () => SE }
+    _: { Q, red, same, parse, solve, solveEq, hx, gen: { gKrat, gRoz, gScit, gNas, gDel, gZav, gRov, gPor, gSmis, gCel1, gCel2, gCel3, gRac1, gRac2 }, ROV, ZAV, TOP, notebookItems, parseAns, verdict, diagnose, TEST, decStr, se: () => SE, parseUser, cutRender, fullInp: () => fullInp() }
   };
 })();
