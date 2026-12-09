@@ -173,7 +173,7 @@ function loadLocal() {
 }
 let saveTimer = 0;
 function flushLocal() { clearTimeout(saveTimer); saveTimer = 0; STORAGE_OK = lsSet(LS_KEY, JSON.stringify(S)); }
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flushLocal, 120); }
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flushLocal, 120); try { Sync.soon(); } catch (e) { /* ještě nenačteno */ } }
 function touch(o) { if (o) o.updatedAt = Date.now(); save(); }
 addEventListener('pagehide', () => { if (saveTimer) flushLocal(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) flushLocal(); });
@@ -232,13 +232,55 @@ function backupObject(pids) {
   for (const [k, c] of Object.entries(S.custom)) if (!want || c.for === 'all' || want.has(c.for)) o.custom[k] = c;
   return o;
 }
+/* sloučí dvě verze téhož záznamu: novější je základ, ale XP, dny, hotové lekce a karty se nikdy neztratí */
+const maxMap = (a, b) => { const o = Object.assign({}, a || {}); for (const [k, v] of Object.entries(b || {})) o[k] = typeof v === 'number' && typeof o[k] === 'number' ? Math.max(o[k], v) : o[k] === undefined ? v : o[k]; return o; };
+function mergeEntry(kind, cur, inc) {
+  if (!cur) return inc;
+  if (!inc) return cur;
+  const newer = (inc.updatedAt || 0) > (cur.updatedAt || 0), base = JSON.parse(JSON.stringify(newer ? inc : cur)), other = newer ? cur : inc;
+  if (kind === 'profiles') {
+    base.days = maxMap(base.days, other.days);
+    base.xp = Math.max(base.xp || 0, other.xp || 0);
+    base.best = Math.max(base.best || 0, other.best || 0);
+    if ((other.lastDay || 0) > (base.lastDay || 0)) { base.lastDay = other.lastDay; base.streak = other.streak; }
+    base.stats = maxMap(base.stats, other.stats); base.ach = Object.assign({}, other.ach || {}, base.ach || {}); base.flags = maxMap(base.flags, other.flags);
+  } else if (kind === 'progress' && base.lang === 'ma') {
+    const tp = Object.assign({}, other.topics || {});
+    for (const [k, t] of Object.entries(base.topics || {})) tp[k] = !tp[k] || (t.n || 0) >= (tp[k].n || 0) ? Object.assign({}, t, { stars: Math.max(t.stars || 0, (tp[k] || {}).stars || 0), lvl: Math.max(t.lvl || 1, (tp[k] || {}).lvl || 1) }) : Object.assign({}, tp[k], { stars: Math.max(t.stars || 0, tp[k].stars || 0) });
+    base.topics = tp;
+    const seen = new Set(); base.tests = (base.tests || []).concat(other.tests || []).filter(t => { const k = t.at + ':' + t.pts; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.at - b.at).slice(-30);
+    base.seen = maxMap(base.seen, other.seen);
+  } else if (kind === 'progress') {
+    base.done = maxMap(base.done, other.done);
+    const cards = Object.assign({}, other.cards || {});
+    for (const [k, c] of Object.entries(base.cards || {})) if (!cards[k] || ((c && c[3]) || 0) >= ((cards[k] && cards[k][3]) || 0)) cards[k] = c;
+    base.cards = cards;
+    base.stories = maxMap(base.stories, other.stories); base.alt = Object.assign({}, other.alt || {}, base.alt || {});
+    base.ans = Math.max(base.ans || 0, other.ans || 0); base.ok = Math.max(base.ok || 0, other.ok || 0);
+  }
+  base.updatedAt = Math.max(cur.updatedAt || 0, inc.updatedAt || 0);
+  return base;
+}
+const canon = v => (v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v));
+function mergeInto(o) {
+  let changed = 0, n = 0;
+  for (const kind of ['profiles', 'progress', 'custom']) {
+    for (const [k, v] of Object.entries(o[kind] || {})) {
+      const cur = S[kind][k], m = mergeEntry(kind, cur, v);
+      if (!cur || canon(m) !== canon(cur)) { S[kind][k] = m; changed++; if (kind === 'profiles' && !cur) n++; }
+    }
+  }
+  if (o.family && (o.family.updatedAt || 0) > (S.family.updatedAt || 0)) { S.family = o.family; changed++; }
+  return { changed, n };
+}
 function mergeBackup(o) {
   if (!o || o.app !== 'jazykovy-expres') throw new Error('Soubor není záloha Jazykového expresu.');
   let n = 0;
   for (const kind of ['profiles', 'progress', 'custom']) {
     for (const [k, v] of Object.entries(o[kind] || {})) {
       const cur = S[kind][k];
-      if (!cur || (v.updatedAt || 0) > (cur.updatedAt || 0)) { S[kind][k] = v; if (kind === 'profiles') n++; }
+      if (!cur || (v.updatedAt || 0) > (cur.updatedAt || 0)) n += kind === 'profiles' ? 1 : 0;
+      S[kind][k] = mergeEntry(kind, cur, v);
     }
   }
   if (o.family && (o.family.updatedAt || 0) > (S.family.updatedAt || 0)) S.family = o.family;
@@ -754,4 +796,65 @@ const Drive = {
     catch (e) { S.family.drive = Object.assign({}, S.family.drive, { err: Date.now() }); save(); emit('backup'); }
     finally { this.busy = false; }
   }
+};
+
+
+/* ---------- Propojení zařízení: rodina sdílí profily a postup přes vlastní úložiště (Supabase, zdarma) ---------- */
+const FAM_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const famFmt = c => (c || '').replace(/(.{4})(?=.)/g, '$1-');
+function famNorm(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^2-9A-HJKMNP-Z]/g, ''); }
+function famNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a, x => FAM_ALPHA[x % FAM_ALPHA.length]).join(''); }
+const Sync = {
+  cfg() { const c = (window.JX_CONFIG && window.JX_CONFIG.sync) || {}; return { url: String(c.url || '').replace(/\/+$/, ''), key: String(c.key || '') }; },
+  get ready() { const c = this.cfg(); return !!(c.url && c.key) && !PWA.embedded; },
+  get code() { return lsGet('jx1:fam') || ''; },
+  get linked() { return this.ready && this.code.length >= 16; },
+  busy: false, again: false, timer: 0, merging: false, err: '',
+  get last() { return +(lsGet('jx1:famt') || 0); },
+  async rpc(fn, args) {
+    const c = this.cfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(`${c.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args), signal: ctl.signal });
+      if (!r.ok) throw new Error(r.status === 404 ? 'Úložiště rodiny není nastavené.' : 'Server odpověděl chybou ' + r.status + '.');
+      return await r.json();
+    } finally { clearTimeout(t); }
+  },
+  soon(ms = 3500) { if (!this.linked || this.merging) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  needPush(remote) {
+    if (!remote) return true;
+    for (const kind of ['profiles', 'progress', 'custom']) for (const [k, v] of Object.entries(S[kind])) {
+      const r = (remote[kind] || {})[k];
+      if (!r) { if (v.updatedAt) return true; continue; }
+      if ((v.updatedAt || 0) > (r.updatedAt || 0) || canon(mergeEntry(kind, r, v)) !== canon(r)) return true;
+    }
+    return (S.family.updatedAt || 0) > ((remote.family || {}).updatedAt || 0);
+  },
+  /* stáhne rodinná data, sloučí je s místními a pošle zpět, co je tu novější */
+  async run() {
+    if (!this.linked || navigator.onLine === false) return false;
+    if (this.busy) { this.again = true; return false; }
+    this.busy = true; let changed = 0;
+    try {
+      for (let i = 0; i < 4; i++) {
+        const res = await this.rpc('expres_sync_get', { p_code: this.code }), remote = res && res.data;
+        if (remote) { this.merging = true; try { const m = mergeInto(remote); changed += m.changed; if (m.changed) { for (const id of Object.keys(remote.profiles || {})) delete S.remote[id]; rebuildCustom(); flushLocal(); } } finally { this.merging = false; } }
+        if (!this.needPush(remote)) break;
+        const put = await this.rpc('expres_sync_put', { p_code: this.code, p_data: backupObject(), p_version: (res && res.version) || 0 });
+        if (put && put.ok) break;
+      }
+      lsSet('jx1:famt', String(Date.now())); this.err = '';
+    } catch (e) { this.err = e.name === 'AbortError' ? 'Server neodpověděl včas.' : (e.message || 'Chyba sítě.'); }
+    finally { this.busy = false; this.changed = changed; emit('sync'); if (this.again) { this.again = false; this.soon(600); } }
+    return changed > 0;
+  },
+  async create() { const c = famNew(); lsSet('jx1:fam', c); try { await this.run(); } catch (e) { /* run hlásí chyby přes err */ } if (this.err) { localStorage.removeItem('jx1:fam'); throw new Error(this.err); } return c; },
+  async join(code) {
+    const c = famNorm(code); if (c.length < 16) throw new Error('Kód je moc krátký – zkontrolujte ho.');
+    const res = await this.rpc('expres_sync_get', { p_code: c });
+    if (!res || !res.data) throw new Error('Rodina s tímto kódem neexistuje.');
+    lsSet('jx1:fam', c); await this.run(); if (this.err) throw new Error(this.err);
+    return true;
+  },
+  leave() { try { localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); } catch (e) { /* nic */ } this.changed = 0; emit('sync'); },
+  link() { return location.origin + location.pathname.replace(/index\.html$/, '') + '#rodina=' + this.code; }
 };

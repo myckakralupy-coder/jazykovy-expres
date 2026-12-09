@@ -1048,8 +1048,11 @@ const MATH = (() => {
     maSheet: () => { V.tab = 'msheet'; renderTab(); window.scrollTo(0, 0); }
   };
   function summary(p) {
-    const g = mp(p.id), ids = Object.keys(TOP), done = ids.filter(id => (g.topics[id] || {}).stars >= 2).length, lt = g.tests[g.tests.length - 1];
-    return { pct: Math.round(100 * done / ids.length), done, total: ids.length, ready: readiness(g), test: lt ? lt.grade : null };
+    const g = S.progress[p.id + '_ma'], ids = Object.keys(TOP);
+    if (!g || !g.topics) return { started: false, pct: 0, done: 0, total: ids.length, ready: 0, test: null };
+    g.tests = g.tests || [];
+    const done = ids.filter(id => (g.topics[id] || {}).stars >= 2).length, lt = g.tests[g.tests.length - 1];
+    return { started: Object.keys(g.topics).length > 0 || g.tests.length > 0, pct: Math.round(100 * done / ids.length), done, total: ids.length, ready: readiness(g), test: lt ? lt.grade : null };
   }
   return {
     tabs, badge, acts, summary, views: { mhome: vHome, mtest: vTest, msheet: vSheet }, isTab: t => ['mhome', 'mtest', 'msheet'].includes(t),
