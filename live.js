@@ -46,7 +46,7 @@ const Live = (() => {
 
   /* ---------- kdo jsem a co dělám ---------- */
   function me() { const p = CUR(); return p ? { pid: p.id, name: p.name, color: p.color } : { pid: '', name: 'Rodina', color: '#6b7280' }; }
-  const SUBJ = { ma: 'Matematika', cz: 'Čeština', de: 'Němčina', en: 'Angličtina', hub: 'Rozcestník' };
+  const SUBJ = { ma: 'Matematika', cz: 'Čeština', cd: 'Čeština pro dospělé', de: 'Němčina', en: 'Angličtina', hub: 'Rozcestník' };
   function activity() {
     const lx = $('#layer .lx:not(.livev)'), b = lx && lx.querySelector('.bar i');
     return { subj: V.lang, where: SUBJ[V.lang] || '', title: lx ? lx.getAttribute('aria-label') || '' : '', live: !!lx, bar: b ? Math.round(parseFloat(b.style.width) || 0) : 0 };

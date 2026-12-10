@@ -82,14 +82,18 @@ const Foto = (() => {
     ['adj', /[a-zá-ž]{3,}[_…]{1,}\s+[a-zá-ž]{3,}/gi, 1],
     ['caps', /velk[áé]\s+písmen|malé\s+písmen/gi, 3],
     ['pady', /\d\.\s*pád|pádov/gi, 3],
-    ['vzory', /\b(pán|hrad|muž|stroj|předseda|soudce|žena|růže|píseň|kost|město|moře|kuře|stavení)\b/gi, 1]
+    ['vzory', /\b(pán|hrad|muž|stroj|předseda|soudce|žena|růže|píseň|kost|město|moře|kuře|stavení)\b/gi, 1],
+    ['vyjm', /(^|[^a-zá-ž])[a-zá-ž]*[blmpsvz][_…]{1,}[a-zá-ž]+/gi, 1],
+    ['carky', /čárk|interpunk/gi, 3],
+    ['jsi', /(^|\s)(jsi|si)(\s|[.,!?]|$)/gi, 1],
+    ['ji', /(^|\s)(ji|jí)(\s|[.,!?]|$)/gi, 1]
   ];
-  function czAnalyze(text) {
+  function czAnalyze(text, CZ) {
     const sc = {};
-    CESTINA.findTopics(text).forEach((id, i) => { sc[id] = (sc[id] || 0) + 6 - i; });
+    CZ.findTopics(text).forEach((id, i) => { sc[id] = (sc[id] || 0) + 6 - i; });
     for (const [id, re, w] of CZP) { const n = (text.match(re) || []).length; if (n) sc[id] = (sc[id] || 0) + Math.min(6, n * w); }
     if ((sc.vzory || 0) < 3) delete sc.vzory;
-    return Object.entries(sc).filter(([id, v]) => CESTINA.TOP[id] && v >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 3);
+    return Object.entries(sc).filter(([id, v]) => CZ.TOP[id] && v >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 3);
   }
 
   /* ---------- o co jde: slovíčka ---------- */
@@ -166,13 +170,14 @@ const Foto = (() => {
     const box = $('#ftRes'); if (!box || !cur) return;
     const t = cur.text || '', subj = cur.subj;
     const m = subj === 'auto' || subj === 'ma' || subj === 'hub' ? mathAnalyze(t) : { items: [], topics: [] };
-    const cz = subj === 'auto' || subj === 'cz' || subj === 'hub' ? czAnalyze(t) : [];
+    const CZ = subj === 'cd' ? CESTINA_D : CESTINA, czid = CZ.id;
+    const cz = subj === 'auto' || subj === 'cz' || subj === 'cd' || subj === 'hub' ? czAnalyze(t, CZ) : [];
     const vo = subj === 'auto' || subj === 'de' || subj === 'en' || subj === 'hub' ? vocabAnalyze(t) : [];
     cur.found = { m, cz, vo };
     let h = '';
     if (m.items.length) h += `<section class="ftsec"><h3>${MATH.badge()} Příklady z fotky (${m.items.length})</h3><ol class="ftlist">${m.items.map(it => `<li><span class="mq inl">${it.html}</span>${it.eq ? ' <span class="small mut">rovnice</span>' : ''}</li>`).join('')}</ol><button class="btn" id="ftCalc">${ic('next')} Spočítat je s vysvětlením</button><p class="small mut">Každý řádek postupu se hned kontroluje a chyba se vysvětlí.</p></section>`;
     if (m.topics.length) h += `<section class="ftsec"><h3>${MATH.badge()} Podle učebnice matematiky</h3>${m.topics.map(id => { const T = MATH.TOP[id]; return `<div class="fttop"><div class="grow"><b>${esc(T.t)}</b><span class="small mut">${T.s ? 'Učebnice, kapitola ' + esc(T.s) + ' · ' : ''}${esc(T.d)}</span></div><div class="row wrap" style="gap:6px"><button class="pill" data-fh="ma" data-id="${id}">${ic('book')} Jak na to</button><button class="btn sm" data-fg="ma" data-id="${id}">Procvičit</button></div></div>`; }).join('')}</section>`;
-    if (cz.length) h += `<section class="ftsec"><h3>${CESTINA.badge()} Čeština – o co nejspíš jde</h3>${cz.map(id => { const T = CESTINA.TOP[id]; return `<div class="fttop"><div class="grow"><b>${esc(T.t)}</b><span class="small mut">${esc(CESTINA.chapterOf(id))} · ${esc(T.d)}</span></div><div class="row wrap" style="gap:6px"><button class="pill" data-fh="cz" data-id="${id}">${ic('book')} Jak na to</button><button class="btn sm" data-fg="cz" data-id="${id}">Procvičit</button></div></div>`; }).join('')}<button class="pill" id="ftNow" style="margin-top:8px">${ic('check')} Uložit jako „teď ve škole“: ${esc(CESTINA.TOP[cz[0]].t)}</button></section>`;
+    if (cz.length) h += `<section class="ftsec"><h3>${CZ.badge()} Čeština – o co nejspíš jde</h3>${cz.map(id => { const T = CZ.TOP[id]; return `<div class="fttop"><div class="grow"><b>${esc(T.t)}</b><span class="small mut">${esc(CZ.chapterOf(id))} · ${esc(T.d)}</span></div><div class="row wrap" style="gap:6px"><button class="pill" data-fh="${czid}" data-id="${id}">${ic('book')} Jak na to</button><button class="btn sm" data-fg="${czid}" data-id="${id}">Procvičit</button></div></div>`; }).join('')}<button class="pill" id="ftNow" style="margin-top:8px">${ic('check')} Uložit jako „${czid === 'cd' ? 'teď opakuji' : 'teď ve škole'}“: ${esc(CZ.TOP[cz[0]].t)}</button></section>`;
     if (vo.length) { const lg = guessLang(vo); h += `<section class="ftsec"><h3>${flag(lg)} Slovíčka z fotky (${vo.length})</h3><ul class="ftlist small">${vo.slice(0, 8).map(([a, b]) => `<li>${esc(a)} = ${esc(b)}</li>`).join('')}${vo.length > 8 ? '<li>…</li>' : ''}</ul><button class="btn" id="ftVoc">${ic('plus')} Udělat z nich vlastní lekci</button></section>`; }
     if (!h) {
       const few = t.replace(/\s/g, '').length < 12;
@@ -180,10 +185,10 @@ const Foto = (() => {
     }
     box.innerHTML = h;
     const c = $('#ftCalc'); if (c) c.onclick = () => { const items = cur.found.m.items.slice(); closeOverlay(); if (V.lang !== 'ma') switchLang('ma'); MATH.openCustom(items, 'Příklady z fotky'); };
-    $$('#ftRes [data-fg]').forEach(b => { b.onclick = () => { const s = b.dataset.fg, id = b.dataset.id; closeOverlay(); if (V.lang !== s) switchLang(s); (s === 'ma' ? MATH : CESTINA).practice(id); }; });
-    $$('#ftRes [data-fh]').forEach(b => { b.onclick = () => { const s = b.dataset.fh, id = b.dataset.id; closeOverlay(); if (V.lang !== s) switchLang(s); (s === 'ma' ? MATH : CESTINA).howTo(id); }; });
+    $$('#ftRes [data-fg]').forEach(b => { b.onclick = () => { const s = b.dataset.fg, id = b.dataset.id; closeOverlay(); if (V.lang !== s) switchLang(s); MODS[s].practice(id); }; });
+    $$('#ftRes [data-fh]').forEach(b => { b.onclick = () => { const s = b.dataset.fh, id = b.dataset.id; closeOverlay(); if (V.lang !== s) switchLang(s); MODS[s].howTo(id); }; });
     $$('#ftRes [data-fs]').forEach(b => { b.onclick = () => { close(); switchLang(b.dataset.fs); }; });
-    const n = $('#ftNow'); if (n) n.onclick = () => { const p = CUR(), k = p.id + '_cz'; S.progress[k] = S.progress[k] || { pid: p.id, lang: 'cz', topics: {}, tests: [], now: null, updatedAt: 0 }; S.progress[k].now = { id: cz[0], note: 'Podle fotky ze sešitu', at: Date.now() }; S.progress[k].updatedAt = Date.now(); save(); toast('Uloženo – na stránce Čeština to najdeš nahoře.'); n.disabled = true; };
+    const n = $('#ftNow'); if (n) n.onclick = () => { const p = CUR(), k = p.id + '_' + czid; S.progress[k] = S.progress[k] || { pid: p.id, lang: czid, topics: {}, tests: [], now: null, updatedAt: 0 }; S.progress[k].now = { id: cz[0], note: 'Podle fotky', at: Date.now() }; S.progress[k].updatedAt = Date.now(); save(); toast('Uloženo – na stránce Čeština to najdeš nahoře.'); n.disabled = true; };
     const v = $('#ftVoc'); if (v) v.onclick = () => {
       const pairs = cur.found.vo, lg = guessLang(pairs);
       closeOverlay(); if (V.lang !== lg) { const p = CUR(); if (!p.langs.includes(lg)) p.langs = p.langs.concat(lg); switchLang(lg); }

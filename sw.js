@@ -1,6 +1,6 @@
 /* Jazykový expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v20';
+const CACHE = 'expres-v21';
 const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'cz.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2',
@@ -33,7 +33,7 @@ self.addEventListener('push', e => {
     try { const c = await caches.open('jx-keep-notify'), r = await c.match('state'); if (r) st = await r.json(); } catch (x) { /* nic */ }
     const h = new Date().getHours(), today = new Date().toLocaleDateString('sv-SE'), done = st.day === today && st.xp >= st.goal;
     const hi = st.name ? st.name + ', ' : '';
-    const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
+    const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', cd: 'třeba jedno téma z češtiny', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
     let title, body;
     if (done) { title = 'Dnes máš splněno 🎉'; body = 'Denní cíl je hotový. Jestli chceš, můžeš si ještě něco zopakovat.'; }
     else if (st.day === today && st.xp > 0) { title = 'Ještě kousek 💪'; body = `${hi}dnes máš ${st.xp} z ${st.goal} XP. Ještě jedna lekce a cíl je splněný.`; }
