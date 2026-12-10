@@ -937,6 +937,7 @@ const Shop = (() => {
   return {
     init, view, cardHTML, hubHTML, acts, open, fromLink, mounted, badge,
     get joined() { return joined(); },
+    codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),
     _: { parseQty, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush }
   };
