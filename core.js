@@ -866,10 +866,11 @@ const Sync = {
     return changed > 0;
   },
   async create() { const c = famNew(); lsSet('jx1:fam', c); try { await this.run(); } catch (e) { /* run hlásí chyby přes err */ } if (this.err) { localStorage.removeItem('jx1:fam'); throw new Error(this.err); } return c; },
-  async join(code) {
+  async join(code, before) {
     const c = famNorm(code); if (c.length < 16) throw new Error('Kód je moc krátký – zkontrolujte ho.');
     const res = await this.rpc('expres_sync_get', { p_code: c });
     if (!res || !res.data) throw new Error('Rodina s tímto kódem neexistuje.');
+    if (before) before();
     lsSet('jx1:fam', c); await this.run(); if (this.err) throw new Error(this.err);
     return true;
   },

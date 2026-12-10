@@ -441,10 +441,42 @@ const Skola = (() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.jx === 'open' && /skola/.test(d.url || '')) open(); });
     /* po uložení školních věcí ať se ostatní telefony hned stáhnou novou verzi */
     BUS.addEventListener('sync', () => { if (dirty && !Sync.err && !Sync.busy) { dirty = false; if (typeof Live !== 'undefined' && Live.nudge) Live.nudge(); } });
-    setInterval(() => { if (CUR() && V.lang === 'hub' && V.tab === 'skola' && document.visibilityState === 'visible' && !$('#dlg').firstChild && !$('#layer').firstChild) renderTab(); }, 60000);
+    setInterval(() => {
+      if (!CUR() || V.lang !== 'hub' || document.visibilityState !== 'visible' || $('#dlg').firstChild || $('#layer').firstChild) return;
+      if (V.tab === 'skola') renderTab();
+      else if (V.tab === 'home' && typeof homeTileHTML === 'function') { const t = $('#home-skola'); if (t) { const h = homeTileHTML('skola'); if (h && t.outerHTML !== h) t.outerHTML = h; } }
+    }, 60000);
     setTimeout(() => { if (kids().length) { scheduleCheckins(); registerDev(); } }, 5000);
   }
+  /* dlaždice Škola na Domů: co je teď nejdůležitější (nejvýš dva řádky) */
+  const capS = t => (t ? t.charAt(0).toLocaleUpperCase('cs') + t.slice(1) : t);
+  const hmAt = t => { const d = new Date(t); return hhmm(d.getHours() * 60 + d.getMinutes()); };
+  function homeInfo(p) {
+    const kid = childFor(p);
+    if (!kid) return { sub: '', lines: [{ t: 'Rozvrh a příprava do školy' }], n: 0 };
+    const tt = ttOf(kid.id), isKid = p.id === kid.id, f = [], d = today(), m = minNow(), e = endOf(tt, d), sa = e == null ? null : e + BREAK;
+    const pls = plList(kid.id), wait = pls.filter(o => o.st === 'nav' && !o.ok[p.id] && (p.id === o.for || p.id === o.with));
+    wait.forEach(o => f.push({ t: `Potvrdit učení: ${dayLabel(new Date(o.at))} v ${hmAt(o.at)}`, hot: true }));
+    let ask = false;
+    if (e != null && !paused(tt, d) && m >= e) {
+      const ci = ciOf(kid.id, d);
+      if (!ci.done && (!ci.hw || !ci.ts) && m >= sa) { ask = isKid; f.push(isKid ? { t: 'Odpověz: úkoly a písemky', hot: true } : { t: 'Úkoly a písemky: zatím bez odpovědi' }); }
+    }
+    const okp = pls.find(o => o.st === 'ok' && iso(new Date(o.at)) === iso(d));
+    if (okp) f.push({ t: `Učení dnes v ${hmAt(okp.at)} (${nameOf(okp.for)} a ${nameOf(okp.with)})` });
+    const ts = tsList(kid.id)[0];
+    if (ts) { const dl = dayLabel(fromIso(ts.d)); f.push({ t: capS(`${dl} ${ts.k === 'zk' ? 'zkoušení' : 'písemka'} z ${SUBJ2[ts.s] || ts.s}`), hot: dl === 'dnes' || dl === 'zítra' }); }
+    const hw = hwList(kid.id).length;
+    if (hw) f.push({ t: `${hw} ${plural(hw, 'úkol', 'úkoly', 'úkolů')} k dodělání` });
+    let st;
+    if (paused(tt, d)) st = 'Prázdniny';
+    else if (e == null) st = holiday(d) ? capS(holiday(d)) : 'Dnes není škola';
+    else { const ls = lessonsOn(tt, d), first = ls.findIndex(Boolean); st = m < mins(HOURS[first][0]) ? `Škola dnes ${HOURS[first][0]}–${hhmm(e)}` : m < e ? `Ve škole do ${hhmm(e)}` : m < sa ? `Pauza do ${hhmm(sa)}` : 'Po škole: úkoly a příprava'; }
+    f.push({ t: st });
+    return { sub: isKid ? '' : kid.name, lines: f.slice(0, 2), n: wait.length + (ask ? 1 : 0) };
+  }
+  const attention = p => { try { return homeInfo(p).n; } catch (e) { return 0; } };
   /* záložka Škola: kde je dítě (a babička, rodiče); u rodiny bez dětí se neukazuje */
   const visible = () => kids().length > 0 || profilesList().some(x => x.age !== 'adult');
-  return { view, acts, init, open, visible, wantsPush, kids, _: { lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel } };
+  return { view, acts, init, open, visible, wantsPush, kids, homeInfo, attention, _: { lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel } };
 })();

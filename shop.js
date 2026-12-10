@@ -642,7 +642,7 @@ const Shop = (() => {
       set('#shopSeg', segHTML(k)); set('#shopTop', topHTML(k)); set('#shopWh', whereHTML(k)); set('#shopFav', favHTML(k)); set('#shopList', listHTML(k)); set('#shopSug', sugHTML(k)); status();
       const inp = $('#shopIn'); if (inp && inp.placeholder !== phText(k)) inp.placeholder = phText(k);
       wake();
-    } else if (V.tab === 'hub') { const n = $('#shopNote'); if (n) n.innerHTML = noteInner(); }
+    } else if (V.tab === 'home' && typeof homeTileHTML === 'function') { const t = $('#home-shop'); if (t) { const h = homeTileHTML('shop'); if (h && t.outerHTML !== h) t.outerHTML = h; } }
   }
   function flashRow(id) { requestAnimationFrame(() => { const r = $(`.shopit[data-id="${id}"]`); if (r) { r.classList.add('flash'); r.scrollIntoView({ block: 'nearest' }); setTimeout(() => r.classList.remove('flash'), 900); } }); }
 
@@ -653,6 +653,14 @@ const Shop = (() => {
     return `<div class="notice shopnote">${avatar({ name: g.by, color: g.bc })}<div class="grow"><b>${esc(g.by)} je ${esc(w.n ? w.at || `na nákupu (${w.n})` : 'na nákupu')}</b><p class="small mut">Potřebujete ještě něco? Co přidáte, uvidí hned.</p></div><button class="btn sm" data-act="shopOpen">${ic('plus')} Přidat</button></div>`;
   }
   const hubHTML = () => (joined() ? `<div id="shopNote">${noteInner()}</div>` : '');
+  /* dlaždice Nákup na Domů: kdo je zrovna v obchodě, kolik je na seznamu */
+  function homeInfo() {
+    if (!joined()) return null;
+    const n = keys().reduce((a, k) => a + openItems(k).length, 0), g = goNow(), lines = [];
+    if (g) { const w = decl(g.s); lines.push({ t: g.dev === devId() ? `Nakupuješ${w.n ? ' – ' + w.n : ''}` : `${g.by} je ${w.n ? w.at || `na nákupu (${w.n})` : 'na nákupu'}`, hot: g.dev !== devId() }); }
+    lines.push({ t: n ? `Na seznamu ${plural(n, 'je', 'jsou', 'je')} ${items(n)}` : 'Seznam je prázdný' });
+    return { lines, n: badge() };
+  }
   function cardHTML() {
     if (!Sync.ready) return '';
     if (!joined()) return `<section class="card sec shopcard"><h2>${ic('cart')} Nákupní seznam</h2>
@@ -935,7 +943,7 @@ const Shop = (() => {
     }
   }
   return {
-    init, view, cardHTML, hubHTML, acts, open, fromLink, mounted, badge,
+    init, view, cardHTML, hubHTML, homeInfo, acts, open, fromLink, mounted, badge,
     get joined() { return joined(); },
     codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),

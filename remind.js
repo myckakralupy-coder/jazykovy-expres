@@ -104,7 +104,7 @@ const Remind = (() => {
   /* nabídka na rozcestníku (jen jednou, dokud se nezapnou nebo neodmítnou) */
   function hubHTML() {
     if (!supported() || state().on || lsGet('jx1:remno') === '1' || (PWA.ios && !PWA.standalone)) return '';
-    return `<div class="notice remnote">${ic('bolt')}<div class="grow"><b>Připomínat učení?</b><p class="small mut">Telefon se ozve v nastavený čas, když se ten den ještě neučíte.</p></div><button class="btn sm" data-act="remGo">Nastavit</button><button class="icon-btn" data-act="remNo" aria-label="Nechci">${ic('x')}</button></div>`;
+    return `<div class="notice remnote">${ic('bolt')}<div class="grow"><b>Připomínat učení?</b><p class="small mut">Telefon se ozve, když se ten den ještě neučíte.</p></div><button class="btn sm" data-act="remGo">Nastavit</button><button class="icon-btn" data-act="remNo" aria-label="Nechci">${ic('x')}</button></div>`;
   }
   acts.remGo = () => { V.tab = 'me'; renderTab(); setTimeout(() => { const c = $('.remcard'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); };
   acts.remNo = () => { lsSet('jx1:remno', '1'); renderTab(); };

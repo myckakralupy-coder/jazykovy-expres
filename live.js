@@ -247,7 +247,7 @@ const Live = (() => {
       ${ps.length ? `<div class="lvlist">${ps.map(x => { const a = x.act || {}; return `<div class="lvrow">${avatar({ name: x.name, color: x.color })}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${a.live ? `${esc(a.where)} · ${esc(a.title)}` : a.where ? `je v aplikaci (${esc(a.where)})` : 'je v aplikaci'}</span></div><button class="btn sm" data-act="liveWatch" data-dev="${esc(x.dev)}">${ic('eye')} Sledovat a vést</button></div>`; }).join('')}</div>` : `<p class="mut small" style="margin-top:6px">Teď tu nikdo jiný není. Až ${profilesList().length > 1 ? 'někdo z rodiny' : 'dítě'} otevře aplikaci na svém telefonu, objeví se tady – a můžete sledovat, co píše, a radit mu.</p>`}</section>`;
   }
   let chT = 0;
-  function changed() { clearTimeout(chT); chT = setTimeout(() => { if (CUR() && (V.tab === 'family' || V.tab === 'hub') && !$('#layer').firstChild && !$('#dlg').firstChild) renderTab(); }, 300); }
+  function changed() { clearTimeout(chT); chT = setTimeout(() => { if (CUR() && (V.tab === 'family' || V.tab === 'home') && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) && !$('#layer').firstChild && !$('#dlg').firstChild) renderTab(); }, 300); }
 
   /* ---------- start ---------- */
   function start() { want = true; retry = 0; connect(); }

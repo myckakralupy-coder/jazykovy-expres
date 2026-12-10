@@ -38,6 +38,17 @@ Repozitář je veřejný, takže kdokoli uvidí kód aplikace. Vaše data v něm
 
 Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou součástí telefonu. Kdyby některý chyběl, stáhnete ho v nastavení telefonu: Android → Převod textu na řeč, iPhone → Zpřístupnění → Mluvený obsah → Hlasy.
 
+## Jak je aplikace uspořádaná
+
+Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblast zvlášť:
+
+- **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, čeština pro dospělé a focení úloh ze sešitu.
+- **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
+- **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
+- **Rodina** – členové a jejich odkazy, výzva týdne, žebříček.
+
+Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Stejné oblasti jsou i ve spodní liště. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
+
 ## 3. Celá rodina
 
 - **Jeden tablet nebo počítač:** každý si vytvoří svůj profil a při spuštění vybere, kdo se učí.
@@ -46,7 +57,7 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 
 ## Nákupní seznam
 
-- **Založení:** Rodina → Nákupní seznam → Založit. Na rozcestníku pak přibude záložka **Nákup**.
+- **Založení:** Rodina → Nákupní seznam → Založit. Na Domů pak přibude dlaždice **Nákup** (a záložka ve spodní liště).
 - **Druhý telefon:** Nákup → ⚙ → **Pozvat druhého rodiče** (i soukromá sekce) nebo **Pozvat dítě** (jen společný seznam). Odkaz pošlete třeba přes WhatsApp. Kdo odkaz nedostane (babička), nákup neuvidí.
 - **Jen rodiče:** soukromá sekce má vlastní klíč, do telefonu dítěte se vůbec nestáhne.
 - **Obchody:** u každé věci jde vybrat Billa, Lidl nebo kdekoli (aplikace si to pamatuje); nahoře se přepíná, co se kupuje kde. Další obchody v ⚙.
@@ -56,7 +67,7 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 
 ## Škola (rozvrh a učení s babičkou)
 
-- **Záložka Škola** na rozcestníku: přehled hodin, co je teď, a rozvrh na celý týden. Rozvrh 7.A je v aplikaci připravený – stačí ho přidat dítěti a v ⚙ vybrat skupiny (angličtina, přírodopis, druhý jazyk, volitelné předměty).
+- **Škola** (dlaždice na Domů): přehled hodin, co je teď, a rozvrh na celý týden. Rozvrh 7.A je v aplikaci připravený – stačí ho přidat dítěti a v ⚙ vybrat skupiny (angličtina, přírodopis, druhý jazyk, volitelné předměty).
 - **Po škole:** 2 hodiny pauza, pak se aplikace zeptá na úkol a na zítřejší písemku nebo zkoušení. Úkol pomůže vyřešit (nebo vyfotit), z písemky rovnou přezkouší.
 - **Učení s babičkou:** čas navrhne jeden, druhý ho potvrdí. Nejvýš 45 minut. Oběma přijde připomínka 10 minut předem.
 - **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
