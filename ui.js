@@ -93,7 +93,47 @@ function renderTab() {
   if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight * 1.6) n.scrollIntoView({ block: 'center' }); }); }
   if (V.tab === 'review') bindWordSearch(p);
   Shop.mounted();
+  navNote();
 }
+/* ---------- tlačítko Zpět (Android, gesto, prohlížeč): o krok zpátky v aplikaci, ne zavření ---------- */
+const NAV = [];
+let navCur = '', navBack = false;
+/* zapamatovat si obrazovku, ze které člověk odešel (záložka, předmět) */
+function navNote() {
+  const k = CURPID ? CURPID + '|' + V.lang + '|' + V.tab : '';
+  if (k === navCur) return;
+  if (navCur && !navBack && navCur.split('|')[0] === CURPID) { const i = NAV.indexOf(navCur); if (i >= 0) NAV.splice(i, 1); NAV.push(navCur); if (NAV.length > 30) NAV.shift(); }
+  if (navCur.split('|')[0] !== CURPID) NAV.length = 0;
+  navBack = false; navCur = k;
+}
+const Back = (() => {
+  let armed = false, exitT = 0;
+  function arm() { if (armed) return; try { history.pushState({ jxBack: 1 }, ''); armed = true; } catch (e) { /* nic */ } }
+  /* jeden krok zpět: dialog → lekce nebo cvičení → předchozí obrazovka → rozcestník */
+  function step() {
+    if ($('#dlg').firstChild) { closeDlg(); return true; }
+    if ($('#layer').firstChild) { const b = $('#layer .lx-top .icon-btn'); if (b) b.click(); else { closeOverlay(); render(); } return true; }
+    if (!CUR()) return false;
+    /* v předmětu nejdřív na jeho hlavní stránku, odtud tam, odkud člověk do předmětu přišel */
+    const M = modOf(V.lang), home = M ? M.home : 'route';
+    if (V.lang !== 'hub' && V.tab !== home) { navBack = true; V.tab = home; renderTab(); window.scrollTo(0, 0); return true; }
+    while (NAV.length) {
+      const k = NAV.pop(), [pid, l, t] = k.split('|');
+      if (pid !== CURPID || k === navCur || (V.lang !== 'hub' && l === V.lang)) continue;
+      navBack = true; V.lang = l; V.tab = t; render(); window.scrollTo(0, 0); return true;
+    }
+    if (V.lang !== 'hub' || V.tab !== 'hub') { navBack = true; V.lang = 'hub'; V.tab = 'hub'; render(); window.scrollTo(0, 0); return true; }
+    return false;
+  }
+  addEventListener('popstate', () => {
+    armed = false; clearTimeout(exitT);
+    if (step()) { arm(); return; }
+    /* na rozcestníku: další stisknutí do pár vteřin aplikaci opravdu zavře */
+    toast('Aplikaci zavřete dalším stisknutím Zpět.');
+    exitT = setTimeout(arm, 2500);
+  });
+  return { arm, step };
+})();
 function afterSession() {
   if (typeof Remind !== 'undefined') Remind.seen();
   if (PWA.pendingReload) { PWA.pendingReload(); return; }
@@ -1050,6 +1090,7 @@ function openLinks() {
   render();
   openLinks();
   addEventListener('hashchange', openLinks);
+  Back.arm();
   if (Sync.linked) Sync.run();
   setInterval(() => { if (document.visibilityState === 'visible') Sync.run(); }, 120000);
   AI.init();
