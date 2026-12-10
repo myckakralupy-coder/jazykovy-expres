@@ -55,6 +55,7 @@ P|stehlik|stehlík obecný|pěvci|Červený obličej, černobílá hlava a žlut
 P|zvonek|zvonek zelený|pěvci|Olivově zelený se žlutými okraji křídel a ocasu, silný světlý zobák.
 P|cervenka|červenka obecná|pěvci|Oranžovočervená hruď a obličej, hnědý hřbet, kulaté tělo.
 P|rehek|rehek domácí|pěvci|Sameček je šedočerný s rezavým ocasem a bílou skvrnou na křídle, ocasem pořád třese. Hnízdí na budovách.
+P|rehekz|rehek zahradní|pěvci|Sameček má černé hrdlo a obličej, bílé čelo, šedý hřbet a oranžově rezavou hruď, rezavým ocasem pořád třese. Žije v sadech a zahradách, hnízdí v dutinách a budkách.
 P|vlastovka|vlaštovka obecná|pěvci|Modročerný hřbet, rezavě červené hrdlo a čelo, dlouhý hluboce vykrojený ocas. Hnízdí ve stájích.
 P|jiricka|jiřička obecná|pěvci|Modročerný hřbet, celá bílá zespodu a bílý kostřec, krátký vykrojený ocas. Hnízdo z bláta pod okapy.
 P|skrivan|skřivan polní|pěvci|Hnědě čárkovaný, na hlavě malá chocholka. Zpívá vysoko ve vzduchu nad poli.
@@ -78,15 +79,17 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
     const [set, id, n, r, tip, w] = l.split('|').map(x => x.trim());
     B[id] = { id, set, n, r, tip, w: w || capF(n) }; ORDER.push(id);
   });
-  /* ptáci z Maxovy učebnice (přírodopis 7, ptáci v okolí lidských sídel) */
+  /* ptáci z Maxovy učebnice (přírodopis 7): str. 19 pěvci našich sadů, str. 31–32 ptáci v okolí lidských sídel */
   const PRESETS = [
-    { k: 'u32', t: 'Učebnice str. 32 – větší ptáci', ids: ['straka', 'sycek', 'sovap', 'postolka', 'hrdlicka', 'sojka', 'holubd', 'kavka'] },
-    { k: 'u31', t: 'Učebnice str. 31 – drobní ptáci', ids: ['jiricka', 'vlastovka', 'vrabec', 'penkava', 'hyl', 'zvonek', 'chocholous'] },
+    { k: 'u19', t: 'Učebnice str. 19 – pěvci našich sadů', ids: ['konadra', 'modrinka', 'strnad', 'rehekz', 'stehlik', 'drozd', 'spacek', 'kos'] },
+    { k: 'u31', t: 'Učebnice str. 31 – drobní ptáci u lidských sídel', ids: ['jiricka', 'vlastovka', 'vrabec', 'penkava', 'hyl', 'zvonek', 'chocholous'] },
+    { k: 'u32', t: 'Učebnice str. 32 – větší ptáci u lidských sídel', ids: ['straka', 'sycek', 'sovap', 'postolka', 'hrdlicka', 'sojka', 'holubd', 'kavka'] },
     { k: 'V', t: 'Další velcí ptáci (dravci, sovy, u vody…)', ids: ORDER.filter(id => B[id].set === 'V') },
     { k: 'P', t: 'Další pěvci', ids: ORDER.filter(id => B[id].set === 'P') }
   ];
-  /* výchozí seznam: ptáci z učebnice (paní učitelka může přidat další – seznam jde upravit) */
-  const DEF = PRESETS[0].ids.concat(PRESETS[1].ids);
+  /* výchozí seznam: ptáci z učebnice (paní učitelka může přidat další – seznam jde upravit).
+     TB = kolik stránek z učebnice už seznam zná – uložený seznam si nové stránky doplní sám */
+  const BOOK = PRESETS.filter(x => x.k[0] === 'u'), DEF = [].concat(...BOOK.map(x => x.ids)), TB = 3;
   const RADY = ['dravci', 'sovy', 'vrubozobí', 'brodiví', 'hrabaví', 'krátkokřídlí', 'dlouhokřídlí', 'veslonozí', 'potápky', 'měkkozobí', 'kukačky', 'šplhavci', 'srostloprstí', 'svišťouni', 'pěvci'];
   const radOf = b => (b.r || '').split(' (')[0];
 
@@ -100,7 +103,9 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
   }
   function list() {
     extras();
-    const r = S.custom[SEL], ids = r && Array.isArray(r.ids) ? r.ids : DEF;
+    const r = S.custom[SEL];
+    if (r && Array.isArray(r.ids) && (r.tb || 0) < TB) { const add = DEF.filter(id => !r.ids.includes(id)); put(Object.assign({}, r, { ids: r.ids.concat(add), tb: TB })); }
+    const r2 = S.custom[SEL], ids = r2 && Array.isArray(r2.ids) ? r2.ids : DEF;
     return ids.filter(id => B[id]);
   }
   function stats(pid) {
@@ -292,7 +297,7 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
       <button class="btn ghost pzshootb" id="pzShoot">📷 Nafotit obrázky z učebnice</button>
       <div class="row pzlh"><h2 class="grow">Ptáci v poznávačce (${ids.length})</h2><button class="pill" id="pzEdit">${ic('edit')} Upravit seznam</button></div>
       <div class="pzgrid">${ids.map(id => `<button class="pztile" data-id="${esc(id)}">${imgHTML(id)}<b>${esc(B[id].n)}</b><i class="pzlv l${lv(id)}" title="${['nový', 'učí se', 'skoro', 'umí'][lv(id)]}"></i></button>`).join('')}</div>
-      <p class="small mut" style="margin-top:10px">Seznam je podle učebnice (str. 31–32). Další ptáky přidáš v Upravit seznam.</p>
+      <p class="small mut" style="margin-top:10px">Seznam je podle učebnice (str. 19, 31 a 32). Další ptáky přidáš v Upravit seznam.</p>
       <p class="pzleg small mut"><span><i class="pzlv l0"></i> nový</span><span><i class="pzlv l1"></i> učí se</span><span><i class="pzlv l2"></i> skoro</span><span><i class="pzlv l3"></i> umí (2× po sobě správně napsané jméno)</span></p>
       <p class="small mut" style="margin-top:8px">Fotky jsou z Wikipedie (Wikimedia Commons), autor je u každé fotky. Když má paní učitelka jiné obrázky, klepni na ptáka a vyfoť si obrázek z učebnice.</p></div>`;
     $('#pzFoot').style.display = 'none';
@@ -341,13 +346,13 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
         const dup = Object.values(B).find(x => low(x.n) === n);
         if (dup) { const c = boxes().find(x => x.value === dup.id); if (c) c.checked = true; toast('Ten už v seznamu je – zaškrtnul jsem ho.'); return; }
         const id = 'x' + uid(), e = { id, n };
-        put({ id: SEL, t: 'pzsel', ids: boxes().filter(c => c.checked).map(c => c.value).concat(id), extra: ex.concat(e) });
+        put({ id: SEL, t: 'pzsel', ids: boxes().filter(c => c.checked).map(c => c.value).concat(id), extra: ex.concat(e), tb: TB });
         extras(); closeDlg(); editList(); toast(`Přidáno: ${n}.`);
       };
       $('#pzSelOk', d).onclick = () => {
         const ids = boxes().filter(c => c.checked).map(c => c.value);
         if (ids.length < 4) { toast('Vyber aspoň 4 ptáky.'); return; }
-        put({ id: SEL, t: 'pzsel', ids, extra: extras() }); closeDlg(); home();
+        put({ id: SEL, t: 'pzsel', ids, extra: extras(), tb: TB }); closeDlg(); home();
       };
     }, 'Ptáci v poznávačce');
   }

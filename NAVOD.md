@@ -79,7 +79,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Fotky** se při prvním otevření s internetem stáhnou z Wikipedie (Wikimedia Commons, autor a licence jsou u každé fotky). Pak fungují i bez internetu.
 - **Nafotit obrázky z učebnice:** aplikace vede pták po ptákovi, stačí vyfotit obrázek z učebnice. Poznávačka pak vypadá jako ve škole. Vlastní obrázky zůstávají jen v telefonu, ve kterém se vyfotily – proto je fotí Max ve svém.
 - **Režimy:** Učit se (kartičky – fotka, pak jméno), Vybírat (ze 4 jmen), Psát jména (jako v písemce; bez háčků a čárek je to za půl bodu) a Zkouška nanečisto se známkou. Pták je „umí“, když jeho jméno napíše dvakrát po sobě správně.
-- **Seznam ptáků** je společný pro celou rodinu: Upravit seznam → skupiny (obr. 50 z učebnice, velcí ptáci, pěvci) nebo přidat jiného ptáka podle jména.
+- **Seznam ptáků** je společný pro celou rodinu: Upravit seznam → skupiny (stránky 19, 31 a 32 z učebnice, další velcí ptáci, další pěvci) nebo přidat jiného ptáka podle jména.
 - **Ve Škole:** u písemky nebo zkoušení z přírodopisu vyberte téma „Poznávačka ptáků (fotky)“ – tlačítko Přezkoušet pak otevře zkoušku nanečisto.
 
 ## 4. Zálohy (důležité)
