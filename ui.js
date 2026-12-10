@@ -5,8 +5,12 @@ const V = { tab: 'route', lang: 'de', scrollCur: true, wq: '' };
 const MODS = {
   ma: Object.assign(MATH, { home: 'mhome', name: 'Matematika', color: '#6a3fd2' }),
   cz: Object.assign(CESTINA, { home: 'chome', name: 'Čeština', color: '#12805c' }),
-  cd: Object.assign(CESTINA_D, { home: 'dhome', name: 'Čeština pro dospělé', color: '#0f6f8f' })
+  cd: Object.assign(CESTINA_D, { home: 'dhome', name: 'Čeština pro dospělé', color: '#0f6f8f' }),
+  dj: Object.assign(DEJEPIS, { home: 'jhome', name: 'Dějepis', color: '#a4561a' }),
+  pr: Object.assign(PRIRODOPIS, { home: 'phome', name: 'Přírodopis', color: '#4f8a10' })
 };
+/* předměty postavené na společném motoru otázek (QUIZ) */
+const QMODS = ['cz', 'dj', 'pr', 'cd'];
 const modOf = l => MODS[l] || null;
 
 /* ---------- drobnosti UI ---------- */
@@ -141,6 +145,8 @@ const SUBJECTS = [
   { id: 'en', kind: 'lang', name: 'Angličtina', sub: 'Jazyk · úroveň A1–A2', color: '#2050d6', dark: '#132f80' },
   { id: 'ma', kind: 'math', name: 'Matematika', sub: '7. ročník · zlomky, celá a racionální čísla', color: '#6a3fd2', dark: '#3f218f' },
   { id: 'cz', kind: 'cz', name: 'Čeština', sub: '7. ročník · pravopis, tvarosloví, skladba', color: '#12805c', dark: '#0a4d37' },
+  { id: 'dj', kind: 'quiz', name: 'Dějepis', sub: '7. ročník · středověk a raný novověk', color: '#a4561a', dark: '#6e3510' },
+  { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#4f8a10', dark: '#2f5508' },
   { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#0f6f8f', dark: '#0a4a60' }
 ];
 function langStat(p, l) {
@@ -153,6 +159,10 @@ function subjInfo(p, s) {
   if (s.kind === 'math') {
     const m = MATH.summary(p);
     return { pct: m.pct, line: m.started ? `Témata na 2 hvězdy: ${m.done} z ${m.total} · připravenost na test ${m.ready} %` : `${m.total} témat podle učebnice, test nanečisto, tahák`, next: m.test ? `Poslední test nanečisto: známka ${m.test}` : 'Příklady ze sešitu krok za krokem', go: m.started ? 'Pokračovat' : 'Začít' };
+  }
+  if (s.kind === 'quiz') {
+    const M = MODS[s.id], c = M.summary(p), I = M.info || {};
+    return { pct: c.pct, line: c.started ? `Témata na 2 hvězdy: ${c.done} z ${c.total}` : `${c.total} ${I.intro || 'témat'}`, next: c.now ? `Teď ve škole: ${c.now}` : c.test ? `Poslední test: známka ${c.test}` : (I.def || ''), go: c.started ? 'Pokračovat' : 'Začít' };
   }
   if (s.kind === 'cd') {
     const c = CESTINA_D.summary(p);
@@ -183,10 +193,7 @@ function subjChips(x) {
   for (const l of ['de', 'en']) if (x.langs.includes(l)) { const st = langStat(x, l); out.push(`<span class="schip">${flag(l)}${st.st}/${st.sts} stanic</span>`); }
   const m = MATH.summary(x);
   if (m.started) out.push(`<span class="schip">${MATH.badge()}${m.done}/${m.total} témat${m.test ? ` · test ${m.test}` : ''}</span>`);
-  const c = CESTINA.summary(x);
-  if (c.started) out.push(`<span class="schip">${CESTINA.badge()}${c.done}/${c.total} témat${c.test ? ` · test ${c.test}` : ''}</span>`);
-  const d = CESTINA_D.summary(x);
-  if (d.started) out.push(`<span class="schip">${CESTINA_D.badge()}${d.done}/${d.total} témat${d.test ? ` · test ${d.test}` : ''}</span>`);
+  for (const id of QMODS) { const M = MODS[id], c = M.summary(x); if (c.started) out.push(`<span class="schip">${M.badge()}${c.done}/${c.total} témat${c.test ? ` · test ${c.test}` : ''}</span>`); }
   return out.join('');
 }
 function boardHTML(p, mode, limit) {
@@ -670,7 +677,7 @@ function switchLang(l) {
 function dlgSubj(p) {
   const it = (l, name, sub) => `<button class="subj${V.lang === l ? ' on' : ''}" data-subj="${l}">${modOf(l) ? MODS[l].badge() : flag(l)}<span class="grow"><b>${name}</b><span class="small mut">${sub}</span></span>${V.lang === l ? ic('check') : ''}</button>`;
   const lsub = l => p.langs.includes(l) ? '12 stanic – od pozdravů po cestování' : 'Přidat – ostatní postup zůstane';
-  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('dj', 'Dějepis – 7. ročník', 'Středověk a raný novověk podle učebnice')}${it('pr', 'Přírodopis – 7. ročník', 'Obratlovci a rostliny, s obrázky')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
     d.querySelectorAll('[data-subj]').forEach(b => { b.onclick = () => { const l = b.dataset.subj; closeDlg(); if (!modOf(l) && !p.langs.includes(l)) p.langs = p.langs.concat(l); switchLang(l); }; });
   }, 'Vybrat předmět');
 }
@@ -934,7 +941,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts);
+Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts);
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

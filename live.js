@@ -46,7 +46,7 @@ const Live = (() => {
 
   /* ---------- kdo jsem a co dělám ---------- */
   function me() { const p = CUR(); return p ? { pid: p.id, name: p.name, color: p.color } : { pid: '', name: 'Rodina', color: '#6b7280' }; }
-  const SUBJ = { ma: 'Matematika', cz: 'Čeština', cd: 'Čeština pro dospělé', de: 'Němčina', en: 'Angličtina', hub: 'Rozcestník' };
+  const SUBJ = { ma: 'Matematika', cz: 'Čeština', cd: 'Čeština pro dospělé', dj: 'Dějepis', pr: 'Přírodopis', de: 'Němčina', en: 'Angličtina', hub: 'Rozcestník' };
   function activity() {
     const lx = $('#layer .lx:not(.livev)'), b = lx && lx.querySelector('.bar i');
     return { subj: V.lang, where: SUBJ[V.lang] || '', title: lx ? lx.getAttribute('aria-label') || '' : '', live: !!lx, bar: b ? Math.round(parseFloat(b.style.width) || 0) : 0 };
@@ -129,9 +129,9 @@ const Live = (() => {
       if ($('#layer').firstChild) { pending.push(go); bubble(`<b>${ic('plus')} ${esc(p.name)} ti poslal(a) příklad</b><p>Otevře se, až dokončíš tohle cvičení.</p>`, [{ t: 'OK' }]); ack(true, 'Otevře se po dokončení cvičení.'); return; }
       bubble(`<b>${ic('plus')} ${esc(p.name)} ti poslal(a) příklad</b><p><span class="mq inl">${it.html}</span></p>`, [{ t: 'Spočítat', f: go }, { t: 'Později', gh: true }], true);
       ack(true, 'Doručeno.');
-    } else if (p.subj === 'cz' && CESTINA.TOP[p.topic]) {
-      const go = () => { if (V.lang !== 'cz') switchLang('cz'); CESTINA.practice(p.topic); };
-      const T = CESTINA.TOP[p.topic].t;
+    } else if (QMODS.includes(p.subj) && MODS[p.subj].TOP[p.topic]) {
+      const M = MODS[p.subj], go = () => { if (V.lang !== p.subj) switchLang(p.subj); M.practice(p.topic); };
+      const T = `${M.name}: ${M.TOP[p.topic].t}`;
       if ($('#layer').firstChild) { pending.push(go); bubble(`<b>${ic('plus')} ${esc(p.name)} ti posílá procvičování</b><p>${esc(T)} – otevře se, až dokončíš tohle cvičení.</p>`, [{ t: 'OK' }]); ack(true, 'Otevře se po dokončení cvičení.'); return; }
       bubble(`<b>${ic('plus')} ${esc(p.name)} ti posílá procvičování</b><p>${esc(T)}</p>`, [{ t: 'Začít', f: go }, { t: 'Později', gh: true }], true);
       ack(true, 'Doručeno.');
@@ -171,13 +171,13 @@ const Live = (() => {
       <div class="lvctl"><div class="lvchat" id="lvChat" aria-live="polite"></div>
         <div class="lvquick">${['Výborně! 👏', 'Zkus to znovu 🙂', 'Piš postup po řádcích', 'Klepni na Co dál?', 'Zkontroluj znaménka', 'Nezapomeň zkrátit'].map(t => `<button type="button" class="pill" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="row lvsend"><input class="inp" id="lvMsg" maxlength="200" placeholder="Napiš radu pro ${esc(P0.name)}…" autocomplete="off"><button class="btn" id="lvSend" aria-label="Poslat">${ic('send')}</button></div>
-        <div class="row wrap lvtask"><button class="btn ghost sm" id="lvMa">${ic('plus')} Zadat příklad z matiky</button><button class="btn ghost sm" id="lvCz">${ic('plus')} Poslat téma z češtiny</button></div></div></div>`;
+        <div class="row wrap lvtask"><button class="btn ghost sm" id="lvMa">${ic('plus')} Zadat příklad z matiky</button><button class="btn ghost sm" id="lvCz">${ic('plus')} Poslat téma k procvičení</button></div></div></div>`;
     document.body.style.overflow = 'hidden';
     $('#lvClose').onclick = closeView;
     $('#lvSend').onclick = () => { const i = $('#lvMsg'); sendMsg(i.value); i.value = ''; i.focus(); };
     $('#lvMsg').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#lvSend').click(); } });
     $$('.lvquick [data-q]').forEach(b => { b.onclick = () => sendMsg(b.dataset.q); });
-    $('#lvMa').onclick = dlgMathTask; $('#lvCz').onclick = dlgCzTask;
+    $('#lvMa').onclick = dlgMathTask; $('#lvCz').onclick = () => { const a = view ? ((view.scr && view.scr.act) || (view.peer && view.peer.act) || {}) : {}; dlgCzTask(QMODS.includes(a.subj) ? a.subj : 'cz'); };
     view.pings = setInterval(ping, 8000); ping();
     drawView(); drawChat();
   }
@@ -228,9 +228,11 @@ const Live = (() => {
       $('#ltGo', d).onclick = () => { const t = inp.value.trim(); closeDlg(); sendTask({ subj: 'ma', text: t }, 'Příklad: ' + t); };
     }, 'Zadat příklad');
   }
-  function dlgCzTask() {
-    openDlg(`<h2>Poslat téma z češtiny</h2><p class="small mut">Otevře se mu procvičování vybraného tématu s vysvětlením u každé otázky.</p><div class="chips" style="margin-top:12px">${Object.entries(CESTINA.TOP).map(([id, T]) => `<button type="button" class="pill" data-t="${id}">${esc(T.t)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
-      d.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { closeDlg(); sendTask({ subj: 'cz', topic: b.dataset.t }, 'Téma: ' + CESTINA.TOP[b.dataset.t].t); }; });
+  function dlgCzTask(subj) {
+    const sj = QMODS.includes(subj) ? subj : 'cz', M = MODS[sj];
+    openDlg(`<h2>Poslat téma k procvičení</h2><p class="small mut">Otevře se mu procvičování vybraného tématu s vysvětlením u každé otázky.</p><div class="chips" style="margin-top:10px">${QMODS.map(id => `<button type="button" class="pill${id === sj ? ' on' : ''}" data-sj="${id}" aria-pressed="${id === sj}">${MODS[id].badge()} ${esc(MODS[id].name)}</button>`).join('')}</div><div class="chips" style="margin-top:12px">${Object.entries(M.TOP).map(([id, T]) => `<button type="button" class="pill" data-t="${id}">${esc(T.t)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+      d.querySelectorAll('[data-sj]').forEach(b => { b.onclick = () => { closeDlg(); dlgCzTask(b.dataset.sj); }; });
+      d.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { closeDlg(); sendTask({ subj: sj, topic: b.dataset.t }, `${M.name}: ${M.TOP[b.dataset.t].t}`); }; });
     }, 'Poslat téma');
   }
 
