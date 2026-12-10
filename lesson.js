@@ -198,8 +198,8 @@ function grade(r) {
   if (!s || s.phase !== 'answer') return;
   s.phase = 'feedback';
   for (const x of (r.items || [{ it: ex.it, ok: r.ok, warn: r.warn }])) record(x.it, x.ok, x.warn);
-  if (r.ok) { s.ok++; s.combo++; s.best = Math.max(s.best, s.combo); SFX.play('ok'); }
-  else { s.bad++; s.combo = 0; SFX.play('bad'); requeue(ex); }
+  if (r.ok) { s.ok++; s.combo++; s.best = Math.max(s.best, s.combo); SFX.play('ok'); if (typeof Fun !== 'undefined' && s.kind !== 'test') Fun.ok(); }
+  else { s.bad++; s.combo = 0; SFX.play('bad'); requeue(ex); if (typeof Fun !== 'undefined' && s.kind !== 'test') Fun.bad(); }
   showFb(r);
   if (r.ok && ex.it && r.sayAfter !== false && ['mc_c2t', 'type_c2t', 'tiles_c2t', 'cloze'].includes(ex.t)) setTimeout(() => say(ex.it.disp, ex.it.lang), 150);
   updBar();
@@ -338,6 +338,7 @@ function showDone(r) {
   const b = $('#lxBtn'); b.hidden = false; b.disabled = false; b.className = 'btn'; b.textContent = 'Pokračovat';
   $('#lxSkip').hidden = true;
   if (s.kind !== 'test' || r.testPass) confetti();
+  if (typeof Fun !== 'undefined' && s.kind !== 'test') setTimeout(() => Fun.big('round', s.bad === 0 ? 3 : 2), 300);
   setTimeout(() => b.focus({ preventScroll: true }), 30);
 }
 

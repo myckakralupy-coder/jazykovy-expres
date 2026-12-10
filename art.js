@@ -8,16 +8,18 @@ const MOOD = {
   eyes: {
     happy: '<ellipse cx="47" cy="55" rx="6" ry="7.5" fill="#1d1d24"/><ellipse cx="73" cy="55" rx="6" ry="7.5" fill="#1d1d24"/><circle cx="49" cy="52" r="2.3" fill="#fff"/><circle cx="75" cy="52" r="2.3" fill="#fff"/>',
     cheer: '<path d="M40 57q7-9 14 0M66 57q7-9 14 0" stroke="#1d1d24" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    oops: '<circle cx="47" cy="56" r="5.5" fill="#1d1d24"/><circle cx="73" cy="56" r="5.5" fill="#1d1d24"/><circle cx="48.5" cy="54" r="1.8" fill="#fff"/><circle cx="74.5" cy="54" r="1.8" fill="#fff"/><path d="M40 45l11 4M80 45l-11 4" stroke="#1d1d24" stroke-width="3" stroke-linecap="round"/>',
+    oops: '<circle cx="47" cy="56" r="5.5" fill="#1d1d24"/><circle cx="73" cy="56" r="5.5" fill="#1d1d24"/><circle cx="48.5" cy="54" r="1.8" fill="#fff"/><circle cx="74.5" cy="54" r="1.8" fill="#fff"/><path d="M40 47l11-4M80 47l-11-4" stroke="#1d1d24" stroke-width="3" stroke-linecap="round"/>',
     sleep: '<path d="M41 56q6 5 12 0M67 56q6 5 12 0" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
-    wink: '<ellipse cx="47" cy="55" rx="6" ry="7.5" fill="#1d1d24"/><circle cx="49" cy="52" r="2.3" fill="#fff"/><path d="M66 56q7-7 14 0" stroke="#1d1d24" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    wink: '<ellipse cx="47" cy="55" rx="6" ry="7.5" fill="#1d1d24"/><circle cx="49" cy="52" r="2.3" fill="#fff"/><path d="M66 56q7-7 14 0" stroke="#1d1d24" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    dizzy: '<circle cx="47" cy="55" r="7" fill="none" stroke="#1d1d24" stroke-width="2.6"/><circle cx="48" cy="56" r="2.6" fill="#1d1d24"/><circle cx="73" cy="55" r="7" fill="none" stroke="#1d1d24" stroke-width="2.6"/><circle cx="72" cy="54" r="2.6" fill="#1d1d24"/>'
   },
   mouth: {
     happy: '<path d="M51 66q9 9 18 0" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
     cheer: '<path d="M48 64h24q-1 14-12 14t-12-14z" fill="#1d1d24"/><path d="M53 73q7-5 14 0q-3 5-7 5t-7-5z" fill="#ff7a7a"/>',
     oops: '<ellipse cx="60" cy="69" rx="4.5" ry="5.5" fill="#1d1d24"/>',
     sleep: '<path d="M54 68q6 3 12 0" stroke="#1d1d24" stroke-width="3" fill="none" stroke-linecap="round"/>',
-    wink: '<path d="M50 65q10 11 20 0" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    wink: '<path d="M50 65q10 11 20 0" stroke="#1d1d24" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+    dizzy: '<path d="M49 70q4-5 8 0t8 0t7 0" stroke="#1d1d24" stroke-width="3" fill="none" stroke-linecap="round"/>'
   },
   extra: {
     cheer: '<path d="M8 32l4-9 4 9-9-4 9-4z" fill="#ffd23f"/><path d="M104 16l3-7 3 7-7-3 7-3z" fill="#ffd23f"/><circle cx="110" cy="40" r="3" fill="#ff8fab"/><circle cx="10" cy="54" r="2.5" fill="#7bdff2"/>',

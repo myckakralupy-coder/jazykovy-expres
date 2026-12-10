@@ -530,6 +530,23 @@ const SFX = {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.ctx = this.ctx || new AC();
       const c = this.ctx; if (c.state === 'suspended') c.resume();
+      if (kind === 'boing' || kind === 'slip') {
+        const o = c.createOscillator(), g = c.createGain(), at = c.currentTime;
+        o.type = kind === 'boing' ? 'sine' : 'triangle';
+        if (kind === 'boing') { o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.1); o.frequency.exponentialRampToValueAtTime(220, at + 0.38); }
+        else { o.frequency.setValueAtTime(820, at); o.frequency.exponentialRampToValueAtTime(160, at + 0.5); }
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.11, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
+        o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.55); return;
+      }
+      if (kind === 'whistle') {
+        for (const t of [0, 0.32]) for (const f of [587, 740]) {
+          const o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t;
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.07, at + 0.03); g.gain.setValueAtTime(0.07, at + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
+          o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.3);
+        }
+        return;
+      }
       const seq = kind === 'ok' ? [[660, 0], [990, .09]] : kind === 'bad' ? [[196, 0], [165, .13]] : kind === 'tap' ? [[520, 0]] : [[523, 0], [659, .1], [784, .2], [1047, .32]];
       for (const [f, t] of seq) {
         const o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t;

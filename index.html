@@ -683,6 +683,83 @@ body[data-lang=cz]{--c:#12805c;--cT:#0e6b4c;--cSoft:#e3f5ee;--cDeep:#0a3d2c;--mc
 .remcard .remat{width:auto;min-width:120px}
 .remdays button{min-width:46px;padding:6px 10px}
 .remnote{border:2px solid var(--c)}
+/* vtipné animace (fun.js) */
+.fun{position:fixed;left:50%;top:max(80px,15vh);width:min(94vw,440px);height:212px;transform:translateX(-50%);z-index:85;pointer-events:none}
+.fun .fx-m{position:absolute;left:50%;bottom:0;width:116px;height:116px;margin-left:-58px}
+.fun .fx-m>svg,.fun .fx-over{position:absolute;inset:0;width:100%;height:100%}
+.fun .fx-b{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#fff;color:#1d1d24;font:700 20px/1.2 Lexend,sans-serif;padding:9px 16px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;opacity:0;animation:fxBub 2.1s ease both}
+.fun .fx-b::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes fxBub{0%,12%{opacity:0;transform:translateX(-50%) scale(.3)}22%{opacity:1;transform:translateX(-50%) scale(1.12)}30%{opacity:1;transform:translateX(-50%) scale(1)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.95)}}
+.fun .fx-star{position:absolute;width:26px;height:26px}
+.fun .fx-star svg,.fun .fx-heart svg,.fun .fx-steam svg,.fun .fx-ban svg,.fun .fx-dz svg,.fun .fx-glint svg{display:block;width:100%;height:100%}
+.fun .fx-pop{opacity:0;animation:fxPop 1.3s ease both}
+@keyframes fxPop{0%{opacity:0;transform:scale(0) rotate(-90deg)}30%{opacity:1;transform:scale(1.3) rotate(15deg)}50%{opacity:1;transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(.6) rotate(40deg)}}
+.v-jump .fx-m{animation:fxJump 2s cubic-bezier(.3,.7,.3,1) both}
+@keyframes fxJump{0%{transform:translateY(90px) scale(.5);opacity:0}15%{transform:translateY(0) scale(1);opacity:1}35%{transform:translateY(-60px) rotate(-180deg)}52%{transform:translateY(0) rotate(-360deg)}60%{transform:scale(1.14,.86)}68%{transform:scale(.95,1.05)}76%{transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(16px)}}
+.v-cool .fx-m{animation:fxSlide 2.1s ease both}
+@keyframes fxSlide{0%{transform:translateX(-170px) rotate(-10deg);opacity:0}22%{transform:translateX(8px) rotate(3deg);opacity:1}30%{transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateX(40px)}}
+.v-cool .fx-glasses{animation:fxGl 2.1s ease both}
+@keyframes fxGl{0%,28%{transform:translateY(-100px);opacity:0}44%{transform:translateY(3px);opacity:1}52%{transform:translateY(-4px)}60%,100%{transform:none;opacity:1}}
+.v-cool .fx-glint{position:absolute;left:64%;top:34%;width:20px;height:20px;opacity:0;animation:fxGlint 2.1s ease both}
+@keyframes fxGlint{0%,62%{opacity:0;transform:scale(0) rotate(0)}72%{opacity:1;transform:scale(1.2) rotate(90deg)}82%{opacity:0;transform:scale(.2) rotate(180deg)}100%{opacity:0}}
+.v-rocket .fx-m{animation:fxRocket 1.8s cubic-bezier(.5,0,.6,1) both}
+@keyframes fxRocket{0%{transform:translate(-64vw,50px) rotate(-14deg)}100%{transform:translate(64vw,-80px) rotate(-14deg)}}
+.v-rocket .fx-flame{position:absolute;left:-50px;top:66px;width:60px;height:40px;transform-origin:right center;animation:fxFlick .12s linear infinite alternate}
+@keyframes fxFlick{from{transform:scaleX(.8)}to{transform:scaleX(1.18)}}
+.v-rocket .fx-trail{opacity:0;animation:fxTrail 1.4s ease both}
+@keyframes fxTrail{0%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.4) translateY(14px)}}
+.v-rocket .fx-b{animation-delay:.35s}
+.v-dance .fx-m{animation:fxDance 2.1s ease both}
+@keyframes fxDance{0%{transform:translateY(90px);opacity:0}14%{transform:none;opacity:1}24%{transform:rotate(-14deg) translateY(-10px)}34%{transform:rotate(14deg)}44%{transform:rotate(-14deg) translateY(-10px)}54%{transform:rotate(14deg)}64%{transform:rotate(-8deg) translateY(-6px)}74%{transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+.fun .fx-note{position:absolute;bottom:78px;font:700 32px/1 Lexend,sans-serif;color:var(--mc,#e0322a);opacity:0;animation:fxNote 1.3s ease-out both}
+@keyframes fxNote{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-110px) rotate(20deg) scale(1.1)}}
+.v-puff .fx-m,.v-rain .fx-m{animation:fxBob 2.1s ease both}
+@keyframes fxBob{0%{transform:translateY(90px);opacity:0}15%{transform:none;opacity:1}30%{transform:translateY(-6px)}45%{transform:none}60%{transform:translateY(-6px)}75%{transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.fun .fx-heart{position:absolute;left:39%;top:-4%;width:28px;height:28px;opacity:0;animation:fxRise 1.3s ease-out both}
+@keyframes fxRise{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-120px) scale(1.4)}}
+.v-banana .fx-m{animation:fxSlip 2.2s ease both}
+@keyframes fxSlip{0%{transform:translateX(-170px);opacity:0}14%{opacity:1}34%{transform:translateX(-6px)}50%{transform:translate(8px,-46px) rotate(-200deg)}64%{transform:translate(14px,0) rotate(-345deg)}70%{transform:translate(14px,0) rotate(-345deg) scale(1.06,.9)}88%{opacity:1;transform:translate(14px,0) rotate(-345deg)}100%{opacity:0;transform:translate(14px,8px) rotate(-345deg)}}
+.v-banana .fx-ban{position:absolute;left:calc(50% - 26px);bottom:-6px;width:52px;height:32px;opacity:0;animation:fxBan 2.2s ease both}
+@keyframes fxBan{0%{opacity:0}10%{opacity:1;transform:none}34%{opacity:1;transform:none}50%{transform:translate(70px,-70px) rotate(240deg);opacity:1}62%{opacity:0;transform:translate(110px,-30px) rotate(400deg)}100%{opacity:0}}
+.v-banana .fx-dizzy{position:absolute;left:calc(50% + 14px);top:104px;width:0;height:0;opacity:0;animation:fxDzIn 2.2s ease both}
+@keyframes fxDzIn{0%,62%{opacity:0}70%,90%{opacity:1}100%{opacity:0}}
+.fun .fx-dz{position:absolute;left:-10px;top:-10px;width:20px;height:20px;animation:fxOrbit .9s linear infinite}
+@keyframes fxOrbit{from{transform:rotate(var(--a)) translateX(42px) scale(.9)}to{transform:rotate(calc(var(--a) + 360deg)) translateX(42px) scale(.9)}}
+.v-think .fx-m{animation:fxTilt 2.1s ease both}
+@keyframes fxTilt{0%{transform:translateY(90px);opacity:0}14%{transform:none;opacity:1}28%{transform:rotate(-10deg)}44%{transform:rotate(8deg)}60%{transform:rotate(-8deg)}74%{transform:rotate(4deg)}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(14px)}}
+.fun .fx-q{position:absolute;top:48px;font-weight:800;font-family:Lexend,sans-serif;line-height:1;color:var(--mc,#e0322a);opacity:0;animation:fxQ 1.5s ease both}
+@keyframes fxQ{0%{opacity:0;transform:translateY(20px) scale(.3) rotate(-30deg)}30%{opacity:1;transform:translateY(0) scale(1.2) rotate(10deg)}50%{opacity:1;transform:scale(1) rotate(-6deg)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px) rotate(12deg)}}
+.v-steam .fx-m{animation:fxShake 2.1s ease both}
+@keyframes fxShake{0%{transform:translateY(90px);opacity:0}14%{transform:none;opacity:1}20%,30%,40%,50%{transform:translateX(-5px) rotate(-2deg)}25%,35%,45%,55%{transform:translateX(5px) rotate(2deg)}62%{transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.fun .fx-steam{position:absolute;left:33%;top:-8%;width:42px;height:26px;opacity:0;animation:fxSteam 1.4s ease-out both}
+@keyframes fxSteam{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-90px) scale(2.2)}}
+.v-boing .fx-m{animation:fxBoing 2.1s ease both}
+@keyframes fxBoing{0%{transform:translateX(-170px);opacity:0}10%{opacity:1}26%{transform:translateX(66px)}30%{transform:translateX(74px) scaleX(.72)}38%{transform:translateX(30px) scaleX(1.08) rotate(-6deg)}46%{transform:translateX(10px) rotate(4deg)}54%{transform:translateX(0) rotate(-2deg)}62%{transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.v-boing .fx-wall{position:absolute;left:calc(50% + 134px);bottom:0;width:10px;height:118px;border-radius:6px;background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#1d1d24 10px 20px);opacity:0;animation:fxWall 2.1s ease both}
+@keyframes fxWall{0%{opacity:0}8%{opacity:1}30%{opacity:1;transform:translateX(5px)}36%{transform:none}70%{opacity:1}100%{opacity:0}}
+.v-boing .fx-boing{position:absolute;left:calc(50% + 60px);top:52px;font:900 24px/1 Lexend,sans-serif;color:#ff6b6b;opacity:0;animation:fxBoingT 2.1s ease both}
+@keyframes fxBoingT{0%,26%{opacity:0;transform:scale(.3) rotate(-10deg)}32%{opacity:1;transform:scale(1.3) rotate(8deg)}44%{opacity:1;transform:scale(1) rotate(-4deg)}70%{opacity:1}84%,100%{opacity:0}}
+.v-rain .fx-sad,.v-rain .fx-glad{position:absolute;inset:0}
+.v-rain .fx-sad svg,.v-rain .fx-glad svg{width:100%;height:100%}
+.v-rain .fx-sad{animation:fxOut 2.3s ease both}
+.v-rain .fx-glad{opacity:0;animation:fxIn2 2.3s ease both}
+@keyframes fxOut{0%,52%{opacity:1}62%,100%{opacity:0}}
+@keyframes fxIn2{0%,52%{opacity:0}62%,100%{opacity:1}}
+.v-rain .fx-cloud{position:absolute;left:calc(50% - 52px);top:40px;width:104px;height:62px;opacity:0;animation:fxCloud 2.3s ease both}
+@keyframes fxCloud{0%{opacity:0;transform:translateY(-20px)}14%,50%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateX(-60px)}}
+.v-rain .fx-drop{position:absolute;top:96px;width:3px;height:12px;border-radius:2px;background:#4dabf7;opacity:0;animation:fxDrip .5s linear 3 both}
+@keyframes fxDrip{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(40px)}}
+.v-rain .fx-sun{position:absolute;left:calc(50% + 46px);top:26px;width:66px;height:66px;opacity:0;animation:fxSun 2.3s ease both}
+@keyframes fxSun{0%,55%{opacity:0;transform:scale(.3) rotate(-60deg)}68%{opacity:1;transform:scale(1.15) rotate(10deg)}78%{opacity:1;transform:scale(1) rotate(0)}90%{opacity:1}100%{opacity:0}}
+.v-crown .fx-m,.v-fireworks .fx-m{animation:fxHop 2.3s ease both}
+@keyframes fxHop{0%{transform:translateY(90px) scale(.5);opacity:0}14%{transform:none;opacity:1}24%{transform:translateY(-26px)}34%{transform:none}44%{transform:translateY(-16px)}54%{transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.v-crown .fx-crown,.v-fireworks .fx-crown{animation:fxCrown 2.3s ease both}
+@keyframes fxCrown{0%,30%{opacity:0;transform:translateY(-120px) rotate(-30deg)}48%{opacity:1;transform:translateY(4px) rotate(6deg)}58%{transform:translateY(-3px) rotate(-3deg)}66%,100%{opacity:1;transform:none}}
+.fun .fx-burst{position:absolute;width:0;height:0;opacity:0;animation:fxBurst 1.2s ease-out both}
+.fun .fx-burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);animation:fxSpark 1.2s ease-out both;animation-delay:inherit}
+@keyframes fxSpark{0%{transform:rotate(var(--a)) translateX(0) scale(1)}100%{transform:rotate(var(--a)) translateX(58px) scale(.3)}}
+@keyframes fxBurst{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fun{display:none}}
 .lx-foot .fb{max-height:46vh;overflow-y:auto}
 .mdiag{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--bg)}
 .mdiag .note{margin:4px 0 0;font-size:15px;line-height:1.55}
@@ -743,6 +820,7 @@ body[data-lang=cz]{--c:#12805c;--cT:#0e6b4c;--cSoft:#e3f5ee;--cDeep:#0a3d2c;--mc
 <script src="core.js"></script>
 <script src="lesson.js"></script>
 <script src="art.js"></script>
+<script src="fun.js"></script>
 <script src="math.js"></script>
 <script src="cz.js"></script>
 <script src="ui.js"></script>

@@ -521,9 +521,9 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
     $$('#czBody .czo').forEach((b, j) => { b.disabled = true; if (it.o[j] === it.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
     $('#czQ').innerHTML = qHTML(it, it.a, ok ? 'ok' : 'fix');
     const tools = $('#czBody .mtools'); if (tools) tools.remove();
-    if (ok) { SFX.play('ok'); SE.xp += SE.helped ? 1 : 2; foot('ok', `<h3>${mascot('happy', 40)} ${P(['Správně!', 'Výborně!', 'Přesně tak!', 'Paráda!'])}</h3><p class="note"><b>Proč:</b> ${it.w}</p>`); }
+    if (ok) { SFX.play('ok'); if (typeof Fun !== 'undefined') Fun.ok(); SE.xp += SE.helped ? 1 : 2; foot('ok', `<h3>${mascot('happy', 40)} ${P(['Správně!', 'Výborně!', 'Přesně tak!', 'Paráda!'])}</h3><p class="note"><b>Proč:</b> ${it.w}</p>`); }
     else {
-      SFX.play('bad');
+      SFX.play('bad'); if (typeof Fun !== 'undefined') Fun.bad();
       const wn = k >= 0 ? whyNot(it, val) : '';
       foot('bad', `<h3>${mascot('oops', 40)} ${k >= 0 ? 'Tohle není ono' : 'Takhle to je'}</h3><p class="ans">Správně: <b>${esc(it.a)}</b></p>${wn ? `<p class="note"><b>Proč ne „${esc(val)}“:</b> ${dot(wn)}</p>` : ''}<p class="note"><b>Proč „${esc(it.a)}“:</b> ${it.w}</p>`);
       if (SE.req < 4) { const T = TOP[it.t], again = T.gen ? T.gen() : P(T.items.filter(x => x !== it)) || it; SE.items.push(again); SE.req++; }
@@ -546,6 +546,7 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
     $('#czBody').innerHTML = `<div class="mwrap"><div class="done-hero">${mascot(acc >= 0.7 ? 'cheer' : acc >= 0.4 ? 'happy' : 'wink', 132, 'hop')}</div><h2 style="text-align:center">${esc(SE.title)} – hotovo!</h2>${starsHTML(stars)}<p class="mut" style="text-align:center">${msg}</p><div class="kpis" style="margin-top:14px">${kpi(`${ok1} z ${tot}`, 'správně napoprvé')}${kpi('+' + xp, 'XP')}</div></div>`;
     foot('', ''); row('Hotovo', SE.topic ? 'Další kolo' : null, () => { const t = SE.topic; closeSE(); practice(t); });
     if (stars >= 2) confetti();
+    if (typeof Fun !== 'undefined') setTimeout(() => Fun.big('round', stars), 300);
   }
   function finishTest() {
     SE.done = true;
@@ -560,6 +561,7 @@ Podmět ve větě: <i>Ke zkoušce se připravují všichni žáci.</i> | žáci/
       <ol class="tres">${SE.items.map((it, i) => { const r = SE.res[i] || {}; return `<li class="${r.ok ? 'ok' : 'bad'}"><div class="czq sm">${qHTML(it, it.a, r.ok ? 'ok' : 'fix')}</div><p class="small">${r.ok ? '✓ správně' : `Tvoje odpověď: <b>${r.v ? esc(r.v) : '—'}</b> · správně: <b>${esc(it.a)}</b>`}</p>${!r.ok && r.v && whyNot(it, r.v) ? `<p class="small"><b>Proč ne „${esc(r.v)}“:</b> ${dot(whyNot(it, r.v))}</p>` : ''}<p class="small mut"><b>Proč „${esc(it.a)}“:</b> ${it.w}</p></li>`; }).join('')}</ol></div>`;
     foot('', ''); row('Hotovo');
     if (grade <= 2) confetti();
+    if (typeof Fun !== 'undefined') setTimeout(() => Fun.big('grade', grade), 300);
   }
 
   /* ===================== spouštění ===================== */

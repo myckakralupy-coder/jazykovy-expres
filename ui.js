@@ -314,7 +314,7 @@ function overlayShell(title, id) {
   $('#layer').innerHTML = `<div class="lx" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="lx-top"><button class="icon-btn" id="${id}Close" aria-label="Zavřít">${ic('x')}</button><div class="bar"><i id="${id}Bar"></i></div></div><div class="lx-body" id="${id}Body"></div><div class="lx-foot" id="${id}Foot"><div class="fb" id="${id}Fb" aria-live="polite"></div><div class="foot-row" id="${id}Row"></div></div></div>`;
   document.body.style.overflow = 'hidden';
 }
-function closeOverlay() { TTS.stop(); $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
+function closeOverlay() { TTS.stop(); if (typeof Fun !== 'undefined') Fun.clear(); $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
 function openStory(id, data) {
   const p = CUR(), lang = V.lang, st = data || COURSE[lang].stories.find(s => s.id === id);
   if (!st || !st.lines.length) return;
@@ -551,7 +551,7 @@ function vMe(p) {
     <div><b>Psaní odpovědí</b><p class="small mut">Jak často psát odpověď místo výběru z možností.</p>${seg('type', p.set.type || 'auto', [['less', 'Méně'], ['auto', 'Běžně'], ['more', 'Hodně']])}</div>
     <div><b>Rychlost hlasu</b>${seg('rate', p.set.rate || 1, [[0.8, 'Pomalu'], [1, 'Normálně'], [1.15, 'Rychleji']])}</div>
     <div><b>Výslovnost angličtiny</b>${seg('accent', p.set.accent || 'gb', [['gb', 'Britská'], ['us', 'Americká']])}</div>
-    <div><b>Cvičení a zvuky</b><div class="seg">${tog('listen', 'Poslech', p.set.listen !== false)}${tog('speak', 'Mluvení', p.set.speak !== false)}${tog('sfx', 'Zvukové efekty', p.set.sfx !== false)}</div></div>
+    <div><b>Cvičení a zvuky</b><div class="seg">${tog('listen', 'Poslech', p.set.listen !== false)}${tog('speak', 'Mluvení', p.set.speak !== false)}${tog('sfx', 'Zvukové efekty', p.set.sfx !== false)}${tog('fun', 'Vtipné animace', p.set.fun !== false)}</div></div>
     ${AI.state !== 'off' ? `<div><b>Úroveň pro AI</b>${seg('ai', p.set.ai || 'auto', [['auto', 'Automaticky'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2']])}</div>` : ''}
     <p class="small mut">${!TTS.ok ? 'Tento prohlížeč neumí číst nahlas.' : TTS.can('de') && TTS.can('en') ? 'Výslovnost používá hlasy tohoto zařízení – fungují i offline.' : 'Některý hlas v zařízení chybí. Stáhnete ho v nastavení telefonu (Převod textu na řeč / Mluvený obsah).'}</p>
   </div></section>
@@ -869,7 +869,7 @@ const ACT = {
     const p = CUR(), k = el.dataset.k, v = el.dataset.v;
     if (k === 'goal') p.goal = +v;
     else if (k === 'rate' || k === 'n') p.set[k] = +v;
-    else if (k === 'sfx' || k === 'listen' || k === 'speak') p.set[k] = v === '1';
+    else if (k === 'sfx' || k === 'listen' || k === 'speak' || k === 'fun') p.set[k] = v === '1';
     else p.set[k] = v;
     if (k === 'accent') TTS.cache = {};
     touch(p); renderTab();

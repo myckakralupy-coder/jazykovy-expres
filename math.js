@@ -1317,7 +1317,7 @@ const MATH = (() => {
     if (r.v === 'form') { foot('warn', `<h3>${mascot('wink', 40)} Hodnota sedí</h3><p class="note">${it.check === 'exact' ? `Napiš ji ale jako zlomek se jmenovatelem ${it.exact.d}.` : it.check === 'mix' ? 'Napiš ji ale jako smíšené číslo: celá část, klávesa „smíšené číslo“ a zlomek.' : it.check === 'decv' ? 'Napiš ji ale jako desetinné číslo (s čárkou).' : 'Napiš ji ale jako zlomek, třeba 7/20.'}</p>`); return; }
     const ok = r.v === 'ok';
     if (!ok) {
-      SFX.play('bad'); SE.tries = (SE.tries || 0) + 1; SE.helped = true; SE.lastAns = SE.inp; SE.phase = 'fbx';
+      SFX.play('bad'); if (typeof Fun !== 'undefined') Fun.bad(); SE.tries = (SE.tries || 0) + 1; SE.helped = true; SE.lastAns = SE.inp; SE.phase = 'fbx';
       const m = wrongWhy(it, r.pa);
       foot('bad', `<h3>${mascot('oops', 40)} Tohle není ono</h3>${m}${reduceTip(r.pa)}<p class="note">Oprav výsledek${SE.lines.length ? ` (nebo řádek ${ic('edit')})` : ''} a zkus to znovu – nebo si nech ukázat řešení.</p>`);
       row('Opravit', 'Ukázat řešení', revealSol);
@@ -1326,7 +1326,7 @@ const MATH = (() => {
     record(it, ok && !SE.helped, ok);
     SE.phase = 'fb';
     if (ok) {
-      SFX.play('ok'); SE.xp += SE.helped ? 1 : 2;
+      SFX.play('ok'); if (typeof Fun !== 'undefined') Fun.ok(); SE.xp += SE.helped ? 1 : 2;
       foot('ok', `<h3>${mascot('happy', 40)} ${P(['Správně!', 'Výborně!', 'Paráda!', 'Přesně tak!'])}</h3>${it.sol.tip ? `<p class="note">${it.sol.tip}</p>` : ''}<p class="note"><button class="linkb" id="maShow">Ukázat postup</button></p>`);
       $('#maShow').onclick = () => { solBox(it); $('#maShow').remove(); };
     }
@@ -1415,6 +1415,7 @@ const MATH = (() => {
     $('#maBody').innerHTML = `<div class="mwrap done-wrap"><div class="done-hero">${mascot(acc >= 0.7 ? 'cheer' : acc >= 0.4 ? 'happy' : 'wink', 132, 'hop')}</div><h2 style="text-align:center">${esc(SE.title)} – hotovo!</h2>${starsHTML(stars)}<p class="mut" style="text-align:center">${msg}</p><div class="kpis" style="margin-top:14px">${kpi(`${ok1} z ${tot}`, 'správně napoprvé')}${kpi('+' + xp, 'XP')}</div></div>`;
     foot('', ''); row('Hotovo', SE.topic ? 'Další kolo' : null, () => { const t = SE.topic; closeSE(); practice(t); });
     if (stars >= 2) confetti();
+    if (typeof Fun !== 'undefined') setTimeout(() => Fun.big('round', stars), 300);
   }
   function nextTest() { SE.i++; if (SE.i >= SE.items.length) finishTest(); else showQ(); }
   function testDiag(it, i) {
@@ -1456,6 +1457,7 @@ const MATH = (() => {
     SE.wrong = wrong;
     row('Hotovo', wrong.length ? `Procvičit chyby (${wrong.length})` : null, () => { const w = SE.wrong; closeSE(); fixMistakes(w); });
     if (grade <= 2) confetti();
+    if (typeof Fun !== 'undefined') setTimeout(() => Fun.big('grade', grade), 300);
   }
 
   /* ===================== spouštění ===================== */
