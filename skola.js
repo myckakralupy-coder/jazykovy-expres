@@ -151,7 +151,7 @@ const Skola = (() => {
   const hwList = pid => all().filter(c => c.t === 'hw' && c.for === pid && !c.done).sort((a, b) => (a.d < b.d ? -1 : 1));
   const tsList = pid => all().filter(c => c.t === 'ts' && c.for === pid && !c.done && c.d >= iso(today())).sort((a, b) => (a.d < b.d ? -1 : 1));
   const plList = pid => all().filter(c => c.t === 'pl' && c.for === pid && c.st !== 'x' && c.at + c.dur * 6e4 > now()).sort((a, b) => a.at - b.at);
-  function topicTitle(s, top) { const m = MOD[s], M = m && MODS[m]; return M && M.TOP && M.TOP[top] ? M.TOP[top].t : ''; }
+  function topicTitle(s, top) { if (top === 'pozn') return 'Poznávačka ptáků'; const m = MOD[s], M = m && MODS[m]; return M && M.TOP && M.TOP[top] ? M.TOP[top].t : ''; }
   function nowTopic(pid, s) { const m = MOD[s]; if (!m || !MODS[m]) return null; const g = S.progress[pid + '_' + m]; const M = MODS[m]; return g && g.now && M.TOP && M.TOP[g.now.id] ? { id: g.now.id, t: M.TOP[g.now.id].t } : null; }
   function addHw(pid, s, note2, due) { return put({ id: cid('hw', uid()), t: 'hw', for: pid, s, note: String(note2 || '').slice(0, 200), d: iso(due), done: 0, by: (CUR() || {}).id || '', at: now() }); }
   function addTest(pid, s, k, top, note2, d) {
@@ -295,7 +295,8 @@ const Skola = (() => {
     const cur = nowTopic(pid, s), chs = Array.isArray(M.CHS) ? M.CHS : null;
     const opt = id => `<option value="${esc(id)}"${cur && cur.id === id ? ' selected' : ''}>${esc(M.TOP[id].t)}</option>`;
     const body = chs ? chs.map(c => `<optgroup label="${esc(c.t)}">${(c.topics || []).filter(id => M.TOP[id]).map(opt).join('')}</optgroup>`).join('') : Object.keys(M.TOP).map(opt).join('');
-    return `<label class="small mut" for="skTop" style="display:block;margin-top:12px">Z čeho (téma v aplikaci – podle něj tě přezkouší)</label><select class="inp" id="skTop"><option value="">— nevím / jiné —</option>${body}</select>`;
+    const pz = m === 'pr' && typeof Pz !== 'undefined' ? `<optgroup label="Poznávačka"><option value="pozn">Poznávačka ptáků (fotky)</option></optgroup>` : '';
+    return `<label class="small mut" for="skTop" style="display:block;margin-top:12px">Z čeho (téma v aplikaci – podle něj tě přezkouší)</label><select class="inp" id="skTop"><option value="">— nevím / jiné —</option>${pz}${body}</select>`;
   }
   function dlgHw(kid) {
     const tt = ttOf(kid.id), d = today(), nx = nextSchoolDay(tt, d) || addDays(d, 1);
@@ -406,9 +407,11 @@ const Skola = (() => {
     const m = MOD[o.s];
     if (!m) { if (!auto) toast(`Na ${SUBJ[o.s] || o.s} v aplikaci zatím nejsou otázky. Domluv si učení s babičkou.`); return; }
     if (!openSubj(o.s)) return;
+    if (o.top === 'pozn' && typeof Pz !== 'undefined') { setTimeout(() => Pz.open('test'), 60); return; }
     const M = MODS[m]; if (M && o.top && M.TOP && M.TOP[o.top]) setTimeout(() => M.practice(o.top), 60);
   }
   function helpFor(o) {
+    if (o.top === 'pozn' && typeof Pz !== 'undefined') { openSubj(o.s); setTimeout(() => Pz.open('learn'), 60); return; }
     if (MOD[o.s] && MODS[MOD[o.s]]) { openSubj(o.s); const M = MODS[MOD[o.s]], t = nowTopic(o.for, o.s); if (t && M.howTo) setTimeout(() => M.howTo(t.id), 60); return; }
     if (typeof Foto !== 'undefined' && ACT.foto) { ACT.foto({ dataset: { subj: 'auto' } }); return; }
     toast('Vyfoť úlohu na rozcestníku (Vyfotit úlohu) – aplikace pozná, o co jde.');
@@ -478,5 +481,5 @@ const Skola = (() => {
   const attention = p => { try { return homeInfo(p).n; } catch (e) { return 0; } };
   /* záložka Škola: kde je dítě (a babička, rodiče); u rodiny bez dětí se neukazuje */
   const visible = () => kids().length > 0 || profilesList().some(x => x.age !== 'adult');
-  return { view, acts, init, open, visible, wantsPush, kids, homeInfo, attention, _: { lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel } };
+  return { view, acts, init, open, visible, wantsPush, kids, homeInfo, attention, _: { lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
 })();

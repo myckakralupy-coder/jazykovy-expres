@@ -13,6 +13,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `manifest.webmanifest`, `icons/` | instalace na plochu |
 | `fonts/` | písma Lexend a Barlow Condensed (licence SIL OFL, soubory licencí jsou přiložené) |
 | `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou |
+| `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
 | `.nojekyll` | technický soubor pro GitHub Pages |
@@ -71,6 +72,15 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Po škole:** 2 hodiny pauza, pak se aplikace zeptá na úkol a na zítřejší písemku nebo zkoušení. Úkol pomůže vyřešit (nebo vyfotit), z písemky rovnou přezkouší.
 - **Učení s babičkou:** čas navrhne jeden, druhý ho potvrdí. Nejvýš 45 minut. Oběma přijde připomínka 10 minut předem.
 - **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
+
+## Poznávačka ptáků (přírodopis)
+
+- **Kde:** Učení → Poznávačka ptáků, nebo Přírodopis → karta nahoře.
+- **Fotky** se při prvním otevření s internetem stáhnou z Wikipedie (Wikimedia Commons, autor a licence jsou u každé fotky). Pak fungují i bez internetu.
+- **Nafotit obrázky z učebnice:** aplikace vede pták po ptákovi, stačí vyfotit obrázek z učebnice. Poznávačka pak vypadá jako ve škole. Vlastní obrázky zůstávají jen v telefonu, ve kterém se vyfotily – proto je fotí Max ve svém.
+- **Režimy:** Učit se (kartičky – fotka, pak jméno), Vybírat (ze 4 jmen), Psát jména (jako v písemce; bez háčků a čárek je to za půl bodu) a Zkouška nanečisto se známkou. Pták je „umí“, když jeho jméno napíše dvakrát po sobě správně.
+- **Seznam ptáků** je společný pro celou rodinu: Upravit seznam → skupiny (obr. 50 z učebnice, velcí ptáci, pěvci) nebo přidat jiného ptáka podle jména.
+- **Ve Škole:** u písemky nebo zkoušení z přírodopisu vyberte téma „Poznávačka ptáků (fotky)“ – tlačítko Přezkoušet pak otevře zkoušku nanečisto.
 
 ## 4. Zálohy (důležité)
 

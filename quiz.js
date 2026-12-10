@@ -235,6 +235,7 @@ const QUIZ = (() => {
       const g = cp(p.id), tx = todayXP(p), goal = p.goal || 20;
       let h = `<section class="today mhero czhero"><div class="today-art">${heroArt()}<span class="sign">${X.sign}</span></div><div class="today-body"><div class="today-top"><div><h2>${X.heroH} – ${esc(p.name)}</h2><p>${X.heroP}</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
         <div class="acts"><button class="btn" data-act="${A}Mix">${ic('spark')} Míchané procvičování</button><button class="btn tr" data-act="tab" data-tab="${T3[1]}">${ic('check')} Test</button></div></div></section>`;
+      if (C.homeTop) h += C.homeTop(p);
       h += nowCard(p, g);
       h += `<div style="margin-top:12px">${nSeg(p)}</div>`;
       CHS.forEach(c => { h += `<div class="mch"><h2>${esc(c.t)}</h2><p class="mut small">${esc(c.d)}</p></div><div class="mtopics">${c.topics.filter(id => TOP[id]).map(id => topicCard(g, id)).join('')}</div>`; });

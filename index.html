@@ -977,6 +977,57 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 .mrow .mbtns:empty{display:none}
 @media (min-width:560px){.mrow .mbtns{flex-basis:auto;padding-left:0;order:2}.mrow .icon-btn{order:3}}
 
+/* poznávačka ptáků */
+.pz .pzhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pzbird{font-size:40px;line-height:1;flex:none}
+.pz .pzhead h1{font:700 30px/1.05 "Barlow Condensed",sans-serif}
+.pzmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.pzmode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:18px;background:var(--srf);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:104px}
+.pzmode span{font-size:28px;line-height:1;margin-bottom:6px}
+.pzmode b{font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.pzmode small{font-size:13px;color:var(--mut)}
+.pzmode:disabled{opacity:.45;cursor:default}
+.pzshootb{width:100%;margin-bottom:4px}
+.pzlh{margin:18px 0 10px;align-items:center}
+.pzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pztile{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 10px;border:0;border-radius:16px;background:var(--srf);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pztile img,.pztile .pznoimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:30px}
+.pztile b{font-size:13px;line-height:1.2;padding:0 4px}
+.pzlv{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#adb5bd}
+.pzlv.l1{background:#f08c00}.pzlv.l2{background:#fab005}.pzlv.l3{background:#2b8a3e}
+.pzq{margin:8px auto 0;max-width:520px;border-radius:18px;overflow:hidden;background:var(--srf)}
+.pzq img{display:block;width:100%;max-height:46vh;object-fit:contain}
+.pzq .pznoimg{height:30vh;display:grid;place-items:center;font-size:64px}
+.pzq.sm{max-width:200px}
+.pzcred{text-align:center;margin-top:4px;font-size:11px}
+.pzask{display:block;font-weight:700;margin:14px 0 8px;text-align:center}
+.pzopts{display:grid;gap:10px}
+.pzin{font-size:20px;text-align:center}
+.pzin.ok{border-color:var(--ok);background:var(--okBg)}
+.pzin.half{border-color:#f08c00;background:color-mix(in srgb,#f08c00 16%,var(--bg))}
+.pzin.bad{border-color:var(--bad);background:var(--badBg)}
+.pzans{margin-top:14px;text-align:center}
+.pzname{font:700 32px/1.1 "Barlow Condensed",sans-serif}
+.pzdone{text-align:center;padding-top:20px}
+.pzres{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.pzres li{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--srf)}
+.pzres img.sm,.pzres .pznoimg.sm{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center}
+.pzres .grow{display:flex;flex-direction:column;min-width:0}
+.pzmk{font:700 26px/1 "Barlow Condensed",sans-serif;flex:none}
+.pzres li.v1 .pzmk{color:var(--ok)}.pzres li.v5 .pzmk{color:#e67700}.pzres li.v0 .pzmk{color:var(--bad)}
+.pzbig{margin:0;border-radius:16px;overflow:hidden;background:var(--srf)}
+.pzbig img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.pzbig .pznoimg{height:200px;display:grid;place-items:center;font-size:64px}
+.pzsel{max-height:44vh;overflow:auto;margin-top:12px;padding-right:4px}
+.pzsel h3{margin:12px 0 4px;font-size:15px}
+.pzchk{display:flex;align-items:center;gap:10px;padding:7px 2px;font-size:16px}
+.pzchk input{width:20px;height:20px;accent-color:var(--c)}
+.pzshot{justify-content:center;gap:10px;margin-top:16px}
+.pzshot .btn{cursor:pointer}
+.pzcard{margin-top:12px}
+.pzcard h3{font-size:19px}
+.urow .uemo{font-size:28px;line-height:1}
+.pzleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px}.pzleg span{display:inline-flex;align-items:center;gap:6px}.pzleg .pzlv{position:static;border-color:var(--bg)}
 </style>
 </head>
 <body data-lang="de">
@@ -1036,6 +1087,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <script src="cz.js"></script>
 <script src="dj.js"></script>
 <script src="pr.js"></script>
+<script src="pz.js"></script>
 <script src="shop.js"></script>
 <script src="skola.js"></script>
 <script src="ui.js"></script>
