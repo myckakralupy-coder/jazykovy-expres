@@ -65,7 +65,7 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['hub', 'grid', 'Předměty'], ...(Shop.joined ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['hub', 'grid', 'Předměty'], ...(Skola.visible() ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   const bdg = { review: due, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0 };
   return `<div class="shell">
   <header class="top">
@@ -86,7 +86,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ hub: vHub, family: vFamily, me: vMe }, Shop.joined ? { shop: Shop.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ hub: vHub, family: vFamily, me: vMe }, Shop.joined ? { shop: Shop.view } : {}, Skola.visible() ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'hub' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -975,7 +975,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts);
+Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts, Skola.acts);
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1028,8 +1028,9 @@ async function personalJoin(code, pid, shopRaw) {
 /* odkazy: …#rodina=KÓD (připojit zařízení k rodině), …#nakup=KÓD[.KÓD] (nákupní seznam), …?nakup (zkratka z plochy, upozornění).
    Funguje při otevření aplikace i když už běží a odkaz jen změní adresu. */
 function openLinks() {
-  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/);
-  if (fm || sm || so) { try { history.replaceState(null, '', location.pathname + (so ? '' : location.search)); } catch (e) { /* nic */ } }
+  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search);
+  if (fm || sm || so || ko) { try { history.replaceState(null, '', location.pathname + (so || ko ? '' : location.search)); } catch (e) { /* nic */ } }
+  if (ko && !fm) { Skola.open(); return; }
   if (fm && jm) { personalJoin(famNorm(fm[1]), jm[1], sm ? sm[1] : ''); return; }
   if (sm) Shop.fromLink(sm[1], fm ? famNorm(fm[1]) : '');
   else if (so) Shop.open();
@@ -1040,7 +1041,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init();
   if (!profilesList().length && !/rodina=|nakup=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;

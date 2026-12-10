@@ -12,6 +12,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `sw.js` | offline režim |
 | `manifest.webmanifest`, `icons/` | instalace na plochu |
 | `fonts/` | písma Lexend a Barlow Condensed (licence SIL OFL, soubory licencí jsou přiložené) |
+| `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
 | `.nojekyll` | technický soubor pro GitHub Pages |
@@ -52,6 +53,13 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 - **Oblíbené:** dlaždice s obrázkem nebo vlastní fotkou – klepnutím přidat, dalším odebrat.
 - **Jdu nakupovat / Nakoupeno:** ostatním přijde upozornění (zapíná se v ⚙ na každém telefonu zvlášť).
 - Funguje i v obchodě bez signálu, změny se pošlou, až bude internet.
+
+## Škola (rozvrh a učení s babičkou)
+
+- **Záložka Škola** na rozcestníku: přehled hodin, co je teď, a rozvrh na celý týden. Rozvrh 7.A je v aplikaci připravený – stačí ho přidat dítěti a v ⚙ vybrat skupiny (angličtina, přírodopis, druhý jazyk, volitelné předměty).
+- **Po škole:** 2 hodiny pauza, pak se aplikace zeptá na úkol a na zítřejší písemku nebo zkoušení. Úkol pomůže vyřešit (nebo vyfotit), z písemky rovnou přezkouší.
+- **Učení s babičkou:** čas navrhne jeden, druhý ho potvrdí. Nejvýš 45 minut. Oběma přijde připomínka 10 minut předem.
+- **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
 
 ## 4. Zálohy (důležité)
 

@@ -53,14 +53,16 @@ const Remind = (() => {
   async function disable() {
     const s = get(); s.on = false; put(s);
     /* upozornění na nákup běží dál – jen se přestanou posílat připomínky */
-    if (typeof Shop !== 'undefined' && Shop.wantsPush()) { try { await register(s); } catch (e) { /* offline – nevadí */ } return; }
+    if (othersWant()) { try { await register(s); } catch (e) { /* offline – nevadí */ } return; }
     await release(true);
   }
   /* pro nákupní seznam */
   async function ensure() { const s = get(); await register(s); return { dev: s.dev, secret: s.secret }; }
   function ident() { const s = get(); return s.dev && s.secret ? { dev: s.dev, secret: s.secret } : null; }
+  /* upozornění chce i nákupní seznam nebo škola – přihlášení telefonu pak zůstane */
+  const othersWant = () => (typeof Shop !== 'undefined' && Shop.wantsPush()) || (typeof Skola !== 'undefined' && Skola.wantsPush());
   async function release(force) {
-    const s = get(); if (s.on && !force) return;
+    const s = get(); if (!force && (s.on || othersWant())) return;
     try { if (s.dev && s.secret) await Sync.rpc('expres_push_del', { p_dev: s.dev, p_secret: s.secret }); } catch (e) { /* offline – nevadí */ }
     try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { /* nic */ }
     const t = get(); t.on = false; put(t);

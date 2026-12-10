@@ -895,6 +895,36 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 .favemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 .favemo button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:24px;padding:0;line-height:1}
 .favemo button[aria-pressed=true]{border-color:var(--c);background:var(--cSoft)}
+/* ---------- škola ---------- */
+.skst{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--srf);font-size:15px}
+.skst.ok{background:var(--okBg)}
+.skst .ic{width:18px;height:18px}
+.skci.me{margin-top:12px;border:2px solid var(--c)}
+.skci .skq{margin:12px 0 6px;font-weight:600}
+.skci .skico{font-size:24px}
+.skc{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 7px;border-radius:8px;background:var(--k);color:#fff;font-size:13px;font-weight:700;flex:none}
+.sklist{display:grid;gap:8px;margin-top:10px}
+.skrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--srf);flex-wrap:wrap}
+.skrow .grow{display:flex;flex-direction:column;min-width:150px;gap:2px}
+.skrow.late{box-shadow:inset 3px 0 0 var(--bad)}
+.skrow.plan.s-ok{background:var(--okBg)}
+.skbadge{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--srf2);color:var(--mut)}
+.skbadge.s-ok{background:var(--ok);color:#fff}
+.skday{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skprep{display:grid;gap:8px;margin-top:10px}
+.skpb{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit}
+.skpb .grow{display:flex;flex-direction:column}
+.skss button{border-left:6px solid var(--k)}
+.sktt{margin-top:10px;display:grid;gap:4px;overflow-x:auto}
+.sktt .r{display:grid;grid-template-columns:30px repeat(8,minmax(34px,1fr));gap:4px;align-items:stretch}
+.sktt .r.h span{font-size:11px;font-weight:700;text-align:center;color:var(--mut);line-height:1.1}
+.sktt .r.h small{display:block;font-weight:500;font-size:10px}
+.sktt .dn{display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.sktt .r.td .dn{color:var(--c)}
+.sktt .c{min-height:36px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--k) 22%,var(--bg));color:var(--ink);font:700 12.5px/1 Lexend,sans-serif;box-shadow:inset 0 -3px 0 var(--k)}
+.sktt .c.e{background:var(--srf);box-shadow:none}
+.sktt .r.td .c:not(.e){background:color-mix(in srgb,var(--k) 38%,var(--bg))}
+.sktt .c.cur{outline:3px solid var(--ink);outline-offset:1px}
 .shopcard.on{background:var(--okBg)}
 .shopnote .av,.shopgo .av{flex:none}
 @media (max-width:600px){.stile .stop b{font-size:26px}.lrow{gap:8px;padding:10px}.lrow .bxp b{font-size:24px}}
@@ -958,6 +988,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <script src="dj.js"></script>
 <script src="pr.js"></script>
 <script src="shop.js"></script>
+<script src="skola.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>

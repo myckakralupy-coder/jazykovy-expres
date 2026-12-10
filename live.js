@@ -61,6 +61,7 @@ const Live = (() => {
     if (!p || p.dev === DEV) return;
     if (ev === 'hi') { peers[p.dev] = Object.assign({}, p, { seen: Date.now() }); if (view && view.dev === p.dev) { view.peer = peers[p.dev]; drawView(); } changed(); }
     else if (ev === 'who') hello();
+    else if (ev === 'sync') { try { Sync.soon(300); } catch (e) { /* nic */ } }
     else if (ev === 'bye') { delete peers[p.dev]; changed(); }
     else if (ev === 'watch' && p.to === DEV) { const was = watched(); watchers[p.dev] = { name: p.name, until: Date.now() + 25000 }; if (!was) { lastScr = ''; } snap(true); badge(); }
     else if (ev === 'unwatch' && p.to === DEV) { delete watchers[p.dev]; badge(); }
@@ -277,7 +278,7 @@ const Live = (() => {
     if (Sync.linked) start();
   }
   const acts = { liveWatch: el => openView(el.dataset.dev) };
-  return { init, start, stop, cardHTML, hubHTML, acts, clean, get joined() { return joined; }, get peers() { return peers; }, dev: DEV, _: { onMsg, snap, list } };
+  return { init, start, stop, cardHTML, hubHTML, acts, clean, nudge: () => send('sync', { dev: DEV }), get joined() { return joined; }, get peers() { return peers; }, dev: DEV, _: { onMsg, snap, list } };
 })();
 Object.assign(ACT, Live.acts);
 Live.init();
