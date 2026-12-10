@@ -1,6 +1,6 @@
-# Jazykový expres – návod
+# Rodinný expres – návod
 
-Rodinná aplikace na němčinu a angličtinu. Běží v prohlížeči, dá se přidat na plochu telefonu a po prvním otevření funguje i bez internetu. Všechna data zůstávají ve vašich zařízeních. Nikam se neodesílají a nikdo za ně neplatí.
+Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předměty pro 7. ročník a společný nákupní seznam. Běží v prohlížeči, dá se přidat na plochu telefonu a po prvním otevření funguje i bez internetu. Všechna data zůstávají ve vašich zařízeních. Nikam se neodesílají a nikdo za ně neplatí.
 
 ## Co je v balíčku
 
@@ -12,7 +12,8 @@ Rodinná aplikace na němčinu a angličtinu. Běží v prohlížeči, dá se p�
 | `sw.js` | offline režim |
 | `manifest.webmanifest`, `icons/` | instalace na plochu |
 | `fonts/` | písma Lexend a Barlow Condensed (licence SIL OFL, soubory licencí jsou přiložené) |
-| `config.js` | volitelné nastavení automatické zálohy na Google Disk |
+| `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
+| `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
 | `.nojekyll` | technický soubor pro GitHub Pages |
 
 ## 1. Zveřejnění zdarma na GitHub Pages
@@ -41,6 +42,16 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 - **Jeden tablet nebo počítač:** každý si vytvoří svůj profil a při spuštění vybere, kdo se učí.
 - **Každý svůj telefon:** postup se ukládá v každém telefonu zvlášť. Do společného žebříčku si výsledky pošlete kódem: **Rodina → Poslat moje výsledky** (třeba přes WhatsApp) a na druhém telefonu **Rodina → Vložit výsledky**.
 - **Rodinná výzva:** společný týdenní cíl v XP. Cíl změníte v **Rodina → Cíl**.
+
+## Nákupní seznam
+
+- **Založení:** Rodina → Nákupní seznam → Založit. Na rozcestníku pak přibude záložka **Nákup**.
+- **Druhý telefon:** Nákup → ⚙ → **Pozvat druhého rodiče** (i soukromá sekce) nebo **Pozvat dítě** (jen společný seznam). Odkaz pošlete třeba přes WhatsApp. Kdo odkaz nedostane (babička), nákup neuvidí.
+- **Jen rodiče:** soukromá sekce má vlastní klíč, do telefonu dítěte se vůbec nestáhne.
+- **Obchody:** u každé věci jde vybrat Billa, Lidl nebo kdekoli (aplikace si to pamatuje); nahoře se přepíná, co se kupuje kde. Další obchody v ⚙.
+- **Oblíbené:** dlaždice s obrázkem nebo vlastní fotkou – klepnutím přidat, dalším odebrat.
+- **Jdu nakupovat / Nakoupeno:** ostatním přijde upozornění (zapíná se v ⚙ na každém telefonu zvlášť).
+- Funguje i v obchodě bez signálu, změny se pošlou, až bude internet.
 
 ## 4. Zálohy (důležité)
 
@@ -84,4 +95,5 @@ Aplikace AI nepotřebuje. Pro volnou konverzaci připraví v **Mluvit → Volná
 
 - Postup, jména a statistiky se ukládají jen v zařízení.
 - Data opustí zařízení, jen když sami zálohujete (do souboru, na svůj Google Disk) nebo když pošlete výsledky rodině.
+- Propojení rodiny a nákupní seznam jsou na rodinném serveru (Supabase) pod tajnými kódy; server ukládá jen jejich otisk. Upozornění na nákup jdou do telefonu zašifrovaná.
 - Aplikace nemá reklamy, sledování ani účty.

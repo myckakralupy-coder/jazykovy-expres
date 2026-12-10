@@ -65,10 +65,11 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['hub', 'grid', 'Předměty'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['hub', 'grid', 'Předměty'], ...(Shop.joined ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const bdg = { review: due, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0 };
   return `<div class="shell">
   <header class="top">
-    ${hub ? `<span class="hubbrand">${trainLogo()}<span class="disp">Jazykový expres</span></span>` : `<button class="langbtn" data-act="hub" aria-label="Zpět na rozcestník předmětů (teď ${M ? M.name : LANGS[V.lang].name})"><span class="gridic">${ic('grid')}</span>${M ? M.badge() : flag(V.lang)}<span>${M ? M.name : LANGS[V.lang].name}</span></button>`}
+    ${hub ? `<span class="hubbrand">${trainLogo()}<span class="disp">${APP_NAME}</span></span>` : `<button class="langbtn" data-act="hub" aria-label="Zpět na rozcestník předmětů (teď ${M ? M.name : LANGS[V.lang].name})"><span class="gridic">${ic('grid')}</span>${M ? M.badge() : flag(V.lang)}<span>${M ? M.name : LANGS[V.lang].name}</span></button>`}
     <span class="grow"></span>
     ${navigator.onLine === false ? `<span class="chip" title="Bez internetu funguje vše kromě AI">${ic('cloud')} Offline</span>` : ''}
     <span class="stat fl${st ? '' : ' off'}" title="Série dní v řadě" aria-label="Série ${st} dní">${ic('flame')}${st}</span>
@@ -76,8 +77,8 @@ function shellHTML(p) {
     <button class="avbtn" data-act="tab" data-tab="me" aria-label="Můj profil: ${esc(p.name)}">${avatar(p)}</button>
   </header>
   <nav class="nav" aria-label="Hlavní menu">
-    <div class="navtop" data-act="hub" role="link" title="Rozcestník předmětů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">Jazykový expres</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${k === 'review' && due ? `<span class="badge">${due > 99 ? '99+' : due}</span>` : ''}</button>`).join('')}
+    <div class="navtop" data-act="hub" role="link" title="Rozcestník předmětů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -85,12 +86,13 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? { hub: vHub, family: vFamily, me: vMe } : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ hub: vHub, family: vFamily, me: vMe }, Shop.joined ? { shop: Shop.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'hub' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
   if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight * 1.6) n.scrollIntoView({ block: 'center' }); }); }
   if (V.tab === 'review') bindWordSearch(p);
+  Shop.mounted();
 }
 function afterSession() {
   if (typeof Remind !== 'undefined') Remind.seen();
@@ -116,11 +118,11 @@ function linesSVG() {
 function renderWelcome(root) {
   document.body.dataset.lang = 'de';
   root.innerHTML = `<div class="welcome">
-  <div class="brand">${trainLogo()}<span>Jazykový expres</span></div>
+  <div class="brand">${trainLogo()}<span>${APP_NAME}</span></div>
   <h1>Němčina a angličtina pro celou rodinu</h1>
   ${linesSVG()}
   <p class="lead">Krátké lekce jako ve hře, chytré opakování přesně ve chvíli, kdy začínáte zapomínat, poslech, mluvení, příběhy a rozhovory. Zdarma, bez reklam a i bez internetu.</p>
-  <div class="acts0"><div class="row wrap"><button class="btn" data-act="newProfile">${ic('plus')} Vytvořit první profil</button><button class="btn ghost" data-act="restore">Obnovit ze zálohy</button>${Sync.ready ? '<button class="btn ghost" data-act="syncJoin">Připojit se k rodině</button>' : ''}</div>
+  <div class="acts0">${Shop.joined ? '<p class="note-box" style="margin-bottom:12px">Nákupní seznam je připojený. Vytvořte si profil (stačí jméno) – ostatní pak uvidí, kdo co přidal, a seznam se rovnou otevře.</p>' : ''}<div class="row wrap"><button class="btn" data-act="newProfile">${ic('plus')} Vytvořit první profil</button><button class="btn ghost" data-act="restore">Obnovit ze zálohy</button>${Sync.ready ? '<button class="btn ghost" data-act="syncJoin">Připojit se k rodině</button>' : ''}</div>
   ${!STORAGE_OK ? '<p class="note-box" style="margin-top:16px">Tento prohlížeč teď nedovoluje ukládat data (např. anonymní režim). Postup by se neuložil.</p>' : ''}</div>
   <div class="facts">
     <div>${ic('rail')}<span>12 stanic v každém jazyce – od pozdravů po cestování (úroveň A1–A2)</span></div>
@@ -134,7 +136,7 @@ function renderWelcome(root) {
 function renderPicker(root) {
   document.body.dataset.lang = 'de';
   const ps = profilesList();
-  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>Jazykový expres</span></div><div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo se dnes učí?</h1></div>
+  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>${APP_NAME}</span></div>${V.after === 'shop' ? '<p class="note-box" style="margin-top:14px">Vyberte, kdo jste – pak se otevře nákupní seznam.</p>' : ''}<div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo se dnes učí?</h1></div>
   <div class="pcards">${ps.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}">${avatar(p, 'lg')}<b>${esc(p.name)}</b><span class="meta"><span style="color:#e8590c">${ic('flame')}${liveStreak(p)}</span><span>${todayXP(p)} z ${p.goal} XP</span></span><span class="meta">${p.langs.map(flag).join(' ')}</span></button>`).join('')}
   <button class="pcard add" data-act="newProfile">${ic('plus')}<b>Přidat člena</b></button></div></div>`;
 }
@@ -181,10 +183,13 @@ function vHub(p) {
   const tx = todayXP(p), goal = p.goal || 20, st = liveStreak(p);
   let h = `<section class="today hubhero"><div class="today-body"><div class="today-top"><div class="row" style="gap:12px;align-items:center">${mascot(tx >= goal ? 'cheer' : 'happy', 76, 'bob')}<div><h2>Ahoj, ${esc(p.name)}!</h2><p>${tx >= goal ? 'Denní cíl máš splněný. Paráda!' : 'Co se dnes budeme učit?'}${st ? ` Série: ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě.` : ''}</p></div></div>${ring(Math.min(1, tx / goal), tx, goal)}</div></div></section>`;
   h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
+  h += Shop.hubHTML();
   h += typeof Remind !== 'undefined' ? Remind.hubHTML() : '';
   h += noticesHTML();
   if (Sync.ready && !Sync.linked) h += `<div class="notice">${ic('cloud')}<div class="grow"><b>Propojte zařízení celé rodiny</b><p class="small mut">Profily a postup budou na všech telefonech a tabletech, žebříček uvidí každý.</p></div><button class="btn sm" data-act="tab" data-tab="family">Propojit</button></div>`;
-  h += `<h2 class="hubh">Předměty</h2><div class="hub-grid">${SUBJECTS.map(s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; }).join('')}${typeof Foto !== 'undefined' ? `<button class="stile soon ftile" data-act="foto" data-subj="auto"><span class="sbody"><b>${ic('device')} Vyfotit úlohu</b><span class="small mut">Vyfoť příklad nebo cvičení ze sešitu – aplikace pozná, o jaké učivo jde, ukáže ho v učebnici a nabídne procvičení. Příklady z matiky rovnou spočítá s vysvětlením.</span></span></button>` : ''}${PWA.standalone ? '' : `<button class="stile soon inst" data-act="install"><span class="sbody"><b>${ic('device')} Nainstalovat do telefonu</b><span class="small mut">${PWA.ios ? 'iPhone: Sdílet → Přidat na plochu.' : 'Android: jedním klepnutím, nebo Chrome → ⋮ → Instalovat aplikaci.'} Pak aplikace funguje i bez internetu.</span></span></button>`}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
+  const tile = s => { const x = subjInfo(p, s); return `<button class="stile" style="--sc:${s.color};--mc:${s.color};--mcd:${s.dark}" data-act="subj" data-id="${s.id}"><span class="stop">${s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge()}<span class="grow"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></span>${mascot('happy', 58)}</span><span class="sbody"><span class="mbar"><i style="width:${x.pct}%"></i></span><span class="small">${esc(x.line)}</span><span class="small mut">${esc(x.next)}</span>${x.badge ? `<span class="sbadge">${ic('review')} ${esc(x.badge)}</span>` : ''}<span class="sgo">${x.go} ${ic('next')}</span></span></button>`; };
+  h += `<h2 class="hubh">Jazykový expres <span class="hubsub">němčina a angličtina</span></h2><div class="hub-grid">${SUBJECTS.filter(s => s.kind === 'lang').map(tile).join('')}</div>`;
+  h += `<h2 class="hubh">Škola a čeština</h2><div class="hub-grid">${SUBJECTS.filter(s => s.kind !== 'lang').map(tile).join('')}${typeof Foto !== 'undefined' ? `<button class="stile soon ftile" data-act="foto" data-subj="auto"><span class="sbody"><b>${ic('device')} Vyfotit úlohu</b><span class="small mut">Vyfoť příklad nebo cvičení ze sešitu – aplikace pozná, o jaké učivo jde, ukáže ho v učebnici a nabídne procvičení. Příklady z matiky rovnou spočítá s vysvětlením.</span></span></button>` : ''}${PWA.standalone ? '' : `<button class="stile soon inst" data-act="install"><span class="sbody"><b>${ic('device')} Nainstalovat do telefonu</b><span class="small mut">${PWA.ios ? 'iPhone: Sdílet → Přidat na plochu.' : 'Android: jedním klepnutím, nebo Chrome → ⋮ → Instalovat aplikaci.'} Pak aplikace funguje i bez internetu.</span></span></button>`}<div class="stile soon"><span class="sbody"><b>Další předměty</b><span class="small mut">Postupně přibudou. Každý bude mít vlastní dlaždici tady na rozcestníku.</span></span></div></div>`;
   h += `<section class="sec"><div class="row"><h2 class="grow">Rodinný žebříček týdne</h2><button class="pill" data-act="tab" data-tab="family">Celá rodina ${ic('next')}</button></div>${boardHTML(p, 'w', 5)}</section>`;
   return h;
 }
@@ -214,7 +219,7 @@ function dlgSyncShare() {
   const code = Sync.code, link = Sync.link();
   openDlg(`<h2>Přidat další zařízení</h2><p>Na druhém telefonu nebo tabletu otevřete tenhle odkaz – třeba ho pošlete přes WhatsApp. Aplikace se sama připojí k rodině.</p><div class="codebox">${esc(link)}</div><p class="small mut" style="margin-top:10px">Nebo v aplikaci zvolte Rodina → <b>Mám kód z jiného zařízení</b> a opište kód:</p><div class="codebox big">${esc(famFmt(code))}</div><p class="small mut" style="margin-top:10px">Kód je jako klíč od rodiny: kdo ho má, vidí a mění postup. Posílejte ho jen svým.</p><div class="acts">${navigator.share ? `<button class="btn ghost" id="shS">${ic('share')} Sdílet odkaz</button>` : ''}<button class="btn" id="shC">${ic('copy')} Zkopírovat odkaz</button></div>`, d => {
     $('#shC', d).onclick = async () => { toast((await copyText(link)) ? 'Odkaz je zkopírovaný.' : 'Kopírování nejde – opište kód.'); };
-    const sh = $('#shS', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: 'Jazykový expres – naše rodina', text: 'Připoj se k naší rodině v Jazykovém expresu:', url: link }); } catch (e) { /* zrušeno */ } };
+    const sh = $('#shS', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: APP_NAME + ' – naše rodina', text: 'Připoj se k naší rodině v aplikaci ' + APP_NAME + ':', url: link }); } catch (e) { /* zrušeno */ } };
   }, 'Přidat zařízení');
 }
 function dlgSyncJoin(pre) {
@@ -228,7 +233,7 @@ function dlgSyncJoin(pre) {
     $('#sjGo', d).onclick = go; $('#sjC', d).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }, 'Připojit se k rodině');
 }
-function afterJoin() { if (typeof Live !== 'undefined') Live.start(); const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = 'hub'; render(); window.scrollTo(0, 0); }
+function afterJoin() { if (typeof Live !== 'undefined') Live.start(); const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = CUR() && V.after ? V.after : 'hub'; if (CUR()) V.after = ''; render(); window.scrollTo(0, 0); }
 
 /* ---------- Trasa ---------- */
 function nextLesson(p, lang) {
@@ -526,6 +531,7 @@ function vFamily(p) {
   <p style="margin-top:8px"><b class="disp" style="font-size:30px">${total}</b> z ${goal} XP${won ? ' · výzva splněná!' : ''}</p></section>
   ${syncCardHTML()}
   ${typeof Live !== 'undefined' ? Live.cardHTML() : ''}
+  ${Shop.cardHTML()}
   <section class="sec"><div class="row"><h2 class="grow">Žebříček</h2><div class="seg" role="group"><button data-act="famMode" data-v="w" aria-pressed="${(V.fam || 'w') === 'w'}">Tento týden</button><button data-act="famMode" data-v="t" aria-pressed="${V.fam === 't'}">Celkem</button></div></div>${boardHTML(p, V.fam || 'w')}</section>
   <section class="sec" hidden><div class="board">${rows.map((r, i) => `<div class="brow${r.id === p.id ? ' me' : ''}"><span class="pos">${i + 1}.</span>${avatar({ name: r.n, color: r.c })}<div><b>${esc(r.n)}</b><div class="small mut row" style="gap:6px">${r.l.map(flag).join('')}${r.s ? `<span style="color:#e8590c">${ic('flame')}${r.s}</span>` : ''}${r.at ? `<span>${esc(ago(r.at))}</span>` : ''}</div></div><span class="xp">${r.w} XP</span></div>`).join('')}</div></section>
   <section class="sec"><h2>${Sync.linked ? 'Členové rodiny' : 'Členové na tomto zařízení'}</h2><div class="board">${profilesList().map(x => `<div class="brow"><span></span>${avatar(x)}<div><b>${esc(x.name)}</b><div class="small mut">${AGES[x.age]} · ${x.xp || 0} XP celkem</div></div><div class="row" style="gap:4px">${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button></div></div>`).join('')}</div>
@@ -601,7 +607,7 @@ function dlgProfile(p) {
       if (!name) { toast('Napište jméno.'); $('#pfName', d).focus(); return; }
       const langs = ['de', 'en'].filter(l => st.langs.includes(l));
       if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
-      else { const np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal }); setCur(np.id); V.lang = 'hub'; V.tab = 'hub'; V.scrollCur = true; PWA.persist(); }
+      else { const np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal }); setCur(np.id); V.lang = 'hub'; V.tab = V.after || 'hub'; V.after = ''; V.scrollCur = true; PWA.persist(); }
       closeDlg(); render();
       if (!edit && st.start) setTimeout(dlgDuo, 120);
     };
@@ -876,7 +882,7 @@ const ACT = {
   backup: () => dlgBackup(),
   restore() { closeDlg(); dlgRestore(); },
   dlgClose: () => closeDlg(),
-  pick(el) { setCur(el.dataset.id); V.lang = 'hub'; V.tab = 'hub'; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
+  pick(el) { setCur(el.dataset.id); V.lang = 'hub'; V.tab = V.after || 'hub'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
   switch() { setCur(null); render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
   editProfile: el => dlgProfile(S.profiles[el.dataset.id] || CUR()),
@@ -919,7 +925,7 @@ const ACT = {
   },
   async shareRes() {
     const code = await packCode(resultsObject(), 'JXR', false);
-    const text = `Moje výsledky z Jazykového expresu – vlož je v aplikaci (Rodina → Vložit výsledky):\n${code}`;
+    const text = `Moje výsledky z aplikace ${APP_NAME} – vlož je v aplikaci (Rodina → Vložit výsledky):\n${code}`;
     if (!PWA.embedded && navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     if (await copyText(text)) toast('Zkopírováno – pošlete to rodině.');
     else dlgPrompt('Moje výsledky', text, 'Zkopírujte text a pošlete ho rodině.');
@@ -938,10 +944,10 @@ const ACT = {
   async driveRestore(el) { el.disabled = true; try { const n = await Drive.restore(); closeDlg(); toast(n ? `Obnoveno z Disku: ${n} ${plural(n, 'profil', 'profily', 'profilů')}.` : 'Obnoveno – data už byla aktuální.'); render(); } catch (e) { toast(driveErr(e)); el.disabled = false; } },
   driveOff() { confirmDlg('Vypnout zálohu na Disk?', 'Záloha, která už na Disku je, tam zůstane.', 'Vypnout', () => { Drive.unlink(); renderTab(); }); },
   driveSetup: () => dlgDriveSetup(),
-  wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
+  wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts);
+Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts);
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -965,21 +971,28 @@ BUS.addEventListener('pwa', () => { if (CUR() && !$('#layer').firstChild && (V.t
 BUS.addEventListener('backup', () => { if (CUR() && !$('#layer').firstChild && V.tab === 'me') renderTab(); });
 
 /* ---------- start ---------- */
+/* odkazy: …#rodina=KÓD (připojit zařízení k rodině), …#nakup=KÓD[.KÓD] (nákupní seznam), …?nakup (zkratka z plochy, upozornění).
+   Funguje při otevření aplikace i když už běží a odkaz jen změní adresu. */
+function openLinks() {
+  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search);
+  if (fm || sm || so) { try { history.replaceState(null, '', location.pathname + (so ? '' : location.search)); } catch (e) { /* nic */ } }
+  if (sm) Shop.fromLink(sm[1], fm ? famNorm(fm[1]) : '');
+  else if (so) Shop.open();
+  if (fm && !sm) {
+    const c = famNorm(fm[1]);
+    if (!Sync.ready) toast('Propojení zařízení tady není dostupné.');
+    else if (c !== Sync.code) { if (!profilesList().length) Sync.join(c).then(() => { toast('Zařízení je připojené k rodině.'); afterJoin(); }).catch(e => toast(e.message)); else dlgSyncJoin(famFmt(c)); }
+  }
+}
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init();
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;
   else if (ps.length === 1) CURPID = ps[0].id;
   if (CUR()) { V.lang = 'hub'; V.tab = 'hub'; }
   render();
-  /* odkaz z jiného zařízení: …#rodina=KÓD */
-  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/);
-  if (fm) {
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nic */ }
-    const c = famNorm(fm[1]);
-    if (!Sync.ready) toast('Propojení zařízení tady není dostupné.');
-    else if (c !== Sync.code) { if (!profilesList().length) Sync.join(c).then(() => { toast('Zařízení je připojené k rodině.'); afterJoin(); }).catch(e => toast(e.message)); else dlgSyncJoin(famFmt(c)); }
-  }
+  openLinks();
+  addEventListener('hashchange', openLinks);
   if (Sync.linked) Sync.run();
   setInterval(() => { if (document.visibilityState === 'visible') Sync.run(); }, 120000);
   AI.init();

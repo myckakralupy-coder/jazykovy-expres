@@ -1,7 +1,7 @@
 {
-  "name": "Jazykový expres",
+  "name": "Rodinný expres",
   "short_name": "Expres",
-  "description": "Rodinná aplikace na němčinu, angličtinu a matematiku. Funguje i offline.",
+  "description": "Rodinná aplikace: jazyky, matematika, čeština, dějepis, přírodopis a společný nákupní seznam. Funguje i offline.",
   "lang": "cs",
   "id": "./",
   "start_url": "./",
@@ -9,10 +9,41 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#d7261e",
-  "categories": ["education"],
+  "categories": [
+    "education",
+    "shopping"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nákupní seznam",
+      "short_name": "Nákup",
+      "description": "Otevřít společný nákupní seznam",
+      "url": "./?nakup",
+      "icons": [
+        {
+          "src": "icons/nakup-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

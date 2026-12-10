@@ -2,6 +2,7 @@
 'use strict';
 
 /* ---------- drobné pomůcky ---------- */
+const APP_NAME = 'Rodinný expres';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -215,7 +216,7 @@ async function packCode(obj, prefix, gzip) {
 }
 async function unpackCode(code) {
   const m = String(code).replace(/\s+/g, '').match(/^(JXB|JXR)([zj])([A-Za-z0-9_-]+)$/);
-  if (!m) throw new Error('Tohle nevypadá jako kód z Jazykového expresu.');
+  if (!m) throw new Error(`Tohle nevypadá jako kód z aplikace ${APP_NAME}.`);
   const bytes = unb64u(m[3]);
   let json;
   if (m[2] === 'z') {
@@ -274,7 +275,7 @@ function mergeInto(o) {
   return { changed, n };
 }
 function mergeBackup(o) {
-  if (!o || o.app !== 'jazykovy-expres') throw new Error('Soubor není záloha Jazykového expresu.');
+  if (!o || o.app !== 'jazykovy-expres') throw new Error(`Soubor není záloha aplikace ${APP_NAME}.`);
   let n = 0;
   for (const kind of ['profiles', 'progress', 'custom']) {
     for (const [k, v] of Object.entries(o[kind] || {})) {
@@ -720,7 +721,7 @@ const Backup = {
   async share() {
     const file = new File([this.blob()], this.fileName(), { type: 'application/json' });
     if (this.canShareFile()) {
-      try { await navigator.share({ files: [file], title: 'Záloha – Jazykový expres' }); this.mark('share'); return 'shared'; }
+      try { await navigator.share({ files: [file], title: 'Záloha – ' + APP_NAME }); this.mark('share'); return 'shared'; }
       catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
     }
     return this.download() ? 'downloaded' : 'fail';

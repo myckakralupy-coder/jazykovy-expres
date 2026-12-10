@@ -21,33 +21,49 @@ const Remind = (() => {
       await c.put('state', new Response(JSON.stringify({ name: p.name, streak: liveStreak(p), xp: todayXP(p), goal: p.goal || 20, day: today(), subj: p.cur || V.lang })));
     } catch (e) { /* nic */ }
   }
-  async function enable(opt) {
+  /* přihlásí telefon k upozorněním – připomínky učení i nákupní seznam sdílí jedno přihlášení.
+     s.on říká, jestli chce připomínky; když ne, server je nepošle (upozornění na nákup ano). */
+  async function register(s) {
     if (!supported()) throw new Error('Tenhle prohlížeč upozornění neumí. Zkuste Chrome.');
     if (PWA.ios && !PWA.standalone) throw new Error('Na iPhonu fungují upozornění jen v aplikaci přidané na plochu: v Safari Sdílet → Přidat na plochu, pak aplikaci otevřete z plochy.');
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Upozornění jsou v prohlížeči zakázaná. Povolte je u téhle stránky (zámek vedle adresy → Oznámení), pak to zkuste znovu.' : 'Upozornění nebyla povolena.');
     const key = await Sync.rpc('expres_push_key', {});
-    if (!key) throw new Error('Server připomínek ještě není připravený. Zkuste to za chvíli.');
+    if (!key) throw new Error('Server upozornění ještě není připravený. Zkuste to za chvíli.');
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     const appKey = u8(key);
     if (sub && sub.options && sub.options.applicationServerKey) { const k = new Uint8Array(sub.options.applicationServerKey); if (k.length !== appKey.length || k.some((v, i) => v !== appKey[i])) { await sub.unsubscribe(); sub = null; } }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
-    const s = get();
-    s.dev = s.dev || rnd(8); s.secret = s.secret || rnd(24);
-    Object.assign(s, opt || {}, { on: true });
-    let ok = await Sync.rpc('expres_push_put', { p_dev: s.dev, p_secret: s.secret, p_sub: sub.toJSON(), p_cfg: cfg(s) });
-    if (!ok) { s.dev = rnd(8); s.secret = rnd(24); ok = await Sync.rpc('expres_push_put', { p_dev: s.dev, p_secret: s.secret, p_sub: sub.toJSON(), p_cfg: cfg(s) }); }
-    if (!ok) throw new Error('Připomínky se nepodařilo uložit.');
+    const fresh = get(); s.dev = s.dev || fresh.dev || rnd(8); s.secret = s.secret || fresh.secret || rnd(24);
+    const c = s.on ? cfg(s) : Object.assign(cfg(s), { main: false, streak: false });
+    let ok = await Sync.rpc('expres_push_put', { p_dev: s.dev, p_secret: s.secret, p_sub: sub.toJSON(), p_cfg: c });
+    if (!ok) { s.dev = rnd(8); s.secret = rnd(24); ok = await Sync.rpc('expres_push_put', { p_dev: s.dev, p_secret: s.secret, p_sub: sub.toJSON(), p_cfg: c }); }
+    if (!ok) throw new Error('Upozornění se nepodařilo uložit.');
+    put(s);
+    return s;
+  }
+  async function enable(opt) {
+    const s = get(); Object.assign(s, opt || {}, { on: true });
+    await register(s);
     s.seenDay = ''; put(s); note(); seen();
     return true;
   }
   async function update(opt) { const s = get(); Object.assign(s, opt); put(s); if (s.on) return enable(); return true; }
   async function disable() {
-    const s = get();
-    try { if (s.dev) await Sync.rpc('expres_push_del', { p_dev: s.dev, p_secret: s.secret }); } catch (e) { /* offline – nevadí */ }
+    const s = get(); s.on = false; put(s);
+    /* upozornění na nákup běží dál – jen se přestanou posílat připomínky */
+    if (typeof Shop !== 'undefined' && Shop.wantsPush()) { try { await register(s); } catch (e) { /* offline – nevadí */ } return; }
+    await release(true);
+  }
+  /* pro nákupní seznam */
+  async function ensure() { const s = get(); await register(s); return { dev: s.dev, secret: s.secret }; }
+  function ident() { const s = get(); return s.dev && s.secret ? { dev: s.dev, secret: s.secret } : null; }
+  async function release(force) {
+    const s = get(); if (s.on && !force) return;
+    try { if (s.dev && s.secret) await Sync.rpc('expres_push_del', { p_dev: s.dev, p_secret: s.secret }); } catch (e) { /* offline – nevadí */ }
     try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { /* nic */ }
-    s.on = false; put(s);
+    const t = get(); t.on = false; put(t);
   }
   /* po každém cvičení: když už dnes přibyly XP, server ten den nepřipomíná */
   async function seen() {
@@ -90,7 +106,7 @@ const Remind = (() => {
   }
   acts.remGo = () => { V.tab = 'me'; renderTab(); setTimeout(() => { const c = $('.remcard'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); };
   acts.remNo = () => { lsSet('jx1:remno', '1'); renderTab(); };
-  return { enable, disable, update, seen, note, cardHTML, hubHTML, acts, state };
+  return { enable, disable, update, seen, note, cardHTML, hubHTML, acts, state, ensure, ident, release };
 })();
 Object.assign(ACT, Remind.acts);
 setTimeout(() => Remind.seen(), 1500);

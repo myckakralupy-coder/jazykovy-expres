@@ -1,8 +1,8 @@
-/* Jazykový expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
+/* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v22';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
+const CACHE = 'expres-v23';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'shop.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2',
   'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-ext-700-normal.woff2'];
 
@@ -25,9 +25,19 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.then(() => {}, () => {}));
 });
 
+/* nákupní seznam: zpráva přijde zašifrovaná rovnou s textem (kdo co přidal, kdo jde nakupovat) */
+async function shopNote(d) {
+  const tag = d.k === 'add' ? 'jx-shop-add' : 'jx-shop-go';
+  let body = String(d.body || '');
+  /* víc dávek přidaných věcí za sebou: ukázat je pohromadě, ne jen poslední */
+  if (d.k === 'add') { try { const old = await self.registration.getNotifications({ tag }); if (old.length && old[0].body && old[0].title === d.title && !old[0].body.includes(body)) body = (body + '\n' + old[0].body).slice(0, 400); } catch (x) { /* nic */ } }
+  await self.registration.showNotification(String(d.title || 'Nákup'), { body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag, renotify: true, data: { url: './?nakup' } });
+}
 /* připomínka učení: server pošle prázdné upozornění, text složíme tady podle posledního stavu aplikace */
 const DNY = n => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
 self.addEventListener('push', e => {
+  let d = null; try { d = e.data ? e.data.json() : null; } catch (x) { d = null; }
+  if (d && d.t === 'shop') { e.waitUntil(shopNote(d)); return; }
   e.waitUntil((async () => {
     let st = {};
     try { const c = await caches.open('jx-keep-notify'), r = await c.match('state'); if (r) st = await r.json(); } catch (x) { /* nic */ }
@@ -46,9 +56,10 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) if ('focus' in c) return c.focus();
-    return self.clients.openWindow(self.registration.scope);
+    for (const c of all) if ('focus' in c) { if (url !== './') c.postMessage({ jx: 'open', url }); return c.focus(); }
+    return self.clients.openWindow(new URL(url, self.registration.scope).href);
   })());
 });

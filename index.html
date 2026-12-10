@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jazykový expres</title>
-<meta name="description" content="Rodinná aplikace na němčinu a angličtinu. Funguje i offline.">
+<title>Rodinný expres</title>
+<meta name="description" content="Rodinná aplikace: němčina, angličtina, matematika, čeština, dějepis, přírodopis a společný nákupní seznam. Funguje i offline.">
 <meta name="theme-color" content="#d7261e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,6 +563,7 @@ body[data-lang=hub]{--c:#d7261e}
 .hubhero{background:#22232b}
 .hubhero h2{color:#fff}
 .hubh{margin:22px 0 10px}
+.hubsub{font-size:15px;font-weight:500;color:var(--mut);margin-left:6px}
 .hub-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .stile{display:flex;flex-direction:column;border:0;padding:0;border-radius:22px;background:var(--srf);overflow:hidden;text-align:left;color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
 .stile:hover{transform:translateY(-2px)}
@@ -814,6 +815,88 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 .mlearn{border:2px solid var(--c)}
 .nseg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .nseg .seg button{min-height:38px;padding:4px 14px}
+/* ---------- nákupní seznam ---------- */
+.shophead{gap:6px}
+.shopseg{margin-top:12px}
+.shopseg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.shopseg .ic{width:18px;height:18px}
+.shopgo{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--okBg)}
+.shopgo .grow{display:flex;flex-direction:column;min-width:0}
+.shopgo>.ic{width:28px;height:28px;color:var(--ok)}
+.shopgo.me{background:color-mix(in srgb,var(--gold) 22%,var(--bg))}
+.shopgo.me>.ic{color:#b07800}
+.btn.shopgob{width:100%;margin-top:12px;min-height:46px;background:#15803d;color:#fff}
+.shoptip .btn{flex:none}
+.shopadd{display:flex;gap:8px;margin-top:14px}
+.shopadd .inp{flex:1;min-width:0;font-size:17px}
+.shopadd .btn{flex:none;width:56px;padding:0}
+.shopadd .btn .ic{width:26px;height:26px;stroke-width:2.6}
+.shopsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.shopsug:empty{display:none}
+.shopsug .pill{font-weight:500}
+.shopsug .pill .ic{width:14px;height:14px;color:var(--mut)}
+.shopcat{margin-top:20px}
+.shopcat h3{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.shopcat .ce{font-size:18px;line-height:1}
+.shopcat .cn{display:grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:var(--srf2);font-size:13px;font-weight:700}
+.shopit{display:flex;align-items:center;gap:2px;min-height:58px;box-shadow:inset 0 -1px 0 var(--line);transition:background .4s}
+.shopck{flex:none;display:grid;place-items:center;width:48px;height:52px;border:0;background:none;padding:0;color:inherit}
+.shopck .ic{width:30px;height:30px;padding:4px;border-radius:50%;border:2.5px solid var(--mut);stroke:transparent;stroke-width:3;transition:background .15s,border-color .15s}
+.shopit.got .shopck .ic{background:var(--ok);border-color:var(--ok);stroke:#fff}
+.shopnm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;border:0;background:none;text-align:left;padding:10px 0;font:inherit;color:inherit;cursor:pointer}
+.shopnm b{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.shopq{font-size:14px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--cSoft);color:var(--cT);white-space:nowrap}
+.shopnote{flex-basis:100%;font-size:14px;color:var(--mut)}
+.shopit.got .shopnm b{text-decoration:line-through;color:var(--mut);font-weight:500}
+.shopit.got .shopq{background:var(--srf2);color:var(--mut)}
+.shopit.new{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.shopit.flash{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.shopby{display:grid;place-items:center}
+.shopby .av{width:26px;height:26px;font-size:11px}
+.shoped{color:var(--mut);width:40px;flex:none}
+.shoped .ic{width:18px;height:18px}
+.shopdone h3{color:var(--ok)}
+.shopdone .link{margin-top:6px}
+.shopempty{text-align:center;padding:24px 10px}
+.shopempty p{margin:6px 0 0}
+.shopempty.sm{padding:14px 10px}
+.shopst{margin-top:16px;text-align:center}
+.shopst .ic{width:16px;height:16px}
+.shopcats button{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;padding:6px 10px}
+.shopcard h2{display:flex;align-items:center;gap:8px}
+.shopchk input{flex:none;width:20px;height:20px;margin:0}
+.shopwhere{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.shopwhere::-webkit-scrollbar{display:none}
+.shopwhere button{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:600;white-space:nowrap}
+.shopwhere button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.shoptag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;border:1.5px solid var(--line);color:var(--mut);letter-spacing:.02em}
+.shopelse{margin-top:14px;text-align:center}
+.shopgos{display:grid;gap:10px;margin-top:16px}
+.shopgos .btn{width:100%}
+.shopsrow{margin-top:8px}
+.shopsrow .inp{flex:1;min-width:0;min-height:44px}
+.shopfavs{display:flex;gap:8px;overflow-x:auto;margin:12px -4px 0;padding:4px 4px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.shopfavs::-webkit-scrollbar{display:none}
+.shopfav{position:relative;flex:none;display:grid;justify-items:center;align-content:start;gap:4px;width:76px;padding:8px 4px 6px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:inherit;scroll-snap-align:start}
+.shopfav .fp{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;overflow:hidden;background:var(--srf)}
+.shopfav .fp img{width:100%;height:100%;object-fit:cover}
+.shopfav .fp .ic{width:22px;height:22px;color:var(--mut)}
+.shopfav .fe{font-size:30px;line-height:1}
+.shopfav .fn{font-size:12.5px;font-weight:600;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.shopfav.on{border-color:var(--c);background:var(--cSoft)}
+.shopfav .fck{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff}
+.shopfav .fck .ic{width:14px;height:14px;stroke-width:3}
+.shopfav.add .fp{background:transparent;border:2px dashed var(--line)}
+.favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:14px}
+.favgrid .shopfav{width:auto}
+.favtop{gap:14px;margin-top:12px;align-items:center}
+.favpic{display:grid;place-items:center;width:84px;height:84px;border-radius:16px;background:var(--srf);overflow:hidden;font-size:46px;line-height:1;flex:none}
+.favpic img{width:100%;height:100%;object-fit:cover}
+.favemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.favemo button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:24px;padding:0;line-height:1}
+.favemo button[aria-pressed=true]{border-color:var(--c);background:var(--cSoft)}
+.shopcard.on{background:var(--okBg)}
+.shopnote .av,.shopgo .av{flex:none}
 @media (max-width:600px){.stile .stop b{font-size:26px}.lrow{gap:8px;padding:10px}.lrow .bxp b{font-size:24px}}
 </style>
 </head>
@@ -827,6 +910,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.5 3.5V16H4z"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 3.5h2.4l2.4 11.3a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.1L21 7.5H6"/><circle cx="9.5" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.6 3-5.6 6-5.6s5.5 2 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.5c2.6.2 4.2 2 4.5 5"/></symbol>
 <symbol id="i-rail" viewBox="0 0 24 24"><path d="M8 2 6 22M16 2l2 20M7.4 6h9.2M7 11h10M6.5 16h11"/></symbol>
 <symbol id="i-review" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
@@ -858,7 +942,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <symbol id="f-de" viewBox="0 0 5 3"><rect width="5" height="3" fill="#ffce00"/><rect width="5" height="2" fill="#dd0000"/><rect width="5" height="1" fill="#000"/></symbol>
 <symbol id="f-en" viewBox="0 0 60 30"><clipPath id="ukc"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></symbol>
 </svg>
-<div id="root"><div class="boot"><div class="boot-logo">Jazykový expres</div><p class="mut">Nakládám vagony…</p></div></div>
+<div id="root"><div class="boot"><div class="boot-logo">Rodinný expres</div><p class="mut">Nakládám vagony…</p></div></div>
 <div id="layer"></div>
 <div id="dlg"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -873,6 +957,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <script src="cz.js"></script>
 <script src="dj.js"></script>
 <script src="pr.js"></script>
+<script src="shop.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>
