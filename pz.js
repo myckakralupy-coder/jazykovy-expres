@@ -43,6 +43,7 @@ v|orels|orel skalní|dravci|Velký tmavohnědý orel se zlatavou šíjí a mohut
 v|lunak|luňák červený|dravci|Rezavý s hluboce vykrojeným (vidličitým) ocasem a světlou hlavou. Plachtí nad poli.
 v|sycek|sýček obecný|sovy|Malá sova s plochou hlavou, žlutýma očima a bílými skvrnkami. Často sedí i ve dne.
 v|jerab|jeřáb popelavý|krátkokřídlí|Velký šedý pták s dlouhýma nohama a krkem, černobílá hlava s červenou skvrnou na temeni. Létá s nataženým krkem.
+v|holubd|holub domácí|měkkozobí|Šedomodrý, na krku zeleně a fialově lesklé peří, na křídle dva černé pruhy, červené nohy. Pochází z holuba skalního, žije hlavně ve městech.
 v|rorys|rorýs obecný|svišťouni|Tmavě hnědý, dlouhá úzká srpovitá křídla a krátký vykrojený ocas. Celý den létá a ječivě volá „srííí“.
 P|konadra|sýkora koňadra|pěvci|Černá hlava s bílými tvářemi, žluté bříško s černým pruhem uprostřed. Nejhojnější sýkora.
 P|modrinka|sýkora modřinka|pěvci|Modrá čepička a křídla, bílé tváře s černým proužkem přes oko, žluté bříško. Menší než koňadra.
@@ -68,6 +69,7 @@ P|strnad|strnad obecný|pěvci|Sameček má zářivě žlutou hlavu a bříško 
 P|sojka|sojka obecná|pěvci (krkavcovití)|Růžovohnědá, na křídle modře pruhovaná skvrna, bílý kostřec. Varuje ostrým křikem, schovává žaludy.
 P|straka|straka obecná|pěvci (krkavcovití)|Černobílá s dlouhým zeleně lesklým ocasem.
 P|vrana|vrána obecná|pěvci (krkavcovití)|Vrána černá je celá černá, vrána šedá má šedý hřbet a břicho. Silný černý zobák.
+P|kavka|kavka obecná|pěvci (krkavcovití)|Menší než vrána, černá se světle šedou šíjí a týlem a se světlým okem. Hnízdí ve věžích a komínech, často v hejnech.
 P|havran|havran polní|pěvci (krkavcovití)|Černý s fialovým leskem, u kořene zobáku světlá lysá kůže. V zimě v hejnech na polích.
 P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý černý, mohutný zobák a klínovitý ocas, volá hluboce „krok“.`;
   const capF = s => (s ? s.charAt(0).toLocaleUpperCase('cs') + s.slice(1) : s);
@@ -76,14 +78,15 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
     const [set, id, n, r, tip, w] = l.split('|').map(x => x.trim());
     B[id] = { id, set, n, r, tip, w: w || capF(n) }; ORDER.push(id);
   });
-  /* obrázky z Maxovy učebnice (přírodopis 7): obr. 50 Ptáci v okolí lidských sídel */
+  /* ptáci z Maxovy učebnice (přírodopis 7, ptáci v okolí lidských sídel) */
   const PRESETS = [
-    { k: 'o50', t: 'Obr. 50 – okolí lidských sídel', ids: ['jiricka', 'vlastovka', 'vrabec', 'penkava', 'hyl', 'zvonek', 'chocholous'] },
-    { k: 'V', t: 'Velcí ptáci', ids: ORDER.filter(id => B[id].set === 'V') },
-    { k: 'P', t: 'Pěvci', ids: ORDER.filter(id => B[id].set === 'P') }
+    { k: 'u32', t: 'Učebnice str. 32 – větší ptáci', ids: ['straka', 'sycek', 'sovap', 'postolka', 'hrdlicka', 'sojka', 'holubd', 'kavka'] },
+    { k: 'u31', t: 'Učebnice str. 31 – drobní ptáci', ids: ['jiricka', 'vlastovka', 'vrabec', 'penkava', 'hyl', 'zvonek', 'chocholous'] },
+    { k: 'V', t: 'Další velcí ptáci (dravci, sovy, u vody…)', ids: ORDER.filter(id => B[id].set === 'V') },
+    { k: 'P', t: 'Další pěvci', ids: ORDER.filter(id => B[id].set === 'P') }
   ];
-  /* výchozí seznam: co je v učebnici + velcí ptáci (paní učitelka může přidat další – seznam jde upravit) */
-  const DEF = [...new Set(PRESETS[0].ids.concat(PRESETS[1].ids))];
+  /* výchozí seznam: ptáci z učebnice (paní učitelka může přidat další – seznam jde upravit) */
+  const DEF = PRESETS[0].ids.concat(PRESETS[1].ids);
   const RADY = ['dravci', 'sovy', 'vrubozobí', 'brodiví', 'hrabaví', 'krátkokřídlí', 'dlouhokřídlí', 'veslonozí', 'potápky', 'měkkozobí', 'kukačky', 'šplhavci', 'srostloprstí', 'svišťouni', 'pěvci'];
   const radOf = b => (b.r || '').split(' (')[0];
 
@@ -289,6 +292,7 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
       <button class="btn ghost pzshootb" id="pzShoot">📷 Nafotit obrázky z učebnice</button>
       <div class="row pzlh"><h2 class="grow">Ptáci v poznávačce (${ids.length})</h2><button class="pill" id="pzEdit">${ic('edit')} Upravit seznam</button></div>
       <div class="pzgrid">${ids.map(id => `<button class="pztile" data-id="${esc(id)}">${imgHTML(id)}<b>${esc(B[id].n)}</b><i class="pzlv l${lv(id)}" title="${['nový', 'učí se', 'skoro', 'umí'][lv(id)]}"></i></button>`).join('')}</div>
+      <p class="small mut" style="margin-top:10px">Seznam je podle učebnice (str. 31–32). Další ptáky přidáš v Upravit seznam.</p>
       <p class="pzleg small mut"><span><i class="pzlv l0"></i> nový</span><span><i class="pzlv l1"></i> učí se</span><span><i class="pzlv l2"></i> skoro</span><span><i class="pzlv l3"></i> umí (2× po sobě správně napsané jméno)</span></p>
       <p class="small mut" style="margin-top:8px">Fotky jsou z Wikipedie (Wikimedia Commons), autor je u každé fotky. Když má paní učitelka jiné obrázky, klepni na ptáka a vyfoť si obrázek z učebnice.</p></div>`;
     $('#pzFoot').style.display = 'none';
