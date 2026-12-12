@@ -90,6 +90,8 @@ const Acct = (() => {
       : c === 'esc' ? 'Obnova e-mailem se pro vaši rodinu teprve zapíná. Stačí, když někdo z rodiny otevře aplikaci, kde je přihlášený – pak to půjde.'
       : c === 'email' ? 'Tohle nevypadá jako e-mail.' : c === 'etaken' ? 'Tenhle e-mail už má jiný účet.'
       : c === 'admin' ? 'Tohle smí jen správce rodiny.' : c === 'auth' ? 'Přihlášení na tomhle zařízení vypršelo. Přihlaste se prosím znovu.'
+      : c === 'hasmail' ? 'Má vlastní e-mail – přihlašovací odkaz si nechá poslat na něj.' : c === 'admin2' ? 'Druhý správce si odkaz udělá sám: Rodina → své jméno → Přihlásit další zařízení.'
+      : c === 'pid' ? 'Tenhle člen v rodině na serveru chybí. Zkuste to za chvíli znovu.' : c === 'login' ? 'Nepodařilo se vytvořit přihlašovací jméno.'
       : c === 'send' ? 'E-mail se nepodařilo odeslat. Zkuste to za chvíli.' : c === 'used' ? 'Tenhle odkaz už byl použitý.' : c === 'old' ? 'Platnost odkazu vypršela.'
       : 'Nepovedlo se. Zkuste to za chvíli.';
   }
@@ -98,7 +100,7 @@ const Acct = (() => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
     try {
       const r = await fetch(Sync.cfg().url + '/functions/v1/expres-mail', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: Sync.cfg().key }, body: JSON.stringify(body), signal: ctl.signal, credentials: 'omit' });
-      if (!r.ok) throw new Error(r.status === 404 ? mailErr('smtp') : 'Server odpověděl chybou ' + r.status + '.');
+      if (!r.ok) throw Object.assign(new Error(r.status === 404 ? mailErr('smtp') : 'Server odpověděl chybou ' + r.status + '.'), { code: r.status === 404 ? 'smtp' : 'http' });
       return await r.json();
     } catch (e) { throw new Error(e.name === 'AbortError' ? 'Server neodpověděl včas. Zkuste to znovu.' : e.message || 'Chyba sítě.'); }
     finally { clearTimeout(t); }
@@ -380,9 +382,11 @@ const Acct = (() => {
     if (self) { dlgFound(x); return; }
     const sug = norm(x.name);
     openDlg(`<h2>Přihlášení pro: ${esc(x.name)}</h2>
-      <p class="small mut" style="margin-top:4px">Nejjednodušší je pozvánka e-mailem: ${esc(x.name)} na odkaz klepne na svém telefonu nebo tabletu a je přihlášený. Heslo znát nemusí.</p>
-      ${inviteForm('')}
-      <details class="acmore" style="margin-top:16px"><summary>Nemá e-mail? Nastavte mu jméno a heslo</summary>
+      <p class="small mut" style="margin-top:4px">Pošlete odkaz – zprávou nebo e-mailem. ${esc(x.name)} na něj klepne na svém telefonu nebo tabletu a hned se přihlásí. Heslo znát nemusí.</p>
+      <div class="row wrap" style="gap:8px;margin-top:14px"><button type="button" class="btn" id="acSh">${ic('send')} Poslat odkaz zprávou</button><span class="small mut">WhatsApp, SMS, Messenger…</span></div>
+      <h3 style="margin-top:20px">Nebo pozvánka e-mailem</h3>
+      ${inviteForm('', true)}
+      <details class="acmore" style="margin-top:16px"><summary>Přihlášení jménem a heslem</summary>
       <form id="acF" autocomplete="on">
         <label class="field"><span>Přihlašovací jméno</span><input class="inp" id="acU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(sug)}" required><span class="small mut">Stačí křestní jméno. Háčky a velká písmena nevadí.</span></label>
         ${pwField('Heslo', 'new-password', 'Aspoň 6 znaků. Nikde jinde vidět nebude – zapište si ho a předejte.')}
@@ -391,6 +395,7 @@ const Acct = (() => {
       </form></details>`, d => {
       showPw(d, true);
       bindInvite(d, x);
+      $('#acSh', d).onclick = () => dlgShare(x);
       const u = $('#acU', d);
       $('#acF', d).onsubmit = async ev => {
         ev.preventDefault();
@@ -471,10 +476,10 @@ const Acct = (() => {
   }
 
   /* ---------- pozvánka e-mailem: člen si heslo nastaví sám ---------- */
-  const inviteForm = pre => `<form id="ivF" autocomplete="off" style="margin-top:10px">
+  const inviteForm = (pre, minor) => `<form id="ivF" autocomplete="off" style="margin-top:10px">
         <label class="field"><span>E-mail</span><input class="inp" id="ivM" type="email" autocapitalize="none" spellcheck="false" value="${esc(pre || '')}" required></label>
         <p class="small" id="ivE" role="alert" style="color:var(--bad);margin-top:8px"></p>
-        <div class="acts"><button type="submit" class="btn" id="ivGo">Poslat pozvánku</button></div>
+        <div class="acts"><button type="submit" class="btn${minor ? ' ghost' : ''}" id="ivGo">Poslat pozvánku</button></div>
       </form>`;
   function bindInvite(d, x) {
     $('#ivF', d).onsubmit = async ev => {
@@ -483,7 +488,11 @@ const Acct = (() => {
       er.textContent = ''; if (!mailOk(email)) { er.textContent = mailErr('email'); return; }
       busy(b, true, 'Posílám…');
       try { await invite(x, email); dlgSent(x, email); }
-      catch (e) { er.textContent = e.message || 'Nepovedlo se.'; busy(b, false, 'Poslat pozvánku'); }
+      catch (e) {
+        busy(b, false, 'Poslat pozvánku');
+        if (e.code === 'smtp' && isAdmin()) { er.innerHTML = `Posílání e-mailů ještě není zapnuté. <button type="button" class="link" id="ivSh">Poslat odkaz zprávou</button>`; $('#ivSh', d).onclick = () => dlgShare(x); }
+        else er.textContent = e.message || 'Nepovedlo se.';
+      }
     };
   }
   async function invite(x, email) {
@@ -495,14 +504,15 @@ const Acct = (() => {
       const l = a || i === 1 ? base : base.slice(0, 38) + i;
       const r = await mailFn({ act: 'invite', email, by: m.l, tok: m.t, pid: x.id, login: l, name: x.name, code: Sync.code });
       if (r && r.ok) { await refresh(); return l; }
-      if (!(r && r.err === 'taken') || a) throw new Error(mailErr(r && r.err));
+      if (!(r && r.err === 'taken') || a) throw Object.assign(new Error(mailErr(r && r.err)), { code: r && r.err });
     }
     throw new Error('Nepodařilo se najít volné přihlašovací jméno.');
   }
   function dlgInvite(x, pre) {
     openDlg(`<h2>Pozvat e-mailem: ${esc(x.name)}</h2>
       <p class="small mut" style="margin-top:4px">${esc(x.name)} dostane e-mail s odkazem. Klepne na něj na svém telefonu nebo tabletu a je přihlášený v rodině – heslo znát nemusí. Když se mu aplikace někdy odhlásí, nechá si poslat nový odkaz.</p>
-      ${inviteForm(pre)}`, d => bindInvite(d, x), 'Pozvánka');
+      ${inviteForm(pre)}
+      <p class="small mut" style="margin-top:12px">Nechodí e-maily, nebo ${esc(x.name)} e-mail nemá? <button type="button" class="link" id="ivSh2">Poslat odkaz zprávou</button></p>`, d => { bindInvite(d, x); $('#ivSh2', d).onclick = () => dlgShare(x); }, 'Pozvánka');
   }
   function dlgSent(x, email) {
     openDlg(`<h2>${ic('check')} Pozvánka odešla</h2>
@@ -510,6 +520,47 @@ const Acct = (() => {
       <p class="small mut">Odkaz platí 7 dní. Když nedorazí, pošlete ho znovu: Rodina → ${esc(x.name)} → Nastavit.</p>
       <div class="acts"><button class="btn" data-act="dlgClose">Hotovo</button></div>`, null, 'Pozvánka odešla');
     if (V.tab === 'family') renderTab();
+  }
+
+  /* ---------- odkaz zprávou (WhatsApp, SMS) – bez e-mailu. Správce ho pošle členovi bez přihlášení, bez e-mailu nebo dítěti;
+     každý přihlášený si ho může poslat na své další zařízení. Platí jen poslední vytvořený odkaz, jednou. ---------- */
+  async function shareMake(x) {
+    const m = mine(); if (!m || !m.t) throw new Error(mailErr('auth'));
+    if (navigator.onLine !== false) await refresh();
+    const a = acctOf(x.id);
+    let base = a ? a.login : norm(x.name); if (base.length < 3) base = (base + '000').slice(0, 3);
+    for (let i = 1; i <= 20; i++) {
+      const l = a || i === 1 ? base : base.slice(0, 38) + i;
+      const r = await rpc('expres_link_share', { p_login: m.l, p_tok: m.t, p_code: Sync.code, p_pid: x.id, p_name: x.name, p_new: a ? null : l });
+      if (r && r.ok && /^[0-9a-f]{64}$/.test(r.tok || '')) return r;
+      if (!r) throw new Error('Odkaz zprávou se teprve zapíná. Zkuste to za chvíli.');
+      if (r.err !== 'taken' || a) throw new Error(mailErr(r.err));
+    }
+    throw new Error('Nepodařilo se najít volné přihlašovací jméno.');
+  }
+  const shareText = (x, self, url) => self
+    ? `Můj odkaz do Rodinného expresu pro další zařízení – klepnout na něj tam, kde se chci přihlásit: ${url}`
+    : `Ahoj ${sklon(x.name, 5)}, tady je tvůj odkaz do Rodinného expresu. Klepni na něj v telefonu nebo tabletu a hned se přihlásíš, heslo není potřeba: ${url}`;
+  function dlgShare(x) {
+    const m = mine(), self = !!(m && m.p === x.id);
+    openDlg(`<h2>${self ? 'Přihlásit další zařízení' : `Odkaz pro: ${esc(x.name)}`}</h2>
+      <p class="small mut" style="margin-top:4px">${self ? 'Pošlete si odkaz do telefonu nebo tabletu – třeba přes WhatsApp, SMS nebo e-mail – a klepněte na něj tam. Heslo není potřeba.'
+        : `Pošlete odkaz zprávou – přes WhatsApp, SMS nebo Messenger. ${esc(x.name)} na něj klepne na svém telefonu nebo tabletu a hned se přihlásí. Heslo ani e-mail nepotřebuje.`}</p>
+      <div id="shBox" style="margin-top:12px" aria-live="polite"><p class="small mut">Připravuji odkaz…</p></div>
+      <p class="small" id="shE" role="alert" style="color:var(--bad);margin-top:8px"></p>
+      <div class="acts"><button type="button" class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, async d => {
+      try {
+        const r = await shareMake(x), url = appUrl() + '#heslo=' + r.tok, msg = shareText(x, self, url), box = $('#shBox', d);
+        if (!box || !box.isConnected) return;
+        box.innerHTML = `<div class="codebox" id="shUrl">${esc(url)}</div>
+          <div class="row wrap" style="gap:8px;margin-top:12px">${navigator.share ? `<button type="button" class="btn" id="shGo">${ic('share')} Poslat…</button>` : ''}<a class="btn${navigator.share ? ' ghost' : ''}" id="shWa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><a class="btn ghost" id="shSms" href="sms:?&amp;body=${encodeURIComponent(msg)}">${ic('send')} SMS</a><button type="button" class="btn ghost" id="shCp">${ic('copy')} Zkopírovat</button></div>
+          <p class="small mut" style="margin-top:12px">Odkaz platí ${r.days === 7 ? '7 dní' : '2 dny'} a jde použít jen jednou.${self ? '' : ` Když se ${esc(x.name)} někdy odhlásí, uděláte nový: Rodina → ${esc(x.name)} → Nastavit.`}</p>`;
+        const go = $('#shGo', d);
+        if (go) go.onclick = async () => { try { await navigator.share({ title: 'Rodinný expres', text: msg }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sdílení tu nejde – použijte Zkopírovat.'); } };
+        $('#shCp', d).onclick = async () => toast((await copyText(msg)) ? 'Zpráva s odkazem je zkopírovaná – vložte ji do WhatsAppu nebo SMS.' : 'Kopírování nejde – odkaz označte a zkopírujte ručně.');
+        if (V.tab === 'family') renderTab();
+      } catch (e) { const er = $('#shE', d), box = $('#shBox', d); if (box) box.innerHTML = ''; if (er) er.textContent = e.message || 'Nepovedlo se.'; }
+    }, 'Odkaz');
   }
 
   /* ---------- vlastní e-mail k účtu ---------- */
@@ -543,18 +594,18 @@ const Acct = (() => {
     try { need(); r = await rpc('expres_link_check', { p_tok: tok }); }
     catch (e) { toast(e.message || 'Odkaz teď nejde otevřít. Zkuste to za chvíli.'); return; }
     if (!r || !r.ok) {
-      openDlg(`<h2>Odkaz už neplatí</h2><p>${esc(mailErr(r && (r.err === 'used' || r.err === 'old' || r.err === 'esc') ? r.err : 'bad'))}</p><p class="small mut">Nový přihlašovací odkaz si necháte poslat přes Přihlásit se → Poslat odkaz na e-mail. Pozvánku vám pošle znovu správce rodiny.</p>
+      openDlg(`<h2>Odkaz už neplatí</h2><p>${esc(mailErr(r && (r.err === 'used' || r.err === 'old' || r.err === 'esc') ? r.err : 'bad'))}</p><p class="small mut">Nový odkaz vám pošle správce rodiny. Máte-li u účtu e-mail, necháte si ho poslat sami: Přihlásit se → Poslat odkaz na e-mail.</p>
         <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" data-act="acctForgot">Poslat nový odkaz</button></div>`, null, 'Odkaz');
       return;
     }
-    const inv = r.kind === 'invite';
+    const inv = r.kind === 'invite', who = r.email || r.login;
     openDlg(`<h2>${inv ? `Vítejte v rodině, ${esc(r.name)}!` : `Přihlášení: ${esc(r.name)}`}</h2>
-      <p style="margin-top:6px">Klepněte na <b>Přihlásit se</b>. Heslo není potřeba – když se vám aplikace někdy odhlásí, necháte si poslat nový odkaz na <b>${esc(r.email)}</b>.</p>
+      <p style="margin-top:6px">Klepněte na <b>Přihlásit se</b>. Heslo není potřeba – když se vám aplikace někdy odhlásí, ${r.email ? `necháte si poslat nový odkaz na <b>${esc(r.email)}</b>.` : 'pošle vám správce rodiny nový odkaz.'}</p>
       <p class="small" id="lkE" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts"><button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button><button type="button" class="btn" id="lkGo">Přihlásit se</button></div>
       <details class="acmore" style="margin-top:14px"><summary>${inv ? 'Chci si nastavit i heslo' : 'Chci si nastavit nové heslo'}</summary>
-      <form id="acF" autocomplete="on"><input type="text" name="username" autocomplete="username" value="${esc(r.email)}" hidden>
-        ${pwField(inv ? 'Heslo' : 'Nové heslo', 'new-password', 'Aspoň 6 znaků. Pak se jinde přihlásíte e-mailem a tímhle heslem.')}
+      <form id="acF" autocomplete="on"><input type="text" name="username" autocomplete="username" value="${esc(who)}" hidden>
+        ${pwField(inv ? 'Heslo' : 'Nové heslo', 'new-password', `Aspoň 6 znaků. Pak se jinde přihlásíte ${r.email ? 'e-mailem' : `jménem <b>${esc(showL(r.login))}</b>`} a tímhle heslem.`)}
         <p class="small" id="acE" role="alert" style="color:var(--bad);margin-top:8px"></p>
         <div class="acts"><button type="submit" class="btn" id="acGo">Uložit heslo a přihlásit</button></div>
       </form></details>`, d => {
@@ -667,15 +718,17 @@ const Acct = (() => {
     if (!a) { dlgCreate(pid); return; }
     if (!isAdmin()) {
       const own = me && me.p === pid;
-      openDlg(`<h2>Přihlášení: ${esc(x.name)}</h2><p>${own ? 'Přihlašujete se' : esc(x.name) + ' se přihlašuje'} ${a.email ? 'e-mailem' : 'jménem'}</p><div class="codebox big">${esc(a.email || showL(a.login))}</div>${own && me.t ? `<div class="acts"><button class="btn ghost" id="acEm">${a.email ? 'Změnit e-mail' : 'Doplnit e-mail'}</button><button class="btn" id="acPw">Změnit heslo</button></div>` : '<p class="small mut">Přihlášení a práva nastavuje správce rodiny.</p>'}`, d => {
+      openDlg(`<h2>Přihlášení: ${esc(x.name)}</h2><p>${own ? 'Přihlašujete se' : esc(x.name) + ' se přihlašuje'} ${a.email ? 'e-mailem' : 'jménem'}</p><div class="codebox big">${esc(a.email || showL(a.login))}</div>${own && me.t ? `<div class="acts"><button class="btn ghost" id="acEm">${a.email ? 'Změnit e-mail' : 'Doplnit e-mail'}</button><button class="btn" id="acPw">Změnit heslo</button></div><p style="margin-top:14px"><button class="btn sm ghost" id="acSh">${ic('device')} Přihlásit další zařízení</button></p>` : '<p class="small mut">Přihlášení a práva nastavuje správce rodiny.</p>'}`, d => {
         const pw = $('#acPw', d); if (pw) pw.onclick = () => dlgPass(x, a.login);
         const em = $('#acEm', d); if (em) em.onclick = () => dlgEmail();
+        const sh = $('#acSh', d); if (sh) sh.onclick = () => dlgShare(x);
       }, 'Přihlášení');
       return;
     }
-    const perm = Object.assign({}, a.perm || {}), adm = a.role === 'admin';
+    const perm = Object.assign({}, a.perm || {}), adm = a.role === 'admin', selfA = a.login === me.l, shareOk = selfA || (!adm && (!a.email || x.age !== 'adult'));
     openDlg(`<h2>${esc(x.name)}</h2>
       <p class="small mut" style="margin-top:4px">${a.email ? 'Přihlašuje se e-mailem' : 'Přihlašovací jméno'}</p><div class="codebox big">${esc(a.email || showL(a.login))}</div>${a.email ? `<p class="small mut" style="margin-top:4px">nebo jménem ${esc(showL(a.login))}</p>` : ''}
+      ${shareOk ? `<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn sm" id="acSh">${selfA ? `${ic('device')} Přihlásit další zařízení` : `${ic('send')} Poslat odkaz zprávou`}</button><span class="small mut">${selfA ? 'odkaz do telefonu nebo tabletu' : 'WhatsApp, SMS… – přihlásí se bez hesla'}</span></div>` : ''}
       <h3 style="margin-top:16px">Co smí</h3>
       <label class="pzchk" style="margin-top:8px"><input type="checkbox" id="pmA"${adm ? ' checked' : ''}${a.login === me.l ? ' disabled' : ''}> <b>Správce rodiny</b> <span class="small mut">– smí všechno a nastavuje ostatní</span></label>
       <div class="pmlist" id="pmL"${adm ? ' hidden' : ''}>${AREAS.map(([k, l, h]) => `<label class="pzchk"><input type="checkbox" data-k="${k}"${(perm[k] === true || perm[k] === false ? perm[k] : defCan(k, x)) ? ' checked' : ''}> ${esc(l)}${h ? ` <span class="small mut">– ${esc(h)}</span>` : ''}</label>`).join('')}</div>
@@ -686,6 +739,7 @@ const Acct = (() => {
       $('#acPw', d).onclick = () => dlgPass(x, a.login);
       const iv = $('#acIv', d); if (iv) iv.onclick = () => dlgInvite(x, a.email || '');
       const em = $('#acEm', d); if (em) em.onclick = () => dlgEmail();
+      const sh = $('#acSh', d); if (sh) sh.onclick = () => dlgShare(x);
       $('#pmS', d).onclick = async () => {
         const p2 = {}; $$('#pmL [data-k]', d).forEach(c => { const k = c.dataset.k; if (c.checked !== defCan(k, x)) p2[k] = c.checked; });
         const role = $('#pmA', d).checked ? 'admin' : 'member';
@@ -773,6 +827,7 @@ const Acct = (() => {
     noemail() { lsSet('jx1:noemail', '1'); render(); },
     acctNew: () => dlgCreate(),
     acctMember: el => dlgMember(el.dataset.id),
+    acctShare: el => { const x = S.profiles[el.dataset.id]; if (x && !x.deleted) dlgShare(x); },
     acctMerge: () => dlgMerge(),
     acctRec: () => dlgRec(),
     acctForgot: () => dlgForgot(mine() ? mine().l : ''),
