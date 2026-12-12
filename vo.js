@@ -52,7 +52,17 @@ Graf ukazuje prudký růst, ale svislá osa nezačíná nulou. Na co si dát poz
 Kdo v Česku oficiálně měří inflaci? | Český statistický úřad/Česká národní banka/Ministerstvo financí/Česká obchodní inspekce | Český statistický úřad | Inflaci počítá ČSÚ ze spotřebního koše. Česká národní banka ji pak úrokovými sazbami ovlivňuje – jejím cílem jsou 2 %.
 Spoříte za 2 % ročně a inflace je 4 %. Co se děje s vašimi penězi? | Reálně ztrácejí hodnotu/Rostou o 6 %/Reálně rostou o 2 %/Nic se neděje | Reálně ztrácejí hodnotu | Ceny rostou rychleji než úspory. Reálný úrok je zhruba úrok minus inflace: 2 – 4 = –2 %.`);
 
-  /* Česko a svět dnes – ověřeno k 12. 12. 2026 (ČTK, ČT24, MPSV, ŘSD, ECB, NATO, Vatican News) */
+  /* ===================== AKTUÁLNÍ ÚDAJE – ověřuje a doplňuje je měsíční aktualizace =====================
+     overeno = kdy byly naposledy ručně ověřené (formát RRRR-MM-DD). Otázky „kdo je ve funkci“ se navíc samy
+     aktualizují ze serveru (funkce expres-obraz, data z Wikidat) – ale jen když se někdo ujal funkce PO datu
+     overeno. Jinak platí ručně ověřené odpovědi v otázkách DNES. Kurz eura a dolaru jde ze serveru vždy. */
+  const AKT = {
+    overeno: '2026-12-12',
+    vlada: 'ANO, SPD a Motoristé sobě',
+    svet: { us: 'Donald Trump' },
+    novinky: ['Od 1. ledna 2027: minimální mzda 24 900 Kč (v roce 2026 22 400 Kč), návrat elektronické evidence tržeb (EET 2.0), roční dálniční známka dál za 2 570 Kč.', 'NATO má 32 států, eurem platí 21 zemí (od roku 2026 i Bulharsko).']
+  };
+  /* Česko a svět dnes – ověřeno k datu AKT.overeno (ČTK, ČT24, MPSV, ŘSD, ECB, NATO, Vatican News) */
   const DNES = B('dnes', Q, `
 Kdo je prezidentem České republiky? | Petr Pavel/Miloš Zeman/Andrej Babiš/Miloš Vystrčil | Petr Pavel | Petr Pavel je prezidentem od března 2023. Prezidenta volí občané přímo na 5 let.
 Kdo je předsedou vlády ČR? | Andrej Babiš/Petr Fiala/Tomio Okamura/Karel Havlíček | Andrej Babiš | Prezident ho jmenoval premiérem 9. prosince 2025 – potřetí v jeho kariéře. Před ním byl premiérem Petr Fiala.
@@ -69,7 +79,8 @@ Kdo je předsedkyní Evropské komise? | Ursula von der Leyenová/Christine Laga
 Kdo je generálním tajemníkem NATO? | Mark Rutte/Jens Stoltenberg/António Guterres/Ursula von der Leyenová | Mark Rutte | Bývalý nizozemský premiér Mark Rutte vede NATO od října 2024 po Jensi Stoltenbergovi. António Guterres je generální tajemník OSN do konce roku 2026.
 Kolik států má NATO? | 32/27/30/50 | 32 | Posledními novými členy byly Finsko (2023) a Švédsko (2024). Česko je v NATO od roku 1999.
 Kolik zemí platí eurem? | 21/27/19/15 | 21 | Od 1. ledna 2026 platí eurem i Bulharsko jako 21. země eurozóny. Česko má dál korunu.
-Kdo je guvernérem České národní banky? | Aleš Michl/Jiří Rusnok/Alena Schillerová/Zdeněk Tůma | Aleš Michl | Aleš Michl vede ČNB od července 2022. Banka určuje úrokové sazby a hlídá inflaci – jejím cílem jsou 2 %. Alena Schillerová je ministryně financí.`);
+Kdo je guvernérem České národní banky? | Aleš Michl/Jiří Rusnok/Alena Schillerová/Zdeněk Tůma | Aleš Michl | Aleš Michl vede ČNB od července 2022. Banka určuje úrokové sazby a hlídá inflaci – jejím cílem jsou 2 %. Alena Schillerová je ministryně financí.
+Na kolik zvýšila Česká národní banka v listopadu 2026 hlavní úrokovou sazbu (dvoutýdenní repo)? | na 4 %/na 3 %/na 5 %/na 2 % | na 4 % | Bankovní rada ji zvedla o čtvrt procentního bodu z 3,75 %. Podle sazeb ČNB se řídí úroky hypoték i spořicích účtů; cílem je inflace kolem 2 %.`);
 
   /* ===================== 2. Digitální svět ===================== */
   const AI = B('ai', Q, `
@@ -508,6 +519,105 @@ Co znamená na pozvánce „black tie“? | pánové smoking, dámy večerní š
 Jak psát v dopise zájmena, když oslovujete jednoho člověka? | Vy, Vám, Váš – s velkým V/vždy malým písmenem/celé velkými písmeny/zájmena se nepíšou | Vy, Vám, Váš – s velkým V | Velké písmeno vyjadřuje úctu k jednomu adresátovi. Když píšete více lidem, je správně malé „vy“.
 Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky, ne na stůl/na stůl displejem nahoru/do ruky, kvůli fotkám jídla/na stůl, ať vidím zprávy | do kapsy nebo tašky, ne na stůl | Telefon na stole říká „je důležitější než vy“. Když čekáte důležitý hovor, omluvte se předem.`);
 
+  /* ===================== čerstvé údaje ze serveru (aby „kdo je kdo“ a kurzy nezastaraly) ===================== */
+  const LKEY = 'jx1:obraz';
+  let LIVE = (() => { try { const v = JSON.parse(lsGet(LKEY) || 'null'); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } })(), liveBusy = false;
+  async function refreshLive(force) {
+    if (liveBusy || typeof Sync === 'undefined' || !Sync.ready || navigator.onLine === false) return;
+    if (!force && LIVE && Date.now() - (LIVE._got || 0) < 6 * 3600e3) return;
+    liveBusy = true;
+    try {
+      const d = await Sync.rpc('expres_obraz_get', {});
+      if (d && typeof d === 'object' && (d.who || d.fx)) { d._got = Date.now(); LIVE = d; lsSet(LKEY, JSON.stringify(d)); }
+    } catch (e) { /* bez internetu nebo chyba serveru: zůstanou poslední známé údaje */ }
+    finally { liveBusy = false; }
+  }
+  const fmtD = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : ''; };
+  const fmtN = (v, d) => Number(v).toFixed(d).replace('.', ',');
+  const fresh = (iso, days) => { const t = Date.parse(String(iso || '').slice(0, 10)); return Number.isFinite(t) && Date.now() - t < days * 864e5; };
+  /* stejný člověk? (jména z Wikidat se můžou lišit koncovkou -ová nebo diakritikou) */
+  const nmw = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean).map(w => w.replace(/ova$/, ''));
+  const same = (a, b) => { const x = nmw(a), y = nmw(b); return x.length > 0 && y.length > 0 && x[0] === y[0] && x[x.length - 1] === y[y.length - 1]; };
+  const ROLE_RX = [['cz_pres', /prezidentem České republiky/], ['cz_pm', /předsedou vlády/], ['cz_gov', /tvoří vládu/], ['cz_snem', /předsedou Poslanecké sněmovny/], ['cz_senat', /předsedou Senátu/], ['de', /německým kancléřem/], ['uk', /britským premiérem/], ['pope', /papež/], ['ec', /Evropské komise/], ['nato', /generálním tajemníkem NATO/], ['cnb', /guvernérem České národní banky/]];
+  const roleOf = q => (ROLE_RX.find(([, rx]) => rx.test(q)) || [''])[0];
+  const RS = Object.assign({}, AKT.svet); DNES.forEach(it => { const r = roleOf(it.q); if (r && r !== 'cz_gov') RS[r] = it.a; });
+  const RQ = { cz_pres: 'Kdo je hlavou státu v Česku?', cz_pm: 'Kdo vede českou vládu?', cz_snem: 'Kdo řídí Poslaneckou sněmovnu?', cz_senat: 'Kdo vede Senát?', de: 'Kdo vede německou vládu?', uk: 'Kdo vede britskou vládu?', us: 'Kdo stojí v čele Spojených států?', fr: 'Kdo stojí v čele Francie?', sk: 'Kdo vede slovenskou vládu?', pope: 'Jak se jmenuje současný papež?', ec: 'Kdo vede Evropskou komisi?', nato: 'Kdo vede NATO?', cnb: 'Kdo vede Českou národní banku?' };
+  const RD = {
+    cz_pres: ['Petr Pavel', 'Miloš Zeman', 'Václav Klaus', 'Andrej Babiš', 'Danuše Nerudová', 'Pavel Fischer'],
+    cz_pm: ['Andrej Babiš', 'Petr Fiala', 'Bohuslav Sobotka', 'Karel Havlíček', 'Vít Rakušan', 'Tomio Okamura'],
+    cz_snem: ['Tomio Okamura', 'Markéta Pekarová Adamová', 'Radek Vondráček', 'Jan Hamáček', 'Patrik Nacher'],
+    cz_senat: ['Miloš Vystrčil', 'Jiří Drahoš', 'Jan Grolich', 'Milan Štěch', 'Jaroslav Kubera'],
+    de: ['Friedrich Merz', 'Olaf Scholz', 'Angela Merkelová', 'Frank-Walter Steinmeier', 'Markus Söder'],
+    uk: ['Andy Burnham', 'Keir Starmer', 'Rishi Sunak', 'Boris Johnson', 'Nigel Farage'],
+    us: ['Donald Trump', 'Joe Biden', 'Barack Obama', 'Kamala Harrisová', 'J. D. Vance'],
+    fr: ['Emmanuel Macron', 'François Hollande', 'Marine Le Penová', 'Nicolas Sarkozy', 'Jordan Bardella'],
+    sk: ['Robert Fico', 'Peter Pellegrini', 'Eduard Heger', 'Igor Matovič', 'Michal Šimečka'],
+    pope: ['Lev XIV.', 'František', 'Benedikt XVI.', 'Jan Pavel II.'],
+    ec: ['Ursula von der Leyenová', 'Jean-Claude Juncker', 'Kaja Kallasová', 'Roberta Metsolová'],
+    nato: ['Mark Rutte', 'Jens Stoltenberg', 'Anders Fogh Rasmussen', 'António Guterres'],
+    cnb: ['Aleš Michl', 'Jiří Rusnok', 'Alena Schillerová', 'Zdeněk Tůma']
+  };
+  const liveWho = r => { const w = LIVE && LIVE.who && LIVE.who[r]; return w && typeof w.name === 'string' && w.name.trim() && w.name.length < 80 ? w : null; };
+  /* jiný člověk než v ověřené otázce se bere, jen když nastoupil až po datu ověření (Wikidata občas zaostávají) */
+  function changed(r) { const w = liveWho(r); if (!w || !RS[r] || same(w.name, RS[r])) return null; return w.start && w.start > AKT.overeno ? w : null; }
+  /* kdo je ve funkci teď: nový člověk ze serveru, jinak ověřený údaj (s datem nástupu ze serveru, když sedí) */
+  function whoNow(r) {
+    const c = changed(r); if (c) return c;
+    const w = liveWho(r);
+    if (RS[r]) return w && same(w.name, RS[r]) ? Object.assign({}, w, { name: RS[r] }) : { name: RS[r], start: '' };
+    return w;
+  }
+  const holder = r => (whoNow(r) || {}).name || '';
+  function liveQ(r, w) {
+    const dis = shuffle((RD[r] || []).filter(n => !same(n, w.name))).slice(0, 3);
+    if (dis.length < 3 || !RQ[r]) return null;
+    return { t: 'dnes', task: 'Česko a svět dnes', q: RQ[r], o: shuffle([w.name, ...dis]), a: w.name, k: 'L' + r,
+      w: `${esc(w.name)} ${w.start ? 'je ve funkci od ' + fmtD(w.start) : 'je teď ve funkci'}. ${w.q ? 'Tenhle údaj se do aplikace stahuje sám z veřejných dat (Wikidata).' : 'Ověřeno k ' + fmtD(AKT.overeno) + '.'}` };
+  }
+  function fxQ(c) {
+    const f = LIVE && LIVE.fx; if (!f || !(f[c] > 1) || !fresh(f.date, 21)) return null;
+    const v = Math.round(f[c]), lab = x => `asi ${x} Kč`, offs = shuffle([-6, -3, 3, 6]).slice(0, 3);
+    return { t: 'dnes', task: 'Česko a svět dnes', q: c === 'EUR' ? 'Kolik korun zhruba stojí jedno euro?' : 'Kolik korun zhruba stojí jeden americký dolar?', o: shuffle([v, ...offs.map(d => v + d)].map(lab)), a: lab(v), k: 'F' + c,
+      w: `Podle kurzu ${esc(f.src || 'ČNB')} z ${fmtD(f.date)} stojí 1 ${c === 'EUR' ? '€' : '$'} ${fmtN(f[c], 2)} Kč. Kurz se mění každý pracovní den – při cestě do zahraničí se vyplatí ho znát.` };
+  }
+  function repoQ() {
+    const rp = LIVE && LIVE.repo; if (!rp || !(rp.rate >= 0) || !rp.since || !fresh(LIVE.at, 21)) return null;
+    const v = Math.round(rp.rate * 100) / 100, lab = x => fmtN(x, 2) + ' %', cand = shuffle([v - 3, v - 1.5, v + 1.5, v + 3].filter(x => x >= 0.05)).slice(0, 3);
+    if (cand.length < 3) return null;
+    const ch = rp.prev == null || rp.prev === rp.rate ? '' : rp.rate > rp.prev ? ` (zvýšení z ${fmtN(rp.prev, 2)} %)` : ` (snížení z ${fmtN(rp.prev, 2)} %)`;
+    return { t: 'dnes', task: 'Česko a svět dnes', q: 'Jaká je hlavní úroková sazba ČNB (dvoutýdenní repo)?', o: shuffle([v, ...cand].map(lab)), a: lab(v), k: 'Rrepo',
+      w: `Od ${fmtD(rp.since)} je ${lab(v)}${ch}. Podle ní se řídí úroky hypoték i spořicích účtů. Cílem ČNB je inflace kolem 2 %.` };
+  }
+  /* otázky „Česko a svět dnes“: ověřené otázky + čerstvé údaje ze serveru */
+  function dnesPool() {
+    refreshLive();
+    const out = [], pm = changed('cz_pm');
+    DNES.forEach((it, i) => {
+      const r = roleOf(it.q);
+      if (r === 'cz_gov') { if (!pm) out.push(Object.assign({}, it, { k: 's' + i })); return; }
+      const c = r ? changed(r) : null;
+      if (c) { const q = liveQ(r, c); if (q) out.push(q); return; }
+      out.push(Object.assign({}, it, { k: 's' + i }));
+    });
+    for (const r of ['us', 'fr', 'sk']) { const w = whoNow(r); if (w) { const q = liveQ(r, w); if (q) out.push(q); } }
+    for (const c of ['EUR', 'USD']) { const q = fxQ(c); if (q) out.push(q); }
+    const rq = repoQ(); if (rq) out.push(rq);
+    return out;
+  }
+  function gDnes() { const it = P(dnesPool()); return it.k[0] === 's' ? Object.assign({}, it, { o: shuffle(it.o) }) : it; }
+  function dnesRules() {
+    const N = r => esc(holder(r)), pm = changed('cz_pm'), f = LIVE && LIVE.fx, rp = LIVE && LIVE.repo, out = [
+      `Česko: prezident ${N('cz_pres')}, předseda vlády ${N('cz_pm')}${pm ? '' : ` (vládu tvoří ${esc(AKT.vlada)})`}.`,
+      `Předseda Poslanecké sněmovny ${N('cz_snem')}, předseda Senátu ${N('cz_senat')}, guvernér České národní banky ${N('cnb')}.`,
+      `Ve světě: papež ${N('pope')}, v čele USA ${N('us')}, Německa ${N('de')}, Británie ${N('uk')}${liveWho('fr') ? ', Francie ' + N('fr') : ''}${liveWho('sk') ? ', slovenské vlády ' + N('sk') : ''}.`,
+      `Evropská komise: ${N('ec')}. Generální tajemník NATO: ${N('nato')}.`
+    ];
+    if (f && f.EUR > 1 && fresh(f.date, 21)) out.push(`Kurz ${esc(f.src || 'ČNB')} z ${fmtD(f.date)}: 1 € = ${fmtN(f.EUR, 2)} Kč, 1 $ = ${fmtN(f.USD, 2)} Kč.`);
+    if (rp && rp.rate >= 0 && rp.since && fresh(LIVE.at, 21)) out.push(`Hlavní sazba ČNB (2T repo): ${fmtN(rp.rate, 2)} % od ${fmtD(rp.since)}.`);
+    return out.concat(AKT.novinky);
+  }
+  const dnesDate = () => { const a = LIVE && LIVE.at ? String(LIVE.at).slice(0, 10) : ''; return a > AKT.overeno ? a : AKT.overeno; };
+
   /* ===================== témata a kapitoly ===================== */
   const TOP = {
     zpravy: { t: 'Jak číst zprávy', d: 'Zpráva × komentář, zdroje, titulky, ověřování', items: ZPRAVY,
@@ -519,9 +629,9 @@ Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky
     cisla: { t: 'Čísla ve zprávách', d: 'Procenta, procentní body, průměr, inflace', items: CISLA,
       h: 'Rozlišujte procenta a procentní body, průměr a medián. U grafu se podívejte, kde začíná osa. A souvislost ještě neznamená příčinu.',
       rules: ['Procentní bod je rozdíl dvou procent: ze 4 % na 5 % je to +1 procentní bod, ale o 25 % víc.', 'Medián je prostřední hodnota. U mezd vypovídá víc než průměr, protože ho nezkreslí pár velmi vysokých platů.', 'Inflace 3 % znamená, že ceny jsou v průměru o 3 % vyšší než před rokem. Když inflace klesne, ceny obvykle dál rostou – jen pomaleji.', 'Miliarda je tisíc milionů (anglicky billion). Bilion je milion milionů (anglicky trillion).', 'Sleva 20 % a k tomu dalších 10 % není 30 %, ale 28 % – druhá sleva se počítá z už snížené ceny.', 'Korelace (dvě věci se dějí spolu) neznamená, že jedna způsobuje druhou.', 'Průzkum mezi tisícovkou lidí má chybu kolem ±3 procentních bodů. Malé rozdíly mezi stranami často nic neznamenají.'] },
-    dnes: { t: 'Česko a svět dnes', d: 'Kdo je kdo a co se mění · stav k prosinci 2026', items: DNES,
-      h: 'Prezident je hlava státu, premiér vede vládu, předsedové Sněmovny a Senátu řídí komory Parlamentu. Údaje platí ke konci roku 2026.',
-      rules: ['Prezident republiky: Petr Pavel (od března 2023). Prezidenta volí občané přímo na 5 let.', 'Předseda vlády: Andrej Babiš (ANO), jmenovaný 9. prosince 2025. Vládu tvoří ANO, SPD a Motoristé sobě.', 'Předseda Poslanecké sněmovny: Tomio Okamura (SPD, od listopadu 2025). Předseda Senátu: Miloš Vystrčil (ODS, v listopadu 2026 zvolen popáté).', 'Guvernér České národní banky: Aleš Michl. Ministryně financí: Alena Schillerová.', 'Od 1. ledna 2027: minimální mzda 24 900 Kč (v roce 2026 22 400 Kč), návrat elektronické evidence tržeb (EET 2.0), roční dálniční známka dál za 2 570 Kč.', 'Ve světě: prezident USA Donald Trump, německý kancléř Friedrich Merz, britský premiér Andy Burnham (od července 2026), papež Lev XIV. (od května 2025).', 'Evropská komise: Ursula von der Leyenová. NATO (32 států): Mark Rutte. Eurem platí 21 zemí, od roku 2026 i Bulharsko.'] },
+    dnes: { t: 'Česko a svět dnes', get d() { return 'Kdo je kdo a co se mění · aktuální k ' + fmtD(dnesDate()); }, gen: gDnes,
+      h: 'Prezident je hlava státu, premiér vede vládu, předsedové Sněmovny a Senátu řídí komory Parlamentu. Kdo je ve funkci, se do aplikace stahuje automaticky.',
+      get rules() { return dnesRules(); } },
     ai: { t: 'Umělá inteligence', d: 'Chatboti, halucinace, deepfaky, rozumné použití', items: AI,
       h: 'Jazykové modely skládají pravděpodobný text. Umějí hodně pomoct, ale mohou se sebejistě mýlit. Důležité věci ověřujte a citlivé údaje do AI nepište.',
       rules: ['Chatboti jako ChatGPT, Claude, Gemini nebo Copilot stojí na velkých jazykových modelech: učily se na obrovském množství textů a odpovídají tak, aby text dával smysl.', 'AI se může splést a tvářit se jistě – říká se tomu halucinace. U zdraví, peněz a práva odpovědi ověřujte.', 'Do AI nepatří hesla, rodná čísla, čísla karet ani citlivé údaje o druhých.', 'Generativní AI vytváří text, obrázky, hudbu i video. Fotka nebo video už samy o sobě nic nedokazují.', 'Dobré zadání (prompt) říká, co chcete, pro koho a v jaké podobě. Můžete se doptávat a nechat výsledek upravit.', 'EU má od roku 2024 zákon o umělé inteligenci (AI Act): zakazuje třeba sociální bodování lidí a ukládá označovat deepfaky.', 'AI je dobrý pomocník na shrnutí, překlad, nápady, vysvětlení nebo opravu textu. Rozhodnutí a odpovědnost ale zůstávají na vás.'] },
@@ -664,6 +774,7 @@ Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky
   }
   /* tip na dnešek: každý den jiná věta z jiného tématu */
   function homeTop() {
+    refreshLive();
     const ids = Object.keys(TOP), n = typeof dayNum === 'function' ? dayNum() : Math.floor(Date.now() / 864e5);
     const id = ids[n % ids.length], T = TOP[id], r = T.rules[Math.floor(n / ids.length) % T.rules.length];
     return `<section class="card votip"><p class="small mut">${ic('spark')} Tip na dnešek · ${esc(T.t)}</p><p class="vtx">${r}</p><div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sm" data-act="voGo" data-id="${id}">${ic('next')} Procvičit téma</button><button class="pill" data-act="voHow" data-id="${id}">${ic('book')} Co vědět</button></div></section>`;
@@ -679,7 +790,8 @@ Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky
     ['Česká národní banka', 'https://www.cnb.cz', 'úrokové sazby a kurzy']
   ];
   function sheetTop() {
-    return `<section class="card voref"><h3>Kde se dozvědět víc</h3><p class="small mut">Dobrý zvyk: důležitou zprávu si ověřit aspoň ve dvou zdrojích. Při podvodu volejte banku a policii (158), s nekalým obchodem pomůže Česká obchodní inspekce.</p><ul class="mrules">${ZDROJE.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}</a> – ${esc(d)}</li>`).join('')}</ul></section>`;
+    const at = LIVE && LIVE.at ? fmtD(String(LIVE.at).slice(0, 10)) : '';
+    return `<section class="card voref"><h3>Kde se dozvědět víc</h3><p class="small mut">Kdo je ve funkci a kurz eura a dolaru se do aplikace stahují samy${at ? ` (naposledy ${at})` : ''}. Ostatní údaje jsou ověřené k ${fmtD(AKT.overeno)} a pravidelně se doplňují.</p><p class="small mut" style="margin-top:6px">Dobrý zvyk: důležitou zprávu si ověřit aspoň ve dvou zdrojích. Při podvodu volejte banku a policii (158), s nekalým obchodem pomůže Česká obchodní inspekce.</p><ul class="mrules">${ZDROJE.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}</a> – ${esc(d)}</li>`).join('')}</ul></section>`;
   }
   /* u kapitoly se slovy odkaz na pravopis v Češtině pro dospělé */
   function chapExtra(c) {
@@ -687,13 +799,16 @@ Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky
     return `<div class="mtopic"><div class="grow"><b>Pravopis a správné tvary</b><span class="mut small">Mě, nebo mně? Čárky, i/y, bychom – v Češtině pro dospělé.</span></div><div class="row wrap mt-acts"><button class="btn sm" data-act="subj" data-id="cd">Otevřít</button></div></div>`;
   }
 
-  return build({
+  const M = build({
     id: 'vo', A: 'vo', TOP, CHS, KEYS, whyNot, hero, homeTop, sheetTop, chapExtra, elim: true, retrySame: true, noFoto: true,
     tabs: ['ohome', 'otest', 'osheet'],
     badge: () => `<span class="mbadge vob" aria-hidden="true">${ic('globe')}</span>`,
     all: () => [].concat(ZPRAVY, DEZINFO, CISLA, DNES, AI, PODVODY, STAT, SLOVA, MLADI, PENIZE, SPOTREB, USTAVA, EU, SVATKY, CESKO, SVET, DEJ_I, SWD_I, VEDA, KULTURA, IDIOMY, CIZI, ZDRAVI, ETIKETA),
-    gen: { gCap, gDej, gSvetDej, gSv },
+    gen: { gCap, gDej, gSvetDej, gSv, gDnes },
     info: { sub: 'Pro dospělé · moderní témata a všeobecný přehled', intro: 'témat: zprávy, AI, podvody, peníze, stát, zeměpis, dějiny…', def: 'Jak zůstat v obraze a co by měl znát každý' },
-    txt: { sign: 'pro dospělé', heroH: 'Být v obraze', heroP: 'Moderní témata a všeobecný přehled: zprávy a dezinformace, umělá inteligence, podvody, peníze, stát, zeměpis, dějiny, věda i kultura. U každé otázky krátké vysvětlení.', how: 'Co vědět', hintH: 'Nápověda', now: 'Teď opakuji: ', whereH: 'Co si chcete zopakovat?', whereP: 'Napište téma (třeba „podvody“, „hlavní města“, „inflace“, „AI“) a aplikace ho najde.', ph: 'např. hlavní města', empty: 'Napište, co chcete zopakovat.', found: 'Myslíte tohle? Klepněte na téma:', testAll: 'Velký test všeobecného přehledu', testH: 'Test: Být v obraze', sheetH: 'Tahák: Být v obraze', sheetTab: 'Tahák', sheetP: 'Nejdůležitější fakta ze všech témat na jednom místě. Údaje o tom, kdo je kdo, platí k prosinci 2026.' }
+    txt: { sign: 'pro dospělé', heroH: 'Být v obraze', heroP: 'Moderní témata a všeobecný přehled: zprávy a dezinformace, umělá inteligence, podvody, peníze, stát, zeměpis, dějiny, věda i kultura. U každé otázky krátké vysvětlení.', how: 'Co vědět', hintH: 'Nápověda', now: 'Teď opakuji: ', whereH: 'Co si chcete zopakovat?', whereP: 'Napište téma (třeba „podvody“, „hlavní města“, „inflace“, „AI“) a aplikace ho najde.', ph: 'např. hlavní města', empty: 'Napište, co chcete zopakovat.', found: 'Myslíte tohle? Klepněte na téma:', testAll: 'Velký test všeobecného přehledu', testH: 'Test: Být v obraze', sheetH: 'Tahák: Být v obraze', sheetTab: 'Tahák', sheetP: 'Nejdůležitější fakta ze všech témat na jednom místě.' }
   });
+  /* pro testy a ladění: čerstvé údaje ze serveru */
+  M.live = { get: () => LIVE, set: v => { LIVE = v; }, refresh: refreshLive, pool: dnesPool };
+  return M;
 })();

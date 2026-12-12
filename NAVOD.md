@@ -95,7 +95,10 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Kde:** Učení → Pro dospělé → Být v obraze (hned pod Češtinou pro dospělé).
 - **Co v tom je:** 25 témat v 7 kapitolách – jak číst zprávy a poznat dezinformace, čísla ve zprávách, Česko a svět dnes (kdo je kdo), umělá inteligence, podvody a bezpečnost na internetu, stát online, nová slova a slang mladých, finanční gramotnost, práva spotřebitele, jak funguje Česko a EU, svátky a symboly, zeměpis, hlavní města, české i světové dějiny, věda, kultura, okřídlená slova, cizí slova, první pomoc a společenské chování.
 - **Jak se učí:** u každé otázky je vysvětlení a u chyby i to, co znamená špatná odpověď. Nápověda škrtne dvě špatné možnosti. Každý den je nahoře jiný tip. Tahák má všechno na jednom místě a odkazy na ověřené zdroje (ČT24, iROZHLAS, ČTK, Demagog.cz, Manipulátoři.cz, Portál občana, ČSÚ, ČNB).
-- **Pozor na stáří údajů:** téma „Česko a svět dnes“ (kdo je ve funkci, minimální mzda, dálniční známka, EET) platí k prosinci 2026. Až se něco změní, stačí upravit otázky v `vo.js` (sekce DNES).
+- **Aktuálnost údajů – sama od sebe:**
+  - *Kdo je ve funkci* (prezident, premiér, předsedové Sněmovny, guvernér ČNB, hlavy USA, Německa, Británie, Francie, Slovenska, papež, Evropská komise) a *kurz eura a dolaru* stahuje server dvakrát denně z veřejných dat (Wikidata, ČNB, záložně ECB) – funkce `expres-obraz` v Supabase, plán `expres-obraz` v pg_cron. Aplikace si je vezme při otevření Být v obraze a pamatuje si je i offline. Nový člověk ve funkci nahradí starou otázku, jen když funkce ujal až po datu posledního ručního ověření (chrání proti zpožděným údajům).
+  - *Ostatní aktuality* (minimální mzda, zákony, ceny, sazba ČNB, nová témata) kontroluje a doplňuje jednou měsíčně naplánovaná úloha Clauda: upraví blok `AKT` a otázky `DNES` ve `vo.js`, zkontroluje vše skriptem `node tools/vocheck.js` a nasadí.
+  - Ruční úprava: blok `AKT` na začátku `vo.js` (datum `overeno`, složení vlády, novinky) a otázky `DNES`. Po úpravě spusťte `node tools/vocheck.js` a zvyšte číslo `CACHE` v `sw.js`.
 
 ## Poznávačka ptáků (přírodopis)
 
