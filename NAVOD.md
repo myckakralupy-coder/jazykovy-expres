@@ -19,6 +19,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `acct.js` | účty: přihlášení jménem a heslem, správce rodiny a práva, na každém zařízení stejná rodina |
+| `dk.js` | Dárkovník: soukromé tipy na dárky každého člena (lidé, data, tipy, nákup dárků) |
 | `uk.js` | úkolovník: úkoly pro děti (domácnost, škola), potvrzení, odškrtnutí, pochvala a body, spojení s nákupem |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a rodinného serveru |
 | `.nojekyll` | technický soubor pro GitHub Pages |
@@ -52,6 +53,7 @@ Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblas
 - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
 - **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
 - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
+- **Dárky** – soukromý Dárkovník každého přihlášeného (dlaždice na Domů).
 - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 
 Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Stejné oblasti jsou i ve spodní liště. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
@@ -80,6 +82,15 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Nákup:** úkol „Nakoupit podle seznamu“ ukazuje, co je na nákupním seznamu, a otevře ho. Když dítě v Nákupu klepne **Jdu nakupovat**, úkol je potvrzený, a po **Nakoupeno** se sám odškrtne. V Nákupu je tlačítko **Zadat nákup dítěti**.
 - **Upravit nebo smazat:** klepněte na název úkolu.
 - Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
+
+## Dárkovník
+
+- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
+- **Rychlý tip:** nahoře napište třeba „Babička: šála 500 Kč na Vánoce“ – aplikace pozná, pro koho, cenu, příležitost i odkaz. Nový člověk se založí sám.
+- **Lidé:** narozeniny, svátek (doplní se podle kalendáře), rozpočet a poznámky. Nahoře „Co se blíží“ – Vánoce, narozeniny a svátky s počtem tipů; pod tím, kdo dnes a zítra slaví svátek.
+- **Tipy:** stav Nápad → Koupit → Koupeno → Darováno, hledání a filtry.
+- **Nákup dárků:** co je potřeba koupit, seřazené podle obchodu, se součtem a nejbližším termínem. Odškrtnutím je koupeno.
+- **Ze samostatného Dárkovníku:** když jste ho používali na tomtéž zařízení, aplikace nabídne tipy jedním klepnutím přenést.
 
 ## Nákupní seznam
 

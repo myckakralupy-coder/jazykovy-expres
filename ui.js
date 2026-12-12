@@ -66,7 +66,7 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Acct.mine() ? [['darky', 'gift', 'Dárky']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
   return `<div class="shell">
   <header class="top">
@@ -79,7 +79,7 @@ function shellHTML(p) {
   </header>
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -87,7 +87,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Shop.joined && Acct.can('nakup') ? { shop: Shop.view } : {}, Skola.visible() && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') ? { darky: Dk.view } : {}, Shop.joined && Acct.can('nakup') ? { shop: Shop.view } : {}, Skola.visible() && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -237,6 +237,7 @@ function homeTileHTML(id) {
   if (id === 'ukoly') { if (!Acct.can('ukoly')) return ''; const x = Uk.homeInfo(p); return areaTile({ id, tab: 'ukoly', emo: '✅', name: 'Úkoly', col: '#0b7285', lines: x.lines, n: x.n }); }
   if (id === 'skola') { if (!Skola.visible() || !Acct.can('skola')) return ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
   if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); return x ? areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x.lines, n: x.n }) : ''; }
+  if (id === 'darky') { if (!Acct.can('darky')) return ''; const x = Dk.homeInfo(); return x ? areaTile({ id, tab: 'darky', emo: '🎁', name: 'Dárky', col: '#b5179e', lines: x.lines }) : ''; }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', emo: '👪', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -256,7 +257,7 @@ function vHome(p) {
   else h += Acct.noticeHTML(p);
   if (Acct.can('ukoly')) h += Uk.homeHTML(p);
   h += typeof Live !== 'undefined' && Acct.can('dohled') ? Live.hubHTML() : '';
-  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'family'].map(homeTileHTML).join('')}</div>`;
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'family'].map(homeTileHTML).join('')}</div>`;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
   return h;
@@ -1018,7 +1019,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1082,7 +1083,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
   if (!profilesList().length && !/rodina=|nakup=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;

@@ -807,6 +807,35 @@ body[data-lang=vo]{--c:#9c2a6b;--cT:#86215b;--cSoft:#f9e6f0;--cDeep:#4d1234;--mc
 .ukseg{flex-wrap:wrap}
 .notice.uknew{border:2px solid #0b7285}
 .shopkid{margin-top:8px}
+/* dárkovník */
+.dkq{display:flex;gap:8px;margin-top:12px}.dkq .inp{flex:1}
+.dkocc{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dkoc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:var(--srf);border-radius:14px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer}
+.dkoc.soon{background:#fff0f6;box-shadow:inset 3px 0 0 #b5179e}
+.dkoc .grow{display:grid;gap:2px}
+.dkd{font-weight:700;min-width:58px;font-variant-numeric:tabular-nums}
+.dkpl{display:grid;gap:10px;margin-top:10px}
+.dkp{position:relative;border-radius:16px;background:var(--srf)}
+.dkpb{display:grid;gap:6px;width:100%;text-align:left;border:0;background:none;padding:12px 14px 14px;color:inherit;font:inherit;cursor:pointer}
+.dkn{font-size:18px;padding-right:72px}
+.dkadd{position:absolute;top:10px;right:10px}
+.dkil{display:grid;gap:4px}
+.dki{display:flex;gap:8px;align-items:center}
+.dkmk{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
+.dkmk.s-tip{background:#adb5bd}.dkmk.s-koupit{background:#e8590c}.dkmk.s-koupeno{background:#2b8a3e}.dkmk.s-darovano{background:#b5179e}
+.dkbud{display:flex;gap:8px;align-items:center}.dkbud .meter{flex:1;height:8px}.dkbud .meter.over i{background:var(--bad)}
+.dklist{display:grid;gap:8px;margin-top:10px}
+.dkrow,.dkbuy{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--srf)}
+.dkrow .grow,.dkbuy .grow{display:grid;gap:2px;min-width:0}
+.dkbuy input{width:22px;height:22px;flex:none}
+.dkst{border:0;border-radius:999px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;background:var(--srf2);color:var(--ink);flex:none}
+.dkst.s-koupit{background:#ffe8cc;color:#8a3b00}.dkst.s-koupeno{background:var(--okBg);color:var(--ok)}.dkst.s-darovano{background:#fbe1f1;color:#8c1170}
+.dkpr{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dklk{font-size:13px;color:var(--cT)}
+.dknote{color:var(--ink)}
+.dksum{display:grid;gap:2px;margin-top:14px}.dksum b{font-size:30px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dkoc.soon{background:#2a1424}:root:not([data-theme=light]) .dkst.s-koupit{background:#3a2410;color:#ffc078}:root:not([data-theme=light]) .dkst.s-darovano{background:#33142a;color:#f3a6dd}}
+:root[data-theme=dark] .dkoc.soon{background:#2a1424}:root[data-theme=dark] .dkst.s-koupit{background:#3a2410;color:#ffc078}:root[data-theme=dark] .dkst.s-darovano{background:#33142a;color:#f3a6dd}
 .pmlist{display:grid;gap:8px;margin-top:10px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ukchip.uk-wait,:root:not([data-theme=light]) .ukchip.uk-ok,:root:not([data-theme=light]) .ukpts{background:#3a2f0a;color:#ffd866}:root:not([data-theme=light]) .ukchip.uk-seen{background:#0f2a40;color:#9fd0ff}}
 :root[data-theme=dark] .ukchip.uk-wait,:root[data-theme=dark] .ukchip.uk-ok,:root[data-theme=dark] .ukpts{background:#3a2f0a;color:#ffd866}
@@ -1215,6 +1244,7 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <script src="baka.js"></script>
 <script src="acct.js"></script>
 <script src="uk.js"></script>
+<script src="dk.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>
