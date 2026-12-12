@@ -47,16 +47,19 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 
 ## Jak je aplikace uspořádaná
 
-Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblast zvlášť:
+Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom místě:
 
-- **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
-- **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
-- **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
-- **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
-- **Dárky** – soukromý Dárkovník každého přihlášeného (dlaždice na Domů).
-- **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
+- **Přehledy dítěte** (u rodičů a babičky nahoře, Max je má pod dlaždicemi jako „Moje přehledy“): kde dnes je (ve škole, pauza, po škole), průměr známek, čas učení za týden, úkoly a nejbližší písemka. Tlačítka **Přehled**, **Známky**, **Učení** a **Rozvrh** otevřou rovnou danou záložku Školy. Dítě bez rozvrhu má tlačítko **Nastavit**. Dokud v rodině žádné dítě není, nabídne dlaždice Škola **Přidat dítě**.
+- **Dlaždice oblastí** – všechny vždycky, i ty, které ještě nejsou založené (pak ukážou, co je potřeba udělat):
+  - **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
+  - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou.
+  - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
+  - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
+  - **Dárky** – soukromý Dárkovník každého přihlášeného.
+  - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
+- **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
 
-Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Stejné oblasti jsou i ve spodní liště. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
+Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Spodní lišta ukazuje jen oblasti, které už se používají. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
 
 ## 3. Celá rodina – účet, správce a přihlášení
 

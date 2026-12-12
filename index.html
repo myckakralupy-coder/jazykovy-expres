@@ -1017,6 +1017,33 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 .atile .abadge{position:absolute;top:14px;right:14px;min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--ac);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
 @media (min-width:720px){.atiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.atiles>.atile:last-child:nth-child(odd){grid-column:auto;min-height:150px}}
 @media (min-width:900px){.top .hubbrand{visibility:hidden}}
+/* Domů: přehledy dítěte (Max) a všechny aplikace */
+.kidov{margin:4px 0 18px}
+.atiles+.kidov{margin-top:22px}
+.notice+.kidov{margin-top:16px}
+.kidhd{display:flex;align-items:center;gap:10px}
+.kidhd .grow{min-width:0}
+.kidhd h2{font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.kidhd p{margin-top:2px}
+.kidhd .pill{flex:none}
+.kidov .skkpi{margin:10px 0 0}
+.kidov .notice{margin-top:10px}
+.kidtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.kidtabs button{display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:6px 4px;border:0;border-radius:14px;background:var(--srf);color:var(--ink);font:inherit;font-size:15px;font-weight:600;line-height:1.1;cursor:pointer;transition:transform .12s}
+.kidtabs button:active{transform:scale(.97)}
+.kidtabs .ic{width:16px;height:16px;color:var(--mut)}
+.homeapps .hubh{margin-top:26px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:14px 6px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:2px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.app .aico{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--sc);color:#fff;transition:transform .12s}
+.app:active .aico{transform:scale(.94)}
+.app .aico .flag{width:38px;height:26px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.app .aico .mbadge{width:38px;height:28px;background:#fff;color:var(--sc);font-size:16px;box-shadow:none}
+.app .aico .mbadge .ic{width:18px;height:18px}
+.app .aico>.ic{width:28px;height:28px}
+.app .aemo2{font-size:30px;line-height:1}
+.app .adue{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8590c;color:#fff;font-size:12px;font-weight:700;line-height:22px;box-shadow:0 0 0 2px var(--bg)}
+.app .anm{max-width:100%;font-size:13px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Učení: rozcestník předmětů */
 .ulhero .today-body{padding:12px 16px}
 .ulhero h2{font-size:28px}

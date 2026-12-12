@@ -359,20 +359,23 @@ const Skola = (() => {
   }
   const mkChip = m => { const sp = SPEC[m.t] || ''; return `<span class="mk ${gcls(markNum(m.t))}${sp ? ' sp' : ''}${(m.w || 0) >= HV ? ' hv' : ''}" title="${esc([sp, m.cap, tnOf(m), m.w != null ? 'váha ' + m.w : '', dshort(m.d)].filter(Boolean).join(' · '))}">${esc(m.isP && m.pts ? m.pts : m.t)}</span>`; };
   const schip = k => `<span class="skc" style="--k:${COL[k] || '#6b7280'}">${esc(k)}</span>`;
-  const kt = (emo, label, val, sub, act, v, cls) => `<button class="kpi${cls ? ' ' + cls : ''}" data-act="${act}" data-v="${v || ''}"><span class="kl"><span aria-hidden="true">${emo}</span> ${esc(label)}</span><b class="kv">${esc(val)}</b><span class="ks">${esc(sub)}</span></button>`;
+  const kt = (emo, label, val, sub, act, v, cls, id) => `<button class="kpi${cls ? ' ' + cls : ''}" data-act="${act}" data-v="${v || ''}"${id ? ` data-id="${esc(id)}"` : ''}><span class="kl"><span aria-hidden="true">${emo}</span> ${esc(label)}</span><b class="kv">${esc(val)}</b><span class="ks">${esc(sub)}</span></button>`;
   const tabsHTML = cur => `<div class="seg sktabs" role="tablist">${[['prehled', 'Přehled'], ['znamky', 'Známky'], ['uceni', 'Učení'], ['rozvrh', 'Rozvrh']].map(([k, t]) => `<button role="tab" data-act="skTab" data-v="${k}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`;
   const bkHw = D => (D && D.hw || []).filter(h => !h.done && (h.e || h.a) >= iso(today()));
-  function kpisHTML(p, kid, tt, D) {
+  /* hid = id dítěte, když se čísla ukazují na Domů: každé pak vede rovnou do jeho Školy (skGo) */
+  function kpisHTML(p, kid, tt, D, hid) {
     const sm = typeof Tm !== 'undefined' ? Tm.summary(kid.id) : null, out = [];
-    if (D) {
+    const k = (emo, label, val, sub, act, v, cls) => (hid ? kt(emo, label, val, sub, 'skGo', act === 'bkConnect' ? 'znamky' : v, cls, hid) : kt(emo, label, val, sub, act, v, cls));
+    if (hid && typeof Acct !== 'undefined' && !Acct.can('znamky')) out.push(k('🔥', 'Učení v řadě', sm ? `${sm.streak} ${plural(sm.streak, 'den', 'dny', 'dní')}` : '–', 'aspoň 2 minuty denně', 'skTab', 'uceni'));
+    else if (D) {
       const ov = overall(D), nw = recent(D, 7), tr = trend(D), fa = finAvg(finOf(D));
-      out.push(kt('🎓', 'Průměr známek', fmtAvg(ov), nw.length ? `${nw.length} ${plural(nw.length, 'nová známka', 'nové známky', 'nových známek')} za týden` : tr === 1 ? 'zlepšuje se ↑' : tr === -1 ? 'poslední dobou horší ↓' : fa != null ? `na vysvědčení ${fmtAvg(fa)}` : 'za pololetí', 'skTab', 'znamky', gcls(ov)));
-    } else out.push(kt('🎓', 'Známky', 'Bakaláři', Sync.linked ? 'Připojit – známky uvidíte hned' : 'Nejdřív se přihlaste', 'bkConnect', '', 'g0'));
-    out.push(kt('⏱️', 'Učení tento týden', sm ? Tm.fmt(sm.wsec) : '0 min', sm ? `${sm.wdays} ${plural(sm.wdays, 'den', 'dny', 'dní')} z ${sm.wdOf} · dnes ${Tm.fmt(sm.today)}` : '', 'skTab', 'uceni'));
+      out.push(k('🎓', 'Průměr známek', fmtAvg(ov), nw.length ? `${nw.length} ${plural(nw.length, 'nová známka', 'nové známky', 'nových známek')} za týden` : tr === 1 ? 'zlepšuje se ↑' : tr === -1 ? 'poslední dobou horší ↓' : fa != null ? `na vysvědčení ${fmtAvg(fa)}` : 'za pololetí', 'skTab', 'znamky', gcls(ov)));
+    } else out.push(k('🎓', 'Známky', 'Bakaláři', Sync.linked ? 'Připojit – známky uvidíte hned' : 'Nejdřív se přihlaste', 'bkConnect', '', 'g0'));
+    out.push(k('⏱️', 'Učení tento týden', sm ? Tm.fmt(sm.wsec) : '0 min', sm ? `${sm.wdays} ${plural(sm.wdays, 'den', 'dny', 'dní')} z ${sm.wdOf} · dnes ${Tm.fmt(sm.today)}` : '', 'skTab', 'uceni'));
     const hw = hwList(kid.id).length + bkHw(D).length, nxh = bkHw(D).concat(hwList(kid.id).map(c => ({ e: c.d, s: c.s }))).sort((a, b) => String(a.e).localeCompare(String(b.e)))[0];
-    out.push(kt('📒', 'Úkoly', String(hw), hw ? `nejbližší ${dshort(nxh.e || nxh.a)}${nxh.s ? ' · ' + appS(nxh.s, nxh.sn) : ''}` : 'nic nečeká', 'skTab', 'prehled'));
+    out.push(k('📒', 'Úkoly', String(hw), hw ? `nejbližší ${dshort(nxh.e || nxh.a)}${nxh.s ? ' · ' + appS(nxh.s, nxh.sn) : ''}` : 'nic nečeká', 'skTab', 'prehled'));
     const at = allTests(kid, D)[0];
-    out.push(kt('📝', 'Písemky', at ? dayLabel(fromIso(at.d)) : 'žádná', at ? (at.own ? `${at.own.k === 'zk' ? 'zkoušení' : 'písemka'} z ${SUBJ2[at.s] || at.s}` : `${SUBJ[at.s] || at.bk.sn}${at.bk.cap ? ': ' + at.bk.cap : ''}`) : D ? 'žádná plánovaná' : 'zapisuje se po škole', 'skTab', 'prehled', at && (fromIso(at.d) - today()) / 864e5 <= 1 ? 'g3' : ''));
+    out.push(k('📝', 'Písemky', at ? dayLabel(fromIso(at.d)) : 'žádná', at ? (at.own ? `${at.own.k === 'zk' ? 'zkoušení' : 'písemka'} z ${SUBJ2[at.s] || at.s}` : `${SUBJ[at.s] || at.bk.sn}${at.bk.cap ? ': ' + at.bk.cap : ''}`) : D ? 'žádná plánovaná' : 'zapisuje se po škole', 'skTab', 'prehled', at && (fromIso(at.d) - today()) / 864e5 <= 1 ? 'g3' : ''));
     return `<div class="skkpi">${out.join('')}</div>`;
   }
   /* co zlepšit: nejvýš 4 věci, nejdůležitější první */
@@ -685,6 +688,14 @@ const Skola = (() => {
     skWatch() { if (typeof Live === 'undefined') return; const k = kidOf(), x = Object.values(Live.peers || {}).find(pp => pp.pid === (k && k.id)); if (x) ACT.liveWatch({ dataset: { dev: x.dev } }); else toast(`${k ? k.name : 'Dítě'} teď nemá aplikaci otevřenou.`); },
     skCell(el) { const h = HOURS[+el.dataset.h]; toast(`${SUBJ[el.dataset.s] || el.dataset.s} · ${h[0]}–${h[1]} · ${el.dataset.t}, ${el.dataset.r}${el.dataset.ch ? ' · ZMĚNA: ' + el.dataset.ch : ''}${el.dataset.pk ? ' · PÍSEMKA' + (el.dataset.pk !== 'písemka' ? ': ' + el.dataset.pk : '') : ''}${el.dataset.th ? ' · téma: ' + el.dataset.th : ''}`); },
     skTab(el) { V.skTab = el.dataset.v || 'prehled'; renderTab(); window.scrollTo(0, 0); },
+    /* z Domů: Škola konkrétního dítěte rovnou na vybrané záložce */
+    skGo(el) {
+      const id = el.dataset.id, v = el.dataset.v || 'prehled', setup = v === 'nastavit' && id && S.profiles[id] && !ttOf(id);
+      if (id && S.profiles[id]) V.skKid = id;
+      V.skTab = setup ? 'prehled' : v; if ($('#dlg').firstChild) closeDlg();
+      V.lang = 'hub'; V.tab = 'skola'; render(); window.scrollTo(0, 0);
+      if (setup) acts.skNew({ dataset: { id } });
+    },
     skSubj(el) { const k = kidOf(); if (k) dlgSubj(k, el.dataset.id); },
     skMsg(el) { const k = kidOf(), D = k && bkOf(k), m = D && ((D.msg || []).find(x => x.id === el.dataset.id) || (D.nb || []).find(x => x.id === el.dataset.id)); if (!m) return; const nb = (D.nb || []).includes(m); openDlg(`<h2>${esc(m.ti)}</h2><p class="small mut">${nb ? 'Nástěnka třídy · ' : msgK(m) ? esc(msgK(m)[2]) + ' · ' : ''}${esc(m.from)} · ${esc(dshort(m.d))} ${esc(ktime(m.d))}</p><div class="bkmsg">${linkify(esc(m.tx)).replace(/\n/g, '<br>')}</div>${m.att ? `<p class="small mut">Příloh: ${m.att} – otevřete v Bakalářích.</p>` : ''}${m.conf ? '<p class="small">Zpráva čeká na potvrzení – potvrdit jde v Bakalářích.</p>' : ''}<div class="acts"><button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, m.ti); },
     skBkHw(el) { const k = kidOf(), D = k && bkOf(k), h = D && (D.hw || []).find(x => x.id === el.dataset.id); if (!h) return; const s = appS(h.s, h.sn); openDlg(`<div class="row" style="gap:10px;align-items:center">${schip(s)}<h2 class="grow">Úkol – ${esc(SUBJ[s] || h.sn || h.s)}</h2></div><p class="small mut">Zadáno ${esc(dshort(h.a))} · odevzdat ${esc(dshort(h.e || h.a))}</p><div class="bkmsg">${esc(h.txt).replace(/\n/g, '<br>')}</div>${h.note ? `<p class="small mut">${esc(h.note)}</p>` : ''}${h.att ? `<p class="small mut">Příloh: ${h.att} – otevřete v Bakalářích.</p>` : ''}<div class="acts">${typeof Foto !== 'undefined' ? `<button class="btn ghost" data-act="foto" data-subj="auto">${ic('device')} Vyfotit a pomoct</button>` : ''}<button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, 'Úkol'); },
@@ -701,7 +712,11 @@ const Skola = (() => {
     setInterval(() => {
       if (!CUR() || V.lang !== 'hub' || document.visibilityState !== 'visible' || $('#dlg').firstChild || $('#layer').firstChild) return;
       if (V.tab === 'skola') renderTab();
-      else if (V.tab === 'home' && typeof homeTileHTML === 'function') { const t = $('#home-skola'); if (t) { const h = homeTileHTML('skola'); if (h && t.outerHTML !== h) t.outerHTML = h; } }
+      else if (V.tab === 'home' && typeof homeTileHTML === 'function') {
+        const t = $('#home-skola'); if (t) { const h = homeTileHTML('skola'); if (h && t.outerHTML !== h) t.outerHTML = h; }
+        /* přehledy dětí na Domů: ve škole, pauza, po škole */
+        $$('.kidov[id^="kidov-"]').forEach(sec => { const kid = S.profiles[sec.id.slice(6)]; if (!kid || kid.deleted) return; const prev = KH[kid.id], h = homeKidHTML(CUR(), kid); if (h && h !== prev) sec.outerHTML = h; });
+      }
     }, 60000);
     setTimeout(() => { if (kids().length) { scheduleCheckins(); registerDev(); } }, 5000);
   }
@@ -727,15 +742,33 @@ const Skola = (() => {
     if (at) { const dl = dayLabel(fromIso(at.d)); f.push({ t: capS(`${dl} ${at.own && at.own.k === 'zk' ? 'zkoušení' : 'písemka'} z ${SUBJ2[at.s] || (at.bk && at.bk.sn) || at.s}`), hot: dl === 'dnes' || dl === 'zítra' }); }
     const hw = hwList(kid.id).length;
     if (hw) f.push({ t: `${hw} ${plural(hw, 'úkol', 'úkoly', 'úkolů')} k dodělání` });
-    let st;
-    if (paused(tt, d)) st = 'Prázdniny';
-    else if (e == null) st = holiday(d) ? capS(holiday(d)) : 'Dnes není škola';
-    else { const ls = lessonsOn(tt, d), first = ls.findIndex(Boolean); st = m < mins(HOURS[first][0]) ? `Škola dnes ${HOURS[first][0]}–${hhmm(e)}` : m < e ? `Ve škole do ${hhmm(e)}` : m < sa ? `Pauza do ${hhmm(sa)}` : 'Po škole: úkoly a příprava'; }
-    f.push({ t: st });
+    f.push({ t: dayState(tt) });
     return { sub: isKid ? '' : kid.name, lines: f.slice(0, 2), n: wait.length + (ask ? 1 : 0) };
   }
+  /* jedna věta, kde dítě dnes je: ve škole, na pauze, po škole, prázdniny */
+  function dayState(tt) {
+    const d = today(), m = minNow(), e = endOf(tt, d), sa = e == null ? null : e + BREAK;
+    if (paused(tt, d)) return 'Prázdniny';
+    if (e == null) return holiday(d) ? capS(holiday(d)) : 'Dnes není škola';
+    const ls = lessonsOn(tt, d), first = ls.findIndex(Boolean);
+    return m < mins(HOURS[first][0]) ? `Škola dnes ${HOURS[first][0]}–${hhmm(e)}` : m < e ? `Ve škole do ${hhmm(e)}` : m < sa ? `Pauza do ${hhmm(sa)}` : 'Po škole: úkoly a příprava';
+  }
+  /* Domů: přehledy dítěte (Max) – kde dnes je, čtyři čísla a cesty do Přehledu, Známek, Učení a Rozvrhu.
+     Rodiče a babička vidí všechny děti, dítě jen sebe. */
+  function kidCard(p, kid) {
+    const tt = ttOf(kid.id), isKid = p.id === kid.id, id = esc(kid.id);
+    const head = sub => `<div class="kidhd">${avatar(kid)}<div class="grow"><h2>${isKid ? 'Moje přehledy' : `Přehledy – ${esc(kid.name)}`}</h2><p class="small mut">${esc(sub)}</p></div><button class="pill" data-act="skGo" data-id="${id}" data-v="prehled">${ic('book')} Škola</button></div>`;
+    if (!tt) return `<section class="kidov" id="kidov-${id}">${head(isKid ? 'Škola zatím není nastavená' : `${kid.name}: škola zatím není nastavená`)}<div class="notice">${ic('book')}<div class="grow"><b>Rozvrh 7.A a přehledy</b><p class="small mut">Po nastavení rozvrhu tu bude Přehled, Známky z Bakalářů, čas učení a Rozvrh.</p></div><button class="btn sm" data-act="skGo" data-id="${id}" data-v="nastavit">Nastavit</button></div></section>`;
+    const D = bkOf(kid), zn = typeof Acct === 'undefined' || Acct.can('znamky');
+    HV = hvOf(D);
+    const tabs = [['prehled', 'Přehled'], ['znamky', 'Známky'], ['uceni', 'Učení'], ['rozvrh', 'Rozvrh']].filter(([k]) => zn || k !== 'znamky');
+    return `<section class="kidov" id="kidov-${id}">${head(dayState(tt))}${kpisHTML(p, kid, tt, D, kid.id)}<nav class="kidtabs" aria-label="Přehledy – ${esc(kid.name)}">${tabs.map(([k, t]) => `<button data-act="skGo" data-id="${id}" data-v="${k}">${t}${ic('next')}</button>`).join('')}</nav></section>`;
+  }
+  /* naposledy vykreslené přehledy na Domů: obnoví se jen tehdy, když se opravdu změní */
+  const KH = {};
+  function homeKidHTML(p, kid) { const h = kidCard(p, kid); KH[kid.id] = h; return h; }
   const attention = p => { try { return homeInfo(p).n; } catch (e) { return 0; } };
   /* záložka Škola: kde je dítě (a babička, rodiče); u rodiny bez dětí se neukazuje */
   const visible = () => kids().length > 0 || profilesList().some(x => x.age !== 'adult');
-  return { view, acts, init, open, visible, wantsPush, pushOn, srvOk: () => srv !== 'off', kids, homeInfo, attention, bkOf, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
+  return { view, acts, init, open, visible, wantsPush, pushOn, srvOk: () => srv !== 'off', kids, homeInfo, homeKidHTML, attention, bkOf, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
 })();

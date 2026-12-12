@@ -250,6 +250,24 @@ function setupNotice(p) {
   if (Backup.due() && !(Drive.ready && Drive.linked)) return `<div class="notice">${ic('cloud')}<div class="grow"><b>${S.family.lastBackup ? 'Záloha je starší než týden' : 'Data ještě nemají zálohu'}</b><p class="small mut">Uložte data celé rodiny na Disk Google nebo do souboru.</p></div><button class="btn sm" data-act="backup">Zálohovat</button></div>`;
   return '';
 }
+/* přehledy dětí (Max): rodiče a babička vidí všechny děti, dítě jen svoje. Bez dítěte radí dlaždice Škola „Přidejte dítě“. */
+function kidsHTML(p) {
+  if (typeof Skola === 'undefined' || !Acct.can('skola')) return '';
+  const ks = profilesList().filter(x => x.age !== 'adult'), list = p.age === 'adult' ? ks : ks.filter(x => x.id === p.id);
+  return list.map(k => Skola.homeKidHTML(p, k)).join('');
+}
+/* všechny aplikace z Učení rovnou na Domů: jazyky, předměty, poznávačka, focení úloh a aplikace pro dospělé */
+function appsHTML(p) {
+  const app = o => `<button class="app" style="--sc:${o.col}" ${o.attrs} aria-label="${esc(o.name)}${o.n ? `, ${o.n} k opakování` : ''}"><span class="aico">${o.ico}${o.n ? `<span class="adue" aria-hidden="true">${o.n > 99 ? '99+' : o.n}</span>` : ''}</span><span class="anm" aria-hidden="true">${esc(o.name)}</span></button>`;
+  const subj = s => app({ col: s.color, attrs: `data-act="subj" data-id="${s.id}"`, ico: s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge(), name: s.name, n: s.kind === 'lang' && p.langs.includes(s.id) ? dueList(p.id, s.id).length : 0 });
+  const lang = SUBJECTS.filter(s => s.kind === 'lang').map(subj);
+  const school = SUBJECTS.filter(s => (s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz') && s.grp !== 'adult').map(subj);
+  if (typeof Pz !== 'undefined') school.push(app({ col: '#4f8a10', attrs: 'data-act="pzOpen" data-m="home"', ico: '<span class="aemo2" aria-hidden="true">🐦</span>', name: 'Poznávačka ptáků' }));
+  if (typeof Foto !== 'undefined') school.push(app({ col: '#495057', attrs: 'data-act="foto" data-subj="auto"', ico: ic('device'), name: 'Vyfotit úlohu' }));
+  const adult = SUBJECTS.filter(s => s.kind === 'cd' || s.grp === 'adult').map(subj);
+  const all = (p.age !== 'adult' ? [school, lang, adult] : [lang, adult, school]).flat();
+  return `<section class="sec homeapps"><h2 class="hubh">Aplikace <span class="hubsub">jazyky, škola a pro dospělé</span></h2><div class="agrid">${all.join('')}</div></section>`;
+}
 function vHome(p) {
   const d = new Date(), date = `${DAYN[d.getDay()]} ${d.getDate()}. ${MONG[d.getMonth()]}`;
   let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
@@ -257,9 +275,14 @@ function vHome(p) {
   else h += Acct.noticeHTML(p);
   if (Acct.can('ukoly')) h += Uk.homeHTML(p);
   h += typeof Live !== 'undefined' && Acct.can('dohled') ? Live.hubHTML() : '';
+  /* rodiče a babička: nahoře přehledy dětí; dítě má nahoře svoje oblasti a přehled pod nimi */
+  const kids = p.auto ? '' : kidsHTML(p), adult = p.age === 'adult';
+  if (adult) h += kids;
   h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'family'].map(homeTileHTML).join('')}</div>`;
+  if (!adult) h += kids;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
+  h += appsHTML(p);
   return h;
 }
 
@@ -596,7 +619,7 @@ function dlgPrompt(title, text, note) {
 /* ---------- Rodina ---------- */
 function vFamily(p) {
   const ws = weekStart(), left = 6 - (dayNum() - ws), goal = S.family.goal || 600, total = familyWeek(), won = S.family.won.includes(ws);
-  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.loginOf(x.id)) : ''}</span></div>${Acct.can('rodina') ? `<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button>` : ''}<div class="mbtns">${Acct.memberBtn(x)}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
+  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.showL(Acct.loginOf(x.id))) : ''}</span></div>${Acct.can('rodina') ? `<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button>` : ''}<div class="mbtns">${Acct.memberBtn(x)}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
   return `<h1>Rodina</h1>
   <section class="sec" style="margin-top:14px"><div class="mlist">${profilesList().map(mem).join('')}</div>
   ${Sync.ready && Acct.mine() ? `<p class="small mut" style="margin-top:8px">${Acct.isAdmin() ? 'Každému nastavte přihlášení a co smí tlačítkem <b>Nastavit</b>.' : 'Přihlášení a práva členů nastavuje správce rodiny.'}</p>` : ''}
@@ -679,10 +702,18 @@ function dlgProfile(p, pre) {
       const name = $('#pfName', d).value.trim();
       if (!name) { toast('Napište jméno.'); $('#pfName', d).focus(); return; }
       const langs = ['de', 'en'].filter(l => st.langs.includes(l));
+      let stay = false;
       if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
-      else { const np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal }); setCur(np.id); V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; PWA.persist(); }
+      else {
+        const np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal });
+        /* přihlášený člen přidává někoho dalšího (třeba Maxe): zařízení zůstane jeho, nový člen se přihlásí na svém */
+        stay = !!(CUR() && Acct.mine());
+        if (stay) toast(`${name} je v rodině.`);
+        else { setCur(np.id); V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; }
+        PWA.persist();
+      }
       closeDlg(); render();
-      if (!edit && st.start) setTimeout(dlgDuo, 120);
+      if (!edit && st.start && !stay) setTimeout(dlgDuo, 120);
     };
     const del = $('#pfDel', d);
     if (del) del.onclick = () => { closeDlg(); confirmDlg(`Smazat profil ${p.name}?`, 'Smaže se i jeho postup v tomto zařízení. Nejde to vrátit (leda ze zálohy).', 'Smazat', () => { p.deleted = true; touch(p); if (CURPID === p.id) setCur(null); render(); }, 'Nechat', true); };

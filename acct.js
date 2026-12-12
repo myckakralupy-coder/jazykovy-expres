@@ -12,6 +12,8 @@ const Acct = (() => {
   const b64 = u => { let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(String(s || '')), c => c.charCodeAt(0));
   /* „Babička Nováková“ → „babickanovakova“: na háčky, velká písmena a mezery se při přihlášení nehledí */
+  /* přihlašovací jméno se ukládá malými písmeny (velikost písmen při přihlášení nevadí), ukazuje se s velkým prvním: Michal */
+  const showL = l => { const t = String(l || ''); return t ? t.charAt(0).toLocaleUpperCase('cs') + t.slice(1) : t; };
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9._-]/g, '').slice(0, 40);
   const jget = k => { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } };
   /* účet tohoto zařízení – platí, jen dokud je zařízení v rodině, ke které účet patří. t = relace, r = role, m = práva */
@@ -362,8 +364,8 @@ const Acct = (() => {
           dlgDone(l, x, self, res.rec);
         } catch (e) {
           busy(b, false, lbl);
-          if (e.code === 'exists' && self) { er.innerHTML = `Účet „${esc(l)}“ už máte. <button type="button" class="link" id="acIn">Přihlásit se</button>`; $('#acIn', d).onclick = () => dlgLogin(l); }
-          else if (e.code === 'exists') { er.innerHTML = `${esc(x.name)} už přihlášení „${esc(l)}“ má. <button type="button" class="link" id="acRe">Nastavit nové heslo</button>`; $('#acRe', d).onclick = () => dlgPass(x, l); }
+          if (e.code === 'exists' && self) { er.innerHTML = `Účet „${esc(showL(l))}“ už máte. <button type="button" class="link" id="acIn">Přihlásit se</button>`; $('#acIn', d).onclick = () => dlgLogin(l); }
+          else if (e.code === 'exists') { er.innerHTML = `${esc(x.name)} už přihlášení „${esc(showL(l))}“ má. <button type="button" class="link" id="acRe">Nastavit nové heslo</button>`; $('#acRe', d).onclick = () => dlgPass(x, l); }
           else if ((e.code === 'taken' || e.code === 'auth') && self) { er.innerHTML = `${esc(e.message)} <button type="button" class="link" id="acIn">Přihlásit se</button>`; $('#acIn', d).onclick = () => dlgLogin(e.code === 'taken' ? l : ''); }
           else er.textContent = e.message || 'Nepovedlo se.';
         }
@@ -375,7 +377,7 @@ const Acct = (() => {
     openDlg(`<h2>${ic('check')} ${self ? 'Účet je hotový' : 'Přihlášení je hotové'}</h2>
       ${rec ? `<p class="note-box" style="margin-top:10px"><b>Záchranný kód:</b> <span class="disp" style="font-size:20px;letter-spacing:.04em">${esc(rec)}</span><br><span class="small">Zapište si ho. Když zapomenete heslo, nastavíte si s ním nové (Přihlásit se → Zapomenuté heslo).</span></p>` : ''}
       <p>${self ? 'Jste správce rodiny. Na každém dalším zařízení' : `Na telefonu, který bude používat ${esc(x.name)},`} otevřete aplikaci, klepněte na <b>Přihlásit se</b> a napište jméno</p>
-      <div class="codebox big">${esc(l)}</div>
+      <div class="codebox big">${esc(showL(l))}</div>
       <p>a heslo, které jste teď zadali.</p>
       ${self ? '<p class="small mut" style="margin-top:10px">Přihlášení pro ostatní nastavíte v Rodině u každého člena (tlačítko <b>Nastavit</b>).</p>' : ''}
       <p class="small mut" style="margin-top:12px">Adresa aplikace: <b>${esc(appUrl().replace(/^https?:\/\//, ''))}</b></p>
@@ -387,8 +389,8 @@ const Acct = (() => {
 
   function dlgPass(x, l) {
     const self = mine() && mine().l === l;
-    openDlg(`<h2>Nové heslo: ${esc(l)}</h2>
-      <p class="small mut" style="margin-top:4px">${self ? 'Na zařízeních, kde už jste přihlášení, se nic nezmění.' : `${esc(x.name)} se pak přihlásí jménem „${esc(l)}“ a tímhle heslem.`}</p>
+    openDlg(`<h2>Nové heslo: ${esc(showL(l))}</h2>
+      <p class="small mut" style="margin-top:4px">${self ? 'Na zařízeních, kde už jste přihlášení, se nic nezmění.' : `${esc(x.name)} se pak přihlásí jménem „${esc(showL(l))}“ a tímhle heslem.`}</p>
       <form id="acF" autocomplete="on"><input type="text" name="username" autocomplete="username" value="${esc(l)}" hidden>
         ${pwField('Nové heslo', 'new-password', 'Aspoň 6 znaků.')}
         <p class="small" id="acE" role="alert" style="color:var(--bad);margin-top:8px"></p>
@@ -411,7 +413,7 @@ const Acct = (() => {
     if (Sync.linked && navigator.onLine !== false) await refresh();
     const fr = Sync.linked ? freshable() : [];
     openDlg(`<h2>Zapomenuté heslo</h2>
-      ${fr.length ? `<div class="notice" style="margin-top:12px">${ic('lock')}<div class="grow"><b>${fr.length === 1 ? `Účet „${esc(fr[0].login)}“ se ještě nikdy nepřihlásil` : 'Tyhle účty se ještě nikdy nepřihlásily'}</b><p class="small mut">Tady na zařízení rodiny mu můžete nastavit nové heslo – bez starého.</p><div class="row wrap" style="gap:8px;margin-top:8px">${fr.map(a => `<button class="btn sm" data-fr="${esc(a.login)}">Nové heslo pro ${esc(a.login)}</button>`).join('')}</div></div></div>` : ''}
+      ${fr.length ? `<div class="notice" style="margin-top:12px">${ic('lock')}<div class="grow"><b>${fr.length === 1 ? `Účet „${esc(showL(fr[0].login))}“ se ještě nikdy nepřihlásil` : 'Tyhle účty se ještě nikdy nepřihlásily'}</b><p class="small mut">Tady na zařízení rodiny mu můžete nastavit nové heslo – bez starého.</p><div class="row wrap" style="gap:8px;margin-top:8px">${fr.map(a => `<button class="btn sm" data-fr="${esc(a.login)}">Nové heslo pro ${esc(a.login)}</button>`).join('')}</div></div></div>` : ''}
       <h3 style="margin-top:14px">Se záchranným kódem</h3>
       <form id="rcF" autocomplete="off">
         <label class="field"><span>Přihlašovací jméno</span><input class="inp" id="rcU" autocapitalize="none" spellcheck="false" value="${esc(norm(pre || ''))}" required></label>
@@ -432,7 +434,7 @@ const Acct = (() => {
     }, 'Zapomenuté heslo');
   }
   function dlgFresh(l) {
-    openDlg(`<h2>Nové heslo: ${esc(l)}</h2><p class="small mut" style="margin-top:4px">Účet se ještě nikdy nepřihlásil, takže mu tady nové heslo nastavíte i bez starého.</p>
+    openDlg(`<h2>Nové heslo: ${esc(showL(l))}</h2><p class="small mut" style="margin-top:4px">Účet se ještě nikdy nepřihlásil, takže mu tady nové heslo nastavíte i bez starého.</p>
       <form id="acF" autocomplete="on"><input type="text" name="username" autocomplete="username" value="${esc(l)}" hidden>
         ${pwField('Nové heslo', 'new-password', 'Aspoň 6 znaků. Zapište si ho.')}
         <p class="small" id="acE" role="alert" style="color:var(--bad);margin-top:8px"></p>
@@ -467,14 +469,14 @@ const Acct = (() => {
     const a = acctOf(pid), me = mine();
     if (!a) { dlgCreate(pid); return; }
     if (!isAdmin()) {
-      openDlg(`<h2>Přihlášení: ${esc(x.name)}</h2><p>${me && me.p === pid ? 'Přihlašujete se' : esc(x.name) + ' se přihlašuje'} jménem</p><div class="codebox big">${esc(a.login)}</div>${me && me.p === pid && me.t ? '<div class="acts"><button class="btn" id="acPw">Změnit heslo</button></div>' : '<p class="small mut">Heslo a práva nastavuje správce rodiny.</p>'}`, d => {
+      openDlg(`<h2>Přihlášení: ${esc(x.name)}</h2><p>${me && me.p === pid ? 'Přihlašujete se' : esc(x.name) + ' se přihlašuje'} jménem</p><div class="codebox big">${esc(showL(a.login))}</div>${me && me.p === pid && me.t ? '<div class="acts"><button class="btn" id="acPw">Změnit heslo</button></div>' : '<p class="small mut">Heslo a práva nastavuje správce rodiny.</p>'}`, d => {
         const pw = $('#acPw', d); if (pw) pw.onclick = () => dlgPass(x, a.login);
       }, 'Přihlášení');
       return;
     }
     const perm = Object.assign({}, a.perm || {}), adm = a.role === 'admin';
     openDlg(`<h2>${esc(x.name)}</h2>
-      <p class="small mut" style="margin-top:4px">Přihlašovací jméno</p><div class="codebox big">${esc(a.login)}</div>
+      <p class="small mut" style="margin-top:4px">Přihlašovací jméno</p><div class="codebox big">${esc(showL(a.login))}</div>
       <h3 style="margin-top:16px">Co smí</h3>
       <label class="pzchk" style="margin-top:8px"><input type="checkbox" id="pmA"${adm ? ' checked' : ''}${a.login === me.l ? ' disabled' : ''}> <b>Správce rodiny</b> <span class="small mut">– smí všechno a nastavuje ostatní</span></label>
       <div class="pmlist" id="pmL"${adm ? ' hidden' : ''}>${AREAS.map(([k, l, h]) => `<label class="pzchk"><input type="checkbox" data-k="${k}"${(perm[k] === true || perm[k] === false ? perm[k] : defCan(k, x)) ? ' checked' : ''}> ${esc(l)}${h ? ` <span class="small mut">– ${esc(h)}</span>` : ''}</label>`).join('')}</div>
@@ -528,7 +530,7 @@ const Acct = (() => {
   function noticeHTML(p) {
     if (!Sync.ready || p.auto) return '';
     const m0 = mine();
-    if (m0 && !m0.t) return `<div class="notice acnote">${ic('lock')}<div class="grow"><b>Dokončete přihlášení</b><p class="small mut">Účet „${esc(m0.l)}“ je založený, ale tady ještě nejste přihlášený. Bez toho nejde správa rodiny ani Dárky.</p><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="acctLogin">Přihlásit se</button><button class="btn sm ghost" data-act="acctForgot">Zapomenuté heslo?</button></div></div></div>`;
+    if (m0 && !m0.t) return `<div class="notice acnote">${ic('lock')}<div class="grow"><b>Dokončete přihlášení</b><p class="small mut">Účet „${esc(showL(m0.l))}“ je založený, ale tady ještě nejste přihlášený. Bez toho nejde správa rodiny ani Dárky.</p><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="acctLogin">Přihlásit se</button><button class="btn sm ghost" data-act="acctForgot">Zapomenuté heslo?</button></div></div></div>`;
     if (m0 || lsGet('jx1:noacct') === '1') return '';
     const fam = Sync.linked && accts().length;
     return `<div class="notice acnote">${ic('user')}<div class="grow"><b>Přihlaste se</b><p class="small mut">${fam ? 'Přihlašovací jméno a heslo vám nastaví správce rodiny. Pak tu uvidíte totéž co ostatní.' : 'Jménem a heslem. Na telefonu, tabletu i počítači pak uvidíte totéž.'}</p><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="acctLogin">Přihlásit se</button>${fam ? '' : '<button class="btn sm ghost" data-act="acctNew">Vytvořit první účet</button>'}</div></div><button class="icon-btn" data-act="noacct" aria-label="Skrýt">${ic('x')}</button></div>`;
@@ -538,7 +540,7 @@ const Acct = (() => {
     if (!Sync.ready) return '';
     const m = mine(), st = Sync.busy ? 'Synchronizuji…' : Sync.err ? 'Poslední synchronizace se nepovedla: ' + esc(Sync.err) : Sync.last ? 'Synchronizováno ' + esc(ago(Sync.last)) + '.' : '';
     if (Sync.linked && stale() && navigator.onLine !== false) refresh().then(ch => { if (ch && V.tab === 'family' && calm()) renderTab(); });
-    if (m) return `<section class="card sec synccard on"><div class="row" style="gap:10px"><span class="okdot">${ic('check')}</span><h2 class="grow">Přihlášeno: ${esc(m.l)}${m.r === 'admin' ? ' · správce' : ''}</h2></div><p class="mut small" style="margin-top:4px">Na každém zařízení, kde se přihlásíte, je všechno stejné – členové, postup, Škola, úkoly i nákupní seznam. ${st}</p>
+    if (m) return `<section class="card sec synccard on"><div class="row" style="gap:10px"><span class="okdot">${ic('check')}</span><h2 class="grow">Přihlášeno: ${esc(showL(m.l))}${m.r === 'admin' ? ' · správce' : ''}</h2></div><p class="mut small" style="margin-top:4px">Na každém zařízení, kde se přihlásíte, je všechno stejné – členové, postup, Škola, úkoly i nákupní seznam. ${st}</p>
       ${m.t ? '' : `<p class="note-box" style="margin-top:10px">Pro správu rodiny se na tomhle zařízení přihlaste znovu. <button class="link" data-act="acctForgot">Zapomenuté heslo?</button></p>`}
       ${m.t && !m.rec ? `<div class="notice" style="margin-top:10px">${ic('lock')}<div class="grow"><b>Záchranný kód</b><p class="small mut">Když zapomenete heslo, s kódem si nastavíte nové. ${m.r === 'admin' ? 'Pro správce je to jediná cesta zpátky ke správě.' : ''}</p></div><button class="btn sm" data-act="acctRec">Vytvořit</button></div>` : ''}
       <div class="row wrap" style="margin-top:12px">${m.t ? '' : `<button class="btn" data-act="acctLogin">Přihlásit znovu</button>`}<button class="btn ghost" data-act="syncNow">Synchronizovat teď</button>${m.t ? '<button class="btn ghost" data-act="acctPw">Změnit heslo</button>' : ''}${m.t && m.rec ? '<button class="btn ghost" data-act="acctRec">Nový záchranný kód</button>' : ''}<button class="btn ghost" data-act="acctOut">Odhlásit se</button></div>
@@ -570,5 +572,5 @@ const Acct = (() => {
     acctOut: () => logout(),
     noacct() { lsSet('jx1:noacct', '1'); render(); }
   };
-  return { acts, init, mine, can, isAdmin, loginOf, refresh, noticeHTML, cardHTML, memberBtn, shopFollow, norm, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
+  return { acts, init, mine, can, isAdmin, loginOf, refresh, noticeHTML, cardHTML, memberBtn, shopFollow, norm, showL, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
 })();
