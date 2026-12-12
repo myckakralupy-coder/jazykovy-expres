@@ -1281,7 +1281,7 @@ Které podmínky prostředí jsou neživé (abiotické)? | světlo, teplota, vod
   }
 
   return build({
-    id: 'pr', A: 'pr', TOP, CHS, KEYS, whyNot, hero, elim: true, retrySame: true, sheetTop, homeTop: p => (typeof Pz !== 'undefined' ? Pz.cardHTML(p) : ''),
+    id: 'pr', A: 'pr', TOP, CHS, KEYS, whyNot, hero, elim: true, retrySame: true, sheetTop, homeTop: p => (typeof Pz !== 'undefined' ? Pz.cardHTML(p) : ''), chapExtra: (c, p) => (typeof Pz !== 'undefined' && c.topics.includes('ptaci') ? Pz.topicHTML(p) : ''),
     tabs: ['phome', 'ptest', 'psheet'],
     badge: () => '<span class="mbadge prb" aria-hidden="true">P</span>',
     all: () => [].concat(STRUN, KRUH, RYBY, SLADK, MORSK, OBOJZ, OCAS, BEZOC, PLAZI, ZELVY, SUPIN, PTACI, PTCHOV, PTZOB, PTZAST, SOUSH, KAPR, STAVBA, KOREN, STONEK, LIST, KVET, OPYL, PLODY, ROZM, NAHOS, LES, STROM, DVOU1, RUZOV, BOBMIR, DVOU2, JEDNO, UZIT, OCHR, BUNKA, JEDNOB, HOUBY, BEZOB, CLEN, EKOL),

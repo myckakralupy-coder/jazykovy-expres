@@ -265,6 +265,7 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
   function open(mode) {
     const p = who(); if (!p) return;
     overlayShell('Poznávačka ptáků', 'pz');
+    if (typeof Tm !== 'undefined') Tm.enter('pr');
     $('#pzClose').onclick = quit;
     document.addEventListener('keydown', keys);
     loadLocal().then(() => { if (!mode || mode === 'home') home(); else start(mode); });
@@ -276,7 +277,7 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
     if (U) { home(); return; }
     closeAll();
   }
-  function closeAll() { U = null; document.removeEventListener('keydown', keys); closeOverlay(); afterSession(); }
+  function closeAll() { U = null; document.removeEventListener('keydown', keys); if (typeof Tm !== 'undefined') Tm.leave(); closeOverlay(); afterSession(); }
 
   function home() {
     U = null;
@@ -486,6 +487,11 @@ P|krkavec|krkavec velký|pěvci (krkavcovití)|Náš největší pěvec. Celý �
     return `<div class="card pzcard"><div class="row" style="gap:12px;align-items:center"><span class="pzbird" aria-hidden="true">🐦</span><div class="grow"><h3>Poznávačka ptáků</h3><p class="small mut">Poznávání z fotek · umíš ${s.known} z ${s.total}</p><div class="mbar"><i style="width:${pc}%"></i></div></div></div>
       <div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn" data-act="pzOpen">${ic('next')} Otevřít poznávačku</button><button class="btn ghost" data-act="pzOpen" data-m="test">${ic('check')} Zkouška nanečisto</button></div></div>`;
   }
+  /* „téma“ v kapitole Ptáci (vypadá jako ostatní témata přírodopisu) */
+  function topicHTML(p) {
+    const s = sum(p.id), pc = s.total ? Math.round(100 * s.known / s.total) : 0;
+    return `<div class="mtopic pztopic"><div class="grow"><b>🐦 Poznávačka ptáků</b><span class="mut small">Poznávání z fotek a obrázků z učebnice (str. 19, 31, 32)</span><div class="mbar" role="img" aria-label="Umí ${pc} %"><i style="width:${pc}%"></i></div><span class="mut small">Umíš ${s.known} z ${s.total} ptáků</span></div><div class="row wrap mt-acts"><button class="pill" data-act="pzOpen" data-m="learn">${ic('book')} Učit se</button><button class="btn sm" data-act="pzOpen">${ic('next')} Procvičit</button></div></div>`;
+  }
   const acts = { pzOpen: el => open((el && el.dataset && el.dataset.m) || 'home') };
-  return { open, cardHTML, acts, sum, list, B, _: { judge, level, stats, WK, URLS, OWN, ensure, resolve, cur: () => (U && U.ids ? U.ids[U.i] : null), mode: () => (U ? U.m : 'home') } };
+  return { open, cardHTML, topicHTML, acts, sum, list, B, _: { judge, level, stats, WK, URLS, OWN, ensure, resolve, cur: () => (U && U.ids ? U.ids[U.i] : null), mode: () => (U ? U.m : 'home') } };
 })();

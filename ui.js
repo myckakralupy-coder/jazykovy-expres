@@ -267,13 +267,11 @@ function vHub(p) {
     const x = subjInfo(p, s), txt = x.on ? x.next : x.line;
     return `<button class="urow" style="--sc:${s.color}" data-act="subj" data-id="${s.id}"><span class="ubadge">${s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge()}</span><span class="grow"><b>${esc(s.name)}</b><span class="uln">${esc(txt || x.line)}</span>${x.on ? `<span class="mbar"><i style="width:${x.pct}%"></i></span>` : ''}</span>${x.due ? `<span class="udue" title="${esc(x.badge || '')}">${ic('review')}${x.due > 99 ? '99+' : x.due}</span>` : ''}<span class="ugo">${ic('next')}</span></button>`;
   };
-  const pzs = typeof Pz !== 'undefined' ? Pz.sum(p.id) : null;
-  const pzRow = pzs ? `<button class="urow" style="--sc:#2b8a3e" data-act="pzOpen"><span class="ubadge"><span class="uemo" aria-hidden="true">🐦</span></span><span class="grow"><b>Poznávačka ptáků</b><span class="uln">Přírodopis · poznávání z fotek · umíš ${pzs.known} z ${pzs.total}</span>${pzs.known ? `<span class="mbar"><i style="width:${Math.round(100 * pzs.known / Math.max(1, pzs.total))}%"></i></span>` : ''}</span><span class="ugo">${ic('next')}</span></button>` : '';
   const foto = typeof Foto !== 'undefined' ? `<button class="urow" style="--sc:#495057" data-act="foto" data-subj="auto"><span class="ubadge">${ic('device')}</span><span class="grow"><b>Vyfotit úlohu</b><span class="uln">Příklad nebo cvičení ze sešitu – pozná učivo a pomůže</span></span><span class="ugo">${ic('next')}</span></button>` : '';
   const grp = (t, sub, list, extra) => `<h2 class="hubh">${t}${sub ? ` <span class="hubsub">${sub}</span>` : ''}</h2><div class="ulist">${list.map(row).join('')}${extra || ''}</div>`;
   const G = {
     lang: grp('Jazykový expres', 'němčina a angličtina', SUBJECTS.filter(s => s.kind === 'lang')),
-    school: grp('Škola', '7. ročník', SUBJECTS.filter(s => s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz'), pzRow + foto),
+    school: grp('Škola', '7. ročník', SUBJECTS.filter(s => s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz'), foto),
     adult: grp('Pro dospělé', '', SUBJECTS.filter(s => s.kind === 'cd'))
   };
   h += (kid ? ['school', 'lang', 'adult'] : ['lang', 'adult', 'school']).map(k => G[k]).join('');
@@ -1056,7 +1054,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {});
+Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1119,7 +1117,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
   if (!profilesList().length && !/rodina=|nakup=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;

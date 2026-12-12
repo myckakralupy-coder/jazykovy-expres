@@ -238,7 +238,7 @@ const QUIZ = (() => {
       if (C.homeTop) h += C.homeTop(p);
       h += nowCard(p, g);
       h += `<div style="margin-top:12px">${nSeg(p)}</div>`;
-      CHS.forEach(c => { h += `<div class="mch"><h2>${esc(c.t)}</h2><p class="mut small">${esc(c.d)}</p></div><div class="mtopics">${c.topics.filter(id => TOP[id]).map(id => topicCard(g, id)).join('')}</div>`; });
+      CHS.forEach(c => { h += `<div class="mch"><h2>${esc(c.t)}</h2><p class="mut small">${esc(c.d)}</p></div><div class="mtopics">${c.topics.filter(id => TOP[id]).map(id => topicCard(g, id)).join('')}${C.chapExtra ? C.chapExtra(c, p) : ''}</div>`; });
       return h;
     }
     function vTest(p) {

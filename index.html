@@ -1028,6 +1028,82 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 .pzcard h3{font-size:19px}
 .urow .uemo{font-size:28px;line-height:1}
 .pzleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px}.pzleg span{display:inline-flex;align-items:center;gap:6px}.pzleg .pzlv{position:static;border-color:var(--bg)}
+/* Škola: přehled (Bakaláři, čas učení, návrh učení) */
+:root{--gd:#0aac23;--gw:#fbb315;--gs:#f18a59;--gc:#dc3c3d;--viz:#257de0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--viz:#338ced}}
+:root[data-theme=dark]{--viz:#338ced}
+.g1{--gk:var(--gd);--ga:24%}.g2{--gk:var(--gd);--ga:12%}.g3{--gk:var(--gw);--ga:22%}.g4{--gk:var(--gs);--ga:24%}.g5{--gk:var(--gc);--ga:22%}.g0{--gk:var(--line);--ga:0%}
+.sktabs{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 14px}
+.sktabs button{padding:9px 4px;font-size:15px}
+.skkpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+@media (min-width:720px){.skkpi{grid-template-columns:repeat(4,1fr)}}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 12px 12px 15px;border:0;border-radius:18px;background:var(--srf);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:98px;box-shadow:inset 4px 0 0 var(--gk,var(--line));transition:transform .12s}
+.kpi:active{transform:scale(.98)}
+.kpi .kl{font-size:13px;color:var(--mut)}
+.kpi .kv{font:700 30px/1.08 "Barlow Condensed",sans-serif;margin-top:2px}
+.kpi .ks{font-size:12.5px;color:var(--mut);line-height:1.3}
+.sklst{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.sklst li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.card .sklst li{background:var(--bg)}
+.sklst.plain li{background:var(--srf)}
+.sklst li .grow{display:flex;flex-direction:column;min-width:0}
+.sklst li b{line-height:1.25}
+.sklst li.chg{box-shadow:inset 3px 0 0 var(--gs)}
+.skimp .sklst li{flex-wrap:wrap}.skimp .sklst li .grow{flex:1 1 180px}.skimp .sklst li>.btn{margin-left:38px}
+.ske{font-size:22px;line-height:1;flex:none;width:28px;text-align:center}
+.skimp h2,.sknav h2{font-size:21px}
+.skimp.ok{background:color-mix(in srgb,var(--gd) 10%,var(--srf))}
+.sknav ol{counter-reset:n}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.skrow.bkhw{width:100%;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bkcon .bkico{font-size:36px;line-height:1}
+.bkst{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:14px;background:var(--srf);margin:4px 0 8px}
+.bkst.bad{background:color-mix(in srgb,var(--gc) 14%,var(--srf))}
+.bksubj{display:grid;gap:8px}
+@media (min-width:720px){.bksubj{grid-template-columns:1fr 1fr}}
+.bkrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:16px;background:var(--srf);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.bkrow .grow{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mks{display:flex;flex-wrap:wrap;gap:4px}
+.mk{display:inline-grid;place-items:center;min-width:28px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--gk) var(--ga),var(--bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gk) 55%,transparent)}
+.mk.hv{box-shadow:inset 0 0 0 2.5px var(--gk)}
+.bkavg{flex:none;min-width:54px;text-align:center;padding:6px 8px;border-radius:12px;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--gk) var(--ga),var(--bg));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gk) 60%,transparent)}
+.skrow.bkm{align-items:center}
+.bkabs .disp{font-size:28px}
+.bkabs .bad .disp{color:var(--bad)}
+.bkabsl{display:grid;gap:6px;margin-top:12px}
+.bkabr{display:flex;align-items:center;gap:10px}
+.bkabr .bar{flex:0 0 38%;height:8px;border-radius:4px;background:var(--srf2);overflow:hidden}
+.bkabr .bar i{display:block;height:100%;border-radius:4px;background:var(--viz)}
+.bkabr .bar i.over{background:var(--gc)}
+.bkmsg{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--srf);white-space:normal;line-height:1.55;max-height:50vh;overflow:auto}
+.bkwho{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tmcard{padding:12px 12px 8px}
+.tmch{display:block;width:100%;height:auto}
+.tmch .bar{fill:var(--viz)}
+.tmch .td .bar{fill:color-mix(in srgb,var(--viz) 80%,var(--ink))}
+.tmch .nil{fill:var(--line)}
+.tmch .base{stroke:var(--line);stroke-width:1}
+.tmch .goal{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.tmch text{fill:var(--mut);font:600 11px Lexend,system-ui,sans-serif;text-anchor:middle}
+.tmch .gl{text-anchor:end;font-size:10px}
+.tmch .vl{fill:var(--ink);font-size:12px}
+.tmch g:hover .bar{fill:color-mix(in srgb,var(--viz) 75%,var(--ink))}
+.tmtab{width:100%;border-collapse:collapse;margin-top:8px}
+.tmtab td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
+.tmsub{display:grid;gap:8px}
+.tmr{display:flex;align-items:center;gap:10px}
+.tmr .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmb{flex:0 0 36%;height:10px;border-radius:5px;background:var(--srf2);overflow:hidden}
+.tmb i{display:block;height:100%;border-radius:5px;background:var(--viz)}
+.tmr b{flex:none;min-width:58px;text-align:right;font-weight:600}
+.sktt .c.chg{box-shadow:inset 0 0 0 2.5px var(--gs);position:relative}
+.sktt .c.chg::after{content:"!";position:absolute;top:-6px;right:-4px;width:15px;height:15px;border-radius:50%;background:var(--gs);color:#fff;font:700 10px/15px Lexend,sans-serif;text-align:center}
+.mk.sp{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line);border:0;outline:1.5px dashed var(--mut);outline-offset:-1.5px}
+.bkavgw{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bkavgw .small{font-size:11.5px;white-space:nowrap}
+.sktt .c.pk{position:relative}
+.sktt .c.pk::before{content:"P";position:absolute;left:-4px;bottom:-5px;width:15px;height:15px;border-radius:5px;background:var(--ink);color:var(--bg);font:700 10px/15px Lexend,sans-serif;text-align:center}
+.bkmsg a{color:inherit;text-decoration:underline;word-break:break-all}
 </style>
 </head>
 <body data-lang="de">
@@ -1088,8 +1164,10 @@ body[data-lang=pr]{--c:#4f8a10;--cT:#3f6f0c;--cSoft:#eef6e2;--cDeep:#22380a;--mc
 <script src="dj.js"></script>
 <script src="pr.js"></script>
 <script src="pz.js"></script>
+<script src="tm.js"></script>
 <script src="shop.js"></script>
 <script src="skola.js"></script>
+<script src="baka.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>

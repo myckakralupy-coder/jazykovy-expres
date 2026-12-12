@@ -12,7 +12,9 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `sw.js` | offline režim |
 | `manifest.webmanifest`, `icons/` | instalace na plochu |
 | `fonts/` | písma Lexend a Barlow Condensed (licence SIL OFL, soubory licencí jsou přiložené) |
-| `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou |
+| `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou, přehled Škola (Přehled, Známky, Učení, Rozvrh) |
+| `baka.js` | připojení Bakalářů (přihlášení, stažení novinek, nastavení upozornění) |
+| `tm.js` | čas učení: počítá jen opravdové učení, nečinnost a aplikaci v pozadí vynechá |
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
@@ -72,10 +74,24 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Po škole:** 2 hodiny pauza, pak se aplikace zeptá na úkol a na zítřejší písemku nebo zkoušení. Úkol pomůže vyřešit (nebo vyfotit), z písemky rovnou přezkouší.
 - **Učení s babičkou:** čas navrhne jeden, druhý ho potvrdí. Nejvýš 45 minut. Oběma přijde připomínka 10 minut předem.
 - **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
+- **Záložky:** Přehled (jak si stojí, co zlepšit, návrh učení podle rozvrhu, na zítra), Známky, Učení (kolik a jak často), Rozvrh. Vidí je dítě, rodiče i babička.
+
+## Bakaláři (známky ze školy)
+
+- **Připojení:** Škola → Známky → **Připojit**. Přihlašovací jméno a heslo do Bakalářů (stačí rodičovský účet) se napíše přímo do aplikace a vybere se, komu chodí upozornění (rodiče, babička).
+- **Heslo se nikde neukládá** – ani v telefonu, ani na serveru. Server rodiny si nechá jen zašifrovaný přístup a každých 20 minut (v noci po 3 hodinách) stáhne novinky. Když přístup vyprší, aplikace požádá o nové přihlášení.
+- **Co se ukazuje:** známky s vahou (tučný rámeček = vyšší váha; N, A, ? = zatím bez známky), průměry, srovnání s posledním vysvědčením, kdo předmět učí, plánované písemky z rozvrhu, změny v rozvrhu, zprávy ze školy (i co čeká na potvrzení), nástěnka třídy a akce školy. Domácí úkoly a absence jen tehdy, když je škola v Bakalářích zveřejňuje.
+- **Upozornění:** nová známka, zpráva, příspěvek na nástěnce nebo změna rozvrhu na dnes či zítra. Chodí na telefony, kde je zapnuté upozornění pro Školu.
+- **Odpojit:** Škola → Známky → ⚙ → Odpojit. Data z Bakalářů se ze serveru smažou.
+
+## Čas učení
+
+- Počítá se jen opravdové učení: v předmětech a lekcích, když je aplikace na obrazovce a něco se děje. Po 90 vteřinách bez klepnutí, psaní nebo posouvání se čas zastaví; aplikace v pozadí, nákupní seznam ani Domů se nepočítají.
+- Přehled je ve Škole → Učení: minuty za posledních 14 dní, dny s učením, řada dní za sebou, předměty a pokrok v aplikaci.
 
 ## Poznávačka ptáků (přírodopis)
 
-- **Kde:** Učení → Poznávačka ptáků, nebo Přírodopis → karta nahoře.
+- **Kde:** Přírodopis → karta nahoře, nebo kapitola Ptáci.
 - **Fotky** se při prvním otevření s internetem stáhnou z Wikipedie (Wikimedia Commons, autor a licence jsou u každé fotky). Pak fungují i bez internetu.
 - **Nafotit obrázky z učebnice:** aplikace vede pták po ptákovi, stačí vyfotit obrázek z učebnice. Poznávačka pak vypadá jako ve škole. Vlastní obrázky zůstávají jen v telefonu, ve kterém se vyfotily – proto je fotí Max ve svém.
 - **Režimy:** Učit se (kartičky – fotka, pak jméno), Vybírat (ze 4 jmen), Psát jména (jako v písemce; bez háčků a čárek je to za půl bodu) a Zkouška nanečisto se známkou. Pták je „umí“, když jeho jméno napíše dvakrát po sobě správně.
