@@ -117,7 +117,8 @@ const Shop = (() => {
   const D = k => { const l = L(k); if (!l) return empty(); if (!l.data) l.data = empty(); if (k === 's' && (!l.data.stores || !Object.keys(l.data.stores).length)) l.data.stores = stores0(); if (!l.data.favs) l.data.favs = k === 's' ? favs0() : {}; return l.data; };
   const joined = () => !!(L('s') && L('s').code);
   const prof = () => CUR();
-  const adult = () => { const p = prof(); return !!(p && p.age === 'adult'); };
+  /* soukromá sekce: dospělí, nebo komu ji správce povolí */
+  const adult = () => { const p = prof(); return !!(p && (typeof Acct !== 'undefined' ? Acct.can('nakupP', p) : p.age === 'adult')); };
   const me = () => { const p = prof(); return p ? { name: p.name, color: p.color } : { name: 'Někdo z rodiny', color: '#6b7280' }; };
   /* které seznamy smí vidět ten, kdo je teď přihlášený: soukromou sekci jen dospělý profil a jen na telefonu, který ji má */
   const keys = () => (joined() ? (adult() && L('p') ? KS : ['s']) : []);
@@ -336,6 +337,7 @@ const Shop = (() => {
     D('s').go = { by: m.name, bc: m.color, dev: devId(), at: t, u: t, end: 0, s };
     st.store = s; persist();
     changedLocal('s');
+    try { if (typeof Uk !== 'undefined') Uk.shopGo(); } catch (e) { /* nic */ }
     goNews('go', `🛒 ${m.name} jde ${s ? (w.to || `nakupovat (${w.n})`) : 'nakupovat'}`, n ? `Na seznamu: ${items(n)}. Chceš ještě něco? Přidej to – hned to uvidí.` : 'Seznam je zatím prázdný. Chceš něco? Přidej to – hned to uvidí.');
     wake();
   }
@@ -346,6 +348,7 @@ const Shop = (() => {
     D('s').go = Object.assign({}, g, { end: t, u: t });
     st.store = ''; persist();
     changedLocal('s');
+    try { if (typeof Uk !== 'undefined') Uk.shopDone(); } catch (e) { /* nic */ }
     goNews('done', `🛒 Nakoupeno${s ? ' ' + (w.at || `(${w.n})`) : ''}`, `${m.name}: ${bought ? 'koupeno ' + items(bought) : 'nákup je hotový'}${left.length ? '. Nekoupeno: ' + names(left) : '.'}`);
     wake();
     return { bought, left: left.length };
@@ -562,7 +565,8 @@ const Shop = (() => {
       ? `<div class="shopgo me">${ic('cart')}<div class="grow"><b>Jsi ${esc(where)}</b><span class="small">Od ${esc(hm(g.at))}. Co ostatní přidají, objeví se tu hned.</span></div><button class="btn sm" data-act="shopDone">${ic('check')} Nakoupeno</button></div>`
       : `<div class="shopgo">${avatar({ name: g.by, color: g.bc })}<div class="grow"><b>${esc(g.by)} je ${esc(where)}</b><span class="small">Od ${esc(hm(g.at))}. Co teď přidáte, uvidí hned.</span></div></div>`;
     else if (joined()) h += `<button class="btn shopgob" data-act="shopGo">${ic('cart')} Jdu nakupovat</button>`;
-    if (st.tip && k === 's') h += `<div class="notice shoptip">${ic('share')}<div class="grow"><b>Pozvěte druhého rodiče</b><p class="small mut">Pošlete mu odkaz – uvidí stejný seznam.</p></div><button class="btn sm" data-act="shopInv" data-w="p">Pozvat</button><button class="icon-btn" data-act="shopTipNo" aria-label="Skrýt">${ic('x')}</button></div>`;
+    if (joined() && !g && typeof Uk !== 'undefined' && CUR() && Acct.can('ukolyZadat') && profilesList().some(x => x.age !== 'adult')) h += `<button class="btn ghost sm shopkid" data-act="ukShop">${ic('task')} Zadat nákup dítěti</button>`;
+    if (st.tip && k === 's' && !Sync.linked) h += `<div class="notice shoptip">${ic('share')}<div class="grow"><b>Pozvěte druhého rodiče</b><p class="small mut">Pošlete mu odkaz – uvidí stejný seznam.</p></div><button class="btn sm" data-act="shopInv" data-w="p">Pozvat</button><button class="icon-btn" data-act="shopTipNo" aria-label="Skrýt">${ic('x')}</button></div>`;
     return h;
   }
   function favHTML(k) {

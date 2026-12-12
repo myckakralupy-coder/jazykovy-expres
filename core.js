@@ -279,6 +279,7 @@ function backupObject(pids) {
 }
 /* sloučí dvě verze téhož záznamu: novější je základ, ale XP, dny, hotové lekce a karty se nikdy neztratí */
 const maxMap = (a, b) => { const o = Object.assign({}, a || {}); for (const [k, v] of Object.entries(b || {})) o[k] = typeof v === 'number' && typeof o[k] === 'number' ? Math.max(o[k], v) : o[k] === undefined ? v : o[k]; return o; };
+const UK_DEF = ['title', 'emo', 'note', 'for', 'by', 'due', 'time', 'rep', 'from', 'pts', 'shop', 'deleted'];
 function mergeEntry(kind, cur, inc) {
   if (!cur) return inc;
   if (!inc) return cur;
@@ -302,6 +303,14 @@ function mergeEntry(kind, cur, inc) {
     base.cards = cards;
     base.stories = maxMap(base.stories, other.stories); base.alt = Object.assign({}, other.alt || {}, base.alt || {});
     base.ans = Math.max(base.ans || 0, other.ans || 0); base.ok = Math.max(base.ok || 0, other.ok || 0);
+  } else if (kind === 'custom' && (base.t === 'uk' || other.t === 'uk')) {
+    /* úkol: zadání podle času zadání, potvrzení a odškrtnutí se nikdy neztratí (dítě a rodič můžou měnit naráz) */
+    if ((other.defAt || 0) > (base.defAt || 0)) for (const k of UK_DEF) { if (other[k] === undefined) delete base[k]; else base[k] = JSON.parse(JSON.stringify(other[k])); }
+    base.defAt = Math.max(base.defAt || 0, other.defAt || 0);
+    const a = base.ack, b = other.ack; base.ack = !a ? b || null : !b ? a : ((b.at || 0) > (a.at || 0) ? b : a);
+    const st = Object.assign({}, other.st || {});
+    for (const [k, v] of Object.entries(base.st || {})) { const o = st[k] || {}, m = maxMap(o, v); m.note = (v.back || 0) >= (o.back || 0) ? v.note : o.note; if (m.note === undefined) delete m.note; st[k] = m; }
+    base.st = st; base.stAt = Math.max(base.stAt || 0, other.stAt || 0);
   }
   base.updatedAt = Math.max(cur.updatedAt || 0, inc.updatedAt || 0);
   return base;

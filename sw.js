@@ -1,7 +1,7 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v35';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
+const CACHE = 'expres-v36';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2',
   'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-ext-700-normal.woff2'];
@@ -35,7 +35,7 @@ async function shopNote(d) {
 }
 /* rodina: upozornění pro konkrétního člena (po škole, učení s babičkou, písemka…) */
 async function famNote(d) {
-  const tag = 'jx-fam-' + (d.k === 'plan' && d.id ? d.id : d.k || 'x');
+  const tag = 'jx-fam-' + (d.k === 'plan' && d.id ? d.id : d.k === 'task' && d.id ? String(d.id).split(':').slice(0, 2).join(':') : d.k || 'x');
   await self.registration.showNotification(String(d.title || 'Rodinný expres'), { body: String(d.body || ''), icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag, renotify: true, data: { url: d.u || './' } });
 }
 /* připomínka učení: server pošle prázdné upozornění, text složíme tady podle posledního stavu aplikace */

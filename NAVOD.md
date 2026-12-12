@@ -18,7 +18,8 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `vo.js` | Být v obraze – vzdělávání pro dospělé: moderní témata a všeobecný přehled (25 témat, otázky s vysvětlením) |
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
-| `acct.js` | účty: přihlášení jménem a heslem, na každém zařízení stejná rodina |
+| `acct.js` | účty: přihlášení jménem a heslem, správce rodiny a práva, na každém zařízení stejná rodina |
+| `uk.js` | úkolovník: úkoly pro děti (domácnost, škola), potvrzení, odškrtnutí, pochvala a body, spojení s nákupem |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a rodinného serveru |
 | `.nojekyll` | technický soubor pro GitHub Pages |
 
@@ -50,21 +51,35 @@ Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblas
 - **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
 - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
 - **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
-- **Rodina** – členové a jejich přihlášení, výzva týdne, žebříček.
+- **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
+- **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 
 Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Stejné oblasti jsou i ve spodní liště. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
 
-## 3. Celá rodina – účet a přihlášení
+## 3. Celá rodina – účet, správce a přihlášení
 
-- **Účet:** na jednom zařízení zvolte **Vytvořit účet** (na Domů nebo v Rodině), zadejte přihlašovací jméno (třeba `michal`) a heslo.
-- **Další zařízení:** otevřete aplikaci, klepněte na **Přihlásit se** a zadejte stejné jméno a heslo. Uvidíte totéž co všude jinde: členy rodiny, postup, Školu, známky i nákupní seznam. Žádné kódy ani odkazy.
-- **Vlastní přihlášení pro babičku, mámu, Maxe:** Rodina → u člena **Přihlášení** → jméno a heslo. Na svém telefonu se pak přihlásí jako on(a) a aplikace ho rovnou pozdraví.
-- **Zapomenuté heslo:** kdokoli přihlášený z rodiny nastaví nové v Rodině → **Přihlášení** → **Nastavit nové heslo**. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle).
-- **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (postup se sečte, nic se nezdvojí). Když zařízení dřív používal někdo jiný, aplikace se jednou zeptá **Kdo jste?**.
+- **První účet = správce:** na jednom zařízení zvolte **Vytvořit první účet** (Domů nebo Rodina), zadejte přihlašovací jméno (třeba `michal`) a heslo. Kdo účet založí první, je **správce rodiny**.
+- **Další zařízení:** otevřete aplikaci, klepněte na **Přihlásit se** a zadejte jméno a heslo. Uvidíte totéž co všude jinde: členy rodiny, postup, Školu, známky, úkoly i nákupní seznam. Žádné kódy ani odkazy.
+- **Přihlášení pro ostatní:** správce v Rodině u člena klepne na **Nastavit** a zadá mu jméno a heslo. Člen se pak na svém telefonu přihlásí a aplikace ho rovnou pozdraví.
+- **Co kdo smí:** správce u člena (Nastavit) zaškrtá oblasti – Úkoly, zadávat úkoly, Škola, Známky, Nákupní seznam, soukromá sekce nákupu, Dárkovník, „Kdo se učí“, upravovat rodinu. Může z člena udělat i dalšího správce. Na ostatních zařízeních se změna projeví do pár minut.
+- **Zapomenuté heslo:** správce nastaví nové (Nastavit → **Nové heslo**). Vlastní heslo si každý změní v Rodině → **Změnit heslo**. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle).
+- **Ztracený telefon:** správce → Nastavit → **Odhlásit ze všech zařízení**. Na těch zařízeních se aplikace odhlásí a data rodiny z nich zmizí.
+- **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (body a dny se sečtou, nic se nezdvojí). Když na zařízení byl někdo s jiným jménem, aplikace se zeptá „Je to váš dosavadní postup?“.
+- **Někdo je v rodině dvakrát:** správce → Rodina → **Sloučit dva členy**.
 - **Odhlásit se:** Rodina → **Odhlásit se**. Data rodiny zůstanou na serveru, ze zařízení zmizí.
 - **Jeden tablet pro více lidí:** po přihlášení si každý vybere svůj profil (Rodina → Přepnout).
 - Starší odkazy „#rodina=…“ pořád fungují, ale už nejsou potřeba.
 - **Rodinná výzva:** společný týdenní cíl v XP. Cíl změníte v **Rodina → Cíl**.
+
+## Úkolovník
+
+- **Zadat úkol:** Úkoly → **Zadat úkol**. Vyberte, pro koho (i víc dětí naráz), co (nebo klepněte na hotovou pomoc v domácnosti – koš, myčka, nádobí, pokoj, prádlo, nákup…), kdy (dnes, zítra, jiný den, kdykoli, nebo opakovat každý den či ve vybrané dny), případně do kolika hodin a kolik bodů ⭐ za pochvalu.
+- **Dítě úkol potvrdí:** hned mu přijde upozornění, na Domů vidí „Nový úkol“ s tlačítkem **Beru to 👍**. Rodič pak u úkolu vidí **Potvrzeno** a čas. Nepotvrzený úkol dítěti za 2 hodiny připomene aplikace sama; termín připomene hodinu předem (bez času v 16:00).
+- **Hotovo a pochvala:** dítě odškrtne **Hotovo**, rodiči přijde upozornění a úkol je v sekci **Ke kontrole** – **Pochválit** (dítě dostane body) nebo **Vrátit** s poznámkou, co ještě chybí.
+- **Body:** dítě vidí své ⭐ za tento týden, rodiče u každého dítěte.
+- **Nákup:** úkol „Nakoupit podle seznamu“ ukazuje, co je na nákupním seznamu, a otevře ho. Když dítě v Nákupu klepne **Jdu nakupovat**, úkol je potvrzený, a po **Nakoupeno** se sám odškrtne. V Nákupu je tlačítko **Zadat nákup dítěti**.
+- **Upravit nebo smazat:** klepněte na název úkolu.
+- Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
 
 ## Nákupní seznam
 

@@ -66,8 +66,8 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Skola.visible() ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
-  const bdg = { review: due, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
   return `<div class="shell">
   <header class="top">
     ${hub ? `<button class="hubbrand" data-act="home" aria-label="${APP_NAME} – Domů">${trainLogo()}<span class="disp">${APP_NAME}</span></button>` : `<button class="langbtn" data-act="hub" aria-label="Zpět na Učení (teď ${M ? M.name : LANGS[V.lang].name})"><span class="gridic">${ic('back')}</span>${M ? M.badge() : flag(V.lang)}<span>${M ? M.name : LANGS[V.lang].name}</span></button>`}
@@ -87,7 +87,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Shop.joined ? { shop: Shop.view } : {}, Skola.visible() ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Shop.joined && Acct.can('nakup') ? { shop: Shop.view } : {}, Skola.visible() && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -234,8 +234,9 @@ function homeTileHTML(id) {
     const tx = todayXP(p), goal = p.goal || 20, st = liveStreak(p), due = p.langs.reduce((a, l) => a + dueList(p.id, l).length, 0);
     return areaTile({ id, tab: 'hub', emo: '📚', name: 'Učení', col: '#d7261e', lines: [{ t: tx >= goal ? `Dnes ${tx} XP – cíl splněný ✓` : `Dnes ${tx} z ${goal} XP` }, due ? { t: `${due} ${plural(due, 'slovíčko', 'slovíčka', 'slovíček')} k opakování`, hot: true } : { t: st ? `Série ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě` : 'Jazyky a školní předměty' }] });
   }
-  if (id === 'skola') { if (!Skola.visible()) return ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
-  if (id === 'shop') { const x = Shop.homeInfo(); return x ? areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x.lines, n: x.n }) : ''; }
+  if (id === 'ukoly') { if (!Acct.can('ukoly')) return ''; const x = Uk.homeInfo(p); return areaTile({ id, tab: 'ukoly', emo: '✅', name: 'Úkoly', col: '#0b7285', lines: x.lines, n: x.n }); }
+  if (id === 'skola') { if (!Skola.visible() || !Acct.can('skola')) return ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
+  if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); return x ? areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x.lines, n: x.n }) : ''; }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', emo: '👪', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -253,8 +254,9 @@ function vHome(p) {
   let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
   if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div>${Sync.ready ? '<p class="small mut" style="margin-top:12px">Používáte aplikaci už na jiném zařízení? Přihlaste se – bude tu všechno jako tam.</p><button class="btn sm ghost" data-act="acctLogin" style="margin-top:8px">Přihlásit se</button>' : ''}</div></div>`;
   else h += Acct.noticeHTML(p);
-  h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
-  h += `<div class="atiles">${['learn', 'skola', 'shop', 'family'].map(homeTileHTML).join('')}</div>`;
+  if (Acct.can('ukoly')) h += Uk.homeHTML(p);
+  h += typeof Live !== 'undefined' && Acct.can('dohled') ? Live.hubHTML() : '';
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'family'].map(homeTileHTML).join('')}</div>`;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
   return h;
@@ -593,13 +595,13 @@ function dlgPrompt(title, text, note) {
 /* ---------- Rodina ---------- */
 function vFamily(p) {
   const ws = weekStart(), left = 6 - (dayNum() - ws), goal = S.family.goal || 600, total = familyWeek(), won = S.family.won.includes(ws);
-  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.loginOf(x.id)) : ''}</span></div><button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button><div class="mbtns">${Sync.ready ? `<button class="btn sm ghost" data-act="acctMember" data-id="${x.id}" title="Přihlášení: ${esc(x.name)}">${ic('lock')} Přihlášení</button>` : ''}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
+  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.loginOf(x.id)) : ''}</span></div>${Acct.can('rodina') ? `<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button>` : ''}<div class="mbtns">${Acct.memberBtn(x)}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
   return `<h1>Rodina</h1>
   <section class="sec" style="margin-top:14px"><div class="mlist">${profilesList().map(mem).join('')}</div>
-  ${Sync.ready ? '<p class="small mut" style="margin-top:8px">Každý se může na svém telefonu přihlásit vlastním jménem a heslem. Nastavíte mu ho tlačítkem <b>Přihlášení</b>.</p>' : ''}
-  <button class="btn ghost" data-act="newProfile" style="margin-top:12px">${ic('plus')} Přidat člena rodiny</button></section>
+  ${Sync.ready && Acct.mine() ? `<p class="small mut" style="margin-top:8px">${Acct.isAdmin() ? 'Každému nastavte přihlášení a co smí tlačítkem <b>Nastavit</b>.' : 'Přihlášení a práva členů nastavuje správce rodiny.'}</p>` : ''}
+  ${Acct.can('rodina') ? `<button class="btn ghost" data-act="newProfile" style="margin-top:12px">${ic('plus')} Přidat člena rodiny</button>` : ''}</section>
   ${Acct.cardHTML()}
-  ${typeof Live !== 'undefined' && Sync.linked ? Live.cardHTML() : ''}
+  ${typeof Live !== 'undefined' && Sync.linked && Acct.can('dohled') ? Live.cardHTML() : ''}
   <section class="card sec"><div class="row"><h2 class="grow">Rodinná výzva týdne</h2><button class="pill" data-act="famGoal">${ic('edit')} Cíl</button></div>
   <p class="mut small" style="margin:6px 0 12px">Společně nasbírejte ${goal} XP do neděle${left > 0 ? ` – zbývá ${left} ${plural(left, 'den', 'dny', 'dní')}` : ' – dnes je poslední den'}.</p>
   <div class="meter" style="height:16px"><i style="width:${Math.min(100, Math.round(100 * total / goal))}%"></i></div>
@@ -1016,7 +1018,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1066,9 +1068,10 @@ async function personalJoin(code, pid, shopRaw) {
 /* odkazy: …#rodina=KÓD (připojit zařízení k rodině), …#nakup=KÓD[.KÓD] (nákupní seznam), …?nakup (zkratka z plochy, upozornění).
    Funguje při otevření aplikace i když už běží a odkaz jen změní adresu. */
 function openLinks() {
-  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search);
-  if (fm || sm || so || ko) { try { history.replaceState(null, '', location.pathname + (so || ko ? '' : location.search)); } catch (e) { /* nic */ } }
+  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search), uo = /[?&]ukoly\b/.test(location.search);
+  if (fm || sm || so || ko || uo) { try { history.replaceState(null, '', location.pathname + (so || ko || uo ? '' : location.search)); } catch (e) { /* nic */ } }
   if (ko && !fm) { Skola.open(); return; }
+  if (uo && !fm) { if (CUR()) { V.lang = 'hub'; V.tab = 'ukoly'; render(); } return; }
   if (fm && jm) { personalJoin(famNorm(fm[1]), jm[1], sm ? sm[1] : ''); return; }
   if (sm) Shop.fromLink(sm[1], fm ? famNorm(fm[1]) : '');
   else if (so) Shop.open();
@@ -1079,7 +1082,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
   if (!profilesList().length && !/rodina=|nakup=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;
