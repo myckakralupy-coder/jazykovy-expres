@@ -668,11 +668,11 @@ const Shop = (() => {
   function cardHTML() {
     if (!Sync.ready) return '';
     if (!joined()) return `<section class="card sec shopcard"><h2>${ic('cart')} Nákupní seznam</h2>
-      <p class="small mut" style="margin-top:6px">Společný seznam pro rodiče: co jeden připíše, druhý hned vidí – i v obchodě bez signálu. Kdo nedostane odkaz, nic neuvidí (babička ani nikdo další). Dětem můžete poslat odkaz jen na společný seznam a vy dva máte navíc soukromou sekci, kam děti nevidí.</p>
-      <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="shopNew">${ic('plus')} Založit nákupní seznam</button><button class="btn ghost" data-act="shopJoinDlg">Mám odkaz</button></div></section>`;
+      <p class="small mut" style="margin-top:6px">${Sync.linked ? 'Společný seznam celé rodiny: co jeden připíše, ostatní hned vidí – i v obchodě bez signálu. Všichni přihlášení ho budou mít sami, správce může nákup někomu vypnout. Rodiče mají navíc soukromou sekci.' : `Společný seznam pro rodiče: co jeden připíše, druhý hned vidí – i v obchodě bez signálu. Kdo nedostane odkaz, nic neuvidí (babička ani nikdo další). Dětem můžete poslat odkaz jen na společný seznam a vy dva máte navíc soukromou sekci, kam děti nevidí.`}</p>
+      <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="shopNew">${ic('plus')} Založit nákupní seznam</button>${Sync.linked ? '' : '<button class="btn ghost" data-act="shopJoinDlg">Mám odkaz</button>'}</div></section>`;
     const n = openItems('s').length;
     return `<section class="card sec shopcard on"><div class="row wrap"><h2 class="grow">${ic('cart')} Nákupní seznam</h2><button class="btn sm" data-act="shopOpen">Otevřít</button></div>
-      <p class="small mut" style="margin-top:6px">Na seznamu ${n ? `${plural(n, 'je', 'jsou', 'je')} ${items(n)}` : 'teď nic není'}. Další telefon připojíte v Nákup → ${ic('cog')} Nastavení.</p></section>`;
+      <p class="small mut" style="margin-top:6px">Na seznamu ${n ? `${plural(n, 'je', 'jsou', 'je')} ${items(n)}` : 'teď nic není'}. ${Sync.linked ? 'Všichni přihlášení z rodiny ho mají stejný.' : `Další telefon připojíte v Nákup → ${ic('cog')} Nastavení.`}</p></section>`;
   }
 
   /* ---------- dialogy ---------- */

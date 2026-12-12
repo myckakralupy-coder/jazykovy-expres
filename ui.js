@@ -66,7 +66,7 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Acct.mine() ? [['darky', 'gift', 'Dárky']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
   return `<div class="shell">
   <header class="top">
@@ -87,7 +87,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') ? { darky: Dk.view } : {}, Shop.joined && Acct.can('nakup') ? { shop: Shop.view } : {}, Skola.visible() && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, (Shop.joined || Sync.ready) && Acct.can('nakup') ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -235,9 +235,9 @@ function homeTileHTML(id) {
     return areaTile({ id, tab: 'hub', emo: '📚', name: 'Učení', col: '#d7261e', lines: [{ t: tx >= goal ? `Dnes ${tx} XP – cíl splněný ✓` : `Dnes ${tx} z ${goal} XP` }, due ? { t: `${due} ${plural(due, 'slovíčko', 'slovíčka', 'slovíček')} k opakování`, hot: true } : { t: st ? `Série ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě` : 'Jazyky a školní předměty' }] });
   }
   if (id === 'ukoly') { if (!Acct.can('ukoly')) return ''; const x = Uk.homeInfo(p); return areaTile({ id, tab: 'ukoly', emo: '✅', name: 'Úkoly', col: '#0b7285', lines: x.lines, n: x.n }); }
-  if (id === 'skola') { if (!Skola.visible() || !Acct.can('skola')) return ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
-  if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); return x ? areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x.lines, n: x.n }) : ''; }
-  if (id === 'darky') { if (!Acct.can('darky')) return ''; const x = Dk.homeInfo(); return x ? areaTile({ id, tab: 'darky', emo: '🎁', name: 'Dárky', col: '#b5179e', lines: x.lines }) : ''; }
+  if (id === 'skola') { if (!Acct.can('skola')) return ''; if (!Skola.visible()) return p.age === 'adult' ? areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', col: '#6a3fd2', lines: [{ t: 'Přidejte dítě: rozvrh, úkoly do školy a známky z Bakalářů' }] }) : ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
+  if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); if (!x && !Sync.ready) return ''; return areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x ? x.lines : [{ t: 'Založte společný nákupní seznam' }], n: x ? x.n : 0 }); }
+  if (id === 'darky') { if (!Acct.can('darky') || !Sync.ready) return ''; const x = Dk.homeInfo(); return areaTile({ id, tab: 'darky', emo: '🎁', name: 'Dárky', col: '#b5179e', lines: x ? x.lines : [{ t: 'Soukromé tipy na dárky – po přihlášení' }] }); }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', emo: '👪', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -658,8 +658,8 @@ function vMe(p) {
 }
 
 /* ---------- dialogy ---------- */
-function dlgProfile(p) {
-  const edit = !!p, cur = p || { name: '', color: COLORS[profilesList().length % COLORS.length], age: profilesList().length ? 'kid' : 'adult', langs: ['de', 'en'], goal: 20 };
+function dlgProfile(p, pre) {
+  const edit = !!p, cur = p || Object.assign({ name: '', color: COLORS[profilesList().length % COLORS.length], age: profilesList().length ? 'kid' : 'adult', langs: ['de', 'en'], goal: 20 }, pre || {});
   const st = { color: cur.color, age: cur.age, langs: cur.langs.slice(), goal: cur.goal };
   openDlg(`<h2>${edit ? 'Upravit profil' : 'Nový člen rodiny'}</h2>
   <label class="field"><span>Jméno</span><input class="inp" id="pfName" maxlength="24" value="${esc(cur.name)}" placeholder="Třeba Ema" autocomplete="off" autofocus></label>
@@ -957,6 +957,7 @@ const ACT = {
   pick(el) { setCur(el.dataset.id); V.pickMsg = ''; V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
   switch() { setCur(null); render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
+  addKid: () => dlgProfile(null, { age: 'teen' }),
   editProfile: el => dlgProfile(S.profiles[el.dataset.id] || CUR()),
   set(el) {
     const p = CUR(), k = el.dataset.k, v = el.dataset.v;

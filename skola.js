@@ -285,7 +285,7 @@ const Skola = (() => {
     const cand = profilesList().filter(x => x.age !== 'adult');
     return `<h1>Škola</h1><section class="card sec"><h2>${ic('book')} Rozvrh a příprava do školy</h2>
       <p class="small mut" style="margin-top:6px">Přehled hodin na každý den, po škole otázka na úkoly a písemky (vždy až po 2 hodinách pauzy), příprava na zítra a společné plánování učení s babičkou. Rozvrh 7.A ze ZŠ Dobříš je připravený.</p>
-      ${cand.length ? `<div class="row wrap" style="margin-top:12px">${cand.map(x => `<button class="btn" data-act="skNew" data-id="${esc(x.id)}">${ic('plus')} Rozvrh 7.A pro: ${esc(x.name)}</button>`).join('')}</div>` : `<p class="small" style="margin-top:10px">Nejdřív v Rodině přidejte dítě (věk dítě nebo teenager).</p>`}</section>`;
+      ${cand.length ? `<div class="row wrap" style="margin-top:12px">${cand.map(x => `<button class="btn" data-act="skNew" data-id="${esc(x.id)}">${ic('plus')} Rozvrh 7.A pro: ${esc(x.name)}</button>`).join('')}</div>` : `<p class="small" style="margin-top:10px">Nejdřív přidejte dítě. Pak tu bude jeho rozvrh, přehled a po připojení Bakalářů i známky.</p><div class="row wrap" style="margin-top:10px"><button class="btn" data-act="addKid">${ic('plus')} Přidat dítě</button></div>`}</section>`;
   }
 
   /* ---------- přehled pro Maxe, rodiče i babičku: Bakaláři + čas učení + rozvrh ---------- */

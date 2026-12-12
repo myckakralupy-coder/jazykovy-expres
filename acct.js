@@ -526,7 +526,10 @@ const Acct = (() => {
   /* ---------- kousky obrazovek ---------- */
   /* Domů: dokud zařízení nemá účet, nahoře jedna nabídka */
   function noticeHTML(p) {
-    if (!Sync.ready || mine() || p.auto || lsGet('jx1:noacct') === '1') return '';
+    if (!Sync.ready || p.auto) return '';
+    const m0 = mine();
+    if (m0 && !m0.t) return `<div class="notice acnote">${ic('lock')}<div class="grow"><b>Dokončete přihlášení</b><p class="small mut">Účet „${esc(m0.l)}“ je založený, ale tady ještě nejste přihlášený. Bez toho nejde správa rodiny ani Dárky.</p><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="acctLogin">Přihlásit se</button><button class="btn sm ghost" data-act="acctForgot">Zapomenuté heslo?</button></div></div></div>`;
+    if (m0 || lsGet('jx1:noacct') === '1') return '';
     const fam = Sync.linked && accts().length;
     return `<div class="notice acnote">${ic('user')}<div class="grow"><b>Přihlaste se</b><p class="small mut">${fam ? 'Přihlašovací jméno a heslo vám nastaví správce rodiny. Pak tu uvidíte totéž co ostatní.' : 'Jménem a heslem. Na telefonu, tabletu i počítači pak uvidíte totéž.'}</p><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="acctLogin">Přihlásit se</button>${fam ? '' : '<button class="btn sm ghost" data-act="acctNew">Vytvořit první účet</button>'}</div></div><button class="icon-btn" data-act="noacct" aria-label="Skrýt">${ic('x')}</button></div>`;
   }
