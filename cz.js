@@ -821,7 +821,7 @@ ___ mi zavolal, věděl bych to. (ty) | Kdybys/Kdyby jsi/Kdyby si | Kdybys | 2. 
       <rect width="800" height="300" fill="url(#czs)"/><rect x="300" y="40" width="440" height="200" rx="12" fill="#fffdf6" stroke="#d6cfb8" stroke-width="4"/>
       <line x1="520" y1="44" x2="520" y2="236" stroke="#d6cfb8" stroke-width="4"/>
       ${[80, 120, 160, 200].map(y => `<line x1="320" y1="${y}" x2="505" y2="${y}" stroke="#cfe3f5" stroke-width="2"/><line x1="535" y1="${y}" x2="720" y2="${y}" stroke="#cfe3f5" stroke-width="2"/>`).join('')}
-      <g font-family="Lexend, sans-serif" font-weight="600" fill="#24403a"><text x="330" y="74" font-size="26">mě × mně</text><text x="330" y="114" font-size="26">i / y</text><text x="330" y="154" font-size="26">s · z · vz</text><text x="545" y="114" font-size="26">pán, hrad</text><text x="545" y="154" font-size="26">žena, město</text><text x="545" y="194" font-size="26">mladí muži</text></g>
+      <g font-family="Figtree, sans-serif" font-weight="600" fill="#24403a"><text x="330" y="74" font-size="26">mě × mně</text><text x="330" y="114" font-size="26">i / y</text><text x="330" y="154" font-size="26">s · z · vz</text><text x="545" y="114" font-size="26">pán, hrad</text><text x="545" y="154" font-size="26">žena, město</text><text x="545" y="194" font-size="26">mladí muži</text></g>
       <rect x="0" y="262" width="800" height="38" fill="#9fd9c1"/>
       <svg x="92" y="104" width="170" height="170" viewBox="0 0 120 120">${mascotInner('happy')}</svg></svg>`;
   }

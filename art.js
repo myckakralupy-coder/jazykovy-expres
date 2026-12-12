@@ -24,7 +24,7 @@ const MOOD = {
   extra: {
     cheer: '<path d="M8 32l4-9 4 9-9-4 9-4z" fill="#ffd23f"/><path d="M104 16l3-7 3 7-7-3 7-3z" fill="#ffd23f"/><circle cx="110" cy="40" r="3" fill="#ff8fab"/><circle cx="10" cy="54" r="2.5" fill="#7bdff2"/>',
     oops: '<path d="M93 38q4 7 0 10q-4-3 0-10z" fill="#7bdff2"/>',
-    sleep: '<text x="92" y="27" font-size="16" font-weight="700" fill="#8a93b0" font-family="Lexend,sans-serif">z</text><text x="103" y="14" font-size="12" font-weight="700" fill="#8a93b0" font-family="Lexend,sans-serif">z</text>'
+    sleep: '<text x="92" y="27" font-size="16" font-weight="700" fill="#8a93b0" font-family="Figtree,sans-serif">z</text><text x="103" y="14" font-size="12" font-weight="700" fill="#8a93b0" font-family="Figtree,sans-serif">z</text>'
   }
 };
 function mascotInner(mood) {

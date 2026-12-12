@@ -579,10 +579,10 @@ Které podmínky prostředí jsou neživé (abiotické)? | světlo, teplota, vod
   const on = (hl, k) => hl === k;
   const fill = (hl, k, f) => (on(hl, k) ? HL : f), stroke = (hl, k, s) => (on(hl, k) ? HLS : s);
   const ringAt = (hl, k, x, y, r) => (on(hl, k) ? `<circle class="hlp" cx="${x}" cy="${y}" r="${r || 18}" fill="none" stroke="${HLS}" stroke-width="3" stroke-dasharray="6 4"/>` : '');
-  const T_ = (x, y, t, a, s) => `<text x="${x}" y="${y}" font-size="${s || 12}" text-anchor="${a || 'middle'}" fill="#2b2b2b" font-family="Lexend, sans-serif" font-weight="600">${t}</text>`;
+  const T_ = (x, y, t, a, s) => `<text x="${x}" y="${y}" font-size="${s || 12}" text-anchor="${a || 'middle'}" fill="#2b2b2b" font-family="Figtree, sans-serif" font-weight="600">${t}</text>`;
   /* popisky v obrázcích: očíslované značky a legenda pod obrázkem (nic se nepřekrývá) */
   const LEG = [];
-  const lab = (x1, y1, x2, y2, t) => { LEG.push(t); const n = LEG.length; return `<g><circle cx="${x1}" cy="${y1}" r="9" fill="#1d3557" stroke="#fff" stroke-width="2"/><text x="${x1}" y="${y1 + 4}" font-size="11" text-anchor="middle" fill="#fff" font-family="Lexend, sans-serif" font-weight="700">${n}</text></g>`; };
+  const lab = (x1, y1, x2, y2, t) => { LEG.push(t); const n = LEG.length; return `<g><circle cx="${x1}" cy="${y1}" r="9" fill="#1d3557" stroke="#fff" stroke-width="2"/><text x="${x1}" y="${y1 + 4}" font-size="11" text-anchor="middle" fill="#fff" font-family="Figtree, sans-serif" font-weight="700">${n}</text></g>`; };
   const fin = (w, h, b, l) => { const leg = LEG.splice(0); return SV(w, h, b, l) + (leg.length ? `<figcaption class="leg">${leg.map((t, i) => `<span><b>${i + 1}</b>${t}</span>`).join('')}</figcaption>` : ''); };
   const BG = (w, h, c) => `<rect width="${w}" height="${h}" fill="${c || '#fff'}"/>`;
 

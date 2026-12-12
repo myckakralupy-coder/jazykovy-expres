@@ -502,10 +502,10 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
   const on = (hl, k) => hl === k;
   const fill = (hl, k, f) => (on(hl, k) ? HL : f), stroke = (hl, k, s) => (on(hl, k) ? HLS : s);
   const ringAt = (hl, k, x, y, r) => (on(hl, k) ? `<circle class="hlp" cx="${x}" cy="${y}" r="${r || 18}" fill="none" stroke="${HLS}" stroke-width="3" stroke-dasharray="6 4"/>` : '');
-  const T_ = (x, y, t, a, s) => `<text x="${x}" y="${y}" font-size="${s || 12}" text-anchor="${a || 'middle'}" fill="#2b2b2b" font-family="Lexend, sans-serif" font-weight="600">${t}</text>`;
+  const T_ = (x, y, t, a, s) => `<text x="${x}" y="${y}" font-size="${s || 12}" text-anchor="${a || 'middle'}" fill="#2b2b2b" font-family="Figtree, sans-serif" font-weight="600">${t}</text>`;
   /* popisky v obrázcích: očíslované značky a legenda pod obrázkem (nic se nepřekrývá) */
   const LEG = [];
-  const lab = (x1, y1, x2, y2, t) => { LEG.push(t); const n = LEG.length; return `<g><circle cx="${x1}" cy="${y1}" r="9" fill="#1d3557" stroke="#fff" stroke-width="2"/><text x="${x1}" y="${y1 + 4}" font-size="11" text-anchor="middle" fill="#fff" font-family="Lexend, sans-serif" font-weight="700">${n}</text></g>`; };
+  const lab = (x1, y1, x2, y2, t) => { LEG.push(t); const n = LEG.length; return `<g><circle cx="${x1}" cy="${y1}" r="9" fill="#1d3557" stroke="#fff" stroke-width="2"/><text x="${x1}" y="${y1 + 4}" font-size="11" text-anchor="middle" fill="#fff" font-family="Figtree, sans-serif" font-weight="700">${n}</text></g>`; };
   const fin = (w, h, b, l) => { const leg = LEG.splice(0); return SV(w, h, b, l) + (leg.length ? `<figcaption class="leg">${leg.map((t, i) => `<span><b>${i + 1}</b>${t}</span>`).join('')}</figcaption>` : ''); };
   const ST = '#d9ceb8', STL = '#6b5d4a', ROOF = '#b5543c', SKY = '#e3eef9';
   function wall(w, h, c1, c2) { let b = `<rect width="${w}" height="${h}" fill="${c1}"/>`; for (let y = 18, r = 0; y <= h; y += 18, r++) { b += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${c2}"/>`; for (let x = r % 2 ? 0 : 22; x < w; x += 44) b += `<line x1="${x}" y1="${y - 18}" x2="${x}" y2="${y}" stroke="${c2}"/>`; } return b; }
@@ -1395,7 +1395,7 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     const st = '#e8dcc2', sl = '#7a6a55';
     b += `<rect x="560" y="120" width="150" height="90" fill="${st}" stroke="${sl}" stroke-width="3"/>${[560, 578, 596, 614, 632, 650, 668, 686].map(x => `<rect x="${x}" y="106" width="12" height="15" fill="${st}" stroke="${sl}" stroke-width="2"/>`).join('')}<path d="M590 120L630 72L670 120Z" fill="${ROOF}" stroke="#7a3e22" stroke-width="3"/>`;
     b += `<rect x="700" y="58" width="56" height="152" fill="${st}" stroke="${sl}" stroke-width="3"/>${[700, 716, 732, 748].map(x => `<rect x="${x}" y="44" width="10" height="15" fill="${st}" stroke="${sl}" stroke-width="2"/>`).join('')}<path d="M728 44V14" stroke="#5a4a3a" stroke-width="3"/><path d="M728 15L756 24L728 33Z" fill="#d1001f"/><path d="M612 210V182A13 13 0 0 1 638 182V210Z" fill="#4a3a2a"/><rect x="722" y="96" width="8" height="20" fill="#4a3a2a"/><rect x="722" y="140" width="8" height="20" fill="#4a3a2a"/>`;
-    b += '<g font-family="Lexend, sans-serif" font-weight="700" fill="#7a3e22"><text x="330" y="92" font-size="30">476</text><text x="420" y="132" font-size="30">1348</text><text x="330" y="172" font-size="30">1415</text><text x="430" y="212" font-size="30">1620</text></g>';
+    b += '<g font-family="Figtree, sans-serif" font-weight="700" fill="#7a3e22"><text x="330" y="92" font-size="30">476</text><text x="420" y="132" font-size="30">1348</text><text x="330" y="172" font-size="30">1415</text><text x="430" y="212" font-size="30">1620</text></g>';
     b += '<svg x="92" y="104" width="170" height="170" viewBox="0 0 120 120">' + mascotInner('happy') + '</svg>';
     return `<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Maskot před hradem">${b}</svg>`;
   }

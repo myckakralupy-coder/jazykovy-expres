@@ -637,6 +637,28 @@ const Acct = (() => {
     }, inv ? 'Pozvánka' : 'Přihlášení');
   }
 
+  /* nové heslo: vlastní (Změnit heslo) nebo členovi od správce (Nastavit → Nové heslo) */
+  function dlgPass(x, l) {
+    const self = mine() && mine().l === l;
+    openDlg(`<h2>Nové heslo: ${esc(showL(l))}</h2>
+      <p class="small mut" style="margin-top:4px">${self ? 'Na zařízeních, kde už jste přihlášení, se nic nezmění.' : `${esc(x.name)} se pak přihlásí jménem „${esc(showL(l))}“ a tímhle heslem.`}</p>
+      <form id="acF" autocomplete="on"><input type="text" name="username" autocomplete="username" value="${esc(l)}" hidden>
+        ${pwField('Nové heslo', 'new-password', 'Aspoň 6 znaků.')}
+        <p class="small" id="acE" role="alert" style="color:var(--bad);margin-top:8px"></p>
+        <div class="acts"><button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button><button type="submit" class="btn" id="acGo">Uložit heslo</button></div>
+      </form>`, d => {
+      showPw(d, true);
+      $('#acF', d).onsubmit = async ev => {
+        ev.preventDefault();
+        const b = $('#acGo', d), er = $('#acE', d), pass = $('#acP', d).value, bad = passErr(l, pass);
+        er.textContent = bad; if (bad) return;
+        busy(b, true, 'Ukládám…');
+        try { await put(x.id, l, pass, false); closeDlg(); toast('Heslo je nastavené.'); if (V.tab === 'family') renderTab(); }
+        catch (e) { er.textContent = e.message || 'Nepovedlo se.'; busy(b, false, 'Uložit heslo'); }
+      };
+    }, 'Nové heslo');
+  }
+
   /* zapomenuté heslo: odkaz na e-mail; jinak nový správcovský účet bez přihlášení nebo záchranný kód */
   async function dlgForgot(pre) {
     if (Sync.linked && navigator.onLine !== false) await refresh();

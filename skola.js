@@ -16,8 +16,8 @@ const Skola = (() => {
   const SUBJ2 = { M: 'matiky', F: 'fyziky', Čj: 'češtiny', D: 'dějepisu', Aj: 'angličtiny', Tv: 'tělocviku', Př: 'přírodopisu', Inf: 'informatiky', Pv: 'pracovní výchovy', Z: 'zeměpisu',
     KAj: 'konverzace v AJ', SČj: 'semináře z češtiny', Dom: 'domácnosti', Prg: 'programování', Vč: 'výtvarných činností', Hv: 'hudebky', Ov: 'občanky', Frj: 'francouzštiny', Nj: 'němčiny', Rj: 'ruštiny', Vv: 'výtvarky' };
   const MOD = { M: 'ma', Čj: 'cz', SČj: 'cz', D: 'dj', Př: 'pr', Aj: 'en', KAj: 'en', Nj: 'de' };
-  const COL = { M: '#6a3fd2', F: '#0b7285', Čj: '#12805c', D: '#a4561a', Aj: '#2050d6', Tv: '#e8590c', Př: '#4f8a10', Inf: '#1098ad', Pv: '#795548', Z: '#2b8a3e', KAj: '#2050d6', SČj: '#12805c',
-    Dom: '#d9480f', Prg: '#0ca678', Vč: '#ae3ec9', Hv: '#c2255c', Ov: '#5c7cfa', Frj: '#364fc7', Nj: '#d7261e', Rj: '#c92a2a', Vv: '#ae3ec9' };
+  const COL = { M: '#6a4fb0', F: '#0b7285', Čj: '#2e7d5b', D: '#9a5427', Aj: '#2f5b9a', Tv: '#e8590c', Př: '#5b7f1f', Inf: '#1098ad', Pv: '#795548', Z: '#2b8a3e', KAj: '#2f5b9a', SČj: '#2e7d5b',
+    Dom: '#d9480f', Prg: '#0ca678', Vč: '#ae3ec9', Hv: '#c2255c', Ov: '#5c7cfa', Frj: '#364fc7', Nj: '#cc2235', Rj: '#c92a2a', Vv: '#ae3ec9' };
   const PACK = { Tv: 'cvičky a úbor', Vv: 'výtvarné potřeby', Vč: 'výtvarné potřeby', Pv: 'pracovní oblečení', Dom: 'zástěru' };
   /* rozvrh 7.A (ZŠ Dobříš) z fotky. „S|T|M|podmínka“: předmět, učitel, místnost; podmínka vybírá skupinu (w = sudý/lichý týden) */
   const T7A = [

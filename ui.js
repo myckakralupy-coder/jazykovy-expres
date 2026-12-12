@@ -3,12 +3,12 @@
 const V = { tab: 'route', lang: 'de', scrollCur: true, wq: '' };
 /* předměty s vlastními obrazovkami (matematika, čeština); jazyky mají trasu */
 const MODS = {
-  ma: Object.assign(MATH, { home: 'mhome', name: 'Matematika', color: '#6a3fd2' }),
-  cz: Object.assign(CESTINA, { home: 'chome', name: 'Čeština', color: '#12805c' }),
-  cd: Object.assign(CESTINA_D, { home: 'dhome', name: 'Čeština pro dospělé', color: '#0f6f8f' }),
-  dj: Object.assign(DEJEPIS, { home: 'jhome', name: 'Dějepis', color: '#a4561a' }),
-  pr: Object.assign(PRIRODOPIS, { home: 'phome', name: 'Přírodopis', color: '#4f8a10' }),
-  vo: Object.assign(OBRAZ, { home: 'ohome', name: 'Být v obraze', color: '#9c2a6b' })
+  ma: Object.assign(MATH, { home: 'mhome', name: 'Matematika', color: '#6a4fb0' }),
+  cz: Object.assign(CESTINA, { home: 'chome', name: 'Čeština', color: '#2e7d5b' }),
+  cd: Object.assign(CESTINA_D, { home: 'dhome', name: 'Čeština pro dospělé', color: '#2a6f85' }),
+  dj: Object.assign(DEJEPIS, { home: 'jhome', name: 'Dějepis', color: '#9a5427' }),
+  pr: Object.assign(PRIRODOPIS, { home: 'phome', name: 'Přírodopis', color: '#5b7f1f' }),
+  vo: Object.assign(OBRAZ, { home: 'ohome', name: 'Být v obraze', color: '#93325f' })
 };
 /* předměty postavené na společném motoru otázek (QUIZ) */
 const QMODS = ['cz', 'dj', 'pr', 'cd', 'vo'];
@@ -51,7 +51,7 @@ const ROUND_N = [5, 10, 15, 20];
 const roundN = p => (p && p.set && ROUND_N.includes(+p.set.n) ? +p.set.n : 10);
 const roundSeg = p => `<div class="nseg"><span class="small mut">Příkladů v kole:</span>${seg('n', roundN(p), ROUND_N.map(n => [n, String(n)]))}</div>`;
 const tog = (k, label, on) => `<button data-act="set" data-k="${k}" data-v="${on ? '0' : '1'}" aria-pressed="${on}">${on ? ic('check') : ''}${label}</button>`;
-function setThemeColor() { const m = $('meta[name="theme-color"]'), M = modOf(V.lang); if (m) m.content = M ? M.color : V.lang === 'en' ? '#2050d6' : V.lang === 'hub' ? '#17181c' : '#d7261e'; }
+function setThemeColor() { const m = $('meta[name="theme-color"]'), M = modOf(V.lang); if (m) m.content = M ? M.color : V.lang === 'en' ? '#2f5b9a' : V.lang === 'hub' ? '#cc2235' : '#cc2235'; }
 
 /* ---------- hlavní vykreslení ---------- */
 function render() {
@@ -149,8 +149,8 @@ function linesSVG() {
   const en = [[160, 330, 'Londýn', 160, 366, 'middle'], [244, 330, 'Edinburgh', 244, 366, 'middle'], [312, 262, 'New York', 312, 242, 'middle'], [450, 262, 'Sydney', 450, 242, 'middle']];
   const st = a => a.map(([x, y, t, lx, ly, an]) => `<circle class="st" cx="${x}" cy="${y}" r="10"/><text x="${lx}" y="${ly}" text-anchor="${an}">${t}</text>`).join('');
   return `<figure style="margin:0"><svg class="lines" viewBox="0 0 520 400" role="img" aria-label="Mapa tras z Prahy: červená linka do německy mluvících měst, modrá do anglicky mluvících">
-  <path d="M70 330V250l70-70h150l80-80h92" fill="none" stroke="#d7261e" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M70 330h174l68-68h138" fill="none" stroke="#2050d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 330V250l70-70h150l80-80h92" fill="none" stroke="#cc2235" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 330h174l68-68h138" fill="none" stroke="#2f5b9a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
   ${st(de)}${st(en)}
   <circle cx="70" cy="330" r="17" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/><text x="70" y="378" text-anchor="middle" class="big">Praha</text>
   <svg x="184" y="122" width="62" height="62" viewBox="0 0 120 120">${mascotInner('happy')}</svg>
@@ -184,14 +184,14 @@ function renderPicker(root) {
 
 /* ---------- Rozcestník předmětů (nový předmět = nová položka v SUBJECTS) ---------- */
 const SUBJECTS = [
-  { id: 'de', kind: 'lang', name: 'Němčina', sub: 'Jazyk · úroveň A1–A2', color: '#d7261e', dark: '#8e140e' },
-  { id: 'en', kind: 'lang', name: 'Angličtina', sub: 'Jazyk · úroveň A1–A2', color: '#2050d6', dark: '#132f80' },
-  { id: 'ma', kind: 'math', name: 'Matematika', sub: '7. ročník · zlomky, celá a racionální čísla', color: '#6a3fd2', dark: '#3f218f' },
-  { id: 'cz', kind: 'cz', name: 'Čeština', sub: '7. ročník · pravopis, tvarosloví, skladba', color: '#12805c', dark: '#0a4d37' },
-  { id: 'dj', kind: 'quiz', name: 'Dějepis', sub: '7. ročník · středověk a raný novověk', color: '#a4561a', dark: '#6e3510' },
-  { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#4f8a10', dark: '#2f5508' },
-  { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#0f6f8f', dark: '#0a4a60' },
-  { id: 'vo', kind: 'quiz', grp: 'adult', name: 'Být v obraze', sub: 'Pro dospělé · moderní témata a všeobecný přehled', color: '#9c2a6b', dark: '#651a45' }
+  { id: 'de', kind: 'lang', name: 'Němčina', sub: 'Jazyk · úroveň A1–A2', color: '#cc2235', dark: '#7d1420' },
+  { id: 'en', kind: 'lang', name: 'Angličtina', sub: 'Jazyk · úroveň A1–A2', color: '#2f5b9a', dark: '#173560' },
+  { id: 'ma', kind: 'math', name: 'Matematika', sub: '7. ročník · zlomky, celá a racionální čísla', color: '#6a4fb0', dark: '#3f2b80' },
+  { id: 'cz', kind: 'cz', name: 'Čeština', sub: '7. ročník · pravopis, tvarosloví, skladba', color: '#2e7d5b', dark: '#1d4d38' },
+  { id: 'dj', kind: 'quiz', name: 'Dějepis', sub: '7. ročník · středověk a raný novověk', color: '#9a5427', dark: '#6b3a18' },
+  { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#5b7f1f', dark: '#34531a' },
+  { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#2a6f85', dark: '#1d4a5a' },
+  { id: 'vo', kind: 'quiz', grp: 'adult', name: 'Být v obraze', sub: 'Pro dospělé · moderní témata a všeobecný přehled', color: '#93325f', dark: '#5f2140' }
 ];
 function langStat(p, l) {
   const units = COURSE[l].units, g = S.progress[p.id + '_' + l] || { done: {} };
@@ -225,22 +225,22 @@ function subjInfo(p, s) {
 const DAYN = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
 const MONG = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 function areaTile(o) {
-  return `<button class="atile" id="home-${o.id}" style="--ac:${o.col}" data-act="tab" data-tab="${o.tab}"><span class="aemo" aria-hidden="true">${o.emo}</span>${o.n ? `<span class="abadge" aria-label="${o.n} nové">${o.n > 99 ? '99+' : o.n}</span>` : ''}<b>${esc(o.name)}</b>${o.sub ? `<span class="asub">${esc(o.sub)}</span>` : ''}${(o.lines || []).filter(x => x && x.t).slice(0, 2).map(x => `<span class="aln${x.hot ? ' hot' : ''}">${esc(x.t)}</span>`).join('')}</button>`;
+  return `<button class="atile" id="home-${o.id}" style="--ac:${o.col}" data-act="tab" data-tab="${o.tab}"><span class="atico" aria-hidden="true">${ic(o.ic || 'grid')}</span>${o.n ? `<span class="abadge" aria-label="${o.n} nové">${o.n > 99 ? '99+' : o.n}</span>` : ''}<b>${esc(o.name)}</b>${o.sub ? `<span class="asub">${esc(o.sub)}</span>` : ''}${(o.lines || []).filter(x => x && x.t).slice(0, 2).map(x => `<span class="aln${x.hot ? ' hot' : ''}">${esc(x.t)}</span>`).join('')}</button>`;
 }
 /* jedna dlaždice (také pro obnovení na místě, když se změní nákup nebo čas) */
 function homeTileHTML(id) {
   const p = CUR(); if (!p) return '';
   if (id === 'learn') {
     const tx = todayXP(p), goal = p.goal || 20, st = liveStreak(p), due = p.langs.reduce((a, l) => a + dueList(p.id, l).length, 0);
-    return areaTile({ id, tab: 'hub', emo: '📚', name: 'Učení', col: '#d7261e', lines: [{ t: tx >= goal ? `Dnes ${tx} XP – cíl splněný ✓` : `Dnes ${tx} z ${goal} XP` }, due ? { t: `${due} ${plural(due, 'slovíčko', 'slovíčka', 'slovíček')} k opakování`, hot: true } : { t: st ? `Série ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě` : 'Jazyky a školní předměty' }] });
+    return areaTile({ id, tab: 'hub', ic: 'grid', name: 'Učení', col: '#cc2235', lines: [{ t: tx >= goal ? `Dnes ${tx} XP – cíl splněný ✓` : `Dnes ${tx} z ${goal} XP` }, due ? { t: `${due} ${plural(due, 'slovíčko', 'slovíčka', 'slovíček')} k opakování`, hot: true } : { t: st ? `Série ${st} ${plural(st, 'den', 'dny', 'dní')} v řadě` : 'Jazyky a školní předměty' }] });
   }
-  if (id === 'ukoly') { if (!Acct.can('ukoly')) return ''; const x = Uk.homeInfo(p); return areaTile({ id, tab: 'ukoly', emo: '✅', name: 'Úkoly', col: '#0b7285', lines: x.lines, n: x.n }); }
-  if (id === 'skola') { if (!Acct.can('skola')) return ''; if (!Skola.visible()) return p.age === 'adult' ? areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', col: '#6a3fd2', lines: [{ t: 'Přidejte dítě: rozvrh, úkoly do školy a známky z Bakalářů' }] }) : ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', emo: '🎒', name: 'Škola', sub: x.sub, col: '#6a3fd2', lines: x.lines, n: x.n }); }
-  if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); if (!x && !Sync.ready) return ''; return areaTile({ id, tab: 'shop', emo: '🛒', name: 'Nákup', col: '#1d7f47', lines: x ? x.lines : [{ t: 'Založte společný nákupní seznam' }], n: x ? x.n : 0 }); }
-  if (id === 'darky') { if (!Acct.can('darky') || !Sync.ready) return ''; const x = Dk.homeInfo(); return areaTile({ id, tab: 'darky', emo: '🎁', name: 'Dárky', col: '#b5179e', lines: x ? x.lines : [{ t: 'Soukromé tipy na dárky – po přihlášení' }] }); }
+  if (id === 'ukoly') { if (!Acct.can('ukoly')) return ''; const x = Uk.homeInfo(p); return areaTile({ id, tab: 'ukoly', ic: 'task', name: 'Úkoly', col: '#0b7285', lines: x.lines, n: x.n }); }
+  if (id === 'skola') { if (!Acct.can('skola')) return ''; if (!Skola.visible()) return p.age === 'adult' ? areaTile({ id, tab: 'skola', ic: 'book', name: 'Škola', col: '#6a4fb0', lines: [{ t: 'Přidejte dítě: rozvrh, úkoly do školy a známky z Bakalářů' }] }) : ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', ic: 'book', name: 'Škola', sub: x.sub, col: '#6a4fb0', lines: x.lines, n: x.n }); }
+  if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); if (!x && !Sync.ready) return ''; return areaTile({ id, tab: 'shop', ic: 'cart', name: 'Nákup', col: '#1d7f47', lines: x ? x.lines : [{ t: 'Založte společný nákupní seznam' }], n: x ? x.n : 0 }); }
+  if (id === 'darky') { if (!Acct.can('darky') || !Sync.ready) return ''; const x = Dk.homeInfo(); return areaTile({ id, tab: 'darky', ic: 'gift', name: 'Dárky', col: '#b5179e', lines: x ? x.lines : [{ t: 'Soukromé tipy na dárky – po přihlášení' }] }); }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
-    return areaTile({ id, tab: 'family', emo: '👪', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
+    return areaTile({ id, tab: 'family', ic: 'people', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
   }
   return '';
 }
@@ -262,7 +262,7 @@ function appsHTML(p) {
   const subj = s => app({ col: s.color, attrs: `data-act="subj" data-id="${s.id}"`, ico: s.kind === 'lang' ? flag(s.id) : MODS[s.id].badge(), name: s.name, n: s.kind === 'lang' && p.langs.includes(s.id) ? dueList(p.id, s.id).length : 0 });
   const lang = SUBJECTS.filter(s => s.kind === 'lang').map(subj);
   const school = SUBJECTS.filter(s => (s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz') && s.grp !== 'adult').map(subj);
-  if (typeof Pz !== 'undefined') school.push(app({ col: '#4f8a10', attrs: 'data-act="pzOpen" data-m="home"', ico: '<span class="aemo2" aria-hidden="true">🐦</span>', name: 'Poznávačka ptáků' }));
+  if (typeof Pz !== 'undefined') school.push(app({ col: '#5b7f1f', attrs: 'data-act="pzOpen" data-m="home"', ico: '<span class="aemo2" aria-hidden="true">🐦</span>', name: 'Poznávačka ptáků' }));
   if (typeof Foto !== 'undefined') school.push(app({ col: '#495057', attrs: 'data-act="foto" data-subj="auto"', ico: ic('device'), name: 'Vyfotit úlohu' }));
   const adult = SUBJECTS.filter(s => s.kind === 'cd' || s.grp === 'adult').map(subj);
   const all = (p.age !== 'adult' ? [school, lang, adult] : [lang, adult, school]).flat();

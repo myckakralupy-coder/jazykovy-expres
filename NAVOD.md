@@ -11,7 +11,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `core.js`, `lesson.js`, `ui.js` | logika aplikace (lekce, opakování FSRS, profily, zálohy) |
 | `sw.js` | offline režim |
 | `manifest.webmanifest`, `icons/` | instalace na plochu |
-| `fonts/` | písma Lexend a Barlow Condensed (licence SIL OFL, soubory licencí jsou přiložené) |
+| `fonts/` | písma Figtree a Caveat (licence SIL OFL, soubory licencí jsou přiložené) |
 | `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou, přehled Škola (Přehled, Známky, Učení, Rozvrh) |
 | `baka.js` | připojení Bakalářů (přihlášení, stažení novinek, nastavení upozornění) |
 | `tm.js` | čas učení: počítá jen opravdové učení, nečinnost a aplikaci v pozadí vynechá |

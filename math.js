@@ -623,7 +623,7 @@ const MATH = (() => {
       h += `<line x1="${x(v)}" y1="${v === 0 ? 36 : 43}" x2="${x(v)}" y2="${v === 0 ? 68 : 61}" stroke="currentColor" stroke-width="${v === 0 ? 4 : 2}"/>`;
       if (labels.includes(v)) h += `<text x="${x(v)}" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${v < 0 ? MI + (-v) : v}</text>`;
     }
-    if (mark !== null && mark !== undefined) h += `<circle cx="${x(mark)}" cy="52" r="10" fill="#6a3fd2"/><text x="${x(mark)}" y="26" text-anchor="middle" font-size="22" font-weight="800" fill="#6a3fd2">?</text>`;
+    if (mark !== null && mark !== undefined) h += `<circle cx="${x(mark)}" cy="52" r="10" fill="#6a4fb0"/><text x="${x(mark)}" y="26" text-anchor="middle" font-size="22" font-weight="800" fill="#6a4fb0">?</text>`;
     return h + '</svg>';
   }
   function cmpNotes(a, b, dec) {
@@ -1535,7 +1535,7 @@ const MATH = (() => {
   function heroArt() {
     return `<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Maskot u tabule se zlomky"><defs><linearGradient id="mhs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbdff"/><stop offset="1" stop-color="#f4efff"/></linearGradient></defs>
       <rect width="800" height="300" fill="url(#mhs)"/><rect x="300" y="34" width="440" height="200" rx="14" fill="#1f4b3a" stroke="#8a5a2b" stroke-width="12"/>
-      <g fill="#f6f3e8" font-family="Lexend, sans-serif" font-weight="600" text-anchor="middle">
+      <g fill="#f6f3e8" font-family="Figtree, sans-serif" font-weight="600" text-anchor="middle">
         <text x="372" y="112" font-size="34">2</text><rect x="352" y="122" width="40" height="4"/><text x="372" y="160" font-size="34">7</text>
         <text x="420" y="138" font-size="34">·</text><text x="452" y="140" font-size="60" font-weight="300">(</text>
         <text x="496" y="112" font-size="34">1</text><rect x="476" y="122" width="40" height="4"/><text x="496" y="160" font-size="34">2</text>

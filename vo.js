@@ -761,14 +761,14 @@ Kam patří telefon, když jste v restauraci s přáteli? | do kapsy nebo tašky
     b += [172, 184, 196].map(y => `<line x1="430" y1="${y}" x2="502" y2="${y}" stroke="#d9c6d0" stroke-width="5" stroke-linecap="round"/>`).join('') + '</g>';
     /* mobil s chatem */
     b += '<rect x="552" y="66" width="98" height="180" rx="16" fill="#2b2230"/><rect x="560" y="80" width="82" height="152" rx="9" fill="#fff"/>';
-    b += '<rect x="568" y="92" width="52" height="22" rx="11" fill="#f1d3e4"/><text x="583" y="108" font-family="Lexend, sans-serif" font-weight="700" font-size="13" fill="#9c2a6b">AI</text>';
+    b += '<rect x="568" y="92" width="52" height="22" rx="11" fill="#f1d3e4"/><text x="583" y="108" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="#9c2a6b">AI</text>';
     b += '<rect x="586" y="122" width="48" height="18" rx="9" fill="#9c2a6b"/><rect x="568" y="148" width="62" height="18" rx="9" fill="#f1d3e4"/><rect x="580" y="174" width="54" height="18" rx="9" fill="#9c2a6b"/>';
     b += '<path d="M601 200l9 5v9c0 6-4 10-9 12-5-2-9-6-9-12v-9Z" fill="#5fb06a"/><path d="M597 212l3 3 6-7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     /* glóbus */
     b += '<circle cx="724" cy="196" r="52" fill="#7cc6e6" stroke="#2e7da1" stroke-width="3"/><path d="M698 166c12 4 18 14 14 24s4 18 16 18M736 150c-6 10 4 16 12 14s10 14 2 22M690 214c10-2 18 6 16 16" stroke="#4f9d4f" stroke-width="12" fill="none" stroke-linecap="round"/>';
     b += '<ellipse cx="724" cy="196" rx="22" ry="52" fill="none" stroke="#2e7da1" stroke-width="2"/><line x1="672" y1="196" x2="776" y2="196" stroke="#2e7da1" stroke-width="2"/>';
     /* mince */
-    b += '<g fill="#e8b04a" stroke="#b07800" stroke-width="2.5"><ellipse cx="474" cy="250" rx="26" ry="9"/><ellipse cx="474" cy="241" rx="26" ry="9"/><ellipse cx="474" cy="232" rx="26" ry="9"/></g><text x="465" y="237" font-family="Lexend, sans-serif" font-weight="700" font-size="11" fill="#8a5a00">Kč</text>';
+    b += '<g fill="#e8b04a" stroke="#b07800" stroke-width="2.5"><ellipse cx="474" cy="250" rx="26" ry="9"/><ellipse cx="474" cy="241" rx="26" ry="9"/><ellipse cx="474" cy="232" rx="26" ry="9"/></g><text x="465" y="237" font-family="Figtree, sans-serif" font-weight="700" font-size="11" fill="#8a5a00">Kč</text>';
     b += '<svg x="92" y="104" width="170" height="170" viewBox="0 0 120 120">' + mascotInner('happy') + '</svg>';
     return `<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Maskot s novinami, mobilem a glóbem">${b}</svg>`;
   }
