@@ -225,10 +225,10 @@ const QUIZ = (() => {
     };
     function nowCard(p, g) {
       const now = g.now && TOP[g.now.id] ? g.now : null;
-      if (now) return `<div class="card czwhere"><h3>${X.now}${esc(TOP[now.id].t)}</h3>${now.note ? `<p class="small mut">${esc(now.note)}</p>` : ''}<div class="row wrap" style="margin-top:10px"><button class="btn" data-act="${A}Go" data-id="${now.id}">${ic('next')} Procvičit</button><button class="pill" data-act="${A}How" data-id="${now.id}">${ic('book')} ${esc(L.how)}</button><button class="pill" data-act="${A}Test" data-id="${now.id}">${ic('check')} Test</button><button class="pill" data-act="${A}NowOff">Změnit</button>${typeof Foto !== 'undefined' ? Foto.btn(C.id, 'Vyfotit úlohu') : ''}</div></div>`;
+      if (now) return `<div class="card czwhere"><h3>${X.now}${esc(TOP[now.id].t)}</h3>${now.note ? `<p class="small mut">${esc(now.note)}</p>` : ''}<div class="row wrap" style="margin-top:10px"><button class="btn" data-act="${A}Go" data-id="${now.id}">${ic('next')} Procvičit</button><button class="pill" data-act="${A}How" data-id="${now.id}">${ic('book')} ${esc(L.how)}</button><button class="pill" data-act="${A}Test" data-id="${now.id}">${ic('check')} Test</button><button class="pill" data-act="${A}NowOff">Změnit</button>${typeof Foto !== 'undefined' && !C.noFoto ? Foto.btn(C.id, 'Vyfotit úlohu') : ''}</div></div>`;
       return `<div class="card czwhere"><h3>${X.whereH}</h3><p class="small mut">${X.whereP}</p>
         <div class="row" style="margin-top:10px;gap:8px"><input class="inp" id="czWhere" placeholder="${X.ph}" autocomplete="off"><button class="btn" data-act="${A}Find">Najít</button></div><div id="czFound"></div>
-        ${typeof Foto !== 'undefined' ? `<div style="margin-top:10px">${Foto.btn(C.id, X.fotoBtn || 'Vyfotit úlohu ze sešitu – poznám téma')}</div>` : ''}
+        ${typeof Foto !== 'undefined' && !C.noFoto ? `<div style="margin-top:10px">${Foto.btn(C.id, X.fotoBtn || 'Vyfotit úlohu ze sešitu – poznám téma')}</div>` : ''}
         <p class="small mut" style="margin-top:10px">Nebo vyber rovnou:</p><div class="chips cztops">${Object.keys(TOP).map(id => `<button class="pill" data-act="${A}Now" data-id="${id}">${esc(TOP[id].t)}</button>`).join('')}</div></div>`;
     }
     function vHome(p) {

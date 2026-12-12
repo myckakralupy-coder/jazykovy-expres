@@ -7,10 +7,11 @@ const MODS = {
   cz: Object.assign(CESTINA, { home: 'chome', name: 'Čeština', color: '#12805c' }),
   cd: Object.assign(CESTINA_D, { home: 'dhome', name: 'Čeština pro dospělé', color: '#0f6f8f' }),
   dj: Object.assign(DEJEPIS, { home: 'jhome', name: 'Dějepis', color: '#a4561a' }),
-  pr: Object.assign(PRIRODOPIS, { home: 'phome', name: 'Přírodopis', color: '#4f8a10' })
+  pr: Object.assign(PRIRODOPIS, { home: 'phome', name: 'Přírodopis', color: '#4f8a10' }),
+  vo: Object.assign(OBRAZ, { home: 'ohome', name: 'Být v obraze', color: '#9c2a6b' })
 };
 /* předměty postavené na společném motoru otázek (QUIZ) */
-const QMODS = ['cz', 'dj', 'pr', 'cd'];
+const QMODS = ['cz', 'dj', 'pr', 'cd', 'vo'];
 const modOf = l => MODS[l] || null;
 
 /* ---------- drobnosti UI ---------- */
@@ -189,7 +190,8 @@ const SUBJECTS = [
   { id: 'cz', kind: 'cz', name: 'Čeština', sub: '7. ročník · pravopis, tvarosloví, skladba', color: '#12805c', dark: '#0a4d37' },
   { id: 'dj', kind: 'quiz', name: 'Dějepis', sub: '7. ročník · středověk a raný novověk', color: '#a4561a', dark: '#6e3510' },
   { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#4f8a10', dark: '#2f5508' },
-  { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#0f6f8f', dark: '#0a4a60' }
+  { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#0f6f8f', dark: '#0a4a60' },
+  { id: 'vo', kind: 'quiz', grp: 'adult', name: 'Být v obraze', sub: 'Pro dospělé · moderní témata a všeobecný přehled', color: '#9c2a6b', dark: '#651a45' }
 ];
 function langStat(p, l) {
   const units = COURSE[l].units, g = S.progress[p.id + '_' + l] || { done: {} };
@@ -204,7 +206,7 @@ function subjInfo(p, s) {
   }
   if (s.kind === 'quiz') {
     const M = MODS[s.id], c = M.summary(p), I = M.info || {};
-    return { on: !!c.started, pct: c.pct, line: c.started ? `Témata na 2 hvězdy: ${c.done} z ${c.total}` : `${c.total} ${I.intro || 'témat'}`, next: c.now ? `Teď ve škole: ${c.now}` : c.test ? `Poslední test: známka ${c.test}` : (I.def || ''), go: c.started ? 'Pokračovat' : 'Začít' };
+    return { on: !!c.started, pct: c.pct, line: c.started ? `Témata na 2 hvězdy: ${c.done} z ${c.total}` : `${c.total} ${I.intro || 'témat'}`, next: c.now ? `${(M.txt && M.txt.now) || 'Teď ve škole: '}${c.now}` : c.test ? `Poslední test: známka ${c.test}` : (I.def || ''), go: c.started ? 'Pokračovat' : 'Začít' };
   }
   if (s.kind === 'cd') {
     const c = CESTINA_D.summary(p);
@@ -271,8 +273,8 @@ function vHub(p) {
   const grp = (t, sub, list, extra) => `<h2 class="hubh">${t}${sub ? ` <span class="hubsub">${sub}</span>` : ''}</h2><div class="ulist">${list.map(row).join('')}${extra || ''}</div>`;
   const G = {
     lang: grp('Jazykový expres', 'němčina a angličtina', SUBJECTS.filter(s => s.kind === 'lang')),
-    school: grp('Škola', '7. ročník', SUBJECTS.filter(s => s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz'), foto),
-    adult: grp('Pro dospělé', '', SUBJECTS.filter(s => s.kind === 'cd'))
+    school: grp('Škola', '7. ročník', SUBJECTS.filter(s => (s.kind === 'math' || s.kind === 'cz' || s.kind === 'quiz') && s.grp !== 'adult'), foto),
+    adult: grp('Pro dospělé', 'čeština a přehled', SUBJECTS.filter(s => s.kind === 'cd' || s.grp === 'adult'))
   };
   h += (kid ? ['school', 'lang', 'adult'] : ['lang', 'adult', 'school']).map(k => G[k]).join('');
   return h;
@@ -787,7 +789,7 @@ function switchLang(l) {
 function dlgSubj(p) {
   const it = (l, name, sub) => `<button class="subj${V.lang === l ? ' on' : ''}" data-subj="${l}">${modOf(l) ? MODS[l].badge() : flag(l)}<span class="grow"><b>${name}</b><span class="small mut">${sub}</span></span>${V.lang === l ? ic('check') : ''}</button>`;
   const lsub = l => p.langs.includes(l) ? '12 stanic – od pozdravů po cestování' : 'Přidat – ostatní postup zůstane';
-  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('dj', 'Dějepis – 7. ročník', 'Středověk a raný novověk podle učebnice')}${it('pr', 'Přírodopis – 7. ročník', 'Obratlovci a rostliny, s obrázky')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('dj', 'Dějepis – 7. ročník', 'Středověk a raný novověk podle učebnice')}${it('pr', 'Přírodopis – 7. ročník', 'Obratlovci a rostliny, s obrázky')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}${it('vo', 'Být v obraze', 'Moderní témata a všeobecný přehled pro dospělé')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
     d.querySelectorAll('[data-subj]').forEach(b => { b.onclick = () => { const l = b.dataset.subj; closeDlg(); if (!modOf(l) && !p.langs.includes(l)) p.langs = p.langs.concat(l); switchLang(l); }; });
   }, 'Vybrat předmět');
 }
@@ -1054,7 +1056,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

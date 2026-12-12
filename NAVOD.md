@@ -15,6 +15,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `skola.js` | rozvrh, otázky po škole, plánování učení s babičkou, přehled Škola (Přehled, Známky, Učení, Rozvrh) |
 | `baka.js` | připojení Bakalářů (přihlášení, stažení novinek, nastavení upozornění) |
 | `tm.js` | čas učení: počítá jen opravdové učení, nečinnost a aplikaci v pozadí vynechá |
+| `vo.js` | Být v obraze – vzdělávání pro dospělé: moderní témata a všeobecný přehled (25 témat, otázky s vysvětlením) |
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
@@ -45,7 +46,7 @@ Po prvním otevření funguje aplikace bez internetu. Hlasy pro výslovnost jsou
 
 Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblast zvlášť:
 
-- **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, čeština pro dospělé a focení úloh ze sešitu.
+- **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
 - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
 - **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
 - **Rodina** – členové a jejich odkazy, výzva týdne, žebříček.
@@ -88,6 +89,13 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 - Počítá se jen opravdové učení: v předmětech a lekcích, když je aplikace na obrazovce a něco se děje. Po 90 vteřinách bez klepnutí, psaní nebo posouvání se čas zastaví; aplikace v pozadí, nákupní seznam ani Domů se nepočítají.
 - Přehled je ve Škole → Učení: minuty za posledních 14 dní, dny s učením, řada dní za sebou, předměty a pokrok v aplikaci.
+
+## Být v obraze (pro dospělé)
+
+- **Kde:** Učení → Pro dospělé → Být v obraze (hned pod Češtinou pro dospělé).
+- **Co v tom je:** 25 témat v 7 kapitolách – jak číst zprávy a poznat dezinformace, čísla ve zprávách, Česko a svět dnes (kdo je kdo), umělá inteligence, podvody a bezpečnost na internetu, stát online, nová slova a slang mladých, finanční gramotnost, práva spotřebitele, jak funguje Česko a EU, svátky a symboly, zeměpis, hlavní města, české i světové dějiny, věda, kultura, okřídlená slova, cizí slova, první pomoc a společenské chování.
+- **Jak se učí:** u každé otázky je vysvětlení a u chyby i to, co znamená špatná odpověď. Nápověda škrtne dvě špatné možnosti. Každý den je nahoře jiný tip. Tahák má všechno na jednom místě a odkazy na ověřené zdroje (ČT24, iROZHLAS, ČTK, Demagog.cz, Manipulátoři.cz, Portál občana, ČSÚ, ČNB).
+- **Pozor na stáří údajů:** téma „Česko a svět dnes“ (kdo je ve funkci, minimální mzda, dálniční známka, EET) platí k prosinci 2026. Až se něco změní, stačí upravit otázky v `vo.js` (sekce DNES).
 
 ## Poznávačka ptáků (přírodopis)
 

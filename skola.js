@@ -463,7 +463,7 @@ const Skola = (() => {
     return h;
   }
   /* záložka Učení: kolik a jak často (jen opravdové učení) + pokrok v aplikaci */
-  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé' };
+  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé', vo: 'Být v obraze' };
   function chartHTML(days) {
     const W = 336, H = 150, pad = 22, bw = Math.floor((W - 8) / days.length) - 4, max = Math.max(15 * 60, ...days.map(x => x.sec)), goal = 15 * 60;
     const y = v => H - pad - Math.round((H - pad - 12) * v / max), DN = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
@@ -518,7 +518,7 @@ const Skola = (() => {
     return `<div class="row"><h1 class="grow">Škola${isKid ? '' : ' – ' + esc(kid.name)}</h1><button class="icon-btn" data-act="skSet" aria-label="Nastavení rozvrhu">${ic('cog')}</button></div>
       ${ks.length > 1 ? `<div class="shopwhere">${ks.map(k => `<button data-act="skKid" data-id="${esc(k.id)}" aria-pressed="${k.id === kid.id}">${esc(k.name)}</button>`).join('')}</div>` : ''}
       ${tt.ok ? '' : `<div class="notice">${ic('edit')}<div class="grow"><b>Zkontrolujte skupiny</b><p class="small mut">Angličtina, přírodopis, druhý jazyk a volitelné předměty – podle nich se počítá konec vyučování.</p></div><button class="btn sm" data-act="skSet">Nastavit</button></div>`}
-      ${push ? `<div class="notice">${ic('bolt')}<div class="grow"><b>Upozornění na tomhle telefonu</b><p class="small mut">${isKid ? 'Po pauze se aplikace ozve kvůli úkolům a písemkám; přijdou i návrhy učení.' : `Přijde nová známka, zpráva ze školy, změna rozvrhu, písemka a návrh učení.`}</p></div><button class="btn sm" data-act="skPush">Zapnout</button><button class="icon-btn" data-act="skPushNo" aria-label="Nechci">${ic('x')}</button></div>` : ''}
+      ${push ? `<div class="notice">${ic('bolt')}<div class="grow"><b>Upozornění na tomhle telefonu</b><p class="small mut">${isKid ? 'Po pauze se aplikace ozve kvůli úkolům a písemkám; přijdou i návrhy učení.' : bkWho ? 'Přijde nová známka, zpráva ze školy, změna rozvrhu, písemka a návrh učení.' : `Přijde, když má ${esc(kid.name)} písemku a když navrhne učení.`}</p></div><button class="btn sm" data-act="skPush">Zapnout</button><button class="icon-btn" data-act="skPushNo" aria-label="Nechci">${ic('x')}</button></div>` : ''}
       ${tabsHTML(tab)}
       ${tab === 'znamky' ? marksTab(p, kid, D) : tab === 'uceni' ? learnTab(p, kid) : tab === 'rozvrh' ? ttTab(p, kid, tt, D) : `
       ${statusHTML(tt, kid, isKid)}
