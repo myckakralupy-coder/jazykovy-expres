@@ -1098,9 +1098,12 @@ async function personalJoin(code, pid, shopRaw) {
   if (Sync.linked && code !== Sync.code) confirmDlg('Připojit k jiné rodině?', 'Tenhle telefon je propojený s jinou rodinou. Odkaz ho připojí k nové – profily z obou se spojí.', 'Připojit', go);
   else go();
 }
-/* odkazy: …#rodina=KÓD (připojit zařízení k rodině), …#nakup=KÓD[.KÓD] (nákupní seznam), …?nakup (zkratka z plochy, upozornění).
+/* odkazy: …#heslo=ODKAZ (přihlášení nebo pozvánka z e-mailu), …#rodina=KÓD (připojit zařízení k rodině), …#nakup=KÓD[.KÓD] (nákupní seznam), …?nakup (zkratka z plochy, upozornění).
    Funguje při otevření aplikace i když už běží a odkaz jen změní adresu. */
 function openLinks() {
+  /* …#heslo=… z e-mailu: přihlášení odkazem nebo pozvánka do rodiny */
+  const hm = location.hash.match(/heslo=([0-9a-f]{64})/);
+  if (hm) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nic */ } Acct.openLink(hm[1]); return; }
   const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search), uo = /[?&]ukoly\b/.test(location.search);
   if (fm || sm || so || ko || uo) { try { history.replaceState(null, '', location.pathname + (so || ko || uo ? '' : location.search)); } catch (e) { /* nic */ } }
   if (ko && !fm) { Skola.open(); return; }
@@ -1116,7 +1119,7 @@ function openLinks() {
 }
 (function boot() {
   loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
-  if (!profilesList().length && !/rodina=|nakup=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
+  if (!profilesList().length && !/rodina=|nakup=|heslo=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;
   else if (ps.length === 1) CURPID = ps[0].id;
