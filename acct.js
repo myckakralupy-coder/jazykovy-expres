@@ -203,8 +203,9 @@ const Acct = (() => {
     const want = pid && S.profiles[pid] && !S.profiles[pid].deleted ? pid : '', cur = CUR();
     let ask = null;
     if (!cur) { const ps = profilesList(); setCur(want || (ps.length === 1 ? ps[0].id : null)); }
-    else if (want && cur.id !== want) ask = { from: cur.id, to: want };
     await refresh();
+    /* jen když zařízení dosud používal někdo bez vlastního přihlášení – jinak se rovnou přepne */
+    if (cur && want && cur.id !== want) { if (acctOf(cur.id)) setCur(want); else ask = { from: cur.id, to: want }; }
     return { l, ask };
   }
   function afterLogin(res) {
@@ -220,10 +221,10 @@ const Acct = (() => {
   /* zařízení dosud používal někdo jiný než ten, kdo se přihlásil: je to tentýž člověk? */
   function dlgMergeAsk(a) {
     const x = S.profiles[a.from], t = S.profiles[a.to]; if (!x || !t) { setCur(a.to); render(); return; }
-    openDlg(`<h2>Je to váš dosavadní postup?</h2>
-      <p>Na tomhle zařízení je postup člena <b>${esc(x.name)}</b> (${x.xp || 0} XP). Přihlásili jste se jako <b>${esc(t.name)}</b>.</p>
-      <p class="small mut">Když je to jeden člověk, spojí se do jednoho profilu „${esc(t.name)}“ a body se sečtou.</p>
-      <div class="acts"><button class="btn ghost" id="maNo">Ne, je to někdo jiný</button><button class="btn" id="maYes">Ano, spojit</button></div>`, d => {
+    openDlg(`<h2>Kdo je ${esc(x.name)}?</h2>
+      <p>Přihlásili jste se jako <b>${esc(t.name)}</b>. Na tomhle zařízení byl dosud vybraný člen <b>${esc(x.name)}</b> (${x.xp || 0} XP).</p>
+      <p class="small mut">Většinou je to někdo jiný – pak se nic nemění. Jen když jste to vy pod jiným jménem, spojte to: profil „${esc(x.name)}“ zmizí a jeho body přejdou k vám.</p>
+      <div class="acts"><button class="btn ghost" id="maYes">Jsem to já – spojit</button><button class="btn" id="maNo">Je to někdo jiný</button></div>`, d => {
       $('#maYes', d).onclick = () => { absorb(a.from, a.to, {}, true); setCur(a.to); touch(S.profiles[a.to]); closeDlg(); render(); toast(`Spojeno – ${t.name} má teď ${S.profiles[a.to].xp || 0} XP.`); shopFollow(); };
       $('#maNo', d).onclick = () => { setCur(a.to); closeDlg(); render(); toast(`Přihlášeno jako ${t.name}.`); shopFollow(); };
     }, 'Spojit postup');
@@ -457,7 +458,7 @@ const Acct = (() => {
   }
 
   const acts = {
-    acctLogin: () => dlgLogin(),
+    acctLogin: () => dlgLogin(mine() ? mine().l : ''),
     acctNew: () => dlgCreate(),
     acctMember: el => dlgMember(el.dataset.id),
     acctMerge: () => dlgMerge(),
