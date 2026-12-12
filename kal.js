@@ -120,7 +120,7 @@ const Kal = (() => {
   let gBusy = null, gAt = 0;
   async function gRefresh(force) {
     const m = Acct.mine(); if (!m || !m.t || !Sync.linked || navigator.onLine === false) return null;
-    if (gBusy) return gBusy;
+    if (gBusy) { if (!force) return gBusy; try { await gBusy; } catch (e) { /* nic */ } }   /* vynucené po uložení adresy: počkat na běžící a stáhnout znovu */
     if (!force && Date.now() - gAt < 9 * 60e3) return google();
     gAt = Date.now();
     gBusy = (async () => {
@@ -137,7 +137,7 @@ const Kal = (() => {
     })();
     return gBusy;
   }
-  const gErr = c => c === 'private' ? 'Kalendář Google je neveřejný – vložte jeho tajnou adresu ve formátu iCal (Nastavení kalendáře → Integrace kalendáře).'
+  const gErr = c => c === 'private' ? 'Kalendář je neveřejný, takže veřejná adresa nefunguje. Vložte jeho tajnou adresu ve formátu iCal (Kalendář Google na počítači → Nastavení → váš rodinný kalendář → Integrace kalendáře → Tajná adresa ve formátu iCal).'
     : c === 'url' ? 'Tohle není adresa kalendáře Google ve formátu iCal.' : c === 'big' ? 'Kalendář je moc velký.' : c ? 'Kalendář Google se teď nepodařilo stáhnout. Zkusím to znovu.' : '';
   function gLink(e) {
     const t = encodeURIComponent(e.title || e.t || ''), det = encodeURIComponent((e.note || '') + (e.note ? '\n\n' : '') + 'Z aplikace Rodinný expres');

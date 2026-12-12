@@ -185,6 +185,8 @@ addEventListener('pagehide', () => { if (saveTimer) flushLocal(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) flushLocal(); });
 
 function CUR() { const p = S.profiles[CURPID]; return p && !p.deleted ? p : null; }
+/* režim soustředění (ADHD): méně věcí naráz, krátká kola, větší písmo, nic poskakujícího */
+const focusOn = p => !!(p && p.set && p.set.focus);
 function setCur(pid) { CURPID = pid; lsSet('jx1:last', pid || ''); }
 const COLORS = ['#e4572e', '#f0a202', '#2a9d8f', '#3a86ff', '#8338ec', '#ff006e', '#3d8a5f', '#6d597a'];
 function inkOn(hex) { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1b1b1f' : '#fff'; }

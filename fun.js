@@ -7,7 +7,7 @@ const Fun = (() => {
   const lastV = { ok: '', bad: '' };
   const P = a => a[Math.floor(Math.random() * a.length)];
   const off = () => {
-    const p = CUR(); if (p && p.set && p.set.fun === false) return true;
+    const p = CUR(); if (p && p.set && (p.set.fun === false || p.set.focus)) return true;
     try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   };
   const OKT = ['Paráda!', 'Výborně!', 'Za jedna!', 'Bomba!', 'Přesně tak!', 'Jsi jednička!', 'Tak tohle umíš!', 'Super!', 'Mazec!'];

@@ -107,6 +107,7 @@ function startSession(o) {
   else if (o.kind === 'test') q = buildTest(p, o.lang, o.ui);
   else q = (o.list || []).map(d => ({ t: exType(d.it, 'rev', d.c, p), it: d.it, review: true }));
   if (!q.length) { toast('Tady teď není co procvičovat.'); return; }
+  if (focusOn(p) && o.kind !== 'test') q = q.slice(0, 8);   /* režim soustředění: krátké kolo */
   LX.s = Object.assign({ p, g: prog(p.id, o.lang), q, i: 0, res: {}, ok: 0, bad: 0, combo: 0, best: 0, t0: Date.now(), req: {}, phase: 'answer' }, o);
   openPlayer(); showEx();
 }
@@ -118,6 +119,7 @@ function openPlayer() {
   <div class="lx-body" id="lxBody"></div>
   <div class="lx-foot" id="lxFoot"><div class="fb" id="lxFb" aria-live="polite"></div><div class="foot-row"><button class="btn ghost" id="lxSkip" hidden></button><button class="btn" id="lxBtn" disabled>Zkontrolovat</button></div></div></div>`;
   document.body.style.overflow = 'hidden';
+  if (focusOn(LX.s.p)) focusTools();
   $('#lxClose').onclick = askQuit;
   $('#lxBtn').onclick = onMain;
   $('#lxSkip').onclick = onSkip;
@@ -126,7 +128,26 @@ function openPlayer() {
   body.addEventListener('input', refreshBtn);
   document.addEventListener('keydown', lxKeys);
 }
+/* režim soustředění: odpočet 5 minut (pak pochvala a nabídka pauzy) a čtení zadání nahlas česky */
+function focusTools() {
+  const top = $('.lx-top'); if (!top) return;
+  top.insertAdjacentHTML('beforeend', `<button class="icon-btn lxread" id="lxRead" aria-label="Přečíst zadání nahlas">${ic('speaker')}</button><span class="ftim" id="lxFt" role="timer" aria-label="Soustředění 5 minut">5:00</span>`);
+  $('#lxRead').onclick = () => {
+    const el = $('#lxBody .ex-q, #lxBody .czq, #lxBody .mtask2, #lxBody .mtask, #lxBody .prompt .t, #lxBody .intro'); if (!el || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(el.innerText.replace(/\s+/g, ' ').trim()); u.lang = 'cs-CZ'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* hlas chybí */ }
+  };
+  const end = Date.now() + 300e3;
+  clearInterval(LX.ft);
+  LX.ft = setInterval(() => {
+    const t = $('#lxFt'); if (!t) { clearInterval(LX.ft); return; }
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (!s) { clearInterval(LX.ft); t.classList.add('done'); t.textContent = '✓ 5 min'; toast('Pět minut soustředění máš za sebou – skvělá práce! Můžeš si dát pauzu, nebo pokračovat.'); }
+  }, 1000);
+}
 function closePlayer() {
+  clearInterval(LX.ft);
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* nic */ }
   document.removeEventListener('keydown', lxKeys);
   if (LX.rec) { LX.rec.stop(); LX.rec = null; }
   TTS.stop();

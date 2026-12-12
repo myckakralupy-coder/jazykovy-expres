@@ -90,6 +90,13 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Upravit nebo smazat:** klepněte na název úkolu.
 - Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
 
+## Režim soustředění (ADHD)
+
+- **Zapnutí:** každý sám v **Já → Režim soustředění**, nebo rodič u člena v Rodině (tužka u jména → Režim soustředění).
+- **Domů** ukáže jen jednu věc, kterou je teď potřeba udělat (úkol, krátké učení, nebo dnešní událost) s velkým tlačítkem **Začít**, pod ní nejvýš tři další. Zbytek je pod **Ukázat všechno**.
+- **Učení po malých dávkách:** lekce nejvýš 8 úkolů, matematika a předměty po 5 příkladech, v lekci odpočet **5 minut** soustředění a pak pochvala a nabídka pauzy. Tlačítko s reproduktorem přečte zadání nahlas česky.
+- **Bez rušení:** větší písmo, žádné poskakující animace, konfety ani počítadla v řadě.
+
 ## Rodinný kalendář a odpočet
 
 - **Odpočet na Domů:** nejbližší důležité události jako lístky s počtem dní – narozeniny a svátky rodiny, Vánoce, Velikonoce, volné dny, školní prázdniny a vlastní události. Klepnutím otevřete Kalendář.

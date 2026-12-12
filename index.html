@@ -1239,6 +1239,30 @@ body[data-lang=pr]{--c:#5b7f1f;--cT:#496a17;--cSoft:#edf3e0;--cDeep:#26380d;--mc
 .krow .ksub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .krow .kin{flex:none;max-width:88px;font-size:13px;font-weight:700;text-align:right;color:var(--kc2,var(--kc,var(--c)))}
 .krow.now{background:color-mix(in srgb,var(--kc,var(--c)) 10%,var(--bg))}
+/* Režim soustředění (ADHD): větší písmo a víc vzduchu, na Domů jedna věc teď, v lekci odpočet 5 minut, nic poskakujícího */
+body.focus{font-size:17.5px;line-height:1.6}
+body.focus .small{font-size:15px}
+body.focus .mascot.bob,body.focus .mascot.hop,body.focus .node.cur{animation:none!important}
+body.focus .confetti,body.focus .fun,body.focus .combo,body.focus .top .stat.sh{display:none!important}
+body.focus .ex-q{font-size:24px}
+body.focus .opt{min-height:62px;font-size:19px}
+body.focus .lx-foot .btn{min-height:56px;font-size:18px}
+.fhead{margin-bottom:10px}
+.fhead h1{font-size:30px}
+.fnow{margin-top:4px;padding:18px 18px 20px;border-radius:18px;background:var(--kraft);color:var(--kraftInk);box-shadow:inset 0 -3px 0 var(--ring),var(--shadow)}
+.fnl{font:700 32px/1 var(--hand);margin:0 0 10px}
+.fnow h2{font-size:24px;line-height:1.2;color:var(--kraftInk)}
+.fnow .mut{color:var(--kraftMut);margin-top:4px}
+.fnow>.row>.ic{width:34px;height:34px;flex:none;margin-top:2px;color:var(--c)}
+.fbig{margin-top:16px;min-height:58px;font-size:19px}
+.fthen{display:grid;gap:8px;margin-top:20px}
+.fthen .fnl{font-size:28px;margin:0 0 4px}
+.frow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 14px;border:0;border-radius:14px;background:var(--srf);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.frow .grow{display:flex;flex-direction:column;min-width:0}
+.frow>.ic:first-child{color:var(--c)}
+.fall{display:block;margin:24px auto 0}
+.ftim{flex:none;font:800 16px/1 var(--hd);font-variant-numeric:tabular-nums;padding:9px 12px;border-radius:999px;background:var(--srf);color:var(--ink)}
+.ftim.done{background:var(--okBg);color:var(--ok)}
 /* ---------- papírový vzhled (jako první Dárkovník): stuha s cik-cak okrajem nahoře, visačky z balicího papíru, papírové karty ---------- */
 /* stuha: barva předmětu (Domů červená), bílé písmo, okraj nastříhaný cik-cak nůžkami */
 .top{background:var(--band);color:var(--onBand);border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}

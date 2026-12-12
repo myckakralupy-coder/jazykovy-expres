@@ -320,5 +320,5 @@ const Uk = (() => {
   function init() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.jx === 'open' && /ukoly/.test(d.url || '') && CUR()) { V.lang = 'hub'; V.tab = 'ukoly'; closeDlg(); render(); } });
   }
-  return { init, view, acts, homeHTML, homeInfo, attention, shopGo, shopDone, dlgNew, _: { create, edit, ack, done, undo, praise, giveBack, drop, stat, itemsFor, ptsWeek, toCheck, occurs, plan, today, addD } };
+  return { init, view, acts, homeHTML, homeInfo, attention, shopGo, shopDone, dlgNew, _: { create, edit, ack, done, undo, praise, giveBack, drop, stat, stOf, acked, itemsFor, ptsWeek, toCheck, occurs, plan, today, addD } };
 })();

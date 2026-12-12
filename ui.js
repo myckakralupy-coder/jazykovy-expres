@@ -48,7 +48,7 @@ function ring(pct, val, goal) {
 function seg(k, cur, opts) { return `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(String(cur) === String(v))}">${l}</button>`).join('')}</div>`; }
 /* kolik příkladů v jednom kole (matematika, čeština) */
 const ROUND_N = [5, 10, 15, 20];
-const roundN = p => (p && p.set && ROUND_N.includes(+p.set.n) ? +p.set.n : 10);
+const roundN = p => (p && p.set && ROUND_N.includes(+p.set.n) ? +p.set.n : focusOn(p) ? 5 : 10);
 const roundSeg = p => `<div class="nseg"><span class="small mut">Příkladů v kole:</span>${seg('n', roundN(p), ROUND_N.map(n => [n, String(n)]))}</div>`;
 const tog = (k, label, on) => `<button data-act="set" data-k="${k}" data-v="${on ? '0' : '1'}" aria-pressed="${on}">${on ? ic('check') : ''}${label}</button>`;
 function setThemeColor() { const m = $('meta[name="theme-color"]'), M = modOf(V.lang); if (m) m.content = M ? M.color : V.lang === 'en' ? '#2f5b9a' : V.lang === 'hub' ? '#cc2235' : '#cc2235'; }
@@ -60,7 +60,7 @@ function render() {
   const p = CUR();
   if (!p) { renderPicker(root); return; }
   if (!modOf(V.lang) && V.lang !== 'hub' && !p.langs.includes(V.lang)) V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0];
-  document.body.dataset.lang = V.lang; setThemeColor();
+  document.body.dataset.lang = V.lang; document.body.classList.toggle('focus', focusOn(p)); setThemeColor();
   root.innerHTML = shellHTML(p);
   renderTab();
 }
@@ -269,7 +269,32 @@ function appsHTML(p) {
   const all = (p.age !== 'adult' ? [school, lang, adult] : [lang, adult, school]).flat();
   return `<section class="sec homeapps"><h2 class="hubh">Aplikace <span class="hubsub">jazyky, škola a pro dospělé</span></h2><div class="agrid">${all.join('')}</div></section>`;
 }
+/* Domů v režimu soustředění: jedna věc teď (velké tlačítko), pod ní nejvýš tři další, zbytek schovaný */
+function focusNext(p) {
+  const out = [];
+  if (typeof Uk !== 'undefined' && Acct.can('ukoly')) {
+    const it = Uk._.itemsFor(p.id).filter(x => !Uk._.acked(x.t) || ['todo', 'back'].includes(Uk._.stat(Uk._.stOf(x.t, x.k)))).slice(0, 3);
+    for (const x of it) out.push({ k: 'uk', t: x.t.title || 'Úkol', sub: Uk._.acked(x.t) ? 'Úkol na dnešek' : 'Nový úkol – potvrď ho', btn: 'Otevřít úkol', act: 'data-act="tab" data-tab="ukoly"', ico: 'task' });
+  }
+  const tx = todayXP(p), goal = p.goal || 20, M = modOf(p.cur), lang = p.langs.includes(p.cur) || M ? p.cur : p.langs[0];
+  if (tx < goal) {
+    const nm = M ? M.name : LANGS[lang] ? LANGS[lang].name : 'učení', due = LANGS[lang] ? dueList(p.id, lang).length : 0;
+    out.splice(out.length ? 1 : 0, 0, { k: 'learn', t: `5 minut: ${nm}`, sub: due ? `${due} ${plural(due, 'slovíčko', 'slovíčka', 'slovíček')} k opakování` : `Dnes ${tx} z ${goal} XP`, btn: 'Začít', act: `data-act="focusGo" data-l="${esc(lang)}"`, ico: 'train' });
+  }
+  if (typeof Kal !== 'undefined' && Acct.can('kalendar')) for (const e of Kal.events({ days: 2 }).filter(e => !['st', 'fun'].includes(e.k)).slice(0, 2)) out.push({ k: 'kal', t: e.t, sub: Kal._.when(e).txt, btn: 'Kalendář', act: 'data-act="tab" data-tab="kal"', ico: 'cal' });
+  return out;
+}
+function vHomeFocus(p) {
+  const L = focusNext(p), a = L[0];
+  let h = `<section class="homehead fhead"><div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1></div></section>`;
+  h += a ? `<section class="fnow"><p class="fnl">Teď</p><div class="row" style="gap:12px;align-items:flex-start">${ic(a.ico)}<div class="grow"><h2>${esc(a.t)}</h2><p class="mut">${esc(a.sub)}</p></div></div><button class="btn wide fbig" ${a.act}>${esc(a.btn)}</button></section>`
+    : `<section class="fnow"><p class="fnl">Teď</p><h2>Na dnešek máš hotovo 🎉</h2><p class="mut">Nic nečeká. Klidně si odpočiň.</p></section>`;
+  const rest = L.slice(1, 4);
+  if (rest.length) h += `<section class="fthen"><p class="fnl">Potom</p>${rest.map(x => `<button class="frow" ${x.act}>${ic(x.ico)}<span class="grow"><b>${esc(x.t)}</b><span class="small mut">${esc(x.sub)}</span></span>${ic('next')}</button>`).join('')}</section>`;
+  return h + `<button class="link fall" data-act="focusAll">Ukázat všechno</button>`;
+}
 function vHome(p) {
+  if (focusOn(p) && !V.focusAll) return vHomeFocus(p);
   const d = new Date(), date = `${DAYN[d.getDay()]} ${d.getDate()}. ${MONG[d.getMonth()]}`;
   let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
   if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div>${Sync.ready ? '<p class="small mut" style="margin-top:12px">Používáte aplikaci už na jiném zařízení? Přihlaste se – bude tu všechno jako tam.</p><button class="btn sm ghost" data-act="acctLogin" style="margin-top:8px">Přihlásit se</button>' : ''}</div></div>`;
@@ -719,6 +744,7 @@ function vMe(p) {
     <div><b>Psaní odpovědí</b><p class="small mut">Jak často psát odpověď místo výběru z možností.</p>${seg('type', p.set.type || 'auto', [['less', 'Méně'], ['auto', 'Běžně'], ['more', 'Hodně']])}</div>
     <div><b>Rychlost hlasu</b>${seg('rate', p.set.rate || 1, [[0.8, 'Pomalu'], [1, 'Normálně'], [1.15, 'Rychleji']])}</div>
     <div><b>Výslovnost angličtiny</b>${seg('accent', p.set.accent || 'gb', [['gb', 'Britská'], ['us', 'Americká']])}</div>
+    <div><b>Režim soustředění (ADHD)</b><p class="small mut">Na Domů jen jedna věc, kterou je teď potřeba udělat. Krátká kola po 5 úkolech, odpočet 5 minut, zadání přečtené nahlas, větší písmo a nic poskakujícího.</p><div class="seg">${tog('focus', 'Zapnuto', focusOn(p))}</div></div>
     <div><b>Cvičení a zvuky</b><div class="seg">${tog('listen', 'Poslech', p.set.listen !== false)}${tog('speak', 'Mluvení', p.set.speak !== false)}${tog('sfx', 'Zvukové efekty', p.set.sfx !== false)}${tog('fun', 'Vtipné animace', p.set.fun !== false)}</div></div>
     ${AI.state !== 'off' ? `<div><b>Úroveň pro AI</b>${seg('ai', p.set.ai || 'auto', [['auto', 'Automaticky'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2']])}</div>` : ''}
     <p class="small mut">${!TTS.ok ? 'Tento prohlížeč neumí číst nahlas.' : TTS.can('de') && TTS.can('en') ? 'Výslovnost používá hlasy tohoto zařízení – fungují i offline.' : 'Některý hlas v zařízení chybí. Stáhnete ho v nastavení telefonu (Převod textu na řeč / Mluvený obsah).'}</p>
@@ -742,6 +768,7 @@ function dlgProfile(p, pre) {
   <div class="field"><span>Věk</span><div class="seg" id="pfAge">${Object.entries(AGES).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.age}">${l}</button>`).join('')}</div></div>
   <div class="field"><span>Co se učí</span><div class="seg" id="pfLang">${['de', 'en'].map(l => `<button type="button" data-v="${l}" aria-pressed="${st.langs.includes(l)}">${flag(l)} ${LANGS[l].name}</button>`).join('')}</div></div>
   <div class="field"><span>Denní cíl</span><div class="seg" id="pfGoal">${[[10, 'Lehký · 5 min'], [20, 'Běžný · 10 min'], [30, 'Vážný · 15 min'], [50, 'Intenzivní · 25 min']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === st.goal}">${l}</button>`).join('')}</div></div>
+  <label class="pzchk" style="margin-top:14px"><input type="checkbox" id="pfFocus"${focusOn(cur) ? ' checked' : ''}> <b>Režim soustředění (ADHD)</b> <span class="small mut">– méně věcí naráz, krátká kola, odpočet 5 minut</span></label>
   ${edit ? '' : `<div class="field"><span>Odkud začínáte?</span><div class="seg" id="pfStart"><button type="button" data-v="0" aria-pressed="true">Od nuly</button><button type="button" data-v="1" aria-pressed="false">Už něco umím (Duolingo, škola)</button></div></div>`}
   <div class="acts">${edit && profilesList().length > 1 ? '<button class="btn ghost" id="pfDel" style="margin-right:auto">Smazat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfSave">${edit ? 'Uložit' : 'Vytvořit profil'}</button></div>`, d => {
     const press = (box, fn) => box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b, box); });
@@ -757,10 +784,13 @@ function dlgProfile(p, pre) {
       if (bday === null) { toast('Narozeniny napište třeba jako 20. 4. 2012.'); $('#pfBday', d).focus(); return; }
       const langs = ['de', 'en'].filter(l => st.langs.includes(l));
       let stay = false, np = null;
-      if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); if (bday) p.bday = bday; else delete p.bday; delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
+      const focus = $('#pfFocus', d).checked;
+      if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); p.set = Object.assign({}, p.set, { focus }); if (bday) p.bday = bday; else delete p.bday; delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
       else {
         np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal });
-        if (bday) { np.bday = bday; touch(np); }
+        if (bday) np.bday = bday;
+        if (focus) np.set.focus = true;
+        if (bday || focus) touch(np);
         /* přihlášený člen přidává někoho dalšího (třeba Maxe): zařízení zůstane jeho, nový člen se přihlásí na svém */
         stay = !!(CUR() && Acct.mine());
         if (stay) toast(`${name} je v rodině.`);
@@ -1051,9 +1081,10 @@ const ACT = {
     const p = CUR(), k = el.dataset.k, v = el.dataset.v;
     if (k === 'goal') p.goal = +v;
     else if (k === 'rate' || k === 'n') p.set[k] = +v;
-    else if (k === 'sfx' || k === 'listen' || k === 'speak' || k === 'fun') p.set[k] = v === '1';
+    else if (k === 'sfx' || k === 'listen' || k === 'speak' || k === 'fun' || k === 'focus') p.set[k] = v === '1';
     else p.set[k] = v;
     if (k === 'accent') TTS.cache = {};
+    if (k === 'focus') { touch(p); V.focusAll = false; render(); toast(p.set.focus ? 'Režim soustředění je zapnutý.' : 'Režim soustředění je vypnutý.'); return; }
     touch(p); renderTab();
     if (k === 'rate' || k === 'accent') say(V.lang === 'de' ? 'Guten Tag! Wie geht es dir?' : 'Hello! How are you today?', k === 'accent' ? 'en' : V.lang);
   },
@@ -1080,6 +1111,16 @@ const ACT = {
     } catch (e) { if (e && e.code === 'cancelled') return; closeDlg(); toast(aiErr(e)); }
   },
   srvBackups: () => dlgSrvBackups(),
+  focusAll() { V.focusAll = true; renderTab(); window.scrollTo(0, 0); },
+  focusGo(el) {
+    const p = CUR(), l = el.dataset.l, M = modOf(l);
+    if (M) { switchLang(l); return; }
+    if (!p.langs.includes(l)) return;
+    V.lang = l; render();
+    const nx = nextLesson(p, l), due = dueList(p.id, l);
+    if (due.length >= 5 || !nx) { if (due.length) startSession({ kind: 'review', lang: l, list: due.slice(0, 8), title: 'Opakování' }); else toast('Trasa je projetá – zkus Číst nebo Mluvit.'); return; }
+    startSession({ kind: 'lesson', lang: l, unit: nx.unit, li: nx.li, title: `${nx.unit.station} · lekce ${nx.li + 1}` });
+  },
   famGoal() {
     openDlg(`<h2>Cíl rodinné výzvy</h2><p class="mut">Kolik XP chcete společně nasbírat za týden? Jedna lekce je zhruba 15–25 XP.</p><div class="seg" id="fgS" style="margin-top:14px">${[300, 600, 1000, 1500, 2500].map(v => `<button data-v="${v}" aria-pressed="${v === (S.family.goal || 600)}">${v} XP</button>`).join('')}</div><div class="acts"><button class="btn" data-act="dlgClose">Hotovo</button></div>`, d => {
       $('#fgS', d).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.family.goal = +b.dataset.v; touch(S.family); $$('#fgS button', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTab(); });

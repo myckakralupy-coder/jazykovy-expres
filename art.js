@@ -171,6 +171,7 @@ function postcard(lang, idx, label, o) {
 
 /* ---------- oslava ---------- */
 function confetti() {
+  if (focusOn(CUR())) return;
   try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { /* nic */ }
   const cols = ['#ffd23f', '#ff6b6b', '#4dabf7', '#51cf66', '#cc5de8', '#ff922b'];
   const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
