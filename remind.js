@@ -18,7 +18,7 @@ const Remind = (() => {
     try {
       const p = CUR(); if (!p || !('caches' in window)) return;
       const c = await caches.open('jx-keep-notify');
-      await c.put('state', new Response(JSON.stringify({ name: p.name, streak: liveStreak(p), xp: todayXP(p), goal: p.goal || 20, day: today(), subj: p.cur || V.lang })));
+      await c.put('state', new Response(JSON.stringify({ name: p.name, voc: sklon(p.name, 5), streak: liveStreak(p), xp: todayXP(p), goal: p.goal || 20, day: today(), subj: p.cur || V.lang })));
     } catch (e) { /* nic */ }
   }
   /* přihlásí telefon k upozorněním – připomínky učení i nákupní seznam sdílí jedno přihlášení.

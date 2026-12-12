@@ -171,7 +171,7 @@ const Live = (() => {
       <div class="lx-body" id="lvBody"></div>
       <div class="lvctl"><div class="lvchat" id="lvChat" aria-live="polite"></div>
         <div class="lvquick">${['Výborně! 👏', 'Zkus to znovu 🙂', 'Piš postup po řádcích', 'Klepni na Co dál?', 'Zkontroluj znaménka', 'Nezapomeň zkrátit'].map(t => `<button type="button" class="pill" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <div class="row lvsend"><input class="inp" id="lvMsg" maxlength="200" placeholder="Napiš radu pro ${esc(P0.name)}…" autocomplete="off"><button class="btn" id="lvSend" aria-label="Poslat">${ic('send')}</button></div>
+        <div class="row lvsend"><input class="inp" id="lvMsg" maxlength="200" placeholder="Napiš radu pro ${esc(sklon(P0.name, 4))}…" autocomplete="off"><button class="btn" id="lvSend" aria-label="Poslat">${ic('send')}</button></div>
         <div class="row wrap lvtask"><button class="btn ghost sm" id="lvMa">${ic('plus')} Zadat příklad z matiky</button><button class="btn ghost sm" id="lvCz">${ic('plus')} Poslat téma k procvičení</button></div></div></div>`;
     document.body.style.overflow = 'hidden';
     $('#lvClose').onclick = closeView;

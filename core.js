@@ -184,6 +184,45 @@ function setCur(pid) { CURPID = pid; lsSet('jx1:last', pid || ''); }
 const COLORS = ['#e4572e', '#f0a202', '#2a9d8f', '#3a86ff', '#8338ec', '#ff006e', '#3d8a5f', '#6d597a'];
 function inkOn(hex) { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#1b1b1f' : '#fff'; }
 function initials(name) { const w = String(name || '?').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase(); }
+/* ---------- skloňování jmen: Ahoj, babičko! · pro Emu · s Tomášem ---------- */
+/* pad 4 = (pro) koho, 5 = oslovení, 7 = (s) kým. Skloňuje slovo po slově, za předložkou už ne („Babička z Kralup“ → „Babičko z Kralup“).
+   Co nepozná (přezdívky na -i, -y, některá cizí jména), nechá, jak je. */
+const SKL_ZEN = new Set('dagmar ester esther miriam ingrid astrid sigrid karin kristin nikol nicol nicole ruth rút edit judit ivet margit agnes doris iris beatrix carmen karmen ellen elen helen kim ann isabel izabel mabel rachel ráchel abigail elizabet marlen jasmin yasmin lilian gwen megan vivien erin evelin jennifer sharon lauren mercedes ines inés gertrud ingeborg liv nel zoe zoé chloe chloé'.split(' '));
+const SKL_PRED = new Set('z ze od ode do u v ve na s se k ke ku pro za po o přes při před nad pod mezi bez kolem vedle'.split(' '));
+const SKL_VYJ = { syn: ['syna', 'synu', 'synem'], pán: ['pána', 'pane', 'pánem'], otec: ['otce', 'otče', 'otcem'], strýc: ['strýce', 'strýče', 'strýcem'], jiří: ['jiřího', 'jiří', 'jiřím'], pavel: ['pavla', 'pavle', 'pavlem'], karel: ['karla', 'karle', 'karlem'], havel: ['havla', 'havle', 'havlem'] };
+function sklonSlovo(w, pad) {
+  const i = pad === 4 ? 0 : pad === 5 ? 1 : 2, z = w.slice(0, -1), e = w.slice(-1);
+  if (SKL_VYJ[w]) return SKL_VYJ[w][i];
+  if (SKL_ZEN.has(w)) return w;
+  if (e === 'a') return z + (z.endsWith('i') ? ['i', 'o', 'í'] : ['u', 'o', 'ou'])[i];            // babičku, babičko, babičkou; Mii, Mio, Mií
+  if (e === 'e') return pad === 5 || !/(i|[cčřšžj])e$/.test(w) ? w : z + (pad === 4 ? 'i' : 'í');  // Marii, Marií; Alici, Alicí
+  if (e === 'o') return pad === 5 || w.endsWith('eo') ? w : z + (pad === 4 ? 'a' : 'em');         // Huga, Hugem
+  if (e === 'ý') return pad === 5 ? w : z + (pad === 4 ? 'ého' : 'ým');                          // Velkého, Velkým
+  if (e === 'á') return pad === 5 ? w : z + 'ou';                                                  // Novákovou
+  if (!/[bcčdfghjklmnpqrřsštvwxzž]$/.test(w) || /[ďťň]$|us$/.test(w)) return w;                  // babi, mami, Markus: beze změny
+  if (/ec$/.test(w) && w.length > 3) return w.slice(0, -2) + ['ce', 'če', 'cem'][i];               // chlapce, chlapče, chlapcem
+  let s = w;                                                                                       // kmen bez pohyblivého e
+  if (/[^aeiouyáéíóúůýě]ek$/.test(w) && w.length > 3) s = w.slice(0, -2) + 'k';                    // Marek → Mark-, dědeček → dědečk-
+  else if (/[ndt]ěk$/.test(w)) s = w.slice(0, -3) + { n: 'ň', d: 'ď', t: 'ť' }[w.slice(-3, -2)] + 'k';  // Zdeněk → Zdeňk-
+  if (/[khg]$/.test(s)) return s + ['a', 'u', 'em'][i];                                            // Marka, Marku, Markem; Vojtěchu
+  if (/[cčřšžjxsz]$/.test(s)) return s + ['e', 'i', 'em'][i];                                      // Tomáše, Tomáši, Tomášem; Maxi
+  if (s.endsWith('r')) return pad === 5 ? (/[aeiouyáéíóúůý]r$/.test(s) ? s + 'e' : s.slice(0, -1) + 'ře') : s + (pad === 4 ? 'a' : 'em');  // Viktore, Petře
+  if (s.endsWith('el')) return s + [s.endsWith('tel') ? 'e' : 'a', 'i', 'em'][i];                 // Daniela, Danieli, Danielem
+  return s + ['a', 'e', 'em'][i];                                                                  // Toma, Tome, Tomem
+}
+function sklon(name, pad) {
+  let stop = false;
+  return String(name == null ? '' : name).split(/(\s+|-)/).map(t => {
+    const w = t.toLowerCase();
+    if (SKL_PRED.has(w)) stop = true;
+    if (stop || !/^\p{L}{2,}$/u.test(t) || !/[aeiouyáéíóúůýě]/.test(w)) return t;
+    const r = sklonSlovo(w, pad);
+    if (r === w) return t;
+    let i = 0; while (i < w.length && w[i] === r[i]) i++;
+    return t.slice(0, i) + (t === t.toUpperCase() ? r.slice(i).toUpperCase() : r.slice(i));
+  }).join('');
+}
+const sSe = name => { const t = sklon(name, 7); return (/^[szšž]/i.test(t) ? 'se ' : 's ') + t; };  // s Emou, se Šimonem
 function avatar(p, cls = '') { return `<span class="av ${cls}" style="background:${esc(p.color || '#888')};color:${inkOn(p.color || '#888')}" aria-hidden="true">${esc(initials(p.name))}</span>`; }
 function newProfile(o) {
   const id = uid();

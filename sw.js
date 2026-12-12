@@ -1,6 +1,6 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v30';
+const CACHE = 'expres-v31';
 const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'pz.js', 'shop.js', 'skola.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2',
@@ -48,7 +48,7 @@ self.addEventListener('push', e => {
     let st = {};
     try { const c = await caches.open('jx-keep-notify'), r = await c.match('state'); if (r) st = await r.json(); } catch (x) { /* nic */ }
     const h = new Date().getHours(), today = new Date().toLocaleDateString('sv-SE'), done = st.day === today && st.xp >= st.goal;
-    const hi = st.name ? st.name + ', ' : '';
+    const nm = st.voc || st.name, hi = nm ? nm + ', ' : '';   /* oslovení v 5. pádě: Babičko, … */
     const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', cd: 'třeba jedno téma z češtiny', dj: 'třeba jedno téma z dějepisu', pr: 'třeba jedno téma z přírodopisu', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
     let title, body;
     if (done) { title = 'Dnes máš splněno 🎉'; body = 'Denní cíl je hotový. Jestli chceš, můžeš si ještě něco zopakovat.'; }

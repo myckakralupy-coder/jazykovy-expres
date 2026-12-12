@@ -139,7 +139,7 @@ const Skola = (() => {
         const d = addDays(today(), i), sa = studyAt(tt, d), id = 'ci-' + k.id + '-' + iso(d);
         if (sa == null || paused(tt, d) || ciOf(k.id, d).done) { if (i < 3) await unnote(id); continue; }
         const when = atMin(d, sa); if (when.getTime() < now() - 6e4) continue;
-        if (!await note(id, k.id, 'ci', `📚 ${k.name}, pauza skončila`, 'Máš na zítra úkol, písemku nebo zkoušení? Klepni a odpověz – pak máš zase volno.', when)) ok = false;
+        if (!await note(id, k.id, 'ci', `📚 ${sklon(k.name, 5)}, pauza skončila`, 'Máš na zítra úkol, písemku nebo zkoušení? Klepni a odpověz – pak máš zase volno.', when)) ok = false;
       }
     }
     if (ok) lsSet('jx1:skci', key);
@@ -182,7 +182,7 @@ const Skola = (() => {
     if (both) {
       note(`pa-${pl.id.slice(3)}-${pl.n}`, pl.by, 'plan', '✅ Učení je domluvené', `${planText(pl)}${planTopic(pl) ? ' – ' + planTopic(pl) : ''}`);
       const rem = pl.at - 10 * 6e4;
-      if (rem > now()) for (const x of [pl.for, pl.with]) note(`pr-${pl.id.slice(3)}-${pl.at}-${x}`, x, 'plan', '⏰ Za 10 minut učení', `${x === pl.for ? 's ' + nameOf(pl.with) : 's ' + nameOf(pl.for)}: ${planTopic(pl) || 'opakování'} (${pl.dur} min)`, rem);
+      if (rem > now()) for (const x of [pl.for, pl.with]) note(`pr-${pl.id.slice(3)}-${pl.at}-${x}`, x, 'plan', '⏰ Za 10 minut učení', `${sSe(nameOf(x === pl.for ? pl.with : pl.for))}: ${planTopic(pl) || 'opakování'} (${pl.dur} min)`, rem);
     }
   }
   function cancelPlan(id) {
@@ -233,7 +233,7 @@ const Skola = (() => {
       return `<div class="skrow${late ? ' late' : ''}">${chip(c.s)}<div class="grow"><b>${kind === 'ts' ? (c.k === 'zk' ? 'Zkoušení' : 'Písemka') + ' z ' + esc(SUBJ2[c.s] || c.s) : 'Úkol – ' + esc(SUBJ[c.s] || c.s)}</b><span class="small mut">${esc(dayLabel(d))}${t ? ' · ' + esc(t) : ''}${c.note ? ' · ' + esc(c.note) : ''}</span></div>
         <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${kind === 'ts' ? `<button class="btn sm" data-act="skQuiz" data-id="${esc(c.id)}">${ic('spark')} Přezkoušet</button><button class="btn sm ghost" data-act="skPlan" data-id="${esc(c.id)}">${ic('people')} Učení</button>` : `<button class="btn sm ghost" data-act="skHelp" data-id="${esc(c.id)}">${ic('spark')} Pomoct</button>`}<button class="icon-btn" data-act="skDone" data-id="${esc(c.id)}" aria-label="Hotovo">${ic('check')}</button></div></div>`;
     };
-    return `<section class="sec"><h2>Úkoly a písemky</h2><div class="sklist">${ts.map(c => row(c, 'ts')).join('')}${hw.map(c => row(c, 'hw')).join('')}</div>${isKid ? '' : `<p class="small mut" style="margin-top:6px">„Přezkoušet“ pošle ${esc(kid.name)} procvičování přímo do telefonu.</p>`}</section>`;
+    return `<section class="sec"><h2>Úkoly a písemky</h2><div class="sklist">${ts.map(c => row(c, 'ts')).join('')}${hw.map(c => row(c, 'hw')).join('')}</div>${isKid ? '' : `<p class="small mut" style="margin-top:6px">„Přezkoušet“ pošle procvičování přímo do telefonu – ${esc(kid.name)} dostane upozornění.</p>`}</section>`;
   }
   function prepHTML(tt, kid) {
     const d = today(), nx = (endOf(tt, d) != null && minNow() < endOf(tt, d)) ? d : nextSchoolDay(tt, d); if (!nx) return '';
@@ -252,7 +252,7 @@ const Skola = (() => {
         <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${live && p.id === o.for && o.s ? `<button class="btn sm" data-act="skGoPl" data-id="${esc(o.id)}">${ic('next')} Začít</button>` : ''}${live && p.id === o.with && typeof Live !== 'undefined' ? `<button class="btn sm" data-act="skWatch" data-id="${esc(o.id)}">${ic('eye')} Sledovat</button>` : ''}${waitMe ? `<button class="btn sm" data-act="skOk" data-id="${esc(o.id)}">${ic('check')} Potvrdit</button>` : ''}${p.id === o.for || p.id === o.with ? `<button class="btn sm ghost" data-act="skPlanEd" data-id="${esc(o.id)}">Jiný čas</button><button class="icon-btn" data-act="skCancel" data-id="${esc(o.id)}" aria-label="Zrušit učení">${ic('x')}</button>` : ''}</div></div>`;
     };
     return `<section class="sec"><div class="row"><h2 class="grow">${ps.length === 1 ? 'Učení – ' + esc(nameOf(ps[0])) : 'Společné učení'}</h2>${mine && ps.length ? `<button class="btn sm" data-act="skPlan">${ic('plus')} Naplánovat</button>` : ''}</div>
-      ${pls.length ? `<div class="sklist">${pls.map(row).join('')}</div>` : `<p class="small mut">${ps.length ? `Zatím nic domluveno. Čas navrhne jeden, druhý ho potvrdí – učení trvá nejvýš ${MAXL} minut.` : `Kdo se s ${esc(kid.name)} učí? Nastavte to v ${ic('cog')}.`}</p>`}</section>`;
+      ${pls.length ? `<div class="sklist">${pls.map(row).join('')}</div>` : `<p class="small mut">${ps.length ? `Zatím nic domluveno. Čas navrhne jeden, druhý ho potvrdí – učení trvá nejvýš ${MAXL} minut.` : `Kdo se ${esc(sSe(kid.name))} učí? Nastavte to v ${ic('cog')}.`}</p>`}</section>`;
   }
   function gridHTML(tt) {
     const d0 = today(), wd = (d0.getDay() + 6) % 7, mon = addDays(d0, -Math.min(wd, 6) + (wd > 4 ? 7 : 0));
@@ -375,7 +375,7 @@ const Skola = (() => {
     openDlg(`<h2>${ic('book')} Rozvrh – ${esc(kid.name)}</h2><p class="small mut" style="margin-top:4px">7.A, ZŠ Dobříš. Vyberte skupiny – podle nich se ukazují hodiny a počítá konec vyučování.</p>
       ${GROUPS.map(([k, t, opts]) => `<p class="small mut" style="margin:12px 0 6px">${esc(t)}</p><div class="seg" data-g="${k}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(g[k] || '') === v}">${esc(l)}</button>`).join('')}</div>`).join('')}
       <p class="small mut" style="margin:12px 0 6px">Tento týden je (kvůli informatice a volitelným předmětům)</p><div class="seg" id="ssW"><button type="button" data-v="S" aria-pressed="${curW === 'S'}">sudý</button><button type="button" data-v="L" aria-pressed="${curW === 'L'}">lichý</button></div>
-      <h3 style="margin-top:18px">Kdo se s ${esc(kid.name)} učí</h3><p class="small mut">Těm přijde, že má písemku, a s nimi se plánuje učení.</p>
+      <h3 style="margin-top:18px">Kdo se ${esc(sSe(kid.name))} učí</h3><p class="small mut">Těm přijde, že má písemku, a s nimi se plánuje učení.</p>
       <div class="seg" id="ssP">${adults.map(x => `<button type="button" data-v="${esc(x.id)}" aria-pressed="${parSel.includes(x.id)}">${esc(x.name)}</button>`).join('')}</div>
       <h3 style="margin-top:18px">Prázdniny</h3><p class="small mut">Svátky, Vánoce, Velikonoce a léto aplikace zná. Jarní nebo podzimní prázdniny nastavte tady – do té doby se nebude ptát.</p>
       <div class="row" style="gap:10px;margin-top:6px"><input class="inp" type="date" id="ssPause" value="${esc(tt.pause || '')}" style="width:auto"><button type="button" class="btn sm ghost" id="ssPauseX">Bez pauzy</button></div>

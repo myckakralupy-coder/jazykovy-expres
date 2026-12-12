@@ -249,7 +249,7 @@ function setupNotice(p) {
 }
 function vHome(p) {
   const d = new Date(), date = `${DAYN[d.getDay()]} ${d.getDate()}. ${MONG[d.getMonth()]}`;
-  let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(p.name)}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
+  let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
   if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div><p class="small mut" style="margin-top:8px">Další členy rodiny přidáte v Rodině a každému pošlete odkaz – na svém telefonu budou rovnou uvnitř, bez nastavování. Máte odkaz od někoho z rodiny? Stačí na něj klepnout.</p></div></div>`;
   h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
   h += `<div class="atiles">${['learn', 'skola', 'shop', 'family'].map(homeTileHTML).join('')}</div>`;
@@ -345,7 +345,7 @@ async function dlgMemberLink(pid) {
     show();
     $$('#mlS [data-v]', d).forEach(b => { b.onclick = () => { shop = b.dataset.v; $$('#mlS [data-v]', d).forEach(y => y.setAttribute('aria-pressed', String(y === b))); show(); }; });
     $('#mlC', d).onclick = async () => toast((await copyText(url())) ? 'Odkaz je zkopírovaný.' : 'Kopírování nejde – odkaz podržte a zkopírujte.');
-    const sh = $('#mlSh', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: APP_NAME, text: `${x.name}, tady je naše rodinná aplikace – stačí klepnout:`, url: url() }); } catch (e) { /* zrušeno */ } };
+    const sh = $('#mlSh', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: APP_NAME, text: `${sklon(x.name, 5)}, tady je naše rodinná aplikace – stačí klepnout:`, url: url() }); } catch (e) { /* zrušeno */ } };
   }, 'Odkaz pro telefon');
 }
 function afterJoin() { if (typeof Live !== 'undefined') Live.start(); const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = CUR() && V.after ? V.after : 'home'; if (CUR()) V.after = ''; render(); window.scrollTo(0, 0); }
@@ -361,7 +361,7 @@ function vRoute(p) {
   const due = dueList(p.id, lang).length, tx = todayXP(p), goal = p.goal || 20, started = Object.keys(g.done).length > 0;
   const artI = nx ? nx.ui : units.length - 1;
   let h = `<section class="today" aria-label="Dnes"><div class="today-art">${scene(lang, artI, { train: tx >= goal ? 'cheer' : 'happy', label: 'Další zastávka: ' + units[artI].station })}<span class="sign">${esc(nx ? units[artI].station : 'Cíl trasy')}</span></div><div class="today-body"><div class="today-top"><div>
-  <h2>${tx >= goal ? 'Denní cíl splněný!' : started ? `Ahoj, ${esc(p.name)}!` : `Vítej na palubě, ${esc(p.name)}!`}</h2>
+  <h2>${tx >= goal ? 'Denní cíl splněný!' : started ? `Ahoj, ${esc(sklon(p.name, 5))}!` : `Vítej na palubě, ${esc(sklon(p.name, 5))}!`}</h2>
   <p>${tx >= goal ? 'Paráda. Opakováním si to ještě upevníš.' : nx ? `Další zastávka: ${esc(nx.unit.station)}, lekce ${nx.li + 1}. Do denního cíle chybí ${goal - tx} XP.` : `Do denního cíle chybí ${goal - tx} XP.`}</p></div>${ring(Math.min(1, tx / goal), tx, goal)}</div>
   <div class="acts">${nx ? `<button class="btn" data-act="go" data-u="${nx.ui}" data-l="${nx.li}">${ic('train')} ${started ? 'Pokračovat' : 'Začít první lekci'}</button>` : ''}${due ? `<button class="btn tr" data-act="rev" data-mode="due">${ic('review')} Opakovat (${due})</button>` : ''}</div></div></section>`;
   h += `<div class="row wrap" style="margin-top:14px">${nx ? `<button class="pill" data-act="duo">${ic('skip')} Úroveň z Duolinga</button>` : ''}<button class="pill" data-act="hand">${ic('book')} Příručka gramatiky</button><button class="pill" data-act="custom">${ic('plus')} Vlastní slovíčka</button>${typeof Foto !== 'undefined' ? Foto.btn(lang, 'Slovíčka z fotky') : ''}</div>`;
@@ -388,7 +388,7 @@ function customHTML(p, lang, g) {
   h += '<ol class="route">';
   cu.forEach((u, i) => {
     const dc = u.lessons.filter((_, li) => g.done[u.key + 'l' + li]).length;
-    h += `<li class="rt station past${i === 0 ? ' first' : ''}"><div class="node stn${dc && dc === u.lessons.length ? ' done' : ''}" aria-hidden="true">${ic('star')}</div><div class="lbl">${postcard(lang, i, u.title, { custom: true })}<span class="mut">${u.lessons.flat().length} položek · ${dc} z ${u.lessons.length} lekcí${u.for !== 'all' ? ' · jen pro ' + esc((S.profiles[u.for] || {}).name || '?') : ''}</span><div class="unit-acts"><button class="pill" data-act="custom" data-id="${u.id}">${ic('edit')} Upravit</button></div></div></li>`;
+    h += `<li class="rt station past${i === 0 ? ' first' : ''}"><div class="node stn${dc && dc === u.lessons.length ? ' done' : ''}" aria-hidden="true">${ic('star')}</div><div class="lbl">${postcard(lang, i, u.title, { custom: true })}<span class="mut">${u.lessons.flat().length} položek · ${dc} z ${u.lessons.length} lekcí${u.for !== 'all' ? ' · jen pro ' + esc(sklon((S.profiles[u.for] || {}).name || '?', 4)) : ''}</span><div class="unit-acts"><button class="pill" data-act="custom" data-id="${u.id}">${ic('edit')} Upravit</button></div></div></li>`;
     u.lessons.forEach((les, li) => {
       const st = g.done[u.key + 'l' + li];
       h += `<li class="rt past"><button class="node ${st ? 'done' : 'open'}" data-act="go" data-c="${u.id}" data-l="${li}" aria-label="Lekce ${li + 1}">${st ? ic('check') : li + 1}</button><button class="lbl" data-act="go" data-c="${u.id}" data-l="${li}"><b>Lekce ${li + 1} ${st ? starsHTML(st) : ''}</b><span class="mut">${esc(preview(les))}</span></button></li>`;
@@ -990,7 +990,7 @@ const ACT = {
   restore() { closeDlg(); dlgRestore(); },
   dlgClose: () => closeDlg(),
   memberLink: el => dlgMemberLink(el.dataset.id),
-  hiName() { const p = CUR(), i = $('#hiName'), v = i ? i.value.trim().slice(0, 30) : ''; if (!p || !v) { if (i) i.focus(); return; } p.name = v; delete p.auto; touch(p); render(); toast(`Ahoj, ${v}!`); },
+  hiName() { const p = CUR(), i = $('#hiName'), v = i ? i.value.trim().slice(0, 30) : ''; if (!p || !v) { if (i) i.focus(); return; } p.name = v; delete p.auto; touch(p); render(); toast(`Ahoj, ${sklon(v, 5)}!`); },
   pick(el) { setCur(el.dataset.id); V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
   switch() { setCur(null); render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
