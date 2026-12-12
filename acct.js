@@ -526,7 +526,8 @@ const Acct = (() => {
      každý přihlášený si ho může poslat na své další zařízení. Platí jen poslední vytvořený odkaz, jednou. ---------- */
   async function shareMake(x) {
     const m = mine(); if (!m || !m.t) throw new Error(mailErr('auth'));
-    if (navigator.onLine !== false) await refresh();
+    /* člen přidaný před chvílí musí být na serveru dřív, než pro něj vznikne odkaz */
+    if (navigator.onLine !== false) { try { await Sync.run(); } catch (e) { /* zkusí se i tak */ } await refresh(); }
     const a = acctOf(x.id);
     let base = a ? a.login : norm(x.name); if (base.length < 3) base = (base + '000').slice(0, 3);
     for (let i = 1; i <= 20; i++) {

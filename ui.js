@@ -702,10 +702,10 @@ function dlgProfile(p, pre) {
       const name = $('#pfName', d).value.trim();
       if (!name) { toast('Napište jméno.'); $('#pfName', d).focus(); return; }
       const langs = ['de', 'en'].filter(l => st.langs.includes(l));
-      let stay = false;
+      let stay = false, np = null;
       if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
       else {
-        const np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal });
+        np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal });
         /* přihlášený člen přidává někoho dalšího (třeba Maxe): zařízení zůstane jeho, nový člen se přihlásí na svém */
         stay = !!(CUR() && Acct.mine());
         if (stay) toast(`${name} je v rodině.`);
@@ -714,6 +714,8 @@ function dlgProfile(p, pre) {
       }
       closeDlg(); render();
       if (!edit && st.start && !stay) setTimeout(dlgDuo, 120);
+      /* správce přidal člena v Rodině: rovnou nabídnout přihlášení pro něj (odkaz zprávou nebo e-mailem) */
+      else if (np && stay && V.tab === 'family' && Sync.ready && Acct.isAdmin()) setTimeout(() => Acct.acts.acctMember({ dataset: { id: np.id } }), 150);
     };
     const del = $('#pfDel', d);
     if (del) del.onclick = () => { closeDlg(); confirmDlg(`Smazat profil ${p.name}?`, 'Smaže se i jeho postup v tomto zařízení. Nejde to vrátit (leda ze zálohy).', 'Smazat', () => { p.deleted = true; touch(p); if (CURPID === p.id) setCur(null); render(); }, 'Nechat', true); };
