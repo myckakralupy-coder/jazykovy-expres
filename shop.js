@@ -876,6 +876,7 @@ const Shop = (() => {
     shopLeave(el) {
       const k = el.dataset.k;
       confirmDlg(k === 'p' ? 'Odebrat soukromou sekci?' : 'Odpojit nákupní seznam?', k === 'p' ? 'Soukromá sekce zmizí jen z tohoto telefonu. Druhému rodiči zůstane a můžete se k ní znovu připojit jeho odkazem.' : 'Seznam zmizí jen z tohoto telefonu. Ostatním zůstane a znovu se připojíte odkazem.', k === 'p' ? 'Odebrat' : 'Odpojit', async () => {
+        if (!k && L('s')) lsSet('jx1:shopoff', L('s').code);
         await leave(k || ''); if (k === 'p') V.shopL = 's';
         toast(k === 'p' ? 'Soukromá sekce je z tohoto telefonu pryč.' : 'Telefon je od nákupního seznamu odpojený.');
         if (!joined()) { V.tab = 'family'; render(); } else renderTab();

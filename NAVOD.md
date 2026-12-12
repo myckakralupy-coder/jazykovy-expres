@@ -18,7 +18,8 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `vo.js` | Být v obraze – vzdělávání pro dospělé: moderní témata a všeobecný přehled (25 témat, otázky s vysvětlením) |
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
-| `config.js` | volitelné nastavení automatické zálohy na Google Disk a propojení rodiny |
+| `acct.js` | účty: přihlášení jménem a heslem, na každém zařízení stejná rodina |
+| `config.js` | volitelné nastavení automatické zálohy na Google Disk a rodinného serveru |
 | `.nojekyll` | technický soubor pro GitHub Pages |
 
 ## 1. Zveřejnění zdarma na GitHub Pages
@@ -49,14 +50,20 @@ Po otevření je **Domů** – rozcestník s velkými dlaždicemi, každá oblas
 - **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
 - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou (jen když je v rodině dítě).
 - **Nákup** – společný nákupní seznam (jen na telefonech, které ho mají připojený).
-- **Rodina** – členové a jejich odkazy, výzva týdne, žebříček.
+- **Rodina** – členové a jejich přihlášení, výzva týdne, žebříček.
 
 Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je zrovna v obchodě, jestli dítě píše písemku nebo čeká učení na potvrzení. Stejné oblasti jsou i ve spodní liště. Tlačítko **Zpět** (šipka v Androidu) vrací vždy o krok zpátky, z Domů se aplikace zavře až po druhém stisknutí.
 
-## 3. Celá rodina
+## 3. Celá rodina – účet a přihlášení
 
-- **Jeden tablet nebo počítač:** každý si vytvoří svůj profil a při spuštění vybere, kdo se učí.
-- **Každý svůj telefon:** postup se ukládá v každém telefonu zvlášť. Do společného žebříčku si výsledky pošlete kódem: **Rodina → Poslat moje výsledky** (třeba přes WhatsApp) a na druhém telefonu **Rodina → Vložit výsledky**.
+- **Účet:** na jednom zařízení zvolte **Vytvořit účet** (na Domů nebo v Rodině), zadejte přihlašovací jméno (třeba `michal`) a heslo.
+- **Další zařízení:** otevřete aplikaci, klepněte na **Přihlásit se** a zadejte stejné jméno a heslo. Uvidíte totéž co všude jinde: členy rodiny, postup, Školu, známky i nákupní seznam. Žádné kódy ani odkazy.
+- **Vlastní přihlášení pro babičku, mámu, Maxe:** Rodina → u člena **Přihlášení** → jméno a heslo. Na svém telefonu se pak přihlásí jako on(a) a aplikace ho rovnou pozdraví.
+- **Zapomenuté heslo:** kdokoli přihlášený z rodiny nastaví nové v Rodině → **Přihlášení** → **Nastavit nové heslo**. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle).
+- **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (postup se sečte, nic se nezdvojí). Když zařízení dřív používal někdo jiný, aplikace se jednou zeptá **Kdo jste?**.
+- **Odhlásit se:** Rodina → **Odhlásit se**. Data rodiny zůstanou na serveru, ze zařízení zmizí.
+- **Jeden tablet pro více lidí:** po přihlášení si každý vybere svůj profil (Rodina → Přepnout).
+- Starší odkazy „#rodina=…“ pořád fungují, ale už nejsou potřeba.
 - **Rodinná výzva:** společný týdenní cíl v XP. Cíl změníte v **Rodina → Cíl**.
 
 ## Nákupní seznam
@@ -149,7 +156,8 @@ Aplikace AI nepotřebuje. Pro volnou konverzaci připraví v **Mluvit → Volná
 
 ## 7. Soukromí
 
-- Postup, jména a statistiky se ukládají jen v zařízení.
-- Data opustí zařízení, jen když sami zálohujete (do souboru, na svůj Google Disk) nebo když pošlete výsledky rodině.
-- Propojení rodiny a nákupní seznam jsou na rodinném serveru (Supabase) pod tajnými kódy; server ukládá jen jejich otisk. Upozornění na nákup jdou do telefonu zašifrovaná.
-- Aplikace nemá reklamy, sledování ani účty.
+- Bez přihlášení se postup, jména a statistiky ukládají jen v zařízení. Po přihlášení jsou na rodinném serveru, aby byly na všech zařízeních stejné.
+- Bez přihlášení data opustí zařízení, jen když sami zálohujete (do souboru, na svůj Google Disk) nebo když pošlete výsledky rodině.
+- Rodina a nákupní seznam jsou na rodinném serveru (Supabase) pod tajnými kódy; server ukládá jen jejich otisk. Upozornění na nákup jdou do telefonu zašifrovaná.
+- Účty: heslo nikdy neopustí zařízení. Aplikace z něj odvodí otisk (PBKDF2) pro ověření a klíč, kterým zašifruje kód rodiny. Server má jen bcrypt otisku a zašifrovaný kód.
+- Aplikace nemá reklamy ani sledování.

@@ -1,6 +1,11 @@
 /* Jazykový expres – jádro: pomůcky, model kurzu, FSRS, úložiště, profily, odměny, kontrola odpovědí, zvuk, AI, PWA */
 'use strict';
 
+/* odhlášení: data zařízení se smažou až při dalším načtení – při zavírání stránky by je moduly zapsaly zpátky */
+const WIPE_KEEP = /^jx1:(noinst|gcid)$/;
+function wipeDevice() { try { for (const k of Object.keys(localStorage)) if (/^jx1(:|$)/.test(k) && !WIPE_KEEP.test(k)) localStorage.removeItem(k); } catch (e) { /* nic */ } }
+try { if (sessionStorage.getItem('jx1:wipe')) { sessionStorage.removeItem('jx1:wipe'); wipeDevice(); } } catch (e) { /* nic */ }
+
 /* ---------- drobné pomůcky ---------- */
 const APP_NAME = 'Rodinný expres';
 const $ = (s, r = document) => r.querySelector(s);
@@ -284,7 +289,7 @@ function mergeEntry(kind, cur, inc) {
     base.best = Math.max(base.best || 0, other.best || 0);
     if ((other.lastDay || 0) > (base.lastDay || 0)) { base.lastDay = other.lastDay; base.streak = other.streak; }
     base.stats = maxMap(base.stats, other.stats); base.ach = Object.assign({}, other.ach || {}, base.ach || {}); base.flags = maxMap(base.flags, other.flags);
-  } else if (kind === 'progress' && /^(ma|cz|cd|dj|pr)$/.test(base.lang)) {
+  } else if (kind === 'progress' && (/^(ma|cz|cd|dj|pr|vo)$/.test(base.lang) || base.topics || other.topics)) {
     const tp = Object.assign({}, other.topics || {});
     for (const [k, t] of Object.entries(base.topics || {})) tp[k] = !tp[k] || (t.n || 0) >= (tp[k].n || 0) ? Object.assign({}, t, { stars: Math.max(t.stars || 0, (tp[k] || {}).stars || 0), lvl: Math.max(t.lvl || 1, (tp[k] || {}).lvl || 1) }) : Object.assign({}, tp[k], { stars: Math.max(t.stars || 0, tp[k].stars || 0) });
     base.topics = tp;
@@ -909,7 +914,7 @@ const Sync = {
     const c = famNorm(code); if (c.length < 16) throw new Error('Kód je moc krátký – zkontrolujte ho.');
     const res = await this.rpc('expres_sync_get', { p_code: c });
     if (!res || !res.data) throw new Error('Rodina s tímto kódem neexistuje.');
-    if (before) before();
+    if (before) before(res.data);
     lsSet('jx1:fam', c); await this.run(); if (this.err) throw new Error(this.err);
     return true;
   },

@@ -163,7 +163,7 @@ function renderWelcome(root) {
   <h1>Němčina a angličtina pro celou rodinu</h1>
   ${linesSVG()}
   <p class="lead">Krátké lekce jako ve hře, chytré opakování přesně ve chvíli, kdy začínáte zapomínat, poslech, mluvení, příběhy a rozhovory. Zdarma, bez reklam a i bez internetu.</p>
-  <div class="acts0">${Shop.joined ? '<p class="note-box" style="margin-bottom:12px">Nákupní seznam je připojený. Vytvořte si profil (stačí jméno) – ostatní pak uvidí, kdo co přidal, a seznam se rovnou otevře.</p>' : ''}<div class="row wrap"><button class="btn" data-act="newProfile">${ic('plus')} Vytvořit první profil</button><button class="btn ghost" data-act="restore">Obnovit ze zálohy</button>${Sync.ready ? '<button class="btn ghost" data-act="syncJoin">Připojit se k rodině</button>' : ''}</div>
+  <div class="acts0">${Shop.joined ? '<p class="note-box" style="margin-bottom:12px">Nákupní seznam je připojený. Vytvořte si profil (stačí jméno) – ostatní pak uvidí, kdo co přidal, a seznam se rovnou otevře.</p>' : ''}<div class="row wrap"><button class="btn" data-act="newProfile">${ic('plus')} Vytvořit první profil</button><button class="btn ghost" data-act="restore">Obnovit ze zálohy</button>${Sync.ready ? '<button class="btn ghost" data-act="acctLogin">Přihlásit se</button>' : ''}</div>
   ${!STORAGE_OK ? '<p class="note-box" style="margin-top:16px">Tento prohlížeč teď nedovoluje ukládat data (např. anonymní režim). Postup by se neuložil.</p>' : ''}</div>
   <div class="facts">
     <div>${ic('rail')}<span>12 stanic v každém jazyce – od pozdravů po cestování (úroveň A1–A2)</span></div>
@@ -177,7 +177,7 @@ function renderWelcome(root) {
 function renderPicker(root) {
   document.body.dataset.lang = 'de';
   const ps = profilesList();
-  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>${APP_NAME}</span></div>${V.after === 'shop' ? '<p class="note-box" style="margin-top:14px">Vyberte, kdo jste – pak se otevře nákupní seznam.</p>' : ''}<div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo jste?</h1></div>
+  root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>${APP_NAME}</span></div>${V.pickMsg ? `<p class="note-box" style="margin-top:14px">${esc(V.pickMsg)}</p>` : V.after === 'shop' ? '<p class="note-box" style="margin-top:14px">Vyberte, kdo jste – pak se otevře nákupní seznam.</p>' : ''}<div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo jste?</h1></div>
   <div class="pcards">${ps.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}">${avatar(p, 'lg')}<b>${esc(p.name)}</b><span class="meta"><span style="color:#e8590c">${ic('flame')}${liveStreak(p)}</span><span>${todayXP(p)} z ${p.goal} XP</span></span><span class="meta">${p.langs.map(flag).join(' ')}</span></button>`).join('')}
   <button class="pcard add" data-act="newProfile">${ic('plus')}<b>Přidat člena</b></button></div></div>`;
 }
@@ -245,14 +245,14 @@ function homeTileHTML(id) {
 /* nastavení na začátek: vždy jen jedna věc, ať Domů zůstane čisté */
 function setupNotice(p) {
   if (!PWA.standalone && !PWA.embedded && lsGet('jx1:noinst') !== '1') return `<div class="notice">${ic('device')}<div class="grow"><b>Přidejte si aplikaci na plochu</b><p class="small mut">Pak funguje i bez internetu jako běžná aplikace.</p></div><button class="btn sm" data-act="install">Přidat</button><button class="icon-btn" data-act="noinst" aria-label="Skrýt">${ic('x')}</button></div>`;
-  if (Sync.ready && !Sync.linked && !p.auto) return `<div class="notice">${ic('people')}<div class="grow"><b>Celá rodina v aplikaci</b><p class="small mut">V Rodině přidejte členy a každému pošlete jeho odkaz – na svém telefonu bude rovnou uvnitř, nic nenastavuje.</p></div><button class="btn sm" data-act="tab" data-tab="family">Rodina</button></div>`;
   if (Backup.due() && !(Drive.ready && Drive.linked)) return `<div class="notice">${ic('cloud')}<div class="grow"><b>${S.family.lastBackup ? 'Záloha je starší než týden' : 'Data ještě nemají zálohu'}</b><p class="small mut">Uložte data celé rodiny na Disk Google nebo do souboru.</p></div><button class="btn sm" data-act="backup">Zálohovat</button></div>`;
   return '';
 }
 function vHome(p) {
   const d = new Date(), date = `${DAYN[d.getDay()]} ${d.getDate()}. ${MONG[d.getMonth()]}`;
   let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
-  if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div><p class="small mut" style="margin-top:8px">Další členy rodiny přidáte v Rodině a každému pošlete odkaz – na svém telefonu budou rovnou uvnitř, bez nastavování. Máte odkaz od někoho z rodiny? Stačí na něj klepnout.</p></div></div>`;
+  if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div>${Sync.ready ? '<p class="small mut" style="margin-top:12px">Používáte aplikaci už na jiném zařízení? Přihlaste se – bude tu všechno jako tam.</p><button class="btn sm ghost" data-act="acctLogin" style="margin-top:8px">Přihlásit se</button>' : ''}</div></div>`;
+  else h += Acct.noticeHTML(p);
   h += typeof Live !== 'undefined' ? Live.hubHTML() : '';
   h += `<div class="atiles">${['learn', 'skola', 'shop', 'family'].map(homeTileHTML).join('')}</div>`;
   const sn = setupNotice(p);
@@ -296,18 +296,6 @@ function boardHTML(p, mode, limit) {
   const max = Math.max(1, ...rows.map(val));
   return `<div class="board2">${rows.slice(0, limit || 99).map((r, i) => `<div class="lrow${r.id === p.id ? ' me' : ''}"><span class="pos${i < 3 && val(r) ? ' p' + (i + 1) : ''}">${i + 1}</span>${avatar({ name: r.n, color: r.c })}<div class="grow"><div class="row" style="gap:8px;flex-wrap:wrap"><b>${esc(r.n)}</b>${r.s ? `<span class="fl">${ic('flame')}${r.s}</span>` : ''}${r.d ? `<span class="small mut">dnes ${r.d} XP</span>` : ''}${r.at ? `<span class="small mut">${esc(ago(r.at))}</span>` : ''}</div><div class="mbar"><i style="width:${Math.round(100 * val(r) / max)}%"></i></div><div class="chips">${r.chips}</div></div><div class="bxp"><b>${val(r)}</b><span>${mode === 't' ? 'XP celkem' : 'XP za týden'}</span></div></div>`).join('')}</div>`;
 }
-function syncCardHTML() {
-  if (!Sync.ready) return '';
-  if (!Sync.linked) return `<section class="card sec synccard"><h2>Propojení telefonů</h2><p class="mut small" style="margin-top:4px">Nejjednodušší je poslat členům jejich <b>Odkaz</b> (nahoře) – telefony se propojí samy a profily, postup, rozvrh i žebříček pak budou všude stejné. Funguje to i bez internetu – data se pošlou, až bude připojení.</p><div class="row wrap" style="margin-top:12px"><button class="btn ghost" data-act="syncJoin">Mám kód z jiného telefonu</button><button class="btn ghost" data-act="syncCreate">${ic('cloud')} Propojit bez odkazu</button></div></section>`;
-  return `<section class="card sec synccard on"><div class="row" style="gap:10px"><span class="okdot">${ic('check')}</span><h2 class="grow">Zařízení jsou propojená</h2></div><p class="mut small" style="margin-top:4px">${Sync.busy ? 'Synchronizuji…' : Sync.err ? 'Poslední synchronizace se nepovedla: ' + esc(Sync.err) : 'Poslední synchronizace: ' + esc(Sync.last ? ago(Sync.last) : 'zatím ne') + '.'} Profily, postup i žebříček jsou stejné na všech propojených zařízeních.</p><div class="row wrap" style="margin-top:12px"><button class="btn" data-act="syncShare">${ic('share')} Přidat další zařízení</button><button class="btn ghost" data-act="syncNow">Synchronizovat teď</button><button class="btn ghost" data-act="syncLeave">Odpojit toto zařízení</button></div></section>`;
-}
-function dlgSyncShare() {
-  const code = Sync.code, link = Sync.link();
-  openDlg(`<h2>Přidat další zařízení</h2><p>Na druhém telefonu nebo tabletu otevřete tenhle odkaz – třeba ho pošlete přes WhatsApp. Aplikace se sama připojí k rodině.</p><div class="codebox">${esc(link)}</div><p class="small mut" style="margin-top:10px">Nebo v aplikaci zvolte Rodina → <b>Mám kód z jiného zařízení</b> a opište kód:</p><div class="codebox big">${esc(famFmt(code))}</div><p class="small mut" style="margin-top:10px">Kód je jako klíč od rodiny: kdo ho má, vidí a mění postup. Posílejte ho jen svým.</p><div class="acts">${navigator.share ? `<button class="btn ghost" id="shS">${ic('share')} Sdílet odkaz</button>` : ''}<button class="btn" id="shC">${ic('copy')} Zkopírovat odkaz</button></div>`, d => {
-    $('#shC', d).onclick = async () => { toast((await copyText(link)) ? 'Odkaz je zkopírovaný.' : 'Kopírování nejde – opište kód.'); };
-    const sh = $('#shS', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: APP_NAME + ' – naše rodina', text: 'Připoj se k naší rodině v aplikaci ' + APP_NAME + ':', url: link }); } catch (e) { /* zrušeno */ } };
-  }, 'Přidat zařízení');
-}
 /* automatický profil „Já“, který se nepoužil, do rodiny nepatří */
 function dropAuto(keepCur) {
   for (const x of profilesList()) if (x.auto && !(x.xp > 0) && !(keepCur && x.id === CURPID)) { delete S.profiles[x.id]; for (const k of Object.keys(S.progress)) if (S.progress[k].pid === x.id) delete S.progress[k]; if (CURPID === x.id) setCur(null); }
@@ -318,35 +306,11 @@ function dlgSyncJoin(pre) {
     const go = async () => {
       const raw = $('#sjC', d).value, m = raw.match(/rodina=([0-9A-Za-z-]+)/), b = $('#sjGo', d);
       b.disabled = true; b.textContent = 'Připojuji…';
-      try { await Sync.join(m ? m[1] : raw, dropAuto); closeDlg(); toast('Připojeno – profily rodiny jsou tady.'); afterJoin(); }
+      try { await Sync.join(m ? m[1] : raw, () => dropAuto()); closeDlg(); toast('Připojeno – profily rodiny jsou tady.'); afterJoin(); }
       catch (e) { toast(e.message || 'Připojení se nepovedlo.'); b.disabled = false; b.textContent = 'Připojit'; }
     };
     $('#sjGo', d).onclick = go; $('#sjC', d).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }, 'Připojit se k rodině');
-}
-async function dlgMemberLink(pid) {
-  const x = S.profiles[pid]; if (!x || x.deleted) return;
-  if (!Sync.ready) { toast('Propojení zařízení tady není dostupné.'); return; }
-  if (!Sync.linked) {
-    if (navigator.onLine === false) { toast('Na první odkaz je potřeba internet.'); return; }
-    toast('Propojuji rodinu…');
-    try { dropAuto(true); await Sync.create(); } catch (e) { toast(e.message || 'Server teď nejde – zkuste to za chvíli.'); return; }
-  }
-  let shop = '';
-  const ad = x.age === 'adult', base = location.origin + location.pathname.replace(/index\.html$/, '');
-  const url = () => base + '#rodina=' + Sync.code + '&ja=' + pid + (shop && Shop.joined ? '&nakup=' + Shop.codes(shop === 'p') : '');
-  openDlg(`<h2>Odkaz pro: ${esc(x.name)}</h2>
-    <p>Pošlete ho na telefon, kde bude aplikaci používat ${esc(x.name)} – třeba přes WhatsApp. Po klepnutí se aplikace otevře rovnou pod tímto jménem. Nic se nenastavuje.</p>
-    ${Shop.joined ? `<p class="small mut" style="margin:14px 0 6px">Nákupní seznam v tom telefonu</p><div class="seg" id="mlS"><button type="button" data-v="" aria-pressed="true">Ne</button><button type="button" data-v="s" aria-pressed="false">Společný</button>${ad ? '<button type="button" data-v="p" aria-pressed="false">I soukromá sekce</button>' : ''}</div>` : ''}
-    <div class="codebox" id="mlL"></div>
-    <p class="small mut" style="margin-top:10px">Odkaz je jako klíč od rodiny – posílejte ho jen svým. Na iPhonu pak v Safari ještě Sdílet → Přidat na plochu.</p>
-    <div class="acts">${navigator.share ? `<button class="btn ghost" id="mlSh">${ic('share')} Sdílet</button>` : ''}<button class="btn" id="mlC">${ic('copy')} Zkopírovat odkaz</button></div>`, d => {
-    const show = () => { $('#mlL', d).textContent = url(); };
-    show();
-    $$('#mlS [data-v]', d).forEach(b => { b.onclick = () => { shop = b.dataset.v; $$('#mlS [data-v]', d).forEach(y => y.setAttribute('aria-pressed', String(y === b))); show(); }; });
-    $('#mlC', d).onclick = async () => toast((await copyText(url())) ? 'Odkaz je zkopírovaný.' : 'Kopírování nejde – odkaz podržte a zkopírujte.');
-    const sh = $('#mlSh', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: APP_NAME, text: `${sklon(x.name, 5)}, tady je naše rodinná aplikace – stačí klepnout:`, url: url() }); } catch (e) { /* zrušeno */ } };
-  }, 'Odkaz pro telefon');
 }
 function afterJoin() { if (typeof Live !== 'undefined') Live.start(); const ps = profilesList(); if (!CUR()) { if (ps.length === 1) setCur(ps[0].id); } V.lang = 'hub'; V.tab = CUR() && V.after ? V.after : 'home'; if (CUR()) V.after = ''; render(); window.scrollTo(0, 0); }
 
@@ -629,11 +593,12 @@ function dlgPrompt(title, text, note) {
 /* ---------- Rodina ---------- */
 function vFamily(p) {
   const ws = weekStart(), left = 6 - (dayNum() - ws), goal = S.family.goal || 600, total = familyWeek(), won = S.family.won.includes(ws);
-  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · tento telefon' : ''}</span></div><button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button><div class="mbtns">${Sync.ready ? `<button class="btn sm ghost" data-act="memberLink" data-id="${x.id}" title="Odkaz pro telefon: ${esc(x.name)}">${ic('share')} Odkaz</button>` : ''}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
+  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.loginOf(x.id)) : ''}</span></div><button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button><div class="mbtns">${Sync.ready ? `<button class="btn sm ghost" data-act="acctMember" data-id="${x.id}" title="Přihlášení: ${esc(x.name)}">${ic('lock')} Přihlášení</button>` : ''}${x.id !== p.id ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : ''}</div></div>`;
   return `<h1>Rodina</h1>
   <section class="sec" style="margin-top:14px"><div class="mlist">${profilesList().map(mem).join('')}</div>
-  ${Sync.ready ? '<p class="small mut" style="margin-top:8px">Každému pošlete jeho <b>Odkaz</b> (třeba přes WhatsApp). Po klepnutí se mu aplikace otevře rovnou pod jeho jménem – nic nenastavuje.</p>' : ''}
+  ${Sync.ready ? '<p class="small mut" style="margin-top:8px">Každý se může na svém telefonu přihlásit vlastním jménem a heslem. Nastavíte mu ho tlačítkem <b>Přihlášení</b>.</p>' : ''}
   <button class="btn ghost" data-act="newProfile" style="margin-top:12px">${ic('plus')} Přidat člena rodiny</button></section>
+  ${Acct.cardHTML()}
   ${typeof Live !== 'undefined' && Sync.linked ? Live.cardHTML() : ''}
   <section class="card sec"><div class="row"><h2 class="grow">Rodinná výzva týdne</h2><button class="pill" data-act="famGoal">${ic('edit')} Cíl</button></div>
   <p class="mut small" style="margin:6px 0 12px">Společně nasbírejte ${goal} XP do neděle${left > 0 ? ` – zbývá ${left} ${plural(left, 'den', 'dny', 'dní')}` : ' – dnes je poslední den'}.</p>
@@ -641,7 +606,6 @@ function vFamily(p) {
   <p style="margin-top:8px"><b class="disp" style="font-size:30px">${total}</b> z ${goal} XP${won ? ' · výzva splněná!' : ''}</p></section>
   <section class="sec"><div class="row"><h2 class="grow">Žebříček</h2><div class="seg" role="group"><button data-act="famMode" data-v="w" aria-pressed="${(V.fam || 'w') === 'w'}">Tento týden</button><button data-act="famMode" data-v="t" aria-pressed="${V.fam === 't'}">Celkem</button></div></div>${boardHTML(p, V.fam || 'w')}</section>
   ${!Shop.joined && p.age === 'adult' ? Shop.cardHTML() : ''}
-  ${syncCardHTML()}
   ${Sync.ready ? '' : `<section class="sec card"><h2>Rodina na více zařízeních</h2><p class="mut small" style="margin:6px 0 12px">Každý telefon si ukládá svoje data. Do společného žebříčku si výsledky pošlete krátkým kódem, třeba přes WhatsApp, a druhý telefon je vloží.</p>
   <div class="row wrap"><button class="btn" data-act="shareRes">${ic('send')} Poslat moje výsledky</button><button class="btn ghost" data-act="addRes">${ic('plus')} Vložit výsledky</button></div>
   ${Object.keys(S.remote).length ? '<button class="link" data-act="clearRemote">Smazat výsledky z jiných zařízení</button>' : ''}</section>`}`;
@@ -960,11 +924,8 @@ const ACT = {
   subj(el) { const p = CUR(), id = el.dataset.id; if (!modOf(id) && !p.langs.includes(id)) p.langs = p.langs.concat(id); switchLang(id); },
   subjMa() { switchLang('ma'); },
   famMode(el) { V.fam = el.dataset.v; renderTab(); },
-  async syncCreate(el) { el.disabled = true; el.textContent = 'Propojuji…'; try { dropAuto(true); await Sync.create(); if (typeof Live !== 'undefined') Live.start(); renderTab(); dlgSyncShare(); } catch (e) { toast(e.message || 'Propojení se nepovedlo.'); renderTab(); } },
   syncJoin: () => dlgSyncJoin(),
-  syncShare: () => dlgSyncShare(),
   async syncNow(el) { el.disabled = true; await Sync.run(); toast(Sync.err ? Sync.err : 'Synchronizováno.'); renderTab(); },
-  syncLeave() { confirmDlg('Odpojit toto zařízení?', 'Profily a postup tu zůstanou, jen se přestanou synchronizovat s ostatními zařízeními. Znovu se připojíte kódem.', 'Odpojit', () => { if (typeof Live !== 'undefined') Live.stop(); Sync.leave(); renderTab(); }); },
   go(el) {
     const p = CUR(), li = +el.dataset.l;
     const unit = el.dataset.c ? customUnits(V.lang, p.id).find(u => u.id === el.dataset.c) : COURSE[V.lang].units[+el.dataset.u];
@@ -989,9 +950,8 @@ const ACT = {
   backup: () => dlgBackup(),
   restore() { closeDlg(); dlgRestore(); },
   dlgClose: () => closeDlg(),
-  memberLink: el => dlgMemberLink(el.dataset.id),
   hiName() { const p = CUR(), i = $('#hiName'), v = i ? i.value.trim().slice(0, 30) : ''; if (!p || !v) { if (i) i.focus(); return; } p.name = v; delete p.auto; touch(p); render(); toast(`Ahoj, ${sklon(v, 5)}!`); },
-  pick(el) { setCur(el.dataset.id); V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
+  pick(el) { setCur(el.dataset.id); V.pickMsg = ''; V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); },
   switch() { setCur(null); render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
   editProfile: el => dlgProfile(S.profiles[el.dataset.id] || CUR()),
@@ -1056,7 +1016,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1089,7 +1049,7 @@ async function personalJoin(code, pid, shopRaw) {
     try {
       if (code !== Sync.code) {
         if (Sync.linked) Sync.leave();
-        await Sync.join(code, dropAuto);
+        await Sync.join(code, () => dropAuto());
       } else await Sync.run();
     } catch (e) { toast(e.message || 'Připojení se nepovedlo.'); return; }
     if (S.profiles[pid] && !S.profiles[pid].deleted) setCur(pid);

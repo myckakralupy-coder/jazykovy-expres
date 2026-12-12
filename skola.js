@@ -113,11 +113,11 @@ const Skola = (() => {
   async function registerDev(force) {
     const p = CUR(); if (!p || !Sync.linked || typeof Remind === 'undefined' || srv === 'off') return false;
     const id = Remind.ident(); if (!id || (!wantsPush() && !force)) return false;
-    if (!force && regFor === p.id + id.dev) return true;
-    try { const ok = await Sync.rpc('expres_fam_dev', { p_dev: id.dev, p_secret: id.secret, p_code: Sync.code, p_pid: p.id }); if (ok) regFor = p.id + id.dev; return !!ok; } catch (e) { return false; }
+    if (!force && regFor === p.id + id.dev + Sync.code) return true;
+    try { const ok = await Sync.rpc('expres_fam_dev', { p_dev: id.dev, p_secret: id.secret, p_code: Sync.code, p_pid: p.id }); if (ok) regFor = p.id + id.dev + Sync.code; return !!ok; } catch (e) { return false; }
   }
   async function pushOn() {
-    if (!Sync.linked) throw new Error('Nejdřív propojte telefon s rodinou (Rodina → Odkaz).');
+    if (!Sync.linked) throw new Error('Nejdřív se přihlaste – Rodina → Přihlášení.');
     await Remind.ensure(); lsSet(FN, '1');
     if (!await registerDev(true)) throw new Error('Upozornění se nepodařilo zapnout. Zkuste to za chvíli.');
   }
@@ -367,7 +367,7 @@ const Skola = (() => {
     if (D) {
       const ov = overall(D), nw = recent(D, 7), tr = trend(D), fa = finAvg(finOf(D));
       out.push(kt('🎓', 'Průměr známek', fmtAvg(ov), nw.length ? `${nw.length} ${plural(nw.length, 'nová známka', 'nové známky', 'nových známek')} za týden` : tr === 1 ? 'zlepšuje se ↑' : tr === -1 ? 'poslední dobou horší ↓' : fa != null ? `na vysvědčení ${fmtAvg(fa)}` : 'za pololetí', 'skTab', 'znamky', gcls(ov)));
-    } else out.push(kt('🎓', 'Známky', 'Bakaláři', Sync.linked ? 'Připojit – známky uvidíte hned' : 'Nejdřív propojte rodinu', 'bkConnect', '', 'g0'));
+    } else out.push(kt('🎓', 'Známky', 'Bakaláři', Sync.linked ? 'Připojit – známky uvidíte hned' : 'Nejdřív se přihlaste', 'bkConnect', '', 'g0'));
     out.push(kt('⏱️', 'Učení tento týden', sm ? Tm.fmt(sm.wsec) : '0 min', sm ? `${sm.wdays} ${plural(sm.wdays, 'den', 'dny', 'dní')} z ${sm.wdOf} · dnes ${Tm.fmt(sm.today)}` : '', 'skTab', 'uceni'));
     const hw = hwList(kid.id).length + bkHw(D).length, nxh = bkHw(D).concat(hwList(kid.id).map(c => ({ e: c.d, s: c.s }))).sort((a, b) => String(a.e).localeCompare(String(b.e)))[0];
     out.push(kt('📒', 'Úkoly', String(hw), hw ? `nejbližší ${dshort(nxh.e || nxh.a)}${nxh.s ? ' · ' + appS(nxh.s, nxh.sn) : ''}` : 'nic nečeká', 'skTab', 'prehled'));

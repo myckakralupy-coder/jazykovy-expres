@@ -59,7 +59,7 @@ const Baka = (() => {
   }
   const adults = () => profilesList().filter(x => x.age === 'adult');
   function dlgConnect() {
-    if (!Sync.linked) { toast('Nejdřív propojte rodinu – Rodina → pošlete členům Odkaz.'); return; }
+    if (!Sync.linked) { toast('Nejdřív se přihlaste – Rodina → Přihlášení. Známky pak uvidí každý přihlášený.'); return; }
     const ks = Skola.kids(), kid = (st && S.profiles[st.kid]) || ks[0];
     if (!kid) { toast('Nejdřív v Rodině přidejte dítě.'); return; }
     const notify = st && Array.isArray(st.notify) ? st.notify : adults().map(x => x.id);
