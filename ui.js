@@ -66,7 +66,7 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ...(Acct.can('kalendar') ? [['kal', 'cal', 'Kalendář']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
   return `<div class="shell">
   <header class="top">
@@ -79,7 +79,7 @@ function shellHTML(p) {
   </header>
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -87,7 +87,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, (Shop.joined || Sync.ready) && Acct.can('nakup') ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, (Shop.joined || Sync.ready) && Acct.can('nakup') ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -238,6 +238,7 @@ function homeTileHTML(id) {
   if (id === 'skola') { if (!Acct.can('skola')) return ''; if (!Skola.visible()) return p.age === 'adult' ? areaTile({ id, tab: 'skola', ic: 'book', name: 'Škola', col: '#6a4fb0', lines: [{ t: 'Přidejte dítě: rozvrh, úkoly do školy a známky z Bakalářů' }] }) : ''; const x = Skola.homeInfo(p); return areaTile({ id, tab: 'skola', ic: 'book', name: 'Škola', sub: x.sub, col: '#6a4fb0', lines: x.lines, n: x.n }); }
   if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); if (!x && !Sync.ready) return ''; return areaTile({ id, tab: 'shop', ic: 'cart', name: 'Nákup', col: '#1d7f47', lines: x ? x.lines : [{ t: 'Založte společný nákupní seznam' }], n: x ? x.n : 0 }); }
   if (id === 'darky') { if (!Acct.can('darky') || !Sync.ready) return ''; const x = Dk.homeInfo(); return areaTile({ id, tab: 'darky', ic: 'gift', name: 'Dárky', col: '#b5179e', lines: x ? x.lines : [{ t: 'Soukromé tipy na dárky – po přihlášení' }] }); }
+  if (id === 'kal') { if (!Acct.can('kalendar')) return ''; const x = Kal.homeInfo(); return areaTile({ id, tab: 'kal', ic: 'cal', name: 'Kalendář', col: '#cc2235', lines: x.lines.length ? x.lines : [{ t: 'Narozeniny, svátky, prázdniny a rodinné události' }] }); }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', ic: 'people', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -277,8 +278,9 @@ function vHome(p) {
   h += typeof Live !== 'undefined' && Acct.can('dohled') ? Live.hubHTML() : '';
   /* rodiče a babička: nahoře přehledy dětí; dítě má nahoře svoje oblasti a přehled pod nimi */
   const kids = p.auto ? '' : kidsHTML(p), adult = p.age === 'adult';
+  if (!p.auto) h += Kal.homeHTML(p);
   if (adult) h += kids;
-  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'family'].map(homeTileHTML).join('')}</div>`;
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'family'].map(homeTileHTML).join('')}</div>`;
   if (!adult) h += kids;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
@@ -625,6 +627,7 @@ function vFamily(p) {
   ${Sync.ready && Acct.mine() ? `<p class="small mut" style="margin-top:8px">${Acct.isAdmin() ? 'Každému nastavte přihlášení a co smí tlačítkem <b>Nastavit</b>.' : 'Přihlášení a práva členů nastavuje správce rodiny.'}</p>` : ''}
   ${Acct.can('rodina') ? `<button class="btn ghost" data-act="newProfile" style="margin-top:12px">${ic('plus')} Přidat člena rodiny</button>` : ''}</section>
   ${Acct.cardHTML()}
+  ${Sync.linked && Acct.isAdmin() && Acct.mine() && Acct.mine().t ? `<section class="card sec"><div class="row"><h2 class="grow">Zálohy na serveru</h2><button class="pill" data-act="srvBackups">${ic('cloud')} Zálohy</button></div><p class="small mut" style="margin-top:6px">Každou noc se celá rodina sama uloží na server – postup, úkoly, rozvrh, kalendář, Dárky i nákupní seznam, 30 dní zpět. Obnovíte jedním klepnutím.</p></section>` : ''}
   ${typeof Live !== 'undefined' && Sync.linked && Acct.can('dohled') ? Live.cardHTML() : ''}
   <section class="card sec"><div class="row"><h2 class="grow">Rodinná výzva týdne</h2><button class="pill" data-act="famGoal">${ic('edit')} Cíl</button></div>
   <p class="mut small" style="margin:6px 0 12px">Společně nasbírejte ${goal} XP do neděle${left > 0 ? ` – zbývá ${left} ${plural(left, 'den', 'dny', 'dní')}` : ' – dnes je poslední den'}.</p>
@@ -635,6 +638,54 @@ function vFamily(p) {
   ${Sync.ready ? '' : `<section class="sec card"><h2>Rodina na více zařízeních</h2><p class="mut small" style="margin:6px 0 12px">Každý telefon si ukládá svoje data. Do společného žebříčku si výsledky pošlete krátkým kódem, třeba přes WhatsApp, a druhý telefon je vloží.</p>
   <div class="row wrap"><button class="btn" data-act="shareRes">${ic('send')} Poslat moje výsledky</button><button class="btn ghost" data-act="addRes">${ic('plus')} Vložit výsledky</button></div>
   ${Object.keys(S.remote).length ? '<button class="link" data-act="clearRemote">Smazat výsledky z jiných zařízení</button>' : ''}</section>`}`;
+}
+
+/* ---------- zálohy na serveru (každou noc, 30 dní): seznam, záloha hned, obnova ----------
+   Obnova vrátí všechno ze zálohy (smazané i přepsané věci); body a dny učení se nesníží, novější věci, které v záloze nejsou, zůstanou. */
+function restoreServer(o) {
+  if (!o || !o.profiles) throw new Error('Záloha je prázdná.');
+  const now = Date.now(); let n = 0;
+  for (const kind of ['profiles', 'progress', 'custom']) for (const [k, v] of Object.entries(o[kind] || {})) {
+    const inc = Object.assign(JSON.parse(JSON.stringify(v)), { updatedAt: now }), cur = S[kind][k];
+    S[kind][k] = cur ? mergeEntry(kind, cur, inc) : inc; n++;
+  }
+  if (o.family) S.family = Object.assign({}, S.family, JSON.parse(JSON.stringify(o.family)), { updatedAt: now, won: Array.from(new Set([].concat(S.family.won || [], o.family.won || []))) });
+  for (const id of Object.keys(o.profiles || {})) delete S.remote[id];
+  rebuildCustom(); flushLocal(); save();
+  return n;
+}
+async function dlgSrvBackups() {
+  const m = Acct.mine(); if (!m || !m.t || !Acct.isAdmin()) { toast('Zálohy spravuje správce rodiny.'); return; }
+  const day = s => { const [y, mo, d] = String(s).split('-').map(Number), x = new Date(y, mo - 1, d); return `${['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][x.getDay()]} ${d}. ${mo}. ${y}`; };
+  openDlg(`<h2>Zálohy na serveru</h2><p class="small mut" style="margin-top:4px">Každou noc ve 2:41 se celá rodina uloží na server. Drží se 30 dní.</p><div id="sbL" style="margin-top:12px"><p class="small mut">Načítám…</p></div><p class="small" id="sbE" role="alert" style="color:var(--bad);margin-top:8px"></p>
+    <div class="acts"><button class="btn ghost" id="sbNow">${ic('cloud')} Zálohovat teď</button><button class="btn" data-act="dlgClose">Zavřít</button></div>`, async d => {
+    const args = { p_login: m.l, p_tok: m.t, p_code: Sync.code }, er = $('#sbE', d);
+    const load = async () => {
+      try {
+        const r = await Sync.rpc('expres_backup_list', args);
+        if (!r || !r.ok) throw new Error(r && r.err === 'auth' ? 'Přihlášení vypršelo – přihlaste se znovu.' : 'Zálohy se nepodařilo načíst.');
+        const L = r.list || [];
+        $('#sbL', d).innerHTML = L.length ? `<ul class="sklst plain">${L.map((b, i) => `<li><div class="grow"><b>${esc(day(b.day))}${i === 0 ? ' · nejnovější' : ''}</b><span class="small mut">${b.n} ${plural(b.n, 'člen', 'členové', 'členů')} · ${Math.max(1, Math.round((b.size || 0) / 1024))} kB · uloženo ${esc(new Date(b.at).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }))}</span></div><button class="btn sm ghost" data-sbr="${esc(b.day)}">Obnovit</button></li>`).join('')}</ul>` : '<p class="small mut">Zatím žádná záloha – první vznikne dnes v noci, nebo klepněte na Zálohovat teď.</p>';
+        $$('[data-sbr]', d).forEach(b => b.onclick = () => {
+          const dd = b.dataset.sbr;
+          confirmDlg(`Obnovit zálohu z ${day(dd)}?`, 'Vrátí se všechno, co v záloze bylo – i smazaní členové, úkoly a události. Body a dny učení se nesníží a novější věci zůstanou.', 'Obnovit', async () => {
+            try {
+              const g = await Sync.rpc('expres_backup_get', Object.assign({ p_day: dd }, args));
+              if (!g || !g.ok) throw new Error('Zálohu se nepodařilo stáhnout.');
+              const n = restoreServer(g.data); await Sync.run(); render(); toast(`Obnoveno ze zálohy z ${day(dd)} (${n} položek).`);
+            } catch (e) { toast(e.message || 'Obnova se nepovedla.'); }
+          }, 'Nechat', true);
+        });
+      } catch (e) { er.textContent = e.message; }
+    };
+    $('#sbNow', d).onclick = async () => {
+      const b = $('#sbNow', d); b.disabled = true; b.textContent = 'Zálohuji…'; er.textContent = '';
+      try { await Sync.run(); const r = await Sync.rpc('expres_backup_now', args); if (!r || !r.ok) throw new Error('Záloha se nepovedla.'); toast('Záloha je uložená na serveru.'); await load(); }
+      catch (e) { er.textContent = e.message; }
+      finally { b.disabled = false; b.innerHTML = `${ic('cloud')} Zálohovat teď`; }
+    };
+    await load();
+  }, 'Zálohy');
 }
 
 /* ---------- Já: statistiky, pas, nastavení, data ---------- */
@@ -686,6 +737,7 @@ function dlgProfile(p, pre) {
   const st = { color: cur.color, age: cur.age, langs: cur.langs.slice(), goal: cur.goal };
   openDlg(`<h2>${edit ? 'Upravit profil' : 'Nový člen rodiny'}</h2>
   <label class="field"><span>Jméno</span><input class="inp" id="pfName" maxlength="24" value="${esc(cur.name)}" placeholder="Třeba Ema" autocomplete="off" autofocus></label>
+  <label class="field"><span>Narozeniny <span class="small mut" style="font-weight:400">– nepovinné, pro kalendář a odpočet</span></span><input class="inp" id="pfBday" maxlength="12" value="${esc(cur.bday ? Kal.showDay(cur.bday) : '')}" placeholder="20. 4. 2012" inputmode="numeric" autocomplete="off"></label>
   <div class="field"><span>Barva</span><div class="swatches" id="pfCol">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Barva ${c}" aria-pressed="${c === st.color}"></button>`).join('')}</div></div>
   <div class="field"><span>Věk</span><div class="seg" id="pfAge">${Object.entries(AGES).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.age}">${l}</button>`).join('')}</div></div>
   <div class="field"><span>Co se učí</span><div class="seg" id="pfLang">${['de', 'en'].map(l => `<button type="button" data-v="${l}" aria-pressed="${st.langs.includes(l)}">${flag(l)} ${LANGS[l].name}</button>`).join('')}</div></div>
@@ -701,11 +753,14 @@ function dlgProfile(p, pre) {
     $('#pfSave', d).onclick = () => {
       const name = $('#pfName', d).value.trim();
       if (!name) { toast('Napište jméno.'); $('#pfName', d).focus(); return; }
+      const bday = Kal.parseDay($('#pfBday', d).value);
+      if (bday === null) { toast('Narozeniny napište třeba jako 20. 4. 2012.'); $('#pfBday', d).focus(); return; }
       const langs = ['de', 'en'].filter(l => st.langs.includes(l));
       let stay = false, np = null;
-      if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
+      if (edit) { Object.assign(p, { name, color: st.color, age: st.age, langs, goal: st.goal }); if (bday) p.bday = bday; else delete p.bday; delete p.auto; if (!langs.includes(p.cur)) p.cur = langs[0]; touch(p); }
       else {
         np = newProfile({ name, color: st.color, age: st.age, langs, goal: st.goal });
+        if (bday) { np.bday = bday; touch(np); }
         /* přihlášený člen přidává někoho dalšího (třeba Maxe): zařízení zůstane jeho, nový člen se přihlásí na svém */
         stay = !!(CUR() && Acct.mine());
         if (stay) toast(`${name} je v rodině.`);
@@ -1024,6 +1079,7 @@ const ACT = {
       closeDlg(); openStory(null, { id: 'ai', title: String(v.nazev || 'Příběh na míru').slice(0, 60), lines, qs });
     } catch (e) { if (e && e.code === 'cancelled') return; closeDlg(); toast(aiErr(e)); }
   },
+  srvBackups: () => dlgSrvBackups(),
   famGoal() {
     openDlg(`<h2>Cíl rodinné výzvy</h2><p class="mut">Kolik XP chcete společně nasbírat za týden? Jedna lekce je zhruba 15–25 XP.</p><div class="seg" id="fgS" style="margin-top:14px">${[300, 600, 1000, 1500, 2500].map(v => `<button data-v="${v}" aria-pressed="${v === (S.family.goal || 600)}">${v} XP</button>`).join('')}</div><div class="acts"><button class="btn" data-act="dlgClose">Hotovo</button></div>`, d => {
       $('#fgS', d).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.family.goal = +b.dataset.v; touch(S.family); $$('#fgS button', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTab(); });
@@ -1053,7 +1109,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, Kal.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

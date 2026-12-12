@@ -32,7 +32,7 @@ const Acct = (() => {
 
   /* ---------- práva: co kdo v aplikaci vidí a smí (správce smí všechno) ---------- */
   const AREAS = [['ukoly', 'Úkoly', 'vidí svoje úkoly'], ['ukolyZadat', 'Zadávat úkoly', 'ostatním, hlavně dětem'], ['skola', 'Škola', 'rozvrh, úkoly a plán učení'], ['znamky', 'Známky', 'z Bakalářů'],
-    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
+    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
   const ADULT = new Set(['ukolyZadat', 'nakupP']);
   const defCan = (area, p) => (ADULT.has(area) ? !!p && p.age === 'adult' : true);
   function can(area, p) {

@@ -90,6 +90,16 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Upravit nebo smazat:** klepněte na název úkolu.
 - Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
 
+## Rodinný kalendář a odpočet
+
+- **Odpočet na Domů:** nejbližší důležité události jako lístky s počtem dní – narozeniny a svátky rodiny, Vánoce, Velikonoce, volné dny, školní prázdniny a vlastní události. Klepnutím otevřete Kalendář.
+- **Kalendář** (dlaždice na Domů, na počítači i v levém menu): všechno po měsících na rok dopředu, filtr Rodina / Škola a prázdniny / Svátky.
+- **Narozeniny** se zadávají u člena: Rodina → tužka u jména → Narozeniny (třeba 20. 4. 2012). Svátky aplikace bere z kalendáře jmen (Max slaví jako Maxmilián).
+- **Školní prázdniny** jsou podle MŠMT pro ZŠ Dobříš (okres Příbram): podzimní, vánoční, pololetní, jarní (2027: 8.–14. 2.), velikonoční, letní, začátek a konec školního roku. Jarní prázdniny 2028 se doplní, až je MŠMT zveřejní.
+- **Vlastní události:** Kalendář → Přidat událost (co, kdy, čas, do kdy, pro koho, každý rok). Vidí je celá rodina.
+- **Kalendář Google:** správce v Kalendáři klepne na Napojit a vloží adresu iCal rodinného kalendáře (Kalendář Google na počítači → Nastavení → kalendář → Integrace kalendáře). Pro neveřejný kalendář tajnou adresu ve formátu iCal. Události z Googlu se pak ukážou v aplikaci i v odpočtu (obnovují se zhruba každých 10 minut). Novou událost z aplikace jde jedním klepnutím přidat i do Googlu.
+- **Kdo kalendář vidí:** správce u člena (Nastavit → Co smí) → Rodinný kalendář.
+
 ## Dárkovník
 
 - **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
@@ -150,6 +160,8 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Ve Škole:** u písemky nebo zkoušení z přírodopisu vyberte téma „Poznávačka ptáků (fotky)“ – tlačítko Přezkoušet pak otevře zkoušku nanečisto.
 
 ## 4. Zálohy (důležité)
+
+- **Automaticky na serveru:** každou noc ve 2:41 se celá rodina uloží na server – postup, úkoly, rozvrh, kalendář, Dárky i nákupní seznamy. Drží se 30 dní. Správce: Rodina → **Zálohy na serveru** → seznam záloh, **Zálohovat teď** nebo **Obnovit** (vrátí smazané a přepsané věci; body a dny učení se nesníží).
 
 - **Týdenní záloha:** jednou za týden aplikace po lekci sama nabídne zálohu. Na Androidu zvolte v nabídce Sdílet **Disk Google**, na iPhonu **Uložit do Souborů** (iCloud Drive). Zálohovat jde kdykoli i ručně: **Já → Zálohovat**.
 - **Obnova** (nový nebo opravený telefon): nainstalujte aplikaci a zvolte **Obnovit ze zálohy** (na úvodní obrazovce) nebo **Já → Obnovit**. Tam vyberete soubor zálohy, případně vložíte kód zálohy.
