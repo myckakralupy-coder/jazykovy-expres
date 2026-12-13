@@ -54,20 +54,20 @@ const Pis = (() => {
     const Q = [], used = new Set();
     const add = (q, a, opts, why, kind) => {
       const o = [...new Set(opts.filter(x => x && fold(x) !== fold(a)))].slice(0, 3);
-      if (o.length < 3 || used.has(fold(q))) return; used.add(fold(q));
+      if (o.length < 2 || used.has(fold(q))) return; used.add(fold(q));
       Q.push({ q, a, opts: shuffle([a, ...o]), why, kind });
     };
     pairs.forEach((p, n) => {
       if (isYear(p.t)) { add(`Kdy: ${cut(p.d, 140)}?`, p.t, nearYears(p.t, years, 3), p.l, 'rok'); return; }
       const others = pairs.filter(x => x !== p && !isYear(x.t));
-      if (n % 2 === 0 && defs.length >= 4) add(`Co platí o: ${p.t}?`, cut(p.d, 120), shuffle(others.map(x => cut(x.d, 120))), p.l, 'pojem');
-      else if (terms.length >= 4) add(`Ke kterému pojmu patří: ${cut(p.d, 140)}`, p.t, shuffle(others.map(x => x.t)), p.l, 'pojem');
+      if (n % 2 === 0 && defs.length >= 3) add(`Co platí o: ${p.t}?`, cut(p.d, 120), shuffle(others.map(x => cut(x.d, 120))), p.l, 'pojem');
+      else if (terms.length >= 3) add(`Ke kterému pojmu patří: ${cut(p.d, 140)}`, p.t, shuffle(others.map(x => x.t)), p.l, 'pojem');
     });
     for (const l of sents) {
       const y = (l.match(YR) || [])[1];
       if (y) { add(`Doplň rok: ${l.replace(YR, '____')}`, y, nearYears(y, years, 3), l, 'rok'); continue; }
       const ns = names(l).filter(x => x.i > 0 && !STOP.has(x.t)).sort((a, b) => b.t.length - a.t.length);
-      if (!ns.length || allNames.length < 4) continue;
+      if (!ns.length || allNames.length < 3) continue;
       const nm = ns[0].t, end = fold(nm).slice(-1);
       const pool = shuffle(allNames.filter(x => x !== nm && !l.includes(x)));
       const same = pool.filter(x => fold(x).slice(-1) === end), rest = pool.filter(x => fold(x).slice(-1) !== end);
