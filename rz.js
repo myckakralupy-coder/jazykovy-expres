@@ -22,6 +22,9 @@ const Rz = (() => {
   const prof = pid => { const x = S.profiles[pid]; return x && !x.deleted ? x : null; };
   const nm = pid => (prof(pid) ? prof(pid).name : '?');
   const names = ids => ids.filter(prof).map(nm).join(', ');
+  /* „společně s Dominikem a Maxem“ */
+  const withNames = ids => { const L = ids.filter(prof).map(nm); if (!L.length) return ''; const first = sSe(L[0]), rest = L.slice(1).map(n => sklon(n, 7)); return [first, ...rest].join(', ').replace(/, ([^,]*)$/, ' a $1'); };
+  const minsOf = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 0; };
   const put = o => { S.custom[o.id] = o; touch(o); };
   const daysTxt = s => { s = String(s || ''); if (s === '1234567' || !s) return 'každý den'; if (s === '12345') return 'Po–Pá'; if (s === '67') return 'So–Ne'; if (s === '71234' || s === '12347') return 'Ne–Čt večer'; return [...s].sort().map(n => WD[+n]).join(', '); };
 
@@ -140,7 +143,7 @@ const Rz = (() => {
     const i = r.i, bits = [];
     if (i.k === 'learn') { const m = Math.floor(learnSec(pid, day) / 60); bits.push(isDone(r.s) ? `splněno – ${m} min učení` : `${m} z ${i.min || 15} min učení`); }
     if (i.k === 'bag') { if (r.s === 'skip') bits.push('zítra není škola'); else { const b = bagOf(pid); if (b) bits.push(`na ${b.label}: ${b.subs.join(', ')}`, b.pack.length ? 'nezapomeň: ' + b.pack.join(', ') : '', b.tests.length ? '📝 písemka: ' + b.tests.join(', ') : ''); } }
-    const oth = (i.who || []).filter(x => x !== pid && prof(x)); if (oth.length) bits.push('společně s ' + names(oth));
+    const oth = (i.who || []).filter(x => x !== pid && prof(x)); if (oth.length) bits.push('společně ' + withNames(oth));
     if (i.note && i.k !== 'learn') bits.push(i.note);
     if (i.pts) bits.push(`⭐ ${i.pts}`);
     return bits.filter(Boolean).join(' · ');
@@ -150,15 +153,23 @@ const Rz = (() => {
     const i = r.i, done = isDone(r.s), can = mine || canManage(CUR());
     const btn = i.k === 'learn' && !done && day === today() && mine ? `<button class="btn sm" data-act="rzLearn" data-pid="${esc(pid)}">Začít</button>`
       : r.s === 'skip' || r.s === 'auto' ? '' : can ? `<button class="rzck" data-act="rzTick" data-id="${esc(i.id)}" data-pid="${esc(pid)}" data-d="${day}" aria-pressed="${done}" aria-label="${done ? 'Zrušit hotovo' : 'Hotovo'}: ${esc(i.title)}">${ic('check')}</button>` : '';
-    return `<div class="rzi rz-${r.pos}"><span class="rztm">${esc(hhmm(i.tm))}</span><span class="rzemo" aria-hidden="true">${esc(i.emo || '🗓️')}</span><div class="grow"><b>${esc(i.title)}</b>${POS[r.pos] && day === today() ? ` <span class="rzpos">${POS[r.pos]}</span>` : ''}${subOf(r, pid, day) ? `<span class="small mut">${esc(subOf(r, pid, day))}</span>` : ''}</div>${btn}</div>`;
+    const d0 = new Date(), ago = d0.getHours() * 60 + d0.getMinutes() - minsOf(i.tm), lab = r.pos === 'late' ? (ago <= 120 ? POS.late : '') : POS[r.pos];
+    return `<div class="rzi rz-${r.pos}"><span class="rztm">${esc(hhmm(i.tm))}</span><span class="rzemo" aria-hidden="true">${esc(i.emo || '🗓️')}</span><div class="grow"><b>${esc(i.title)}</b>${lab && day === today() ? ` <span class="rzpos">${lab}</span>` : ''}${subOf(r, pid, day) ? `<span class="small mut">${esc(subOf(r, pid, day))}</span>` : ''}</div>${btn}</div>`;
   }
   function plansRows(pid, day) {
     if (typeof Skola === 'undefined' || !Skola.plansOn) return [];
-    return Skola.plansOn(pid, day).map(o => { const d = new Date(o.at), e = new Date(o.at + o.dur * 6e4); return { tm: `${pad(d.getHours())}:${pad(d.getMinutes())}`, html: `<div class="rzi rz-plan"><span class="rztm">${d.getHours()}:${pad(d.getMinutes())}</span><span class="rzemo" aria-hidden="true">📚</span><div class="grow"><b>Učení${o.s ? ' – ' + esc(o.s) : ''}</b><span class="small mut">s ${esc(nm(o.with))} do ${e.getHours()}:${pad(e.getMinutes())}${o.ok ? ' · domluveno' : ' · čeká na potvrzení'}</span></div><button class="pill" data-act="rzLearn" data-pid="${esc(pid)}">Škola</button></div>` }; });
+    return Skola.plansOn(pid, day).map(o => { const d = new Date(o.at), e = new Date(o.at + o.dur * 6e4); return { tm: `${pad(d.getHours())}:${pad(d.getMinutes())}`, html: `<div class="rzi rz-plan"><span class="rztm">${d.getHours()}:${pad(d.getMinutes())}</span><span class="rzemo" aria-hidden="true">📚</span><div class="grow"><b>Učení${o.s ? ' – ' + esc(o.s) : ''}</b><span class="small mut">${esc(sSe(nm(o.with)))} do ${e.getHours()}:${pad(e.getMinutes())}${o.ok ? ' · domluveno' : ' · čeká na potvrzení'}</span></div><button class="pill" data-act="rzLearn" data-pid="${esc(pid)}">Škola</button></div>` }; });
   }
+  /* dnešek: co už bylo (víc než 2 položky) se schová do jednoho řádku, ať je nahoře „Teď“ */
   function listHTML(pid, day, mine) {
-    const rows = dayRows(pid, day).map(r => ({ tm: r.i.tm || '', html: rowHTML(r, pid, day, mine) })).concat(plansRows(pid, day)).sort((a, b) => a.tm.localeCompare(b.tm));
-    return rows.length ? `<div class="rzlist">${rows.map(x => x.html).join('')}</div>` : '<p class="small mut" style="margin-top:6px">Dnes v rozvrhu nic není.</p>';
+    const R = dayRows(pid, day), rows = R.map(r => ({ tm: r.i.tm || '', pos: r.pos, done: isDone(r.s), html: rowHTML(r, pid, day, mine) })).concat(plansRows(pid, day).map(x => Object.assign(x, { pos: 'plan' }))).sort((a, b) => a.tm.localeCompare(b.tm));
+    if (!rows.length) return '<p class="small mut" style="margin-top:6px">Dnes v rozvrhu nic není.</p>';
+    let cut = 0;
+    if (day === today()) { const t = hmNow(), k = rows.findIndex(x => x.pos === 'now'); cut = k >= 0 ? k : rows.findIndex(x => x.tm > t); if (cut < 0) cut = rows.length; }
+    const past = rows.slice(0, cut), rest = rows.slice(cut);
+    if (past.length < 3) return `<div class="rzlist">${rows.map(x => x.html).join('')}</div>`;
+    const dn = past.filter(x => x.done).length;
+    return `<details class="rzpast"><summary>Dřív dnes: ✓ ${dn} z ${past.filter(x => x.pos !== 'plan' && x.pos !== 'skip').length}</summary><div class="rzlist">${past.map(x => x.html).join('')}</div></details><div class="rzlist">${rest.map(x => x.html).join('')}</div>`;
   }
   const ptsChip = pid => `<button class="rzpts" data-act="rzRewards" data-pid="${esc(pid)}" aria-label="Body a odměny: ${balance(pid)} bodů">⭐ ${balance(pid)}</button>`;
   /* Úkoly: „Můj den“ pro toho, kdo má rozvrh */

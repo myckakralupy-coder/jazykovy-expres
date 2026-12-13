@@ -111,7 +111,10 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 ## Počasí
 
-- Na Domů pod pozdravem: dnes (večer noc), zítra a pozítří podle **textové předpovědi ČHMÚ** pro kraj (otevřená data). Klepnutím podrobnosti – srážky, vítr, výstrahy – a volba kraje (výchozí Středočeský). Bez internetu zůstane poslední stažená předpověď.
+- Na Domů pod pozdravem: **Dobříš** (výchozí) – teď, dnes, zítra a pozítří: ikona a nejvyšší / nejnižší teplota z modelu **ALADIN ČHMÚ** pro to místo.
+- Klepnutím podrobnosti: srážky po dnech a **textová předpověď meteorologů ČHMÚ** pro kraj (vítr, výstrahy).
+- **Místo:** v podrobnostech jde vyhledat jiné město nebo obec, nebo zapnout **📍 Podle polohy telefonu** (poloha se pak obnovuje sama, zůstává v telefonu a ven jdou jen zaokrouhlené souřadnice). Tlačítko Dobříš vrátí výchozí místo. Nastavení platí pro každý telefon zvlášť.
+- Bez internetu zůstane poslední stažená předpověď.
 
 ## Režim soustředění (ADHD)
 
