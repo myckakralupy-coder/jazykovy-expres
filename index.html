@@ -924,14 +924,19 @@ body[data-lang=vo]{--c:#93325f;--cT:#7e2a52;--cSoft:#f6e6ed;--cDeep:#4a1830;--mc
 .dkil{display:grid;gap:4px}
 .dki{display:flex;gap:8px;align-items:center}
 .dkmk{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
-.dkmk.s-tip{background:#adb5bd}.dkmk.s-koupit{background:#e8590c}.dkmk.s-koupeno{background:#2b8a3e}.dkmk.s-darovano{background:#b5179e}
+.dkmk.s-tip{background:#adb5bd}.dkmk.s-koupit{background:#e8590c}.dkmk.s-koupeno{background:#2b8a3e}.dkmk.s-darovano{background:#b5179e}.dkmk.s-mozna{background:#f59f00}.dkmk.s-nekoupit{background:transparent;border:2px solid #adb5bd}
+.dkrow{flex-wrap:wrap}.dkrow>.grow{flex:1 1 170px}.dknote{white-space:pre-line}
+@media (max-width:600px){.dkrow .dkdec{order:5;flex-basis:100%;padding-left:20px}.dkrow .dkdec button{flex:1}}
+.dkdec{display:inline-flex;gap:4px;flex:none;flex-wrap:wrap}
+.dkdec button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;min-height:34px;cursor:pointer}
+.dkdec button.s-koupit[aria-pressed=true]{background:#e8590c;border-color:#e8590c;color:#fff}.dkdec button.s-mozna[aria-pressed=true]{background:#f08c00;border-color:#f08c00;color:#fff}.dkdec button.s-nekoupit[aria-pressed=true]{background:var(--mut);border-color:var(--mut);color:var(--bg)}
 .dkbud{display:flex;gap:8px;align-items:center}.dkbud .meter{flex:1;height:8px}.dkbud .meter.over i{background:var(--bad)}
 .dklist{display:grid;gap:8px;margin-top:10px}
 .dkrow,.dkbuy{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--srf)}
 .dkrow .grow,.dkbuy .grow{display:grid;gap:2px;min-width:0}
 .dkbuy input{width:22px;height:22px;flex:none}
 .dkst{border:0;border-radius:999px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;background:var(--srf2);color:var(--ink);flex:none}
-.dkst.s-koupit{background:#ffe8cc;color:#8a3b00}.dkst.s-koupeno{background:var(--okBg);color:var(--ok)}.dkst.s-darovano{background:#fbe1f1;color:#8c1170}
+.dkst.s-koupit{background:#ffe8cc;color:#8a3b00}.dkst.s-koupeno{background:var(--okBg);color:var(--ok)}.dkst.s-darovano{background:#fbe1f1;color:#8c1170}.dkst.s-mozna{background:#fff3bf;color:#8a5a00}.dkst.s-nekoupit{background:var(--srf2);color:var(--mut);text-decoration:line-through}
 .dkpr{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dklk{font-size:13px;color:var(--cT)}
 .dknote{color:var(--ink)}

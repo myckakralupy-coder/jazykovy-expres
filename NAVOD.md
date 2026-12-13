@@ -244,6 +244,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Rychlý tip:** nahoře napište třeba „Babička: šála 500 Kč na Vánoce“ – aplikace pozná, pro koho, cenu, příležitost i odkaz. Nový člověk se založí sám.
 - **Lidé:** narozeniny, svátek (doplní se podle kalendáře), rozpočet a poznámky. Nahoře „Co se blíží“ – Vánoce, narozeniny a svátky s počtem tipů; pod tím, kdo dnes a zítra slaví svátek.
 - **Tipy:** stav Nápad → Koupit → Koupeno → Darováno, hledání a filtry.
+- **Koupit / Možná / Nekoupit:** u každého tipu (v Tipech i v kartě člověka) jsou tři tlačítka na rychlé rozhodnutí. Druhé klepnutí vrátí tip mezi nerozhodnuté. Filtry Nerozhodnuté, Možná a Nekoupit. Do rozpočtu se počítá jen Koupit a Koupeno, Nekoupit se v Aktivních neukazuje.
 - **Nákup dárků:** co je potřeba koupit, seřazené podle obchodu, se součtem a nejbližším termínem. Odškrtnutím je koupeno.
 - **Ze samostatného Dárkovníku:** když jste ho používali na tomtéž zařízení, aplikace nabídne tipy jedním klepnutím přenést.
 
