@@ -117,7 +117,7 @@ const Back = (() => {
     if ($('#dlg').firstChild) { closeDlg(); return true; }
     if ($('#layer').firstChild) { const b = $('#layer .lx-top .icon-btn'); if (b) b.click(); else { closeOverlay(); render(); } return true; }
     if (!CUR()) return false;
-    if (V.lang === 'hub' && V.tab === 'prace' && V.prF) { V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); return true; }
+    if (V.lang === 'hub' && V.tab === 'prace' && (V.prF || V.prFb || V.prShip)) { V.prF = ''; V.prM = ''; V.prFb = false; V.prShip = false; renderTab(); window.scrollTo(0, 0); return true; }
     if (V.lang === 'hub' && V.tab === 'recepty' && V.rcId) { V.rcId = ''; try { speechSynthesis.cancel(); } catch (e) { /* nic */ } renderTab(); window.scrollTo(0, 0); return true; }
     /* v předmětu nejdřív na jeho hlavní stránku, odtud tam, odkud člověk do předmětu přišel */
     const M = modOf(V.lang), home = M ? M.home : 'route';

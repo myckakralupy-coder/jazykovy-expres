@@ -188,7 +188,25 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Balíček pro účetní:** e-mail „<Měsíc> doklady“ jako dosud. V příloze jsou doklady (PDF), CSV faktur a přehled vkladů, v textu souhrn faktur a vkladů. Před odesláním je vidět náhled, přílohy jde vypnout.
   - Odeslat jde přímo z aplikace, z firemního Gmailu, až bude na serveru heslo pro aplikace (viz Server).
   - Do té doby: Sdílet (telefon), nebo Stáhnout ZIP a Otevřít e-mail.
+- **Doklady do účetnictví online:** když firma doklady nenosí e-mailem, ale nahrává je do účetnictví online (např. UOL), vložte u firmy v ⚙ odkaz do pole **Doklady se nahrávají do**. Krok pro účetní se pak jmenuje **📤 Do UOL**: stáhnete doklady (ZIP nebo po jednom), otevřete UOL, nahrajete je a klepnete na **Nahráno** – krok se odškrtne a v náhledu měsíce je vidět, kdy a kdo nahrával.
 - **Připomínky:** 3 dny před termínem a v den termínu v 8:00. Chodí jen lidem s Prací a bez částek.
+
+## Odesílání (Fashion Avenue)
+
+Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Facebooku). Objednávky, adresy, sklad i stav zásilek jsou v soukromé Práci a sdílí se mezi lidmi s Prací.
+
+- **Objednávka z Facebooku:** u komentáře s objednávkou klepněte na **📦 Objednávka**. Jméno, zboží, velikost a cena se předvyplní, známé zákaznici i adresa nebo výdejní místo z minula. Komentář se označí jako vyřízený.
+- **Adresa ze zprávy:** v objednávce **📋 Vložit adresu ze zprávy** – vložte zprávu z Messengeru a **Rozpoznat** vyplní jméno, ulici, PSČ, město, telefon, e-mail i výdejní místo. Vždy to zkontrolujte.
+- **Výdejní místo:** **🗺️ Vybrat na mapě** otevře mapu Zásilkovny (potřebuje API klíč v ⚙). Jde zadat i ručně (ID výdejního místa).
+- **📍 Kam poslat** (v přehledu z Facebooku): jména s adresami podle skupin, co ještě čeká na odeslání. Jde zkopírovat.
+- **Stavy:** Chybí údaje → Čeká na platbu → Zaplaceno – odeslat → Štítek hotový → Odesláno → Doručeno (nebo Storno).
+- **💬 Zpráva s platbou:** text pro zákaznici s číslem účtu, variabilním symbolem (= číslo objednávky), cenou a poštovným. Šablona je v ⚙.
+- **Štítky Zásilkovny:**
+  - bez API: **Stáhnout soubor pro Zásilkovnu** a v Klientské sekci ho nahrajte (import zásilek). Štítky pak vytisknete tam.
+  - s API: v ⚙ **Připojit API Zásilkovny** – API heslo z Klientské sekce (Můj účet) zadáte sami, server ho zašifruje. Pak **🏷️ Štítky** založí zásilky a stáhne PDF se štítky A6 na A4 (4 na list, jde začít na 2.–4. pozici načatého listu). Stav zásilek se aktualizuje sám (doručeno = vyzvednuto).
+- **📋 Seznam k zabalení:** PDF na A4 se zbožím ke každé zásilce.
+- **Sklad:** **Nahrát export ze Shoptetu** (Produkty → Export, CSV nebo XML s kódem a skladem). Objednávka zboží rezervuje. Shoptet bez tarifu Premium nemá API, proto **🔄 Úpravy pro Shoptet** ukáže, co odečíst (a co vrátit u zrušených objednávek), a připraví soubor pro import ve stejném formátu, jako byl export. Před stažením nahrajte čerstvý export. Po importu ve Shoptetu klepněte na **Hotovo**.
+- **Adresář:** plní se sám z objednávek. Jde upravit nebo kontakt smazat (objednávky si své údaje nechají).
 
 ## Vyhledávání
 

@@ -28,6 +28,28 @@
 /* Práce */
 .prbr{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--srf);font-size:14px}.prbr .grow{min-width:0}
 .prneg{color:#c92a2a}.prpos{color:#2b8a3e}
+/* Odesílání (Fashion Avenue) */
+.prfbst.w{background:#fff3bf;color:#8a5a00}.prfbst.x{background:var(--srf2);color:var(--mut)}
+.odseg{margin-top:12px}
+.odgrp{margin-top:16px}.odgrp h2{font-size:18px;margin:0 0 6px}
+.odrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-top:8px;border-radius:16px;background:var(--srf);border-left:6px solid #1c7ed6;flex-wrap:wrap}
+.odrow.st-miss{border-left-color:#f08c00}.odrow.st-pay{border-left-color:#e03131}.odrow.st-sent,.odrow.st-done{border-left-color:#2b8a3e}.odrow.st-storno{border-left-color:var(--line);opacity:.7}
+.odck{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#1c7ed6}
+.odmain{min-width:200px;display:flex;flex-direction:column;gap:3px}
+.odtop{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.odacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.odgch{margin-top:10px}.odgch .chip{border:1.5px solid var(--line);cursor:pointer;font:inherit;font-size:14px;font-weight:600}.odgch .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.odits{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.odit{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--srf);flex-wrap:wrap}.odit .grow{min-width:180px;display:flex;flex-direction:column;gap:2px}.odit.out{opacity:.65}
+.odnum{display:flex;flex-direction:column;align-items:flex-end;min-width:72px}.odnum b{font-size:20px}
+.odline{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) 64px 84px 40px;gap:6px;align-items:center;margin-top:6px}.odlst{grid-column:1/-1;margin-top:-2px}
+@media (max-width:560px){.odline{grid-template-columns:minmax(0,1fr) 70px 40px;}.odline .odln{grid-column:1/-1}.odline .odlv{grid-column:1/2}}
+.odpt{padding:10px 12px;border-radius:12px;background:var(--srf);margin:8px 0}
+.odpaste{margin:6px 0 10px;padding:8px 12px;border-radius:12px;background:var(--srf)}.odpaste summary{cursor:pointer;font-weight:600}.odpaste textarea{margin:8px 0}
+.odstate{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--srf)}.odtk{display:flex;gap:6px;align-items:center;min-height:36px}.odtk input{width:20px;height:20px}
+.odfbl{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:10px;border-radius:14px;background:var(--bg);border:1.5px dashed var(--line)}
+.odfbo{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:0;background:var(--srf);font:inherit;text-align:left;color:var(--ink);cursor:pointer}.odfbo .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.odul{padding-left:18px;max-height:200px;overflow:auto}
 .prsrc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .prdrop{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:12px;text-align:center;color:var(--mut);font-size:14px}
 .prdrop.on{border-color:var(--c);background:var(--cSoft);color:var(--cT)}
@@ -47,7 +69,7 @@
 .prfbr.s-new{box-shadow:inset 3px 0 0 #e03131}.prfbr.s-replied{box-shadow:inset 3px 0 0 #1c7ed6}.prfbr.s-done{opacity:.7}
 .prfbr.t-nase{background:transparent;margin-left:18px;border:1px dashed var(--line)}.prfbr.t-jine{opacity:.85}
 .prfbt{white-space:pre-wrap;word-break:break-word}.prfbo{color:#a3530b;font-weight:600}
-.prfba{display:flex;gap:6px;align-items:center;margin-left:auto}
+.prfba{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.prfba .btn{white-space:nowrap}
 .prfbq{font-style:italic;background:var(--srf);border-radius:12px;padding:8px 12px}
 .prlock{background:var(--srf);border-radius:99px;padding:4px 10px;color:var(--mut)}
 .prfirm{margin-top:18px;padding:14px;border-radius:20px;background:var(--srf);border-left:6px solid var(--fc)}
@@ -1802,6 +1824,7 @@ main.wrap{padding-top:22px}
 <script src="upoz.js"></script>
 <script src="pis.js"></script>
 <script src="prace.js"></script>
+<script src="odesilani.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>

@@ -64,13 +64,19 @@ const Prace = (() => {
   /* ---------- soukromé úložiště (jen toto zařízení) ---------- */
   const KEY = () => 'jx1:prace:' + (typeof Sync !== 'undefined' && Sync.code ? Sync.code : 'x');
   let D = null, DK = '';
+  /* odesílání Fashion Avenue (odesilani.js): objednávky, adresář, sklad, nastavení, přístup k Zásilkovně */
+  function normShip(s) {
+    s = s && typeof s === 'object' ? s : {};
+    const obj = k => (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) ? s[k] : {});
+    return { orders: obj('orders'), cust: obj('cust'), items: obj('items'), cfg: obj('cfg'), cfgAt: s.cfgAt || 0, imp: s.imp && typeof s.imp === 'object' ? s.imp : null, zas: s.zas && s.zas.blob ? s.zas : null, zasOff: s.zasOff || 0 };
+  }
   function norm(o) {
     o = o && typeof o === 'object' ? o : {};
     const firms = Array.isArray(o.firms) && o.firms.length ? o.firms : FIRMS0.map(f => Object.assign({ def: true }, f));
     const steps = o.steps && typeof o.steps === 'object' ? o.steps : {};
     for (const f of firms) if (!Array.isArray(steps[f.id])) steps[f.id] = (STEPS0[f.id] || []).map(s => Object.assign({}, s));
     const obj = k => (o[k] && typeof o[k] === 'object' ? o[k] : {});
-    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, updatedAt: o.updatedAt || 0 };
+    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, ship: normShip(o.ship), updatedAt: o.updatedAt || 0 };
   }
   function data() { const k = KEY(); if (!D || DK !== k) { let o = null; try { o = JSON.parse(lsGet(k) || 'null'); } catch (e) { o = null; } D = norm(o); DK = k; } return D; }
   function persist() { if (!lsSet(KEY(), JSON.stringify(data()))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); }
@@ -125,6 +131,12 @@ const Prace = (() => {
       return n;
     });
     if ((R.fb.tplAt || 0) > (o.fb.tplAt || 0)) { o.fb.tpl = R.fb.tpl; o.fb.tplAt = R.fb.tplAt; }
+    for (const k of ['orders', 'cust', 'items']) o.ship[k] = mergeMap(o.ship[k], R.ship[k]);
+    if ((R.ship.cfgAt || 0) > (o.ship.cfgAt || 0)) { o.ship.cfg = R.ship.cfg; o.ship.cfgAt = R.ship.cfgAt; }
+    if (R.ship.imp && (!o.ship.imp || (R.ship.imp.at || 0) > (o.ship.imp.at || 0))) o.ship.imp = R.ship.imp;
+    o.ship.zasOff = Math.max(o.ship.zasOff || 0, R.ship.zasOff || 0);
+    const zs = [o.ship.zas, R.ship.zas].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
+    o.ship.zas = zs && (zs.at || 0) > o.ship.zasOff ? zs : null;
     o.updatedAt = Math.max(o.updatedAt || 0, R.updatedAt || 0);
     return o;
   }
@@ -395,12 +407,14 @@ const Prace = (() => {
 
   /* ---------- zobrazení ---------- */
   const chip = (i) => (i.done ? '' : !i.due ? '' : `<span class="prdue${i.late ? ' late' : i.soon ? ' soon' : ''}">${i.late ? 'po termínu · ' : ''}do ${fD(i.due)}</span>`);
+  const uplOf = f => (f && /^https:\/\/[^\s"'<>]+$/.test(f.upl || '') ? f.upl : '');
+  const uplName = f => { try { const h = new URL(uplOf(f)).hostname; return /(^|\.)uol\.cz$/.test(h) ? 'UOL' : h.replace(/^www\./, ''); } catch (e) { return 'účetnictví'; } };
   function toolBtn(f, m, s) {
     const a = `data-f="${esc(f.id)}" data-m="${m}"`;
     if (s.k === 'bill' || s.k === 'fak' || s.k === 'pair') return `<button class="btn sm ghost" data-act="prFak" ${a}>🔎 Fakturoid</button>`;
     if (s.k === 'docs') return `<button class="btn sm ghost" data-act="prScan" ${a}>📷 Skenovat</button>`;
     if (s.k === 'cash') return `<button class="btn sm ghost" data-act="prCash" ${a}>💵 Soupis</button>`;
-    if (s.k === 'send') return `<button class="btn sm ghost" data-act="prPack" ${a}>📨 Balíček</button>`;
+    if (s.k === 'send') return uplOf(f) ? `<button class="btn sm ghost" data-act="prPack" ${a}>📤 Do ${esc(uplName(f))}</button>` : `<button class="btn sm ghost" data-act="prPack" ${a}>📨 Balíček</button>`;
     if (s.k === 'dph') return `<button class="btn sm ghost" data-act="prDph" ${a}>Částka</button>`;
     if (s.k === 'eshop') return f.eshop ? `<a class="btn sm ghost" href="${esc(f.eshop)}" target="_blank" rel="noopener">Otevřít e-shop</a>` : `<button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}">Odkaz na e-shop</button>`;
     return '';
@@ -416,7 +430,7 @@ const Prace = (() => {
       <button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}" aria-label="Nastavení – ${esc(f.name)}">${ic('cog')}</button></div>
       <div class="row prmon"><b class="grow">Uzávěrka za ${esc(mName(m))}</b><span class="small mut">${p.done} z ${p.n}</span></div><div class="mbar"><i style="width:${pct}%"></i></div>
       <div class="prsteps">${p.list.map(i => stepRow(f, m, i)).join('')}</div>
-      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button>${f.id === 'fa' ? `<button class="btn sm ghost" data-act="prFb">📣 Objednávky z FB${fbAsk() ? ` (${fbAsk()})` : ''}</button>` : ''}</div></section>`;
+      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button>${f.id === 'fa' ? `<button class="btn sm ghost" data-act="prFb">📣 Objednávky z FB${fbAsk() ? ` (${fbAsk()})` : ''}</button>${typeof Ship !== 'undefined' ? Ship.firmBtn() : ''}` : ''}</div></section>`;
   }
   function monthsTable() {
     const ms = [], cur = mOf(today()); for (let i = 0; i < 12; i++) ms.push(mAdd(cur, -i));
@@ -458,7 +472,8 @@ const Prace = (() => {
       ${f.id === 'myc' ? `<section class="sec"><h2>🏦 Banka (Fio)</h2><p class="small mut">Pohyby za ${esc(mWord(m))} z Fio účtu Myčky (přes Servis, jen čtení): vklady hotovosti proti soupisům, platby daní, příjmy bez VS.</p><button class="btn sm" data-act="prBank" ${a}>Otevřít banku</button></section>` : ''}
       <section class="sec"><h2>🏛️ DPH</h2><p>${r.dph ? `K platbě <b>${kc0(r.dph)}</b>.` : 'Částku k platbě pošle účetní s přiznáním (kolem 18.).'} <button class="btn sm ghost" data-act="prDph" ${a}>${r.dph ? 'Změnit' : 'Zapsat částku'}</button></p></section>
       <section class="sec"><h2>📝 Poznámka pro účetní</h2><textarea class="inp" id="prNote" rows="3" maxlength="1500" placeholder="Co má účetní vědět (připojí se k e-mailu)">${esc(r.note || '')}</textarea><div class="acts"><button class="btn sm ghost" data-act="prNoteSave" ${a}>Uložit poznámku</button></div></section>
-      <section class="sec"><h2>📨 Balíček pro účetní</h2>${sl.length ? `<p class="small">Odesláno: ${sl.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} příloh, ${size(l.size || 0)}${l.via === 'srv' ? '' : ', ' + esc(l.via || '')})`).join('; ')}</p>` : ''}<p class="small mut">Náhled e-mailu „${esc(mCap(m))} doklady“ s doklady, souhrnem faktur a přehledem vkladů. Komu: ${esc(f.acc || '–')}.</p><button class="btn" data-act="prPack" ${a}>Náhled a odeslání</button></section>`;
+      ${uplOf(f) ? `<section class="sec"><h2>📤 Doklady do ${esc(uplName(f))}</h2>${sl.length ? `<p class="small">Nahráno: ${sl.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} souborů${l.via === 'upl' ? '' : ', ' + esc(l.via || '')})`).join('; ')}</p>` : ''}<p class="small mut">Doklady se nahrávají do účetnictví ${esc(uplName(f))}${f.accName ? ` (${esc(f.accName)})` : ''}. Aplikace je připraví ke stažení a otevře ${esc(uplName(f))}.</p><button class="btn" data-act="prPack" ${a}>Připravit a nahrát</button></section>`
+        : `<section class="sec"><h2>📨 Balíček pro účetní</h2>${sl.length ? `<p class="small">Odesláno: ${sl.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} příloh, ${size(l.size || 0)}${l.via === 'srv' ? '' : ', ' + esc(l.via || '')})`).join('; ')}</p>` : ''}<p class="small mut">Náhled e-mailu „${esc(mCap(m))} doklady“ s doklady, souhrnem faktur a přehledem vkladů. Komu: ${esc(f.acc || '–')}.</p><button class="btn" data-act="prPack" ${a}>Náhled a odeslání</button></section>`}`;
   }
   const kpiH = (v, l) => `<div class="kpi"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`;
 
@@ -558,7 +573,7 @@ Formát:
     const a = `data-k="${esc(x.k)}" data-c="${esc(c.k)}"`;
     return `<div class="prfbr t-${esc(c.typ)}${stt ? ' s-' + stt : ''}"><div class="grow"><b>${esc(c.kdo || '?')}</b> <span class="small mut">${esc(c.kdy || '')}${c.typ === 'nase' ? ' · naše odpověď' : c.typ === 'dotaz' ? ' · dotaz' : ''}</span>
       <span class="prfbt">${esc(c.text)}</span>${o ? `<span class="small prfbo">🛍️ ${esc(o)}</span>` : ''}</div>
-      ${stt ? `<div class="prfba"><span class="prfbst ${FST[stt][1]}">${FST[stt][0]}</span><button class="btn sm ghost" data-act="prFbReply" ${a}>Odpovědět</button><button class="rzck" data-act="prFbDone" ${a} aria-pressed="${stt === 'done'}" aria-label="${stt === 'done' ? 'Vrátit mezi nevyřešené' : 'Vyřešeno'}: ${esc(c.kdo || '')}">${ic('check')}</button></div>` : ''}</div>`;
+      ${stt ? `<div class="prfba"><span class="prfbst ${FST[stt][1]}">${FST[stt][0]}</span>${c.typ === 'objednavka' && typeof Ship !== 'undefined' ? Ship.fbBtn(x, c) : ''}<button class="btn sm ghost" data-act="prFbReply" ${a}>Odpovědět</button><button class="rzck" data-act="prFbDone" ${a} aria-pressed="${stt === 'done'}" aria-label="${stt === 'done' ? 'Vrátit mezi nevyřešené' : 'Vyřešeno'}: ${esc(c.kdo || '')}">${ic('check')}</button></div>` : ''}</div>`;
   }
   function fbCard(x) {
     const cs = Object.values(x.c || {}).sort((a, b) => (a.seen || 0) - (b.seen || 0)), open = fbIsOpen(x), oc = fbOpenC(x).length;
@@ -570,7 +585,7 @@ Formát:
       ${x.tx ? `<p class="small prfbtx">${esc(x.tx)}</p>` : ''}${x.pn ? `<p class="small prerr">${esc(x.pn)}</p>` : ''}
       <div class="acts prwrap">${x.url ? `<a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener">Otevřít na FB</a>` : `<button class="btn sm ghost" data-act="prFbEdit" data-k="${esc(x.k)}">Doplnit odkaz</button>`}
         <button class="btn sm ghost" data-act="prFbPost" data-k="${esc(x.k)}">${open ? 'Vše vyřešeno' : 'Znovu otevřít'}</button><button class="btn sm ghost" data-act="prFbEdit" data-k="${esc(x.k)}" aria-label="Upravit příspěvek">${ic('edit')}</button></div>
-      ${cs.length ? `<div class="prfbc">${cs.map(c => fbRow(x, c)).join('')}</div>` : '<p class="small mut">Zatím bez komentářů.</p>'}
+      ${cs.length ? `<div class="prfbc">${cs.map(c => fbRow(x, c)).join('')}</div>` : '<p class="small mut">Zatím bez komentářů.</p>'}${typeof Ship !== 'undefined' ? Ship.fbList(x) : ''}
       <p class="small mut">${orders} ${orders === 1 ? 'objednávka' : orders > 1 && orders < 5 ? 'objednávky' : 'objednávek'} · ${cs.length} ${cs.length === 1 ? 'komentář' : cs.length > 1 && cs.length < 5 ? 'komentáře' : 'komentářů'}</p></article>`;
   }
   function fbView() {
@@ -581,7 +596,7 @@ Formát:
     const sb = (v, l) => `<button data-act="prFbF" data-v="${v}" aria-pressed="${flt === v}">${l}</button>`;
     return `<div class="row" style="align-items:center;gap:8px"><button class="btn sm ghost" data-act="prBack" aria-label="Zpět na Práci">${ic('back')}</button><h1 class="grow">📣 Objednávky z Facebooku</h1></div>
       <p class="small mut">Prodejní příspěvky ze skupin a komentáře pod nimi. Data dodá Grok (vložte jeho odpověď) nebo je zapíšete ručně. Odpovídá se na Facebooku – aplikace text zkopíruje a otevře originál.</p>
-      <div class="acts prwrap"><button class="btn sm" data-act="prFbImp">Vložit od Groka</button><button class="btn sm ghost" data-act="prFbPrompt">Prompt pro Groka</button><button class="btn sm ghost" data-act="prFbAdd">+ Příspěvek ručně</button></div>
+      <div class="acts prwrap"><button class="btn sm" data-act="prFbImp">Vložit od Groka</button><button class="btn sm ghost" data-act="prFbPrompt">Prompt pro Groka</button><button class="btn sm ghost" data-act="prFbAdd">+ Příspěvek ručně</button>${typeof Ship !== 'undefined' ? Ship.fbTop() : ''}</div>
       <div class="seg prfbseg">${sb('open', `Nevyřešené (${nOpen})`)}${sb('done', 'Vyřešené')}${sb('all', 'Vše')}</div>
       <input class="inp" id="prFbQ" type="search" placeholder="Hledat jméno, zboží, skupinu…" value="${esc(V.prFbQ || '')}" aria-label="Hledat v příspěvcích" style="margin-top:10px">
       ${nAsk ? `<p class="prwarn1">Čeká ${nAsk} ${nAsk === 1 ? 'objednávka nebo dotaz' : nAsk < 5 ? 'objednávky a dotazy' : 'objednávek a dotazů'} v ${nOpen} ${nOpen === 1 ? 'příspěvku' : 'příspěvcích'}.</p>` : ''}
@@ -591,6 +606,7 @@ Formát:
   function view() {
     if (!can()) return '<p>Práce je soukromá.</p>';
     svLoad(); if (!sv.busy && Date.now() - sv.at > 30000) setTimeout(syncNow, 50);
+    if (V.prShip && typeof Ship !== 'undefined') return Ship.view();
     if (V.prFb) return fbView();
     const f = V.prF ? firmOf(V.prF) : null;
     if (f && /^\d{4}-\d{2}$/.test(V.prM || '')) return monthView(f, V.prM);
@@ -602,6 +618,7 @@ Formát:
     for (const f of firms()) {
       const p = progress(f, m), open = p.list.filter(x => !x.done);
       n += p.late + p.soon;
+      if (f.id === 'fa' && typeof Ship !== 'undefined') { const h = Ship.homeLine(); if (h) { n += h.n; lines.push({ t: `${f.name}: ${h.t}`, hot: h.hot }); } }
       if (f.id === 'fa' && fbAsk()) { n += fbAsk(); lines.push({ t: `${f.name}: ${fbAsk()} z Facebooku čeká`, hot: true }); continue; }
       if (!open.length) { lines.push({ t: `${f.name}: ${mWord(m)} hotový ✓` }); continue; }
       const nx = open.filter(x => x.due).sort((a, b) => a.due.localeCompare(b.due))[0] || open[0];
@@ -677,7 +694,8 @@ Formát:
       <div class="prgrid"><label class="small mut">Název<input class="inp" id="pfN" value="${esc(f.name)}" maxlength="40"></label><label class="small mut">Firma (do e-mailů)<input class="inp" id="pfF" value="${esc(f.full || '')}" maxlength="80"></label>
       <label class="small mut">E-mail účetní<input class="inp" id="pfA" type="email" value="${esc(f.acc || '')}" maxlength="120"></label><label class="small mut">Oslovení<input class="inp" id="pfAn" value="${esc(f.accName || '')}" maxlength="40" placeholder="paní Kykalová"></label>
       <label class="small mut">Účet ve Fakturoidu<select class="inp" id="pfK"><option value="">– žádný –</option>${acc.map(a => `<option value="${esc(a.slug)}"${f.fak === a.slug ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>
-      <label class="small mut">Odkaz na e-shop (administrace)<input class="inp" id="pfE" type="url" value="${esc(f.eshop || '')}" maxlength="300" placeholder="https://"></label></div>
+      <label class="small mut">Odkaz na e-shop (administrace)<input class="inp" id="pfE" type="url" value="${esc(f.eshop || '')}" maxlength="300" placeholder="https://"></label>
+      <label class="small mut">Doklady se nahrávají do (odkaz na účetnictví online)<input class="inp" id="pfU" type="url" value="${esc(f.upl || '')}" maxlength="300" placeholder="prázdné = posílají se e-mailem"></label></div>
       ${!d.fak ? '<p class="small mut">Účet ve Fakturoidu půjde vybrat po připojení Fakturoidu.</p>' : ''}
       <h3 style="margin-top:16px">Kroky uzávěrky</h3><p class="small mut">Den = termín v následujícím měsíci (DPH 23 = do 23. dalšího měsíce). Prázdný den = bez termínu.</p>
       <div id="pfS">${stepsEd()}</div><div class="acts"><button class="btn sm ghost" id="pfAdd">+ Přidat krok</button><button class="btn sm ghost" id="pfRst">Výchozí kroky</button></div>
@@ -692,6 +710,7 @@ Formát:
         read();
         f.name = $('#pfN', dd).value.trim() || f.name; f.full = $('#pfF', dd).value.trim(); f.acc = $('#pfA', dd).value.trim(); f.accName = $('#pfAn', dd).value.trim();
         f.fak = $('#pfK', dd).value; const e = $('#pfE', dd).value.trim(); f.eshop = /^https:\/\//.test(e) ? e : '';
+        const u = $('#pfU', dd).value.trim(); f.upl = /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
         f.upd = Date.now(); delete f.def; data().steps[f.id] = L.filter(s => s.t); data().stepsAt[f.id] = Date.now(); save(); closeDlg(); renderTab(); toast('Uloženo.');
       };
     }, 'Nastavení firmy');
@@ -798,6 +817,7 @@ Formát:
       if (!docsN) miss.push('zatím žádné doklady');
       if (data().fak && f.fak && !fl) miss.push('souhrn z Fakturoidu není načtený');
       if (f.id === 'myc' && !c.length) miss.push('žádný soupis hotovosti');
+      if (uplOf(f)) { uplDlg(f, m, files, tot, miss); return; }
       openDlg(`<h2>📨 ${esc(f.name)} – ${esc(mName(m))} pro účetní</h2>
         ${miss.length ? `<p class="prwarn1">Zkontrolujte: ${esc(miss.join(', '))}.</p>` : '<p class="prok">✓ Doklady, souhrn faktur i hotovost jsou připravené.</p>'}
         <label class="small mut" for="ppTo">Komu</label><input class="inp" id="ppTo" type="email" value="${esc(cur.to)}" maxlength="120">
@@ -831,8 +851,27 @@ Formát:
         };
       }, 'Balíček pro účetní');
     };
+    /* doklady se nenosí e-mailem, ale nahrávají do účetnictví online (např. UOL) */
+    const uplDlg = (f, m, files, tot, miss) => {
+      const un = uplName(f);
+      openDlg(`<h2>📤 ${esc(f.name)} – ${esc(mName(m))} do ${esc(un)}</h2>
+        ${miss.length ? `<p class="prwarn1">Zkontrolujte: ${esc(miss.join(', '))}.</p>` : '<p class="prok">✓ Doklady jsou připravené.</p>'}
+        <p class="small">Doklady se nahrávají do účetnictví ${esc(un)}${f.accName ? ` – ${esc(f.accName)} je tam uvidí` : ''}. Stáhněte soubory, otevřete ${esc(un)}, nahrajte je a pak klepněte na Nahráno.</p>
+        <h3>Soubory <span class="small mut">${files.length - skip.size} · ${size(tot)}</span></h3>
+        ${files.length ? `<div class="prfiles">${files.map(x => `<button type="button" class="prfile" role="switch" aria-checked="${!skip.has(x.id)}" data-id="${esc(x.id)}"><span class="grow">${esc(x.name)}</span><span class="small mut">${size(x.blob.size)}</span></button>`).join('')}</div>` : '<p class="small mut">Žádné soubory.</p>'}
+        <div class="acts prwrap"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn ghost" id="puZip">Stáhnout ZIP</button><button class="btn ghost" id="puOne">Stáhnout po jednom</button><a class="btn ghost" id="puGo" href="${esc(uplOf(f))}" target="_blank" rel="noopener">Otevřít ${esc(un)}</a><button class="btn" id="puOk">✓ Nahráno do ${esc(un)}</button></div>`, d => {
+        const chosen = async () => (await packFiles(f, m, { skip }));
+        $$('.prfile', d).forEach(b => b.addEventListener('click', () => { const id = b.dataset.id; if (skip.has(id)) skip.delete(id); else skip.add(id); render0(); }));
+        $('#puZip', d).onclick = async () => { const fs = await chosen(); if (!fs.length) { toast('Žádné soubory.'); return; } download(await zip(fs), `${fileSafe(f.name)} ${m} doklady.zip`); };
+        $('#puOne', d).onclick = async () => { const fs = await chosen(); if (!fs.length) { toast('Žádné soubory.'); return; } for (const x of fs) { download(x.blob, x.name); await new Promise(r => setTimeout(r, 400)); } };
+        $('#puOk', d).onclick = async () => {
+          const fs = await chosen();
+          confirmDlg(`Nahráno do ${un}?`, `${f.name} · ${mName(m)} · ${fs.length} souborů. Krok se odškrtne.`, 'Ano, nahráno', () => { const sl = data().sent[mk(f.id, m)] = sentOf(f.id, m).slice(); sl.push({ at: Date.now(), by: meName(), to: un, n: fs.length, size: fs.reduce((a, x) => a + x.blob.size, 0), via: 'upl' }); save(); renderTab(); toast(`Zapsáno: nahráno do ${un}.`); }, 'Zpět');
+        };
+      }, `Doklady do ${un}`);
+    };
     await render0();
-    mailInfo().then(x => { mi = x; if ($('#ppInfo')) render0(); });
+    if (!uplOf(f)) mailInfo().then(x => { mi = x; if ($('#ppInfo')) render0(); });
   }
 
   function dlgFbImp() {
@@ -945,8 +984,8 @@ Formát:
   const acts = {
     prTick: el => { const f = F(el); if (!f) return; const m = M(el), s = steps(f).find(x => x.id === el.dataset.s); if (!s) return; setDone(f.id, m, s.id, !isDone(f.id, m, s)); renderTab(); },
     prMonth: el => { const f = F(el); if (!f) return; closeDlg(); V.prF = f.id; V.prM = M(el); renderTab(); window.scrollTo(0, 0); },
-    prBack: () => { V.prF = ''; V.prM = ''; V.prFb = false; renderTab(); window.scrollTo(0, 0); },
-    prFb: () => { closeDlg(); V.prFb = true; V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); },
+    prBack: () => { V.prF = ''; V.prM = ''; V.prFb = false; V.prShip = false; renderTab(); window.scrollTo(0, 0); },
+    prFb: () => { closeDlg(); V.prFb = true; V.prShip = false; V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); },
     prFbF: el => { V.prFbF = el.dataset.v; renderTab(); },
     prFbImp: () => dlgFbImp(),
     prFbPrompt: () => dlgFbPrompt(),
@@ -976,5 +1015,5 @@ Formát:
     addEventListener('online', () => { if (can()) syncNow(); });
     document.addEventListener('input', e => { if (e.target && e.target.id === 'prFbQ') { V.prFbQ = e.target.value; fbFilterQ(e.target.value); } });
   }
-  return { view, acts, init, can, homeInfo, closing, _: { bankCheck, bankLoad, merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
+  return { view, acts, init, can, homeInfo, closing, _: { s0, fold, kc, kc0, fD, fDY, rid, today, download, fn, fbD, fbUrl, meName, fileSafe, isAsk, bankCheck, bankLoad, merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
 })();
