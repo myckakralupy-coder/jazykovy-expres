@@ -208,6 +208,8 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Učení s babičkou:** čas navrhne jeden, druhý ho potvrdí. Nejvýš 45 minut. Oběma přijde připomínka 10 minut předem.
 - **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
 - **Záložky:** Přehled (jak si stojí, co zlepšit, návrh učení podle rozvrhu, na zítra), Známky, Učení (kolik a jak často), Rozvrh. Vidí je dítě, rodiče i babička.
+- **Test z poznámek (bez AI):** Škola → Učení → **📝 Test z poznámek**, nebo při zadání písemky do políčka „Poznámky ze sešitu“. Opište nebo vložte poznámky ze sešitu, nejlépe po řádcích „pojem – vysvětlení“ („sultán – panovník Osmanské říše“), „rok – událost“ („1453 – Turci dobyli Konstantinopol“) nebo celé věty se jménem. Aplikace z nich sama sestaví otázky se 4 možnostmi (Kdy…?, Ke kterému pojmu patří…?, Doplň jméno…). Po každé odpovědi ukáže řádek z poznámek, na konci odhad známky a **Zopakovat chyby**. Nic se nikam neposílá, všechno se počítá v telefonu. Když má písemka i téma z aplikace, tlačítko Přezkoušet nabídne obojí.
+- **Dějepis 7 navíc:** témata **Sámova říše** (21 otázek) a **Osmanská říše** (26 otázek) – Učení → Dějepis, nebo u písemky z dějepisu vyberte téma.
 
 ## Bakaláři (známky ze školy)
 

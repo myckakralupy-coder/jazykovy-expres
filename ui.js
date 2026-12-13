@@ -1162,7 +1162,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, typeof Pis !== 'undefined' ? Pis.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

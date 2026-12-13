@@ -154,8 +154,8 @@ const Skola = (() => {
   function topicTitle(s, top) { if (top === 'pozn') return 'Poznávačka ptáků'; const m = MOD[s], M = m && MODS[m]; return M && M.TOP && M.TOP[top] ? M.TOP[top].t : ''; }
   function nowTopic(pid, s) { const m = MOD[s]; if (!m || !MODS[m]) return null; const g = S.progress[pid + '_' + m]; const M = MODS[m]; return g && g.now && M.TOP && M.TOP[g.now.id] ? { id: g.now.id, t: M.TOP[g.now.id].t } : null; }
   function addHw(pid, s, note2, due) { return put({ id: cid('hw', uid()), t: 'hw', for: pid, s, note: String(note2 || '').slice(0, 200), d: iso(due), done: 0, by: (CUR() || {}).id || '', at: now() }); }
-  function addTest(pid, s, k, top, note2, d) {
-    const o = put({ id: cid('ts', uid()), t: 'ts', for: pid, s, k, top: top || '', note: String(note2 || '').slice(0, 200), d: iso(d), done: 0, by: (CUR() || {}).id || '', at: now() });
+  function addTest(pid, s, k, top, note2, d, pn) {
+    const o = put(Object.assign({ id: cid('ts', uid()), t: 'ts', for: pid, s, k, top: top || '', note: String(note2 || '').slice(0, 200), d: iso(d), done: 0, by: (CUR() || {}).id || '', at: now() }, pn && String(pn).trim() ? { pn: String(pn).slice(0, 6000) } : {}));
     const tt = ttOf(pid), what = (k === 'zk' ? 'zkoušení' : 'písemka') + ' z ' + (SUBJ2[s] || s), t = topicTitle(s, top) || o.note;
     for (const pp of partners(tt, pid)) note('ts-' + o.id.slice(3) + '-' + pp, pp, 'test', `📝 ${nameOf(pid)}: ${dayLabel(d)} ${what}`, `${t ? t + '. ' : ''}Domluvíte si učení? (nejvýš ${MAXL} minut)`);
     return o;
@@ -485,7 +485,7 @@ const Skola = (() => {
     return h;
   }
   /* záložka Učení: kolik a jak často (jen opravdové učení) + pokrok v aplikaci */
-  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé', vo: 'Být v obraze' };
+  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé', vo: 'Být v obraze', pis: 'Test z poznámek' };
   function chartHTML(days) {
     const W = 336, H = 150, pad = 22, bw = Math.floor((W - 8) / days.length) - 4, max = Math.max(15 * 60, ...days.map(x => x.sec)), goal = 15 * 60;
     const y = v => H - pad - Math.round((H - pad - 12) * v / max), DN = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
@@ -497,7 +497,8 @@ const Skola = (() => {
   function learnTab(p, kid) {
     if (typeof Tm === 'undefined') return '';
     const sm = Tm.summary(kid.id), days = Tm.lastDays(kid.id, 14), sess = Tm.sessions(kid.id).slice(-8).reverse();
-    let h = `<div class="skkpi">${kt('⏱️', 'Tento týden', Tm.fmt(sm.wsec), `minulý týden ${Tm.fmt(sm.prev)}`, 'skTab', 'uceni')}${kt('📅', 'Dní s učením', `${sm.wdays} z ${sm.wdOf}`, 'tento týden', 'skTab', 'uceni')}${kt('🔥', 'V řadě', `${sm.streak} ${plural(sm.streak, 'den', 'dny', 'dní')}`, 'aspoň 2 minuty denně', 'skTab', 'uceni')}${kt('⌛', 'Jedno učení', sm.sess7 ? Tm.fmt(sm.avg) : '–', sm.sess7 ? `průměr ze ${sm.sess7} za 7 dní` : 'za 7 dní nic', 'skTab', 'uceni')}</div>`;
+    let h = typeof Pis !== 'undefined' ? `<div class="notice pisnote"><span class="ske">📝</span><div class="grow"><b>Test z poznámek</b><p class="small mut">Vlož zápis ze sešitu a aplikace z něj udělá test s výběrem odpovědí – bez AI, i bez internetu.</p></div><button class="btn sm" data-act="pisOpen">Vložit poznámky</button></div>` : '';
+    h += `<div class="skkpi">${kt('⏱️', 'Tento týden', Tm.fmt(sm.wsec), `minulý týden ${Tm.fmt(sm.prev)}`, 'skTab', 'uceni')}${kt('📅', 'Dní s učením', `${sm.wdays} z ${sm.wdOf}`, 'tento týden', 'skTab', 'uceni')}${kt('🔥', 'V řadě', `${sm.streak} ${plural(sm.streak, 'den', 'dny', 'dní')}`, 'aspoň 2 minuty denně', 'skTab', 'uceni')}${kt('⌛', 'Jedno učení', sm.sess7 ? Tm.fmt(sm.avg) : '–', sm.sess7 ? `průměr ze ${sm.sess7} za 7 dní` : 'za 7 dní nic', 'skTab', 'uceni')}</div>`;
     h += `<section class="sec"><h2>Posledních 14 dní</h2><div class="card tmcard">${chartHTML(days)}<details class="small"><summary>Tabulka</summary><table class="tmtab"><tbody>${days.slice().reverse().map(x => `<tr><td>${esc(dshort(x.k))}</td><td>${esc(Tm.fmt(x.sec))}</td><td class="mut">${esc(Object.entries(x.by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${SUBN[k] || k} ${Math.round(v / 60)}`).join(', '))}</td></tr>`).join('')}</tbody></table></details></div></section>`;
     const wk = Object.entries(sm.week).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...wk.map(x => x[1]));
     h += `<section class="sec"><h2>Tento týden podle předmětu</h2>${wk.length ? `<div class="tmsub">${wk.map(([k, v]) => `<div class="tmr"><span class="grow">${esc(SUBN[k] || k)}</span><span class="tmb"><i style="width:${Math.max(4, Math.round(100 * v / mx))}%"></i></span><b>${esc(Tm.fmt(v))}</b></div>`).join('')}</div>` : '<p class="small mut">Tento týden zatím žádné učení.</p>'}</section>`;
@@ -589,14 +590,15 @@ const Skola = (() => {
     openDlg(`<h2>${k === 'zk' ? 'Zkoušení' : 'Písemka'}</h2><p class="small mut">Z čeho? Nahoře jsou předměty, které máš ${esc(dayLabel(nx))}. U ostatních se uloží na jejich nejbližší hodinu.</p>
       ${subjChips(tt, subs, 'skTsS')}<div id="skTopW"></div>
       <label class="small mut" for="skTsN" style="display:block;margin-top:12px">Poznámka (nepovinné)</label><input class="inp" id="skTsN" maxlength="200" placeholder="třeba Lucemburkové, str. 60–64">
+      <label class="small mut" for="skTsP" style="display:block;margin-top:12px">Poznámky ze sešitu (nepovinné) – aplikace z nich udělá test, bez AI</label><textarea class="inp" id="skTsP" rows="4" maxlength="6000" placeholder="1453 – Turci dobyli Konstantinopol&#10;janičáři – elitní pěchota sultána"></textarea>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="skTsOk">${ic('check')} Uložit</button></div>`, dd => {
       $$('#skTsS [data-s]', dd).forEach(b => { b.onclick = () => { s = b.dataset.s; $$('#skTsS [data-s]', dd).forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#skTopW', dd).innerHTML = topicSelect(s, kid.id); }; });
       $('#skTsOk', dd).onclick = () => {
         if (!s) { toast('Vyber předmět.'); return; }
         const sel = $('#skTop', dd), when = subs.includes(s) ? nx : nextLessonOf(tt, s, d);
-        const o = addTest(kid.id, s, k, sel ? sel.value : '', $('#skTsN', dd).value, when); setCi(kid.id, d, { ts: 'yes' }); closeDlg(); renderTab();
+        const o = addTest(kid.id, s, k, sel ? sel.value : '', $('#skTsN', dd).value, when, ($('#skTsP', dd) || {}).value || ''); setCi(kid.id, d, { ts: 'yes' }); closeDlg(); renderTab();
         const who = partners(tt, kid.id).map(nameOf).join(' a ');
-        if (MOD[s] && MODS[MOD[s]]) confirmDlg('Přezkoušet hned?', `${who ? who + ' to uvidí v aplikaci. ' : ''}Pár otázek${o.top ? ' na téma „' + topicTitle(s, o.top) + '“' : ''} a uvidíš, co ještě zopakovat.`, 'Přezkoušet', () => quiz(o), 'Později');
+        if ((MOD[s] && MODS[MOD[s]]) || o.pn) confirmDlg('Přezkoušet hned?', `${who ? who + ' to uvidí v aplikaci. ' : ''}Pár otázek${o.top ? ' na téma „' + topicTitle(s, o.top) + '“' : ''} a uvidíš, co ještě zopakovat.`, 'Přezkoušet', () => quiz(o), 'Později');
         else toast(who ? `Uloženo. ${who} to uvidí – domluvte si učení.` : 'Uloženo.');
       };
     }, 'Písemka');
@@ -674,8 +676,13 @@ const Skola = (() => {
       note('qz-' + o.id.slice(3) + '-' + Date.now().toString(36), o.for, 'test', `✍️ ${me.name}: přezkoušení z ${SUBJ2[o.s] || o.s}`, `${t || 'Krátké procvičení'} – klepni a začni.`)
         .then(ok => toast(ok ? `Posláno – ${nameOf(o.for)} dostane upozornění.` : `Upozornění teď poslat nejde. Ať si ${nameOf(o.for)} otevře Škola → Přezkoušet.`)); return;
     }
-    const m = MOD[o.s];
-    if (!m) { if (!auto) toast(`Na ${SUBJ[o.s] || o.s} v aplikaci zatím nejsou otázky. Domluv si učení s babičkou.`); return; }
+    const m = MOD[o.s], ttl = `${o.k === 'zk' ? 'Zkoušení' : 'Písemka'} z ${SUBJ2[o.s] || o.s}`;
+    if (o.pn && typeof Pis !== 'undefined') {
+      const M0 = m && MODS[m];
+      if (M0 && o.top && M0.TOP && M0.TOP[o.top]) { openDlg(`<h2>Z čeho přezkoušet?</h2><div class="acts" style="flex-direction:column;align-items:stretch;gap:8px"><button class="btn" id="qzT">📘 Otázky z aplikace: ${esc(topicTitle(o.s, o.top))}</button><button class="btn ghost" id="qzN">📝 Test z poznámek ze sešitu</button></div>`, d => { $('#qzT', d).onclick = () => { closeDlg(); if (openSubj(o.s)) setTimeout(() => M0.practice(o.top), 60); }; $('#qzN', d).onclick = () => Pis.open(o.pn, ttl); }, 'Přezkoušet'); return; }
+      Pis.open(o.pn, ttl); return;
+    }
+    if (!m) { if (!auto) toast(`Na ${SUBJ[o.s] || o.s} v aplikaci zatím nejsou otázky. Vlož u písemky poznámky ze sešitu (test z poznámek) nebo si domluv učení.`); return; }
     if (!openSubj(o.s)) return;
     if (o.top === 'pozn' && typeof Pz !== 'undefined') { setTimeout(() => Pz.open('test'), 60); return; }
     const M = MODS[m]; if (M && o.top && M.TOP && M.TOP[o.top]) setTimeout(() => M.practice(o.top), 60);

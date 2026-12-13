@@ -156,6 +156,29 @@ Jak se jmenoval slovanský bůh hromu a blesku? | Perun/Thor/Zeus/Jupiter | Peru
 Čím se Slované hlavně živili? | zemědělstvím a chovem dobytka/obchodem s kořením/námořním rybolovem/těžbou stříbra | zemědělstvím a chovem dobytka | Pěstovali obilí a luštěniny, chovali dobytek, prasata a drůbež.
 Co bylo hradiště? | opevněné sídliště chráněné valem a palisádou/kamenný gotický hrad/klášter mnichů/tržiště ve městě | opevněné sídliště chráněné valem a palisádou | Na hradištích sídlili knížata a byla útočištěm obyvatel v době nebezpečí.`);
 
+  const SAMO = B('samo', Q, `
+Kdy přišli Slované na naše území? | v 6. století/ve 4. století/v 9. století/v 10. století | v 6. století | Přišli z oblasti mezi Vislou a Dněprem a usadili se na místě, odkud odešli Germáni.
+Kdo byli Avaři? | kočovníci z Asie, kteří ovládli Panonii/germánský kmen ze Skandinávie/slovanský kmen z Moravy/franští kupci | kočovníci z Asie, kteří ovládli Panonii | Avaři byli bojovní jezdci. Panonie je nížina v dnešním Maďarsku.
+Jak se nazýval vládce Avarů? | kagan/kníže/sultán/papež | kagan | Kagan (chán) byl nejvyšší vládce kočovníků.
+Jak Avaři Slovany utiskovali? | vybírali od nich dávky a ve válce je posílali do první řady/zakazovali jim zemědělství/nutili je přijmout křest/brali jim stříbrné doly | vybírali od nich dávky a ve válce je posílali do první řady | Podle Fredegarovy kroniky u Slovanů Avaři i přezimovali a brali jim ženy a dcery.
+Kdo se podle Fredegarovy kroniky proti Avarům vzbouřil jako první? | synové Avarů a slovanských žen/franští kupci/byzantští vojáci/germánští Langobardi | synové Avarů a slovanských žen | Nechtěli dál snášet útlak a postavili se proti Avarům.
+Kdo byl Sámo? | franský kupec/avarský kagan/český kníže/byzantský císař | franský kupec | Přišel ke Slovanům s dalšími kupci a pomohl jim v boji proti Avarům.
+Proč si Slované zvolili Sáma za krále? | osvědčil se jako vůdce v boji proti Avarům/byl synem avarského kagana/poslal ho papež/koupil si trůn | osvědčil se jako vůdce v boji proti Avarům | Podle kroniky byl v boji velmi schopný a statečný.
+Kdy vznikla Sámova říše? | kolem roku 623/kolem roku 863/kolem roku 476/kolem roku 935 | kolem roku 623 | Vznikla po vítězném povstání Slovanů proti Avarům.
+Jak dlouho Sámo vládl? | asi 35 let/asi 5 let/asi 80 let/jen jeden rok | asi 35 let | Zemřel kolem roku 658.
+Kolik měl Sámo podle Fredegarovy kroniky manželek? | 12/1/3/50 | 12 | Byly to Slovanky a měl s nimi 22 synů a 15 dcer.
+Se kterým franským králem Sámo válčil? | s Dagobertem I./s Karlem Velikým/s Chlodvíkem/s Otou I. | s Dagobertem I. | Dagobert I. byl franský král z rodu Merovejců.
+Co bylo příčinou války Franků se Sámem? | Slované přepadli a oloupili franské kupce/Sámo odmítl přijmout křest/Frankové chtěli dobýt Panonii/Sámo unesl franskou princeznu | Slované přepadli a oloupili franské kupce | Dagobert žádal náhradu a poslal k Sámovi posla.
+Jak se jmenoval franský posel, který jednal se Sámem? | Sicharius/Odoakar/Fredegar/Dervan | Sicharius | Jednání skončilo urážkami: posel nazval Slovany psy a Sámo odpověděl, že psi Boží smějí služebníky Boží kousat.
+Kde porazil Sámo franské vojsko? | u Wogastisburgu/u Moháče/na řece Lech/na Moravském poli | u Wogastisburgu | Bitva podle kroniky trvala tři dny. Kde Wogastisburg ležel, nevíme dodnes.
+Ve kterém roce byla bitva u Wogastisburgu? | 631/623/863/955 | 631 | Frankové byli poraženi a Slované pak sami podnikali nájezdy do franské říše.
+Který kníže se po vítězství u Wogastisburgu přidal k Sámovi? | Dervan, kníže Lužických Srbů/Rostislav, kníže Moravanů/Bořivoj, kníže Čechů/Pribina, kníže nitranský | Dervan, kníže Lužických Srbů | Lužičtí Srbové žili na území dnešního východního Německa.
+Z jakého pramene víme o Sámově říši? | z Fredegarovy kroniky/z Kosmovy kroniky/z Dalimilovy kroniky/z Kristiánovy legendy | z Fredegarovy kroniky | Je to franská kronika ze 7. století a jediný pramen o Sámovi.
+Jak nazývá Fredegarova kronika Slovany? | Vinidové (Venedové)/Germáni/Keltové/Avaři | Vinidové (Venedové) | Frankové Slovanům říkali Vinidové nebo Venedové.
+Kde bylo centrum Sámovy říše? | přesně to nevíme, nejspíš v oblasti řeky Moravy/na Pražském hradě/v Krakově/v Konstantinopoli | přesně to nevíme, nejspíš v oblasti řeky Moravy | Historici uvažují o jižní Moravě, Dolním Rakousku nebo jihozápadním Slovensku.
+Co se stalo se Sámovou říší po Sámově smrti? | rozpadla se/stala se z ní Velká Morava/připadla Frankům/ovládli ji Turci | rozpadla se | Byl to spíš svaz kmenů, který držel pohromadě hlavně Sámo.
+Proč je Sámova říše v dějinách důležitá? | je to první známý státní útvar Slovanů/byla to první křesťanská říše/měla první slovanské písmo/byla největší říší Evropy | je to první známý státní útvar Slovanů | Další velký slovanský stát u nás vznikl až v 9. století – Velká Morava.`);
+
   const VMOR = B('vmor', Q, `
 Kdo byl první známý velkomoravský kníže? | Mojmír I./Rostislav/Svatopluk/Bořivoj I. | Mojmír I. | Mojmír I. sjednotil Moravany a roku 833 připojil Nitransko.
 Které knížectví připojil Mojmír I. k Moravě? | Nitransko/Čechy/Panonii/Slezsko | Nitransko | Vyhnal nitranského knížete Pribinu – vznikla Velká Morava.
@@ -1314,6 +1337,9 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     slov: { t: 'Slované a Sámova říše', d: 'Příchod Slovanů, Avaři, Sámo', items: SLOV, img: [hradiste()],
       h: 'Slované přišli v 6. století. Češi = západní Slované. Avaři je ohrožovali. Sámo – franský kupec, říše kolem roku 623, Wogastisburg, Fredegarova kronika.',
       rules: ['Slované přišli na naše území v 6. století z oblasti mezi Vislou a Dněprem.', 'Západní Slované: Češi, Slováci, Poláci, Lužičtí Srbové. Východní: Rusové, Ukrajinci, Bělorusové. Jižní: Slovinci, Chorvati, Srbové, Bulhaři.', 'Živili se zemědělstvím a chovem dobytka, žili v rodech a kmenech, sídlili na opevněných hradištích. Byli pohané – bůh hromu Perun.', 'Slovany ohrožovali kočovní Avaři.', 'Franský kupec Sámo vedl Slovany proti Avarům. Kolem roku 623 vznikla Sámova říše – první známý státní útvar Slovanů.', 'Sámo porazil Franky krále Dagoberta u Wogastisburgu. O Sámovi píše Fredegarova kronika. Po jeho smrti říše zanikla.'] },
+    samo: { t: 'Sámova říše', d: 'Avaři, kupec Sámo, Wogastisburg 631, Fredegar', items: SAMO,
+      h: 'Avaři (kočovníci z Asie, vládce kagan) utiskovali Slovany. Franský kupec Sámo vedl povstání a kolem roku 623 se stal králem (vládl asi 35 let). Roku 631 porazil franského krále Dagoberta I. u Wogastisburgu, přidal se Dervan (Lužičtí Srbové). Pramen: Fredegarova kronika. Po Sámově smrti (kolem 658) se říše rozpadla.',
+      rules: ['Slované přišli na naše území v 6. století. Ohrožovali je kočovní Avaři z Asie, kteří ovládli Panonii (dnešní Maďarsko); jejich vládcem byl kagan.', 'Avaři od Slovanů vybírali dávky, ve válce je posílali do první řady a brali jim ženy. Proti útlaku se Slované vzbouřili.', 'V čele povstání stál franský kupec Sámo. Slované si ho kolem roku 623 zvolili za krále – vznikla Sámova říše, první známý státní útvar Slovanů.', 'Sámo vládl asi 35 let, měl 12 manželek, 22 synů a 15 dcer (podle Fredegarovy kroniky).', 'Slované přepadli franské kupce, král Dagobert I. poslal posla Sicharia a jednání skončilo urážkami. Roku 631 porazil Sámo Franky v třídenní bitvě u Wogastisburgu.', 'Po vítězství se k Sámovi přidal Dervan, kníže Lužických Srbů.', 'Jediným pramenem je Fredegarova kronika (franská, 7. století). Slovany nazývá Vinidové (Venedové).', 'Kde bylo centrum říše a kde ležel Wogastisburg, nevíme – nejspíš v oblasti řeky Moravy.', 'Po Sámově smrti (kolem roku 658) se říše – volný svaz kmenů – rozpadla. Další velký slovanský stát u nás vznikl až v 9. století: Velká Morava.'] },
     vmor: { t: 'Velká Morava', d: 'Mojmír, Rostislav, Svatopluk, Cyril a Metoděj', items: VMOR,
       h: 'Mojmír I. → Rostislav (863 Konstantin a Metoděj, hlaholice, staroslověnština) → Svatopluk (největší rozsah, tři pruty). Zánik – Staří Maďaři.',
       rules: ['Velká Morava (9. století) byla prvním velkým státem Slovanů u nás. Hradiště: Mikulčice, Staré Město, Pohansko.', 'Mojmír I. – první známý kníže, připojil Nitransko.', 'Rostislav si vyžádal z Byzance učitele: roku 863 přišli ze Soluně Konstantin a Metoděj.', 'Konstantin sestavil písmo hlaholici a s Metodějem přeložili knihy do staroslověnštiny. Papež staroslověnštinu uznal jako bohoslužebný jazyk.', 'Konstantin přijal v Římě jméno Cyril a zemřel tam (869). Metoděj se stal arcibiskupem.', 'Svatopluk – největší rozsah říše, pověst o třech prutech. Po Metodějově smrti (885) byli jeho žáci vyhnáni do Bulharska (tam vznikla cyrilice).', 'Počátkem 10. století Velkou Moravu vyvrátili Staří Maďaři.'] },
@@ -1380,7 +1406,7 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
   const CHS = [
     { t: 'Úvod do středověku', d: 'Kdy byl středověk, jak žili lidé a jakou roli měla církev', topics: ['obdobi', 'spol', 'cirkev'] },
     { t: 'Raný středověk ve světě', d: 'Stěhování národů, Frankové, Byzanc, Arabové, Evropa kolem roku 1000', topics: ['steh', 'frank', 'byz', 'arab', 'evr10'] },
-    { t: 'Slované a raný český stát', d: 'Sámo, Velká Morava, první Přemyslovci, románská kultura', topics: ['slov', 'vmor', 'prem1', 'roman'] },
+    { t: 'Slované a raný český stát', d: 'Sámo, Velká Morava, první Přemyslovci, románská kultura', topics: ['slov', 'samo', 'vmor', 'prem1', 'roman'] },
     { t: 'Vrcholný a pozdní středověk v Evropě', d: 'Města a hrady, křížové výpravy, Mongolové a Turci, stoletá válka', topics: ['zivot', 'kriz', 'vych', 'osman', 'zap'] },
     { t: 'Český stát ve vrcholném a pozdním středověku', d: 'Poslední Přemyslovci, Lucemburkové, husité, Jagellonci, gotika', topics: ['prem2', 'lucemb', 'husit', 'podebr', 'got'] },
     { t: 'Raný novověk', d: 'Objevy, renesance, reformace, Habsburkové, třicetiletá válka', topics: ['objev', 'human', 'refor', 'evr16', 'habsb', 'valka'] },
@@ -1396,7 +1422,8 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     byz: ['byzan', 'byzanc', 'konstantinopol', 'justinián', 'hagia', 'boží moudrosti', 'ikon', 'mozaik', 'východořím'],
     arab: ['arab', 'islám', 'mohamed', 'mekk', 'medin', 'korán', 'mešit', 'chalíf', 'hidžr', 'muslim', 'ramadán'],
     evr10: ['svatá říše', 'ota i', 'oto i', 'lech', 'uhers', 'štěpán', 'maďar', 'polsk', 'měšek', 'kyjev', 'vladimír', 'viking', 'norman', 'hastings', 'kapet'],
-    slov: ['slovan', 'sámo', 'sámova', 'avař', 'avar', 'wogastisburg', 'fredegar', 'hradišt', 'perun', 'pohan'],
+    slov: ['slovan', 'hradišt', 'perun', 'pohan'],
+    samo: ['sámo', 'sámov', 'avař', 'avar', 'kagan', 'wogastisburg', 'fredegar', 'dagobert', 'dervan', 'sichari', 'vinid'],
     vmor: ['velká morava', 'velkomorav', 'mojmír', 'rostislav', 'svatopluk', 'cyril', 'metoděj', 'konstantin', 'hlaholic', 'staroslověn', 'mikulčic', 'proglas', '863'],
     prem1: ['přemysl', 'bořivoj', 'ludmil', 'václav', 'boleslav', 'slavník', 'libice', 'vojtěch', 'břetislav', 'oldřich', 'vratislav', 'kosmas', 'stará boleslav', 'denár', 'biskupství', 'sázav'],
     roman: ['románsk', 'rotund', 'bazilik', 'juditin', 'kodex vyšehrad', 'půlkruh'],

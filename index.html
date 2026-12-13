@@ -1467,6 +1467,15 @@ button.rzi{cursor:pointer}
 .rzed .ic{width:18px;height:18px;color:var(--mut)}
 .rzpast{margin-top:10px}.rzpast summary{cursor:pointer;font-weight:700;color:var(--mut);padding:6px 4px}
 .rq-ok{opacity:.75}.rq-no{opacity:.55}.rzrw.far{opacity:.6}
+/* Test z poznámek */
+.pisbar{height:6px;border-radius:999px;background:var(--srf);overflow:hidden;margin-top:8px}.pisbar i{display:block;height:100%;background:var(--c,#0b7285)}
+.pisq{font-size:19px;font-weight:700;line-height:1.4;margin:14px 0 10px}
+.pisopts{display:grid;gap:8px}
+.pisopt{min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.pisopt.ok{border-color:#2b8a3e;background:color-mix(in srgb,#2b8a3e 12%,var(--bg))}.pisopt.bad{border-color:#e03131;background:color-mix(in srgb,#e03131 10%,var(--bg))}
+.pisfb{font-weight:800;margin:12px 0 2px}.pisfb.ok{color:#2b8a3e}.pisfb.bad{color:#c92a2a}
+.pisres{font-size:28px;font-weight:800;margin:8px 0}.pisw{margin:8px 0 0 18px;display:grid;gap:4px}
+.pisnote{margin-bottom:12px}
 /* Upozornění na jednom místě (Já) */
 .uplist{display:grid;gap:4px}
 .uprow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.uprow:last-child{border-bottom:0}
@@ -1719,6 +1728,7 @@ main.wrap{padding-top:22px}
 <script src="hledat.js"></script>
 <script src="pocasi.js"></script>
 <script src="upoz.js"></script>
+<script src="pis.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>
