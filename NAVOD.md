@@ -99,6 +99,20 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Upravit nebo smazat:** klepněte na název úkolu.
 - Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
 
+## Denní rozvrh, body a odměny (v Úkolech)
+
+- **Rozvrh:** Úkoly → **🗓️ Denní rozvrh** → **✨ Vložit vzorový rozvrh** (pro vybrané členy) a pak upravit, nebo **+ Přidat**. U položky je čas, co, pro koho (víc lidí = společná položka), dny (Po–Pá, víkend, Ne–Čt večer…), body a **🔔 připomínka** do telefonu v ten čas.
+- **Učení** (druh položky): odškrtne se samo, když se v aplikaci opravdu učí nastavený počet minut. Tlačítko **Začít** otevře učení (školák Škola → Učení).
+- **Taška na zítra:** ukáže předměty na příští školní den, co nezapomenout (cvičky, výtvarka…) a písemky z Bakalářů. Když zítra není škola, přeskočí se.
+- **Můj den:** člen s rozvrhem vidí v Úkolech svůj den s **Teď** a **Další** a odškrtává. Na dlaždici Úkoly na Domů je vidět, co je teď; v režimu soustředění je aktuální položka nahoře.
+- **Body ⭐:** za úkoly po pochvale, za položky rozvrhu a za učení (1 ⭐ za 10 minut opravdového učení, nejvýš 5 za den; počítá se od 13. 12. 2026). Rodič může body přidat nebo ubrat ručně (**± Body**).
+- **Odměny:** **🎁 Body a odměny** → vložit příklady (hraní, film, výběr večeře, kino…) a upravit, nebo přidat vlastní. Člen si klepne **Chci**, rodičům přijde upozornění, po schválení se body odečtou, zamítnutím se vrátí.
+- Rozvrh a odměny spravují členové se „Zadávat úkoly“, kteří sami rozvrh nemají (rodiče). Upozornění na žádost o odměnu chodí jim.
+
+## Počasí
+
+- Na Domů pod pozdravem: dnes (večer noc), zítra a pozítří podle **textové předpovědi ČHMÚ** pro kraj (otevřená data). Klepnutím podrobnosti – srážky, vítr, výstrahy – a volba kraje (výchozí Středočeský). Bez internetu zůstane poslední stažená předpověď.
+
 ## Režim soustředění (ADHD)
 
 - **Zapnutí:** každý sám v **Já → Režim soustředění**, nebo rodič u člena v Rodině (tužka u jména → Režim soustředění).
@@ -126,8 +140,9 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Co chybí:** u každé suroviny je vidět **✓ doma**, **🛒 v nákupu** nebo **chybí**. Klepnutím se stav přepne (doma ↔ došlo). **Chybí N – do nákupu** pošle na nákupní seznam jen to, co doma není – rovnou jako do obchodu: „2 lžíce oleje“ přijde jako „Olej“, „200 g munga“ jako „Mungo 200 g“. Základy (sůl, pepř, olej, cukr, mouka, ocet, kmín, majoránka, oregano, skořice) se berou jako doma, dokud u nich neklepnete „došlo“.
 - **🧺 Doma máme:** spíž, podle které recepty poznají, co chybí. Co v Nákupu odškrtnete jako koupené (kromě drogerie), přidá se samo; co se koupilo v posledních 14 dnech, bere se jako doma.
 - **🍽️ Co uvaříme?** (nahoře v Receptáři): **🙋 Přání** – kdo by si co dal (recept nebo vlastní text, třeba „sushi“); ostatní se přidají **👍**. Pod tím návrhy podle přání, oblíbených, toho, co je doma, a svátků – co se vařilo v posledních dnech, jde dozadu. U návrhu je rovnou **Chybí N – do nákupu**. **✓ Uvařeno** přání splní a zapíše, kdy se jídlo vařilo. Nejsilnější přání je vidět i na dlaždici na Domů.
-- **🤖 Monsieur Cuisine:** recepty se štítkem **MC** mají kroky pro hrnec (program, REVERSE, čas, teplota, stupeň) – filtr **Monsieur Cuisine**. **Do Monsieur Cuisine** ukáže recept rozdělený na pole (název, porce, suroviny, kroky s nastavením), každé jde zkopírovat, nebo celý recept poslat do telefonu. V aplikaci **Monsieur Cuisine** (účet My Lidl) se pak založí vlastní recept a hrnec si ho stáhne sám, když je zapnutý a připojený. Přímo do hrnce aplikace recepty posílat neumí – Lidl na to nemá veřejné rozhraní.
-- **Vlastní recept pro hrnec:** v úpravě receptu je pole **Postup pro Monsieur Cuisine** – každý krok na řádek, nastavení oddělené svislou čarou: `Cibuli nasekej | 5 s | stupeň 5`, `Uvař | REVERSE | 20 min | 100 °C | stupeň 1`, `Vypracuj těsto | KNEAD | 3 min`.
+- **🤖 Monsieur Cuisine smart:** recepty se štítkem **MC** mají kroky pro hrnec s názvy (program, REVERSE, čas, teplota, stupeň) v mezích přístroje: s teplotou jen stupeň 1–3, Opékání nejvýš 500 g a 14 minut, hnětení nejvýš 2 minuty, plnit do 3 l. U receptu je hlídání počtu porcí (kolik se do nádoby vejde) a tipy pro úzkou vysokou nádobu. Filtr **Monsieur Cuisine**.
+- **Do Monsieur Cuisine** ukáže recept po polích jako na webu monsieur-cuisine.com (Vytvořit recept → MC smart): název, pokyn, obtížnost, porce, doba, suroviny, kroky s nastavením. Každé pole jde zkopírovat, je tam odkaz na tvorbu receptu a **titulní obrázek** (web chce u receptu fotku aspoň 1560 × 945). Recept nechte soukromý; hrnec si ho stáhne sám, když je zapnutý a připojený. Přímo do hrnce aplikace posílat neumí – Lidl nemá veřejné rozhraní.
+- **Vlastní recept pro hrnec:** v úpravě receptu je pole **Postup pro Monsieur Cuisine smart** – každý krok na řádek, název kroku před dvojtečkou, nastavení oddělené svislou čarou: `Nasekat: Cibuli nasekej | 5 s | stupeň 5`, `Uvařit: Zalij vývarem | REVERSE | 20 min | 100 °C | stupeň 1`, `Těsto: Vypracuj | Měkké těsto | 2 min`. Co přístroj neumí (třeba stupeň 5 s teplotou), aplikace hned ukáže.
 - **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
 - **Stack** jde jedním klepnutím přidat do rozvrhu léků vybraného člena (stacky jsou příklady pro dospělé, u dětí jen po poradě s lékařem).
 

@@ -1433,6 +1433,47 @@ body.focus .lkit{min-height:60px}body.focus .lkchk{width:36px;height:36px}
 .mcpre{margin:4px 0 0;white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.45}
 .rcpans{display:flex;flex-wrap:wrap;gap:6px}.rcpan .ic{width:14px;height:14px}
 .rcwl{grid-template-columns:1fr!important;margin-top:10px}
+/* Monsieur Cuisine: názvy kroků, varování, tipy */
+.mcn{display:block;font-weight:800;margin-bottom:2px}
+.mcw{display:block;color:#c92a2a;font-weight:600;margin-top:4px}
+.mcwarn{margin:8px 0;background:color-mix(in srgb,#f59f00 14%,var(--bg))}
+.mctips{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--srf)}
+.mctips summary{cursor:pointer;font-weight:700}.mctips ul{margin:8px 0 0 18px;display:grid;gap:4px}
+/* Denní rozvrh, body a odměny */
+.rzday{padding:14px;border-radius:18px;background:var(--srf);box-shadow:inset 0 0 0 1px var(--line)}
+.rzh{gap:8px;align-items:center;flex-wrap:wrap}.rzh h2{margin:0}
+.rzlist{display:grid;gap:6px;margin-top:10px}
+.rzi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);min-height:52px;text-align:left;border:0;font:inherit;color:var(--ink);width:100%}
+.rzi .grow{min-width:0}.rzi b{line-height:1.25}.rzi .small{display:block}
+button.rzi{cursor:pointer}
+.rztm{flex:none;width:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut)}
+.rzemo{flex:none;font-size:22px;line-height:1}.rzemo .av{width:32px;height:32px;font-size:13px}
+.rzpos{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:800;vertical-align:2px;background:var(--srf)}
+.rz-now{box-shadow:inset 0 0 0 2px var(--c,#0b7285);background:color-mix(in srgb,var(--c,#0b7285) 9%,var(--bg))}
+.rz-now .rzpos{background:var(--c,#0b7285);color:#fff}
+.rz-next .rzpos{background:color-mix(in srgb,var(--c,#0b7285) 16%,var(--bg))}
+.rz-late{opacity:.85}.rz-late .rzpos{background:color-mix(in srgb,#f59f00 22%,var(--bg))}
+.rz-done{opacity:.6}.rz-done b{text-decoration:line-through}.rz-skip{opacity:.5}
+.rz-plan{background:color-mix(in srgb,#6a4fb0 8%,var(--bg))}
+.rzck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:var(--mut)}
+.rzck[aria-pressed=true]{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+.rzck .ic{width:20px;height:20px}
+.rzpts{flex:none;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;background:color-mix(in srgb,#f59f00 18%,var(--bg));color:var(--ink);cursor:pointer;white-space:nowrap}
+.rzpts.big{font-size:18px;padding:8px 14px;cursor:default}
+.rzkid{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rztools{gap:8px;margin-top:10px}
+.rzseg{flex-wrap:wrap}
+.rztpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rztpl .pill{min-height:34px;font-size:14px}
+.rzed .ic{width:18px;height:18px;color:var(--mut)}
+.rq-ok{opacity:.75}.rq-no{opacity:.55}.rzrw.far{opacity:.6}
+/* Počasí u pozdravu (ČHMÚ) */
+.wx{display:flex;align-items:stretch;gap:6px;margin-top:8px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;flex-wrap:wrap;text-align:left}
+.wxd{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--srf);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;white-space:nowrap}
+.wxd b{font-weight:800}.wxi{font-size:18px;line-height:1}.wxt{font-variant-numeric:tabular-nums}
+.wxsrc{align-self:center;font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.04em}
+.wx0{font-size:14px;color:var(--mut)}
+.wxp{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--srf)}.wxp h3{margin:0 0 6px}.wxp p{margin:4px 0;line-height:1.45}
+.wxin{font-weight:800}.wxwarn{color:#c92a2a;font-weight:700}
 /* Nákup: leták, hlídané akce */
 .shopfly{margin:8px 0 0;text-decoration:none}
 .shopwatch{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--srf);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1651,6 +1692,7 @@ main.wrap{padding-top:22px}
 <script src="baka.js"></script>
 <script src="acct.js"></script>
 <script src="uk.js"></script>
+<script src="rz.js"></script>
 <script src="dk.js"></script>
 <script src="kal.js"></script>
 <script src="priv.js"></script>
@@ -1659,6 +1701,7 @@ main.wrap{padding-top:22px}
 <script src="tema.js"></script>
 <script src="souhrn.js"></script>
 <script src="hledat.js"></script>
+<script src="pocasi.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>

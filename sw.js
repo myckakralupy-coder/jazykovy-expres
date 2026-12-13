@@ -1,7 +1,7 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v50';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'tema.js', 'souhrn.js', 'hledat.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
+const CACHE = 'expres-v51';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'rz.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'tema.js', 'souhrn.js', 'hledat.js', 'pocasi.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-ext-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-ext-600-normal.woff2',
   'fonts/figtree-latin-700-normal.woff2', 'fonts/figtree-latin-ext-700-normal.woff2', 'fonts/figtree-latin-800-normal.woff2', 'fonts/figtree-latin-ext-800-normal.woff2',

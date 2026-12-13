@@ -261,6 +261,17 @@ const Skola = (() => {
       ${learn.length ? `<div class="skprep">${learn.map(s => { const t = nowTopic(kid.id, s), th = lastTheme(D, s); return `<button class="skpb" data-act="skPrep" data-s="${esc(s)}"><span class="grow"><b>${esc(SUBJ[s])}</b><span class="small mut">${t ? 'Teď ve škole: ' + esc(t.t) : th ? 'Naposledy: ' + esc(th) : 'Krátké opakování'}</span></span>${ic('next')}</button>`; }).join('')}</div>` : ''}
       ${pack.length ? `<p class="small mut" style="margin-top:8px">Nezapomeň: ${esc(pack.join(', '))}.</p>` : ''}</section>`;
   }
+  /* pro denní rozvrh (Úkoly): co do tašky na příští školní den a domluvené učení v daný den */
+  function bagFor(pid) {
+    const tt = ttOf(pid), kid = S.profiles[pid]; if (!tt || !kid) return null;
+    const nx = nextSchoolDay(tt, today()); if (!nx) return null;
+    const subs = [...new Set(lessonsOn(tt, nx).filter(Boolean).map(l => l.s))], D = bkOf(kid);
+    const bd = D && D.tt ? D.tt.days.find(x => x.d === iso(nx)) : null;
+    return { d: iso(nx), label: dayLabel(nx), subs: subs.map(s => SUBJ[s] || s), pack: [...new Set(subs.filter(s => PACK[s]).map(s => PACK[s]))],
+      tests: bd ? bd.l.filter(l => l.pk).map(l => l.sn || l.s) : [], ch: bd ? bd.l.filter(l => l.ch).length : 0 };
+  }
+  const plansOn = (pid, day) => all().filter(c => c.t === 'pl' && c.for === pid && c.st !== 'x' && iso(new Date(c.at)) === day).sort((a, b) => a.at - b.at)
+    .map(c => ({ at: c.at, dur: c.dur, with: c.with, ok: c.st === 'ok', s: c.s ? SUBJ[c.s] || c.s : '' }));
   function plansHTML(tt, kid, p) {
     const pls = plList(kid.id), ps = partners(tt, kid.id), mine = p.id === kid.id || ps.includes(p.id);
     const row = o => {
@@ -778,5 +789,5 @@ const Skola = (() => {
   const attention = p => { try { return homeInfo(p).n; } catch (e) { return 0; } };
   /* záložka Škola: kde je dítě (a babička, rodiče); u rodiny bez dětí se neukazuje */
   const visible = () => kids().length > 0 || profilesList().some(x => x.age !== 'adult');
-  return { view, acts, init, open, visible, wantsPush, pushOn, srvOk: () => srv !== 'off', kids, homeInfo, homeKidHTML, attention, bkOf, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
+  return { view, acts, init, open, visible, wantsPush, pushOn, srvOk: () => srv !== 'off', kids, homeInfo, homeKidHTML, attention, bkOf, bagFor, plansOn, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
 })();

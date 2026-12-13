@@ -14,31 +14,75 @@ const Rec = (() => {
   const TEMA = { vanoce: 'Vánoce', velikonoce: 'Velikonoce', halloween: 'Halloween', valentyn: 'Valentýn', carodejnice: 'Čarodějnice', dendeti: 'Den dětí', masopust: 'Masopust', martin: 'Svatý Martin', matky: 'Den matek' };
   const STACK_NOTE = 'Příklad pro dospělé. Množství vždy podle obalu; dětem, těhotným a při lécích jen po poradě s lékařem.';
   /* ---------- Monsieur Cuisine: krok = text + nastavení hrnce (s = sekundy, t = °C, v = stupeň, r = REVERSE, p = program) ---------- */
-  const MCP = { KNEAD: 'hnětení', STEAMER: 'vaření v páře', TURBO: 'turbo', ROAST: 'opékání' };
+  /* programy MC smart, jak se jmenují na přístroji a na webu Monsieur Cuisine */
+  const MCPR = { PEVNE: 'Pevné těsto', MEKKE: 'Měkké těsto', TEKUTE: 'Tekuté těsto', KNEAD: 'Hnětení', STEAMER: 'Vaření v páře', ROAST: 'Opékání', TURBO: 'Turbo', SLOW: 'Pomalé vaření', SOUSVIDE: 'Sous-vide', FERMENT: 'Fermentování', RICE: 'Vařit rýži' };
+  const DIF = ['', 'Jednoduché', 'Středně těžké', 'Náročné'];
   const M = (x, s, t, v, r, p) => ({ x: x || '', s: s || 0, t: t || 0, v: v ? String(v) : '', r: r ? 1 : 0, p: p || '' });
-  const fmtSec = s => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
-  const mcSet = m => [m.p, m.r ? 'REVERSE' : '', m.s ? fmtSec(m.s) : '', m.t ? `${m.t} °C` : '', m.v ? `stupeň ${m.v}` : ''].filter(Boolean).join(' / ');
-  const mcLine = m => [m.x, m.p, m.r ? 'REVERSE' : '', m.s ? fmtSec(m.s) : '', m.t ? `${m.t} °C` : '', m.v ? `stupeň ${m.v}` : ''].filter(Boolean).join(' | ');
-  const mcChips = m => [m.p ? `<i class="mcp">${esc(m.p)}${MCP[m.p] ? ' · ' + esc(MCP[m.p]) : ''}</i>` : '', m.r ? '<i>↺ REVERSE</i>' : '', m.s ? `<i>⏱ ${esc(fmtSec(m.s))}</i>` : '', m.t ? `<i>🌡 ${m.t} °C</i>` : '', m.v ? `<i>⚙ stupeň ${esc(m.v)}</i>` : ''].join('');
-  const mcSay = m => [m.p ? (MCP[m.p] || m.p) : '', m.r ? 'zpětný chod' : '', m.s ? (m.s < 60 ? `${m.s} vteřin` : `${Math.round(m.s / 60)} minut`) : '', m.t ? `${m.t} stupňů` : '', m.v ? `rychlost ${m.v.replace('–', ' až ')}` : ''].filter(Boolean).join(', ');
-  /* řádek z úprav receptu: „Cibuli nasekej | 5 s | stupeň 5“, „Uvař | REVERSE | 20 min | 100 °C | stupeň 1“, „Vypracuj | KNEAD | 3 min“ */
+  const fmtSec = s => (s >= 3600 ? `${Math.floor(s / 3600)} h${s % 3600 ? ` ${Math.round((s % 3600) / 60)} min` : ''}` : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
+  const pName = p => MCPR[p] || p;
+  const mcSet = m => [m.p ? pName(m.p) : '', m.r ? 'REVERSE' : '', m.s ? fmtSec(m.s) : '', m.t ? `${m.t} °C` : '', m.v ? `stupeň ${m.v}` : ''].filter(Boolean).join(' / ');
+  const mcLine = m => [(m.n ? m.n + ': ' : '') + m.x, m.p ? pName(m.p) : '', m.r ? 'REVERSE' : '', m.s ? fmtSec(m.s) : '', m.t ? `${m.t} °C` : '', m.v ? `stupeň ${m.v}` : ''].filter(Boolean).join(' | ');
+  const mcChips = m => [m.p ? `<i class="mcp">${esc(pName(m.p))}</i>` : '', m.r ? '<i>↺ REVERSE</i>' : '', m.s ? `<i>⏱ ${esc(fmtSec(m.s))}</i>` : '', m.t ? `<i>🌡 ${m.t} °C</i>` : '', m.v ? `<i>⚙ stupeň ${esc(m.v)}</i>` : ''].join('');
+  const mcSay = m => [m.p ? pName(m.p) : '', m.r ? 'zpětný chod' : '', m.s ? (m.s < 60 ? `${m.s} vteřin` : `${Math.round(m.s / 60)} minut`) : '', m.t ? `${m.t} stupňů` : '', m.v ? `rychlost ${m.v.replace('–', ' až ')}` : ''].filter(Boolean).join(', ');
+  const mcName = m => m.n || String(m.x || '').split(/[.,;–]/)[0].trim().slice(0, 80);
+  const vmax = v => Math.max(0, ...String(v || '').split(/[–-]/).map(Number).filter(n => !isNaN(n)));
+  /* meze MC smart podle návodu: s teplotou jen stupeň 1–3, REVERSE jen 1–3, stupně 7–10 nejvýš 10 min, ruční vaření nejvýš 99 min, 130 °C… */
+  function mcWarn(m) {
+    const w = [], v = vmax(m.v), P = m.p || '';
+    if (m.t > 130) w.push('nejvyšší teplota je 130 °C');
+    if (!P && m.t && v > 3) w.push('s teplotou jde jen stupeň 1–3 – mixuj bez ohřevu');
+    if (m.r && v > 3) w.push('zpětný chod jde jen na stupni 1–3');
+    if (v > 10) w.push('nejvyšší stupeň je 10');
+    if (!P && v >= 7 && m.s > 600) w.push('stupně 7–10 jdou nejvýš 10 minut');
+    if (!P && m.s > 99 * 60) w.push('ruční vaření jde nejvýš 99 minut');
+    if (/^(PEVNE|MEKKE|TEKUTE|KNEAD)$/.test(P) && m.s > 120) w.push('hnětení jde nejvýš 2 minuty v kuse');
+    if (P === 'STEAMER' && m.s > 3600) w.push('vaření v páře jde nejvýš 60 minut');
+    if (P === 'ROAST' && m.s > 840) w.push('opékání jde nejvýš 14 minut (a nejvýš 500 g)');
+    if (P === 'TURBO' && m.s > 20) w.push('turbo běží nejvýš 20 s v kuse');
+    if (P === 'TURBO' && m.t) w.push('turbo nejde u horkého jídla');
+    if (P === 'RICE' && m.s > 2400) w.push('vaření rýže jde nejvýš 40 minut');
+    if (P === 'SLOW' && (m.t > 95 || (m.t && m.t < 37) || m.s > 8 * 3600)) w.push('pomalé vaření: 37–95 °C, nejvýš 8 hodin');
+    if (P === 'SOUSVIDE' && (m.t > 85 || (m.t && m.t < 40) || m.s > 12 * 3600)) w.push('sous-vide: 40–85 °C, nejvýš 12 hodin');
+    if (P === 'FERMENT' && (m.t > 65 || (m.t && m.t < 37) || m.s > 12 * 3600)) w.push('fermentování: 37–65 °C, nejvýš 12 hodin');
+    if ((m.n || '').length > 80) w.push('název kroku má nejvýš 80 znaků');
+    if ((m.x || '').length > 240) w.push('popis kroku má na webu MC nejvýš 240 znaků');
+    return w;
+  }
+  const MCTIPS = ['Plň nejvýš po značku 3 l; při mixování na stupni 10 nebo turbem nejvýš 2,5 l tekutin.',
+    'S nastavenou teplotou jde jen stupeň 1–3. Horkou polévku mixuj bez ohřevu a rychlost přidávej postupně; turbo u horkého nejde. Po mixování počkej 10 s, než otevřeš víko.',
+    'Opékej po dávkách: program Opékání bere nejvýš 500 g (14 min), maso v úzké nádobě raději po 300 g a s trochou tuku.',
+    'Krájej na stejně velké kousky (2–3 cm), ať se uvaří stejně; v úzké nádobě se neprohřívá do šířky jako v hrnci.',
+    'Tekutina se v úzké nádobě odpařuje pomalu: omáčky zahušťuj bez odměrky s nástavcem na vaření položeným na víku proti stříkání. Při dušení a vaření nech odměrku nasazenou.',
+    'Hnětení nejvýš 2 minuty v kuse (pak 30 minut pauza) a nejvýš 1 kg mouky. S nástavcem na míchání jen stupeň 1–4.',
+    'V nástavci na vaření aspoň 500 ml vody, na vaření v páře 1 l; v parních nástavcích nech volné otvory, ať pára proudí.'];
+  /* řádek z úprav receptu: „Nasekat: Cibuli nasekej | 5 s | stupeň 5“, „Uvař | REVERSE | 20 min | 100 °C | stupeň 1“, „Vypracuj těsto | Měkké těsto | 2 min“ */
   function parseMC(line) {
     const parts = String(line || '').split('|').map(z => z.trim()).filter(Boolean);
     if (!parts.length) return null;
-    const m = M(parts[0].slice(0, 300));
+    let head = parts[0], n = '';
+    const c = head.indexOf(': '); if (c > 0 && c <= 60) { n = head.slice(0, c).trim(); head = head.slice(c + 2).trim(); }
+    const m = M(head.slice(0, 300)); if (n) m.n = n.slice(0, 80);
     for (const q0 of parts.slice(1)) {
       const q = norm(q0); let a;
-      if ((a = q.match(/^(\d+)\s*(s|sek|sekund|sekundy|vterin|vteriny|vterina)\b/))) m.s += +a[1];
+      if ((a = q.match(/^(\d+)\s*(h|hod|hodin|hodiny|hodina)\b/))) m.s += +a[1] * 3600;
+      else if ((a = q.match(/^(\d+)\s*(s|sek|sekund|sekundy|vterin|vteriny|vterina)\b/))) m.s += +a[1];
       else if ((a = q.match(/^(\d+)\s*(min|minut|minuty|minuta)\b(?:\s*(\d+)\s*s)?/))) m.s += +a[1] * 60 + (+a[3] || 0);
-      else if ((a = q.match(/^(\d+)\s*°?\s*c\b/))) m.t = Math.min(130, +a[1]);
+      else if ((a = q.match(/^(\d+)\s*°?\s*c\b/))) m.t = +a[1];
       else if ((a = q.match(/(?:stupen|stupni|rychlost)\s*([\d–\- ]+)/))) m.v = a[1].trim().replace(/\s*-\s*|\s+/g, '–');
       else if (/reverse|zpetny|levy chod/.test(q)) m.r = 1;
+      else if (/pevne testo/.test(q)) m.p = 'PEVNE';
+      else if (/mekke testo/.test(q)) m.p = 'MEKKE';
+      else if (/tekute testo/.test(q)) m.p = 'TEKUTE';
       else if (/knead|hneteni/.test(q)) m.p = 'KNEAD';
       else if (/steamer|pare|para/.test(q)) m.p = 'STEAMER';
       else if (/turbo/.test(q)) m.p = 'TURBO';
       else if (/roast|opekani/.test(q)) m.p = 'ROAST';
+      else if (/pomale|slow/.test(q)) m.p = 'SLOW';
+      else if (/sous/.test(q)) m.p = 'SOUSVIDE';
+      else if (/ferment/.test(q)) m.p = 'FERMENT';
+      else if (/ryz|rice/.test(q)) m.p = 'RICE';
     }
-    m.s = Math.min(m.s, 99 * 60);
+    m.s = Math.min(m.s, 12 * 3600);
     return m;
   }
   /* ---------- sbírka (napsaná pro aplikaci) ---------- */
@@ -70,51 +114,114 @@ const Rec = (() => {
     { id: 'sb-st-sport', cat: 'stack', emo: '🏃', title: 'Sportovní', tags: ['sport'], stack: [{ cat: 'kreatin', name: 'Kreatin', dose: '3 g se sklenicí vody', tm: '07:30', w: 'kdykoli' }, { cat: 'omega3', name: 'Omega-3', dose: '1 kapsle', tm: '12:00', w: 'jidlo' }, { cat: 'mg', name: 'Hořčík', dose: '1 tableta (200 mg)', tm: '18:30', w: 'jidlo', amt: [{ n: 'mg', v: 200, u: 'mg' }] }] }
   ].map(r => Object.assign({ sb: true, serv: 0, time: 0, tags: [], ing: [], steps: [], note: '' }, r));
   /* ---------- recepty pro Monsieur Cuisine (napsané pro aplikaci; nastavení jako v kuchařce MC: REVERSE / čas / teplota / stupeň) ---------- */
+  /* recepty pro Monsieur Cuisine smart (nádoba 4,5 l, plnit nejvýš do 3 l; s teplotou jen stupeň 1–3; Opékání nejvýš 500 g a 14 min;
+     hnětení nejvýš 2 min). N(název kroku, popis, sekundy, °C, stupeň, REVERSE, program). mcMax = kolik porcí se do nádoby vejde. */
+  const N = (n, x, s, t, v, r, p) => Object.assign(M(x, s, t, v, r, p), { n });
   const MCR = [
-    { id: 'sb-mc-dyne', cat: 'jidlo', emo: '🎃', title: 'Krémová dýňová polévka', serv: 4, time: 35, tags: ['polévka', 'vegetariánské', 'Monsieur Cuisine'],
-      ing: ['1 cibule', '1 stroužek česneku', '1 kousek zázvoru', '1 lžíce oleje', '800 g dýně Hokkaido', '2 brambory', '800 ml zeleninového vývaru', '100 ml smetany na vaření', 'sůl', 'pepř'],
-      mc: [M('Cibuli, česnek a zázvor nakrájej na čtvrtky a nasekej.', 5, 0, '5'), M('Seškrábni ze stěn, přidej olej a osmahni.', 180, 120, '1'), M('Přidej dýni a brambory na kostky (dýni i se slupkou) a zalij vývarem.', 1200, 100, '1'), M('Rozmixuj do hladka – rychlost zvyšuj postupně, odměrka nasazená.', 60, 0, '5–10'), M('Vmíchej smetanu, osol, opepři a prohřej.', 120, 90, '2')] },
-    { id: 'sb-mc-rizoto', cat: 'jidlo', emo: '🍄', title: 'Houbové rizoto', serv: 4, time: 35, tags: ['oběd', 'vegetariánské', 'Monsieur Cuisine'],
+    { id: 'sb-mc-dyne', cat: 'jidlo', emo: '🎃', title: 'Krémová dýňová polévka', serv: 4, time: 35, prep: 10, dif: 1, mcMax: 4, tags: ['polévka', 'vegetariánské', 'Monsieur Cuisine'],
+      mcd: 'Hladká polévka z dýně Hokkaido se zázvorem. Dýni není potřeba loupat, v MC smart je hotová za 35 minut.',
+      ing: ['1 cibule', '1 stroužek česneku', '1 kousek zázvoru (asi 2 cm)', '1 lžíce oleje', '800 g dýně Hokkaido', '2 brambory', '800 ml zeleninového vývaru', '100 ml smetany na vaření', 'sůl', 'pepř'],
+      mc: [N('Nasekat zeleninu', 'Cibuli, česnek a zázvor nakrájej na čtvrtky, dej do nádoby a nasekej.', 5, 0, '5'),
+        N('Osmahnout', 'Seškrábni zeleninu stěrkou ze stěn, přidej olej a bez odměrky osmahni.', 180, 120, '1'),
+        N('Uvařit', 'Přidej dýni i se slupkou a brambory nakrájené na kostky asi 2 cm a zalij vývarem. Odměrku nasaď.', 1200, 100, '1'),
+        N('Rozmixovat', 'Rozmixuj do hladka bez ohřevu – rychlost zvyšuj postupně ze stupně 5 na 10. Po mixování počkej 10 s, než otevřeš víko.', 60, 0, '5–10'),
+        N('Dochutit', 'Vmíchej smetanu, osol, opepři a prohřej.', 120, 90, '2')] },
+    { id: 'sb-mc-rizoto', cat: 'jidlo', emo: '🍄', title: 'Houbové rizoto', serv: 4, time: 35, prep: 10, dif: 2, mcMax: 5, tags: ['oběd', 'vegetariánské', 'Monsieur Cuisine'],
+      mcd: 'Krémové rizoto se žampiony a parmazánem. Rýži míchá MC smart sám zpětným chodem, nemusíš stát u plotny.',
       ing: ['40 g parmazánu', '1 cibule', '30 g másla', '250 g žampionů', '300 g rýže arborio', '100 ml bílého vína nebo vývaru', '800 ml zeleninového vývaru', 'sůl', 'pepř'],
-      mc: [M('Parmazán nastrouhej, přesyp do misky a odlož.', 10, 0, '10'), M('Cibuli nasekej.', 4, 0, '5'), M('Přidej máslo a nakrájené žampiony a osmahni.', 240, 120, '1', 1), M('Přisyp rýži a orestuj.', 120, 120, '1', 1), M('Zalij vínem a vývarem. Místo odměrky nasaď nástavec na vaření, ať nestříká.', 1020, 100, '1', 1), M('Vmíchej parmazán, osol, opepři a nech 2 minuty odpočinout.', 20, 0, '1', 1)] },
-    { id: 'sb-mc-kase', cat: 'jidlo', emo: '🥔', title: 'Bramborová kaše', serv: 4, time: 30, tags: ['příloha', 'pro děti', 'Monsieur Cuisine'],
-      ing: ['1 kg moučných brambor', '600 ml vody', '1 lžička soli', '150 ml mléka', '40 g másla', 'špetka muškátového oříšku'],
-      mc: [M('Nasaď nástavec na míchání. Brambory oloupej, nakrájej na kostky a dej do nádoby s vodou a solí.', 1320, 100, '1'), M('Vodu slij, brambory nech v nádobě. Přidej mléko, máslo a muškát a ušlehej – nástavec na míchání nech nasazený.', 30, 0, '3')] },
-    { id: 'sb-mc-besamel', cat: 'jidlo', emo: '🥛', title: 'Bešamel', serv: 4, time: 10, tags: ['omáčka', 'základ', 'Monsieur Cuisine'],
+      mc: [N('Nastrouhat parmazán', 'Parmazán nakrájej na kostky, dej do nádoby, nastrouhej a přesyp do misky.', 10, 0, '10'),
+        N('Nasekat cibuli', 'Cibuli rozpůl, dej do nádoby a nasekej. Seškrábni ze stěn.', 4, 0, '5'),
+        N('Osmahnout žampiony', 'Přidej máslo a žampiony nakrájené na plátky a bez odměrky osmahni.', 240, 120, '1', 1),
+        N('Orestovat rýži', 'Přisyp rýži a bez odměrky orestuj, ať zesklovatí.', 120, 120, '1', 1),
+        N('Uvařit rizoto', 'Zalij vínem a horkým vývarem. Odměrku vyndej a místo ní polož na víko nástavec na vaření, ať nestříká.', 1020, 100, '1', 1),
+        N('Dochutit', 'Vmíchej parmazán, osol, opepři a nech 2 minuty odpočinout.', 20, 0, '1', 1)] },
+    { id: 'sb-mc-kase', cat: 'jidlo', emo: '🥔', title: 'Bramborová kaše', serv: 4, time: 35, prep: 10, dif: 1, mcMax: 4, tags: ['příloha', 'pro děti', 'Monsieur Cuisine'],
+      mcd: 'Nadýchaná kaše: brambory se uvaří v nástavci na vaření a ušlehají nástavcem na míchání – nožem by zlepkovatěly.',
+      ing: ['800 g moučných brambor', '600 ml vody', '1 lžička soli', '150 ml mléka', '40 g másla', 'špetka muškátového oříšku'],
+      mc: [N('Připravit brambory', 'Do nádoby nalij vodu. Brambory oloupej, nakrájej na kostky asi 3 cm, dej je do nástavce na vaření, osol a vlož do nádoby.'),
+        N('Uvařit brambory', 'Uvař brambory. Odměrku nasaď.', 1500, 100, '1'),
+        N('Slít vodu', 'Nástavec vytáhni háčkem stěrky a vodu z nádoby vylij. Nasaď nástavec na míchání, brambory vrať do nádoby a přidej mléko, máslo a muškát.'),
+        N('Ušlehat', 'Ušlehej do hladka.', 40, 0, '3'),
+        N('Prohřát', 'Krátce prohřej a podávej.', 120, 90, '2')] },
+    { id: 'sb-mc-besamel', cat: 'jidlo', emo: '🥛', title: 'Bešamel', serv: 4, time: 10, prep: 2, dif: 1, mcMax: 8, tags: ['omáčka', 'základ', 'Monsieur Cuisine'],
+      mcd: 'Hladký bešamel bez hrudek – všechno do nádoby najednou. Na lasagne, zapékané těstoviny nebo k zelenině.',
       ing: ['500 ml mléka', '40 g másla', '40 g hladké mouky', 'špetka soli', 'špetka muškátového oříšku'],
-      mc: [M('Všechno dej do nádoby a uvař.', 420, 90, '3')], note: 'Na lasagne, zapékané těstoviny nebo k zelenině.' },
-    { id: 'sb-mc-rajcata', cat: 'jidlo', emo: '🍅', title: 'Rajčatová omáčka na těstoviny', serv: 4, time: 30, tags: ['oběd', 'vegetariánské', 'Monsieur Cuisine'],
+      mc: [N('Uvařit bešamel', 'Mléko, máslo nakrájené na kousky, mouku, sůl a muškát dej do nádoby a uvař bez odměrky.', 420, 90, '3'),
+        N('Zkontrolovat hustotu', 'Když je bešamel moc hustý, přilij trochu mléka a krátce promíchej.', 20, 0, '3')],
+      note: 'Na lasagne, zapékané těstoviny nebo k zelenině.' },
+    { id: 'sb-mc-rajcata', cat: 'jidlo', emo: '🍅', title: 'Rajčatová omáčka na těstoviny', serv: 4, time: 30, prep: 5, dif: 1, mcMax: 6, tags: ['oběd', 'vegetariánské', 'Monsieur Cuisine'],
+      mcd: 'Domácí omáčka z drcených rajčat s česnekem a bazalkou. Zahušťuje se bez odměrky, nástavec na víku chrání před stříkáním.',
       ing: ['1 cibule', '2 stroužky česneku', '2 lžíce olivového oleje', '800 g drcených rajčat', '1 lžička cukru', '1 lžička oregana', 'sůl', 'pepř', 'hrst bazalky', '400 g těstovin'],
-      mc: [M('Cibuli a česnek nasekej.', 5, 0, '5'), M('Přidej olej a osmahni.', 180, 120, '1'), M('Přidej rajčata, cukr, oregano, sůl a pepř. Místo odměrky nástavec na vaření.', 1200, 100, '1', 1), M('Kdo chce hladkou omáčku, rozmixuj.', 20, 0, '6'), M('Vmíchej natrhanou bazalku a smíchej s uvařenými těstovinami.')] },
-    { id: 'sb-mc-gulas', cat: 'jidlo', emo: '🥘', title: 'Hovězí guláš', serv: 4, time: 120, tags: ['česká klasika', 'víkend', 'Monsieur Cuisine'],
+      mc: [N('Nasekat', 'Cibuli a česnek dej do nádoby a nasekej. Seškrábni ze stěn.', 5, 0, '5'),
+        N('Osmahnout', 'Přidej olej a bez odměrky osmahni.', 180, 120, '1'),
+        N('Povařit omáčku', 'Přidej rajčata, cukr, oregano, sůl a pepř. Odměrku vyndej a polož na víko nástavec na vaření, ať nestříká.', 1200, 100, '1', 1),
+        N('Rozmixovat (nepovinné)', 'Kdo chce hladkou omáčku, rozmixuj bez ohřevu – rychlost zvyšuj postupně.', 20, 0, '6'),
+        N('Podávat', 'Vmíchej natrhanou bazalku a smíchej s těstovinami uvařenými na plotně.')] },
+    { id: 'sb-mc-gulas', cat: 'jidlo', emo: '🥘', title: 'Hovězí guláš', serv: 4, time: 135, prep: 15, dif: 2, mcMax: 6, tags: ['česká klasika', 'víkend', 'Monsieur Cuisine'],
+      mcd: 'Poctivý guláš z kližky. V úzké nádobě se maso opéká po dávkách (program Opékání bere nejvýš 500 g), pak se dusí zpětným chodem.',
       ing: ['400 g cibule', '2 lžíce oleje', '600 g hovězí kližky', '2 lžíce sladké papriky', '1 lžička kmínu', '1 lžíce rajčatového protlaku', '400 ml vody nebo vývaru', 'sůl', '2 stroužky česneku', '1 lžička majoránky', '1 lžíce hladké mouky'],
-      mc: [M('Cibuli rozpůl a nasekej.', 5, 0, '5'), M('Přidej olej a opékej do zlatova (bez odměrky).', 600, 120, '1'), M('Přidej maso na kostky (asi 2 cm) a opékej.', 300, 120, '1', 1), M('Přisyp papriku, kmín a protlak, osol a zalij vodou. Místo odměrky nástavec na vaření.', 3600, 100, '1', 1), M('Přidej prolisovaný česnek, majoránku a mouku rozmíchanou v trošce vody a dovař.', 1800, 100, '1', 1)],
-      note: 'Když maso ještě není měkké, přidej 10–15 minut na stejném nastavení.' },
-    { id: 'sb-mc-pizza', cat: 'jidlo', emo: '🍕', title: 'Těsto na pizzu', serv: 2, unit: 'pizzy', time: 75, tags: ['těsto', 'víkend', 'Monsieur Cuisine'],
+      mc: [N('Nasekat cibuli', 'Cibuli rozpůl, dej do nádoby a nasekej. Přesyp ji do misky.', 5, 0, '5'),
+        N('Opéct maso – 1. dávka', 'Maso nakrájej na kostky asi 2 cm. Do nádoby dej lžíci oleje a polovinu masa a bez odměrky opeč. Maso přendej do misky.', 360, 0, '', 0, 'ROAST'),
+        N('Opéct maso – 2. dávka', 'Stejně opeč druhou polovinu masa s druhou lžící oleje a přendej ji k první.', 360, 0, '', 0, 'ROAST'),
+        N('Opéct cibuli', 'Do nádoby vrať cibuli a bez odměrky ji opeč dozlatova.', 480, 0, '', 0, 'ROAST'),
+        N('Dusit', 'Vrať maso, přisyp papriku, kmín a protlak, osol a zalij vodou. Odměrku nasaď.', 3600, 100, '1', 1),
+        N('Dovařit', 'Přidej prolisovaný česnek, majoránku a mouku rozmíchanou ve 3 lžících vody a dovař. Odměrka zůstane nasazená.', 1800, 100, '1', 1)],
+      note: 'Kližka bývá měkká za 1,5–2 hodiny; když ještě není, přidej 15 minut na stejném nastavení. Na víc porcí opékej maso po dávkách nejvýš 300 g.' },
+    { id: 'sb-mc-pizza', cat: 'jidlo', emo: '🍕', title: 'Těsto na pizzu', serv: 2, unit: 'pizzy', time: 75, prep: 10, dif: 1, mcMax: 4, tags: ['těsto', 'víkend', 'Monsieur Cuisine'],
+      mcd: 'Vláčné kynuté těsto na dvě pizzy. Hnětení v MC smart trvá 2 minuty, pak těsto hodinu kyne v míse.',
       ing: ['300 ml vlažné vody', '1 lžička cukru', '20 g droždí', '500 g hladké mouky', '1 lžička soli', '2 lžíce olivového oleje'],
-      mc: [M('Vodu, cukr a droždí dej do nádoby a rozmíchej.', 120, 37, '2'), M('Přidej mouku, sůl a olej a vypracuj těsto.', 180, 0, '', 0, 'KNEAD'), M('Těsto nech hodinu kynout v míse pod utěrkou, pak rozválej na 2 pizzy a peč při 250 °C asi 10 minut.')] },
-    { id: 'sb-mc-palacinky', cat: 'snidane', emo: '🥞', title: 'Palačinkové těsto', serv: 4, time: 25, tags: ['sladké', 'pro děti', 'Monsieur Cuisine'],
+      mc: [N('Rozpustit droždí', 'Vodu, cukr a rozdrobené droždí dej do nádoby a rozmíchej.', 120, 37, '2'),
+        N('Vypracovat těsto', 'Přidej mouku, sůl a olej a vypracuj těsto.', 120, 0, '', 0, 'MEKKE'),
+        N('Nechat kynout', 'Těsto přendej do mísy vymazané olejem, přikryj utěrkou a nech asi hodinu kynout v teple.'),
+        N('Upéct', 'Rozděl na 2 díly, rozválej, dej na plech, obloz a peč v troubě rozehřáté na 250 °C asi 10 minut.')] },
+    { id: 'sb-mc-palacinky', cat: 'snidane', emo: '🥞', title: 'Palačinkové těsto', serv: 4, time: 25, prep: 5, dif: 1, mcMax: 8, tags: ['sladké', 'pro děti', 'Monsieur Cuisine'],
+      mcd: 'Hladké těsto na tenké palačinky bez hrudek – za pár vteřin. Odpočine si 15 minut a peče se na pánvi.',
       ing: ['500 ml mléka', '3 vejce', '250 g hladké mouky', 'špetka soli', '1 lžíce cukru', '2 lžíce oleje'],
-      mc: [M('Všechno dej do nádoby a promixuj.', 20, 0, '5'), M('Seškrábni ze stěn a krátce promixuj ještě jednou.', 5, 0, '5'), M('Nech 15 minut odpočinout a na pánvi peč tenké palačinky.')] },
-    { id: 'sb-mc-mungo', cat: 'jidlo', emo: '🫘', title: 'Kari z munga s kokosovým mlékem', serv: 4, time: 50, tags: ['vegetariánské', 'bílkoviny', 'mungo', 'Monsieur Cuisine'],
-      ing: ['200 g munga', '1 cibule', '2 stroužky česneku', '1 kousek zázvoru', '1 lžíce oleje', '1 lžíce kari koření', '1 lžička kurkumy', '400 g drcených rajčat', '400 ml kokosového mléka', '400 ml vody', 'sůl', '2 hrsti baby špenátu', '300 g rýže'],
-      mc: [M('Mungo propláchni a namoč aspoň na 2 hodiny (nejlépe přes noc), pak sceď.'), M('Cibuli, česnek a zázvor nasekej.', 5, 0, '5'), M('Přidej olej, kari a kurkumu a osmahni.', 180, 120, '1'), M('Přidej mungo, rajčata, kokosové mléko, vodu a sůl. Místo odměrky nástavec na vaření.', 2100, 100, '1', 1), M('Vmíchej špenát a nech zavadnout.', 120, 90, '1', 1), M('Podávej s uvařenou rýží.')],
+      mc: [N('Promixovat', 'Mléko, vejce, mouku, sůl, cukr a olej dej do nádoby a promixuj.', 20, 0, '5'),
+        N('Dokončit těsto', 'Seškrábni mouku ze stěn a krátce promixuj ještě jednou.', 5, 0, '5'),
+        N('Péct', 'Nech 15 minut odpočinout a na rozpálené pánvi peč tenké palačinky.')] },
+    { id: 'sb-mc-mungo', cat: 'jidlo', emo: '🫘', title: 'Kari z munga s kokosovým mlékem', serv: 4, time: 50, prep: 10, dif: 1, mcMax: 5, tags: ['vegetariánské', 'bílkoviny', 'mungo', 'Monsieur Cuisine'],
+      mcd: 'Sytý zeleninový kari z namočeného munga s kokosovým mlékem a špenátem. Mungo koupíš ve zdravé výživě.',
+      ing: ['200 g munga', '1 cibule', '2 stroužky česneku', '1 kousek zázvoru (asi 2 cm)', '1 lžíce oleje', '1 lžíce kari koření', '1 lžička kurkumy', '400 g drcených rajčat', '400 ml kokosového mléka', '400 ml vody', 'sůl', '2 hrsti baby špenátu', '300 g rýže'],
+      mc: [N('Namočit mungo', 'Mungo propláchni a namoč aspoň na 2 hodiny, nejlépe přes noc. Pak sceď.'),
+        N('Nasekat', 'Cibuli, česnek a zázvor dej do nádoby a nasekej. Seškrábni ze stěn.', 5, 0, '5'),
+        N('Osmahnout s kořením', 'Přidej olej, kari a kurkumu a bez odměrky krátce osmahni.', 120, 120, '1'),
+        N('Uvařit', 'Přidej mungo, rajčata, kokosové mléko, vodu a sůl. Odměrku nasaď.', 2100, 100, '1', 1),
+        N('Přidat špenát', 'Vmíchej špenát a nech zavadnout.', 120, 90, '1', 1),
+        N('Podávat', 'Podávej s rýží uvařenou na plotně.')],
       note: 'Mungo koupíš ve zdravé výživě. Namočené se uvaří rychleji a líp tráví.' },
-    { id: 'sb-mc-smoothie', cat: 'smoothie', emo: '🍌', title: 'Banánové smoothie s vločkami', serv: 2, time: 3, tags: ['snídaně', 'rychlé', 'Monsieur Cuisine'],
+    { id: 'sb-mc-smoothie', cat: 'smoothie', emo: '🍌', title: 'Banánové smoothie s vločkami', serv: 2, time: 3, prep: 2, dif: 1, mcMax: 5, tags: ['snídaně', 'rychlé', 'Monsieur Cuisine'],
+      mcd: 'Hutné snídaňové smoothie z banánu, mléka a ovesných vloček – za 3 minuty.',
       ing: ['3 lžíce ovesných vloček', '2 banány', '300 ml mléka', '1 lžička medu', '4 kostky ledu'],
-      mc: [M('Vločky namel.', 10, 0, '9'), M('Přidej banány na kousky, mléko, med a led a rozmixuj do hladka.', 60, 0, '10')] },
-    { id: 'sb-mc-pudink', cat: 'dezert', emo: '🍮', title: 'Vanilkový pudink', serv: 4, time: 10, tags: ['sladké', 'pro děti', 'Monsieur Cuisine'],
+      mc: [N('Namlít vločky', 'Ovesné vločky dej do nádoby a namel.', 10, 0, '9'),
+        N('Rozmixovat', 'Přidej banány na kousky, mléko, med a led a rozmixuj do hladka.', 60, 0, '10')] },
+    { id: 'sb-mc-pudink', cat: 'dezert', emo: '🍮', title: 'Vanilkový pudink', serv: 4, time: 10, prep: 2, dif: 1, mcMax: 8, tags: ['sladké', 'pro děti', 'Monsieur Cuisine'],
+      mcd: 'Pudink bez připálení a bez hrudek – míchá se sám. Stačí mléko, sáček pudinku a cukr.',
       ing: ['500 ml mléka', '1 sáček vanilkového pudinku', '3 lžíce cukru'],
-      mc: [M('Mléko, pudinkový prášek a cukr dej do nádoby a uvař.', 420, 90, '3'), M('Nalij do misek a nech vychladnout.')] },
-    { id: 'sb-mc-pernik', cat: 'dezert', emo: '🎄', title: 'Medové perníčky – těsto', serv: 40, unit: 'kousků', time: 60, tags: ['cukroví', 'vánoce', 'Monsieur Cuisine'], tema: 'vanoce',
+      mc: [N('Uvařit pudink', 'Mléko, pudinkový prášek a cukr dej do nádoby a uvař bez odměrky.', 420, 90, '3'),
+        N('Nalít do misek', 'Nalij do misek a nech vychladnout. Proti škraloupu přikryj misky fólií.')] },
+    { id: 'sb-mc-pernik', cat: 'dezert', emo: '🎄', title: 'Medové perníčky – těsto', serv: 40, unit: 'kousků', time: 60, prep: 10, dif: 2, mcMax: 80, tags: ['cukroví', 'vánoce', 'Monsieur Cuisine'], tema: 'vanoce',
+      mcd: 'Těsto na medové perníčky: rozehřát, 2 minuty hnětení a přes noc do lednice. Vykrajování a pečení jako vždycky.',
       ing: ['3 lžíce medu', '60 g másla', '2 vejce', '200 g moučkového cukru', '500 g hladké mouky', '1 lžička jedlé sody', '2 lžíce perníkového koření'],
-      mc: [M('Med a máslo rozehřej.', 120, 50, '2'), M('Přidej vejce, cukr, mouku, sodu a koření a vypracuj těsto.', 120, 0, '', 0, 'KNEAD'), M('Těsto zabal do fólie a nech v lednici aspoň přes noc. Vyválej, vykrajuj a peč při 180 °C asi 8 minut.')] },
-    { id: 'sb-mc-cesnecka', cat: 'jidlo', emo: '🧄', title: 'Česnečka', serv: 4, time: 30, tags: ['polévka', 'česká klasika', 'Monsieur Cuisine'],
+      mc: [N('Rozehřát med a máslo', 'Med a máslo dej do nádoby a rozehřej bez odměrky.', 120, 50, '2'),
+        N('Vypracovat těsto', 'Přidej vejce, cukr, mouku, sodu a koření a vypracuj těsto.', 120, 0, '', 0, 'PEVNE'),
+        N('Nechat odležet', 'Těsto zabal do fólie a nech v lednici aspoň přes noc.'),
+        N('Upéct', 'Vyválej na 3–4 mm, vykrajuj a peč v troubě rozehřáté na 180 °C asi 8 minut.')] },
+    { id: 'sb-mc-cesnecka', cat: 'jidlo', emo: '🧄', title: 'Česnečka', serv: 4, time: 30, prep: 10, dif: 1, mcMax: 6, tags: ['polévka', 'česká klasika', 'Monsieur Cuisine'],
+      mcd: 'Poctivá česnečka s bramborami a majoránkou. Česnek přijde nadvakrát – část se osmahne, zbytek nakonec, ať voní.',
       ing: ['1 cibule', '4 stroužky česneku', '1 lžíce sádla nebo oleje', '4 brambory', '1 l vody', '1 lžíce zeleninového bujonu', '1 lžička kmínu', '1 lžička majoránky', 'sůl', 'pepř', '4 krajíce chleba', '100 g eidamu'],
-      mc: [M('Cibuli a 2 stroužky česneku nasekej.', 5, 0, '5'), M('Přidej sádlo a osmahni.', 180, 120, '1'), M('Přidej brambory na kostičky, vodu, bujon a kmín.', 1200, 100, '1', 1), M('Přidej zbylý prolisovaný česnek a majoránku, osol a opepři.', 60, 90, '1', 1), M('Podávej s opečeným chlebem a nastrouhaným eidamem.')] },
-    { id: 'sb-mc-losos', cat: 'jidlo', emo: '🐟', title: 'Losos se zeleninou v páře', serv: 4, time: 30, tags: ['večeře', 'omega-3', 'Monsieur Cuisine'],
+      mc: [N('Nasekat', 'Cibuli a 2 stroužky česneku dej do nádoby a nasekej.', 5, 0, '5'),
+        N('Osmahnout', 'Přidej sádlo a bez odměrky osmahni.', 180, 120, '1'),
+        N('Uvařit', 'Přidej brambory nakrájené na kostičky asi 1 cm, vodu, bujon a kmín. Odměrku nasaď.', 1200, 100, '1', 1),
+        N('Dochutit', 'Přidej zbylý prolisovaný česnek a majoránku, osol, opepři a krátce prohřej.', 60, 90, '1', 1),
+        N('Podávat', 'Podávej s opečeným chlebem a nastrouhaným eidamem.')] },
+    { id: 'sb-mc-losos', cat: 'jidlo', emo: '🐟', title: 'Losos se zeleninou v páře', serv: 4, time: 35, prep: 10, dif: 1, mcMax: 4, tags: ['večeře', 'omega-3', 'Monsieur Cuisine'],
+      mcd: 'Celá večeře najednou: brambory v nádobě, zelenina a losos v parních nástavcích. Nic se nepřipálí a nic se nemusí hlídat.',
       ing: ['1 l vody', '500 g brambor', '2 mrkve', '1 brokolice', '500 g filetu z lososa', 'sůl', 'pepř', '1 citron', 'kopr'],
-      mc: [M('Do nádoby nalij vodu. Do nástavce na vaření dej brambory na kostky, osol a vlož ho do nádoby.'), M('Do parního nástavce dej mrkev a brokolici, navrch osoleného a opepřeného lososa a nasaď ho na nádobu.'), M('Vař v páře.', 1500, 0, '', 0, 'STEAMER'), M('Lososa pokapej citronem a posyp koprem.')] }
+      mc: [N('Připravit brambory', 'Do nádoby nalij vodu. Brambory nakrájej na kostky asi 2 cm, dej je do nástavce na vaření, osol a vlož do nádoby.'),
+        N('Připravit zeleninu a lososa', 'Mrkev na kolečka 5 mm a brokolici na menší růžičky dej do hlubokého parního nástavce. Lososa osol, opepři a polož na plochý nástavec na navlhčený pečicí papír; nech volné otvory.'),
+        N('Vařit v páře', 'Plochý nástavec vlož do hlubokého, obojí nasaď na nádobu, přiklop poklicí a vař v páře.', 1500, 0, '', 0, 'STEAMER'),
+        N('Podávat', 'Lososa pokapej citronem a posyp koprem.')] }
   ];
   SB.push(...MCR.map(r => Object.assign({ sb: true, serv: 0, time: 0, tags: [], ing: [], steps: [], note: '' }, r)));
 
@@ -350,7 +457,13 @@ const Rec = (() => {
     } else {
       if ((r.ing || []).length) h += `<section class="sec"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2 class="lkh">Suroviny</h2>${r.serv ? `<div class="rcserv" role="group" aria-label="Počet porcí"><button class="icon-btn" data-act="rcServ" data-id="${esc(r.id)}" data-d="-1" aria-label="Méně">−</button><b>${serv} ${esc(r.unit || plural(serv, 'porce', 'porce', 'porcí'))}</b><button class="icon-btn" data-act="rcServ" data-id="${esc(r.id)}" data-d="1" aria-label="Víc">+</button></div>` : ''}</div><ul class="rcing">${r.ing.map((x, i) => `<li><label><input type="checkbox" data-rci="${i}"> <span>${esc(scaleLine(x, k))}</span></label><button type="button" class="rcst st-${sts[i]}" data-act="rcHave" data-id="${esc(r.id)}" data-i="${i}" title="${sts[i] === 'have' ? 'Je doma – klepni, když došlo' : sts[i] === 'list' ? 'Už je v nákupu – klepni, když je doma' : 'Chybí – klepni, když je doma'}">${sts[i] === 'have' ? '✓ doma' : sts[i] === 'list' ? '🛒 v nákupu' : 'chybí'}</button></li>`).join('')}</ul><p class="small mut" style="margin-top:6px">Klepnutím na stav u suroviny řekneš, jestli je doma. Základy (sůl, olej, mouka…) bereme jako doma, dokud neklepneš „došlo“.</p></section>`;
       if ((r.steps || []).length) h += `<section class="sec"><h2 class="lkh">Postup</h2><ol class="rcsteps">${r.steps.map(x => `<li><button type="button" class="rcstep">${esc(x)}</button></li>`).join('')}</ol></section>`;
-      if ((r.mc || []).length) h += `<section class="sec"><h2 class="lkh">🤖 V Monsieur Cuisine</h2><ol class="rcsteps mcsteps">${r.mc.map(m => `<li><button type="button" class="rcstep"><span>${esc(m.x)}</span>${mcSet(m) ? `<span class="mcset">${mcChips(m)}</span>` : ''}</button></li>`).join('')}</ol><p class="small mut" style="margin-top:6px">Nastavení: program / REVERSE (zpětný chod) / čas / teplota / stupeň rychlosti – jak se zadává na hrnci. Do hrnce recept dostaneš tlačítkem „Do Monsieur Cuisine“.</p></section>`;
+      if ((r.mc || []).length) {
+        const sv = r.serv ? (V.rcServ && V.rcServ.id === r.id ? V.rcServ.n : r.serv) : 0;
+        h += `<section class="sec"><h2 class="lkh">🤖 V Monsieur Cuisine smart</h2>${r.mcMax && sv > r.mcMax ? `<p class="notice mcwarn">⚠️ Do nádoby MC smart se vejde nejvýš ${r.mcMax} ${esc(r.unit || plural(r.mcMax, 'porce', 'porce', 'porcí'))} (plnit do 3 l). Uvař na dvakrát.</p>` : ''}
+          <ol class="rcsteps mcsteps">${r.mc.map(m => { const w = mcWarn(m); return `<li><button type="button" class="rcstep">${m.n ? `<b class="mcn">${esc(m.n)}</b>` : ''}<span>${esc(m.x)}</span>${mcSet(m) ? `<span class="mcset">${mcChips(m)}</span>` : ''}${w.length ? `<span class="small mcw">⚠️ ${esc(w.join('; '))}</span>` : ''}</button></li>`; }).join('')}</ol>
+          <details class="mctips"><summary>ℹ️ Na co myslet v úzké vysoké nádobě</summary><ul>${MCTIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+          <p class="small mut" style="margin-top:6px">Nastavení: program / REVERSE (zpětný chod) / čas / teplota / stupeň – jak se zadává na hrnci. Do hrnce recept dostaneš tlačítkem „Do Monsieur Cuisine“.</p></section>`;
+      }
     }
     if (r.note) h += `<p class="small mut" style="margin-top:12px">${esc(r.note)}</p>`;
     if (r.src) h += /^https:\/\//i.test(r.src) ? `<p class="small" style="margin-top:8px"><a href="${esc(r.src)}" target="_blank" rel="noopener noreferrer">${esc(r.src.replace(/^https:\/\/(www\.)?/, '').slice(0, 60))}</a></p>` : `<p class="small mut" style="margin-top:8px">Zdroj: ${esc(r.src)}</p>`;
@@ -383,7 +496,7 @@ const Rec = (() => {
         <div class="row wrap" style="gap:10px"><label class="field grow"><span>Porcí</span><input class="inp" id="rcS" inputmode="numeric" value="${esc(String(x.serv || ''))}"></label><label class="field grow"><span>Minut</span><input class="inp" id="rcM" inputmode="numeric" value="${esc(String(x.time || ''))}"></label></div>
         <label class="field"><span>Suroviny <span class="small mut" style="font-weight:400">– každá na nový řádek, množství na začátek (200 g mouky)</span></span><textarea class="inp" id="rcI" rows="6" placeholder="200 g mouky&#10;2 vejce&#10;špetka soli">${esc((x.ing || []).join('\n'))}</textarea></label>
         <label class="field"><span>Postup <span class="small mut" style="font-weight:400">– každý krok na nový řádek</span></span><textarea class="inp" id="rcP" rows="6">${esc((x.steps || []).join('\n'))}</textarea></label>
-        <label class="field"><span>Postup pro Monsieur Cuisine <span class="small mut" style="font-weight:400">– nepovinné; krok | čas | teplota | stupeň | REVERSE, třeba „Cibuli nasekej | 5 s | stupeň 5“ nebo „Vypracuj těsto | KNEAD | 3 min“</span></span><textarea class="inp" id="rcMC" rows="5" placeholder="Cibuli nasekej | 5 s | stupeň 5&#10;Osmahni | 3 min | 120 °C | stupeň 1&#10;Uvař | REVERSE | 20 min | 100 °C | stupeň 1">${esc((x.mc || []).map(mcLine).join('\n'))}</textarea></label>
+        <label class="field"><span>Postup pro Monsieur Cuisine smart <span class="small mut" style="font-weight:400">– nepovinné; každý krok na řádek: název: popis | čas | teplota | stupeň | REVERSE nebo program (Opékání, Vaření v páře, Měkké těsto…)</span></span><textarea class="inp" id="rcMC" rows="5" placeholder="Nasekat: Cibuli nasekej | 5 s | stupeň 5&#10;Osmahnout: Přidej olej a osmahni | 3 min | 120 °C | stupeň 1&#10;Uvařit: Zalij vývarem | REVERSE | 20 min | 100 °C | stupeň 1">${esc((x.mc || []).map(mcLine).join('\n'))}</textarea><span class="small mcw" id="rcMCw" role="status"></span></label>
       </div>
       <div id="rcStack"${st.cat === 'stack' ? '' : ' hidden'}><div class="field"><span>Co se bere</span><div id="rcSk">${st.stack.map(stackRow).join('')}</div><button type="button" class="link" id="rcSkA">${ic('plus')} Přidat položku</button></div></div>
       <label class="field"><span>Štítky <span class="small mut" style="font-weight:400">– oddělené čárkou</span></span><input class="inp" id="rcG" maxlength="120" value="${esc((x.tags || []).join(', '))}" placeholder="rychlé, pro děti"></label>
@@ -393,6 +506,8 @@ const Rec = (() => {
       <p class="small" id="rcErr" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts">${ed ? '<button class="btn ghost" id="rcDel" style="margin-right:auto">Smazat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="rcSave">${ed ? 'Uložit' : 'Přidat'}</button></div>`, d => {
       const $d = s => $(s, d);
+      const mcChk = () => { const ta = $d('#rcMC'), out = $d('#rcMCw'); if (!ta || !out) return; const ws = String(ta.value || '').split('\n').map(z => z.trim()).filter(Boolean).map((l, i) => { const m = parseMC(l), w = m ? mcWarn(m) : []; return w.length ? `${i + 1}. krok: ${w.join('; ')}` : ''; }).filter(Boolean); out.textContent = ws.length ? '⚠️ ' + ws.join(' · ') : ''; };
+      if ($d('#rcMC')) { $d('#rcMC').addEventListener('input', mcChk); mcChk(); }
       $d('#rcC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; st.cat = b.dataset.c; $$('#rcC [data-c]', d).forEach(z => z.setAttribute('aria-pressed', String(z === b))); $d('#rcFood').hidden = st.cat === 'stack'; $d('#rcStack').hidden = st.cat !== 'stack'; if (st.cat === 'stack' && !st.stack.length) { st.stack.push({ cat: 'vitD', dose: '', tm: '07:30' }); $d('#rcSk').innerHTML = st.stack.map(stackRow).join(''); } });
       $d('#rcE').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; st.emo = st.emo === b.dataset.e ? '' : b.dataset.e; $$('#rcE [data-e]', d).forEach(z => z.setAttribute('aria-pressed', String(z.dataset.e === st.emo))); });
       const V2 = $d('#rcV'); if (V2) V2.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; st.priv = b.dataset.v === '1'; $$('#rcV [data-v]', d).forEach(z => z.setAttribute('aria-pressed', String(z === b))); });
@@ -469,21 +584,48 @@ const Rec = (() => {
       setTimeout(() => $('#pnI', d).focus(), 60);
     }, 'Doma máme');
   }
-  /* do hrnce: v aplikaci Monsieur Cuisine si člověk založí vlastní recept a vloží tyhle údaje; hrnec si ho stáhne sám */
+  /* do hrnce: na webu nebo v aplikaci Monsieur Cuisine se založí vlastní recept (soukromý) a vloží se tyhle údaje; hrnec si ho stáhne sám */
+  const MCWEB = 'https://www.monsieur-cuisine.com/cs/vytvorit-recept?devices=mc-smart';
+  const mcDesc = r => String(r.mcd || r.note || `${r.title}${r.time ? ` – hotové za ${r.time} minut` : ''}.`).slice(0, 240);
+  const servTxt = (r, k) => { const n = r.serv ? Math.round(r.serv * k) : 0; return n ? `${n} ${r.unit || plural(n, 'porce', 'porce', 'porcí')}` : ''; };
   function mcText(r) {
-    const k = servK(r), serv = r.serv ? Math.round(r.serv * k) : 0;
-    return [r.title, [serv ? `${serv} ${r.unit || plural(serv, 'porce', 'porce', 'porcí')}` : '', r.time ? `${r.time} min` : ''].filter(Boolean).join(' · '), '', 'Suroviny:', ...(r.ing || []).map(l => '• ' + scaleLine(l, k)), '', 'Postup:', ...(r.mc || []).map((m, i) => `${i + 1}. ${m.x}${mcSet(m) ? `\n   ${mcSet(m)}` : ''}`)].join('\n');
+    const k = servK(r);
+    return [r.title, mcDesc(r), [servTxt(r, k), r.prep ? `příprava ${r.prep} min` : '', r.time ? `hotové za ${r.time} min` : '', DIF[r.dif || 0] || ''].filter(Boolean).join(' · '), '', 'Suroviny:', ...(r.ing || []).map(l => '• ' + scaleLine(l, k)), '', 'Kroky:',
+      ...(r.mc || []).map((m, i) => `${i + 1}. ${mcName(m)}\n   ${m.x}${mcSet(m) ? `\n   Nastavení: ${mcSet(m)}` : ''}`)].join('\n');
+  }
+  /* titulní obrázek k receptu (web MC chce fotku aspoň 1560 × 945): velká ikona a název, PNG ke stažení */
+  function mcCard(r) {
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 960;
+    const g = c.getContext('2d'), hue = [...String(r.title)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+    const gr = g.createLinearGradient(0, 0, 1600, 960); gr.addColorStop(0, `hsl(${hue},55%,88%)`); gr.addColorStop(1, `hsl(${(hue + 40) % 360},60%,74%)`);
+    g.fillStyle = gr; g.fillRect(0, 0, 1600, 960);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(800, 400, 290, 0, Math.PI * 2); g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '340px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(r.emo || '🍲', 800, 420);
+    g.fillStyle = '#2b2118'; let fs = 92; g.font = `800 ${fs}px system-ui,"Segoe UI",Roboto,sans-serif`;
+    while (g.measureText(r.title).width > 1440 && fs > 48) { fs -= 4; g.font = `800 ${fs}px system-ui,"Segoe UI",Roboto,sans-serif`; }
+    g.fillText(r.title, 800, 800);
+    return c;
+  }
+  function mcCardSave(r) {
+    try {
+      mcCard(r).toBlob(b => { if (!b) { toast('Obrázek se nepodařilo vytvořit.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = norm(r.title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Obrázek je stažený – nahraj ho k receptu jako fotku.'); }, 'image/png');
+    } catch (e) { toast('Obrázek se nepodařilo vytvořit.'); }
   }
   function dlgMC(r) {
-    const k = servK(r), serv = r.serv ? Math.round(r.serv * k) : 0;
+    const k = servK(r), sv = r.serv ? Math.round(r.serv * k) : 0;
     const blk = (lbl, val) => `<div class="mcblk"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="small mut">${esc(lbl)}</span><button type="button" class="link" data-cp="${esc(val)}">${ic('copy')} Kopírovat</button></div><pre class="mcpre">${esc(val)}</pre></div>`;
     openDlg(`<h2>🤖 Do Monsieur Cuisine</h2>
-      <p class="small mut" style="margin-top:4px">V aplikaci <b>Monsieur Cuisine</b> v telefonu (přihlášení účtem My Lidl) si založ vlastní recept a vlož do něj tyhle údaje – každý zvlášť tlačítkem Kopírovat. Hrnec si recept stáhne sám, jakmile je zapnutý a připojený k internetu.</p>
-      ${blk('Název', r.title)}${blk('Porce a čas', [serv ? `${serv} ${r.unit || plural(serv, 'porce', 'porce', 'porcí')}` : '', r.time ? `${r.time} min` : ''].filter(Boolean).join(' · '))}${blk('Suroviny', (r.ing || []).map(l => scaleLine(l, k)).join('\n'))}
-      ${(r.mc || []).map((m, i) => blk(`Krok ${i + 1}`, m.x + (mcSet(m) ? `\nNastavení: ${mcSet(m)}` : ''))).join('')}
+      <p class="small mut" style="margin-top:4px">Na webu <b>monsieur-cuisine.com</b> (nebo v aplikaci Monsieur Cuisine) po přihlášení účtem My Lidl: <b>Vytvořit recept</b> → přístroj MC smart → vyplň pole podle tohohle. Recept nech soukromý (nesdílej s komunitou). Hrnec si ho stáhne sám, jakmile je zapnutý a připojený.</p>
+      ${r.mcMax && sv > r.mcMax ? `<p class="notice mcwarn">⚠️ ${sv} ${esc(r.unit || 'porcí')} se do nádoby nevejde – nejvýš ${r.mcMax}. Ulož recept pro ${r.mcMax} a uvař na dvakrát.</p>` : ''}
+      <div class="row wrap" style="gap:8px;margin-top:10px"><a class="btn sm" href="${MCWEB}" target="_blank" rel="noopener">${ic('next')} Otevřít tvorbu receptu</a><button type="button" class="btn sm ghost" id="mcImg">🖼️ Obrázek k receptu (PNG)</button></div>
+      ${blk('Název receptu', r.title)}${blk('Pokyn (stručný popis)', mcDesc(r))}${blk('Obtížnost a porce', [DIF[r.dif || 0] || 'Jednoduché', servTxt(r, k)].filter(Boolean).join(' · '))}${blk('Doba', `Příprava: ${r.prep || Math.min(15, r.time || 10)} min · Hotové za: ${r.time || 30} min`)}
+      ${blk('Suroviny', (r.ing || []).map(l => scaleLine(l, k)).join('\n'))}
+      ${(r.mc || []).map((m, i) => blk(`Krok ${i + 1}`, `Název: ${mcName(m)}\nPopis: ${m.x}${mcSet(m) ? `\n${m.p ? 'Program' : 'Manuální vaření'}: ${mcSet(m)}` : ''}`)).join('')}
       <div class="acts"><button class="btn ghost" id="mcAll">${ic('copy')} Zkopírovat celý recept</button>${navigator.share ? `<button class="btn ghost" id="mcSh">${ic('send')} Poslat do telefonu</button>` : ''}<button class="btn" data-act="dlgClose">Hotovo</button></div>`, d => {
-      d.addEventListener('click', async e => { const b = e.target.closest('[data-cp]'); if (!b) return; toast((await copyText(b.dataset.cp)) ? 'Zkopírováno – vlož to do aplikace Monsieur Cuisine.' : 'Kopírování nejde – text označ a zkopíruj ručně.'); });
+      d.addEventListener('click', async e => { const b = e.target.closest('[data-cp]'); if (!b) return; toast((await copyText(b.dataset.cp)) ? 'Zkopírováno – vlož to do receptu na webu Monsieur Cuisine.' : 'Kopírování nejde – text označ a zkopíruj ručně.'); });
       $('#mcAll', d).onclick = async () => toast((await copyText(mcText(r))) ? 'Celý recept je zkopírovaný.' : 'Kopírování nejde – text označ a zkopíruj ručně.');
+      $('#mcImg', d).onclick = () => mcCardSave(r);
       const sh = $('#mcSh', d); if (sh) sh.onclick = async () => { try { await navigator.share({ title: r.title, text: mcText(r) }); } catch (er) { /* zrušeno */ } };
     }, 'Do Monsieur Cuisine');
   }
@@ -496,7 +638,7 @@ const Rec = (() => {
   function speak(r) {
     try {
       speechSynthesis.cancel();
-      const L = (r.steps || []).length ? r.steps : (r.mc || []).map(m => m.x + (mcSay(m) ? '. Nastav ' + mcSay(m) + '.' : ''));
+      const L = (r.steps || []).length ? r.steps : (r.mc || []).map(m => (m.n ? m.n + '. ' : '') + m.x + (mcSay(m) ? ' Nastav ' + mcSay(m) + '.' : ''));
       L.forEach((s, i) => { const u = new SpeechSynthesisUtterance(`${i + 1}. ${s}`); u.lang = 'cs-CZ'; u.rate = 0.95; speechSynthesis.speak(u); });
     } catch (e) { toast('Tenhle prohlížeč neumí číst nahlas.'); }
   }
@@ -550,5 +692,5 @@ const Rec = (() => {
     return { lines: [w ? { t: `🙋 ${wishTitle(w)} (${votesOf(w).map(id => S.profiles[id].name).join(', ')})`, hot: true } : null, sez.length ? { t: `Na svátky: ${sez[0].title}`, hot: !w } : null, { t: n ? `${n} ${plural(n, 'recept', 'recepty', 'receptů')} rodiny + sbírka` : 'Jídla, smoothie a stacky – i skryté' }].filter(Boolean).slice(0, 2) };
   }
   return { view, acts, homeInfo, all, byId, matches, SB, TEMA, CATS, pantryAdd: n => panSet(n, 1), wishes: liveWishes,
-    _: { scaleLine, filtered, isFav, ingName, shopName, shopText, stems, ingState, ctxNow, suggest, parseMC, mcSet, mcText, panSet, panList, wishAdd, cookIt } };
+    _: { scaleLine, filtered, isFav, ingName, shopName, shopText, stems, ingState, ctxNow, suggest, parseMC, mcSet, mcText, mcWarn, mcCard, mcName, MCTIPS, panSet, panList, wishAdd, cookIt } };
 })();

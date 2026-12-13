@@ -261,6 +261,33 @@ Ve které bitvě zahynul roku 1526 český a uherský král Ludvík Jagellonský
 Které město Turci poprvé obléhali roku 1529? | Vídeň/Prahu/Benátky/Krakov | Vídeň | Vídeň odolala. Znovu ji Turci obléhali roku 1683.
 Kterou bitvu prohrál Zikmund Lucemburský s Turky roku 1396? | u Nikopole/u Moháče/u Kresčaku/u Lipan | u Nikopole | Zikmund tam vedl křižáckou výpravu proti Turkům a sotva vyvázl.`);
 
+  const OSMAN = B('osman', Q, `
+Podle koho dostala Osmanská říše jméno? | podle prvního vládce Osmana I./podle města Osmanie/podle řeky Osmy/podle proroka Mohameda | podle prvního vládce Osmana I. | Osman I. vládl kolem roku 1300 malému knížectví v Malé Asii; jeho potomkům se říká Osmanové.
+Kde vznikla Osmanská říše? | v Malé Asii (dnešní Turecko)/na Arabském poloostrově/v Mongolsku/v Egyptě | v Malé Asii (dnešní Turecko) | Malé Asii se říká také Anatolie. Turci odtud dobývali Byzanc a Balkán.
+Kdy zhruba vznikla Osmanská říše? | kolem roku 1300/kolem roku 1000/kolem roku 1500/kolem roku 800 | kolem roku 1300 | Za Osmana I. na přelomu 13. a 14. století.
+Jaké náboženství vyznávali osmanští Turci? | islám/pravoslaví/katolictví/judaismus | islám | Turci byli muslimové. Od 16. století se sultáni považovali i za chalífy – hlavy všech muslimů.
+Jak se nazýval panovník Osmanské říše? | sultán/chán/car/papež | sultán | Sultán měl neomezenou moc, vládu za něj řídil velkovezír.
+Kdo byl velkovezír? | nejvyšší úředník, zástupce sultána/velitel loďstva/náboženský vůdce/sultánův syn | nejvyšší úředník, zástupce sultána | Velkovezír řídil vládu a často velel i armádě.
+Jak se nazývala sultánova rada? | díván/sněm/parlament/koncil | díván | Zasedali v ní velkovezír a vezíři. Podle ní se dnes jmenuje i pohovka – divan.
+Kdo byli janičáři? | elitní pěchota sultána/mongolští jízdní lukostřelci/křižáčtí rytíři/turečtí obchodníci | elitní pěchota sultána | Janičáři byli nejlepší turečtí vojáci, vycvičení od dětství.
+Jak Turci získávali janičáře? | odváděli křesťanské chlapce z dobytých zemí/najímali žoldnéře z Evropy/kupovali otroky v Africe/brali syny šlechticů z Malé Asie | odváděli křesťanské chlapce z dobytých zemí | Chlapce z Balkánu vychovali jako muslimy a vycvičili na vojáky – tzv. daň z krve.
+Ve které bitvě porazili Turci roku 1389 Srby? | na Kosově poli/u Moháče/u Lepanta/u Nikopole | na Kosově poli | Srbsko se dostalo pod tureckou nadvládu. V bitvě padl i sultán Murad I.
+Kterou bitvu prohrál roku 1396 Zikmund Lucemburský s Turky? | u Nikopole/u Moháče/na Kosově poli/u Lepanta | u Nikopole | Zikmund, tehdy uherský král, vedl proti Turkům křížovou výpravu a sotva vyvázl.
+Který sultán dobyl roku 1453 Konstantinopol? | Mehmed II./Sulejman I. Nádherný/Osman I./Murad I. | Mehmed II. | Mehmed II. Dobyvatel tím ukončil existenci Byzantské říše.
+Ve kterém roce dobyli Turci Konstantinopol? | 1453/1389/1526/1683 | 1453 | Stalo se to v květnu 1453. Tímto rokem se někdy končí i středověk.
+Jak se dnes jmenuje bývalá Konstantinopol? | Istanbul/Ankara/Izmir/Bagdád | Istanbul | Po roce 1453 byla hlavním městem Osmanské říše. Hlavním městem dnešního Turecka je ale Ankara.
+Co Turci udělali s chrámem Boží moudrosti (Hagia Sofia)? | přeměnili ho na mešitu/zbořili ho/udělali z něj palác/předali ho papeži | přeměnili ho na mešitu | Přistavěli k němu minarety – věže, ze kterých se svolává k modlitbě.
+Za kterého sultána měla Osmanská říše největší moc? | Sulejmana I. Nádherného/Mehmeda II./Osmana I./Murada I. | Sulejmana I. Nádherného | Vládl v letech 1520–1566, porazil Uhry u Moháče a obléhal Vídeň.
+Ve které bitvě zahynul roku 1526 český a uherský král Ludvík Jagellonský? | u Moháče/u Nikopole/na Kosově poli/u Vídně | u Moháče | Turci porazili uherské vojsko a Ludvík se při útěku utopil v rozvodněném potoce.
+Co znamenala bitva u Moháče pro české země? | českým králem se stal Ferdinand I. Habsburský/Čechy obsadili Turci/trůn získal Jiří z Poděbrad/zanikl Pražský hrad | českým králem se stal Ferdinand I. Habsburský | Ludvík neměl dědice. Čeští stavové zvolili roku 1526 Ferdinanda I. – začala vláda Habsburků.
+Kterou část Evropy Turci po bitvě u Moháče ovládli? | velkou část Uher/Čechy/Polsko/Benátky | velkou část Uher | Roku 1541 obsadili Budín. Střed Uher byl tureckou provincií asi 150 let.
+Které město Turci neúspěšně obléhali roku 1529? | Vídeň/Prahu/Krakov/Benátky | Vídeň | Obléhání vedl Sulejman I. Nádherný, Vídeň odolala.
+Kdy Turci podruhé obléhali Vídeň a byli poraženi? | 1683/1529/1571/1620 | 1683 | Od té doby Turci v Evropě ustupovali.
+Kdo porazil Turky u Vídně roku 1683? | polský král Jan III. Sobieski/Ferdinand I. Habsburský/Zikmund Lucemburský/Mehmed II. | polský král Jan III. Sobieski | Vídeň zachránila spojená vojska; rozhodl útok polské jízdy.
+Ve které námořní bitvě porazilo roku 1571 křesťanské loďstvo Turky? | u Lepanta/u Trafalgaru/u Salamíny/u Moháče | u Lepanta | Spojené loďstvo Španělska, Benátek a papeže zničilo tureckou flotilu u břehů Řecka.
+Co znamenalo turecké nebezpečí pro české země? | vysoké daně a vojáky na obranu Uher a Rakouska/obsazení Prahy Turky/zákaz obchodu s Orientem/povinnost přijmout islám | vysoké daně a vojáky na obranu Uher a Rakouska | Habsburkové žádali po českých stavech peníze a vojsko na války s Turky.
+Proč hledali Evropané koncem 15. století cestu do Indie po moři? | Turci ovládli obchodní cesty na Východ/Indie zakázala obchod po souši/papež zakázal cestovat po souši/v Evropě došlo dřevo na vozy | Turci ovládli obchodní cesty na Východ | Koření a hedvábí zdražilo, proto Portugalci a Španělé hledali cestu po moři.
+Kdy zanikla Osmanská říše? | 1922, po první světové válce/1683, po porážce u Vídně/1526, po bitvě u Moháče/1453, po dobytí Konstantinopole | 1922, po první světové válce | Roku 1923 vznikla Turecká republika s hlavním městem Ankarou.`);
   const ZAP = B('zap', Q, `
 Jak dlouho trvala stoletá válka? | 1337–1453/1618–1648/1419–1436/1455–1485 | 1337–1453 | Trvala vlastně 116 let, s přestávkami.
 Mezi kterými státy se vedla stoletá válka? | mezi Anglií a Francií/mezi Francií a Španělskem/mezi Anglií a Skotskem/mezi Čechami a Uhrami | mezi Anglií a Francií | Anglický král si nárokoval francouzský trůn a území ve Francii.
@@ -1305,6 +1332,9 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     vych: { t: 'Hrozba z východu', d: 'Mongolové a osmanští Turci', items: VYCH,
       h: 'Mongolové (Tataři): Čingischán, 1241 Lehnice, Zlatá horda. Turci: Kosovo pole 1389, Konstantinopol 1453 (Mehmed II.), Moháč 1526, Vídeň 1529.',
       rules: ['Mongolové (Tataři) – Čingischán vytvořil obrovskou říši. Bojovali jako rychlá jízda s luky.', 'Roku 1241 vpadli Mongolové do střední Evropy (Lehnice, Uhry). Roku 1242 se stáhli po smrti velkého chána.', 'Mongolská Zlatá horda ovládala Rus až do roku 1480.', 'Osmanští Turci z Malé Asie dobývali Balkán: roku 1389 porazili Srby na Kosově poli, 1396 Zikmundovy křižáky u Nikopole.', 'Roku 1453 dobyl sultán Mehmed II. Konstantinopol – konec Byzance, město se stalo Istanbulem.', 'Roku 1526 zvítězili Turci u Moháče (zahynul Ludvík Jagellonský), roku 1529 poprvé obléhali Vídeň.'] },
+    osman: { t: 'Osmanská říše', d: 'Sultán, janičáři, 1453, Moháč, obléhání Vídně', items: OSMAN,
+      h: 'Osman I. (kolem 1300, Malá Asie) – Kosovo pole 1389 – Nikopol 1396 – Konstantinopol 1453 (Mehmed II.) – Sulejman I. Nádherný: Moháč 1526, Vídeň 1529 – Lepanto 1571 – Vídeň 1683 (Jan III. Sobieski). Sultán, velkovezír, díván, janičáři.',
+      rules: ['Osmanská říše vznikla kolem roku 1300 v Malé Asii (dnešní Turecko). Jméno má podle prvního vládce Osmana I.', 'Vládl jí sultán s neomezenou mocí, vládu řídil velkovezír a rada – díván. Turci byli muslimové.', 'Janičáři byli elitní pěchota: křesťanští chlapci odvedení z Balkánu („daň z krve“), vychovaní jako muslimové.', 'Turci dobývali Balkán: roku 1389 porazili Srby na Kosově poli, roku 1396 Zikmunda Lucemburského u Nikopole.', 'Roku 1453 dobyl sultán Mehmed II. Konstantinopol – konec Byzantské říše. Město (Istanbul) se stalo hlavním městem Turků a chrám Hagia Sofia mešitou.', 'Největší moc měla říše za Sulejmana I. Nádherného (1520–1566).', 'Roku 1526 porazili Turci Uhry u Moháče, zahynul Ludvík Jagellonský. Českým králem se stal Ferdinand I. Habsburský. Roku 1541 Turci obsadili Budín a velkou část Uher.', 'Vídeň obléhali roku 1529 (neúspěšně) a roku 1683 – tehdy je porazil polský král Jan III. Sobieski a Turci pak z Evropy ustupovali.', 'Roku 1571 porazilo křesťanské loďstvo Turky v námořní bitvě u Lepanta.', 'Pro české země znamenalo turecké nebezpečí hlavně vysoké daně a vojáky na obranu Uher a Rakouska.', 'Turci ovládli obchodní cesty na Východ – i proto hledali Evropané cestu do Indie po moři.', 'Osmanská říše zanikla roku 1922, roku 1923 vznikla Turecká republika.'] },
     zap: { t: 'Západní Evropa a papežství', d: 'Stoletá válka, Magna charta, schizma, mor', items: ZAP,
       h: 'Magna charta 1215. Stoletá válka 1337–1453 (Kresčak 1346, Johanka z Arku). Válka růží. Reconquista do 1492. Avignon, schizma 1378–1417, Kostnice. Černá smrt.',
       rules: ['Anglie: roku 1215 musel Jan Bezzemek přijmout Magnu chartu libertatum – omezení moci krále, počátek parlamentu.', 'Stoletá válka (1337–1453) mezi Anglií a Francií: u Kresčaku (1346) padl Jan Lucemburský, Johanka z Arku osvobodila Orléans (1429). Zvítězila Francie.', 'Válka růží (1455–1485) – Lancasterové proti Yorkům, vyhráli Tudorovci.', 'Reconquista – vytlačování Arabů ze Španělska, skončila roku 1492 dobytím Granady.', 'Papežové sídlili v letech 1309–1377 v Avignonu. Pak nastalo papežské schizma (1378–1417) – dva i tři papežové. Ukončil ho kostnický koncil.', 'Mor (černá smrt) zahubil v letech 1347–1352 asi třetinu obyvatel Evropy.'] },
@@ -1351,7 +1381,7 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     { t: 'Úvod do středověku', d: 'Kdy byl středověk, jak žili lidé a jakou roli měla církev', topics: ['obdobi', 'spol', 'cirkev'] },
     { t: 'Raný středověk ve světě', d: 'Stěhování národů, Frankové, Byzanc, Arabové, Evropa kolem roku 1000', topics: ['steh', 'frank', 'byz', 'arab', 'evr10'] },
     { t: 'Slované a raný český stát', d: 'Sámo, Velká Morava, první Přemyslovci, románská kultura', topics: ['slov', 'vmor', 'prem1', 'roman'] },
-    { t: 'Vrcholný a pozdní středověk v Evropě', d: 'Města a hrady, křížové výpravy, Mongolové a Turci, stoletá válka', topics: ['zivot', 'kriz', 'vych', 'zap'] },
+    { t: 'Vrcholný a pozdní středověk v Evropě', d: 'Města a hrady, křížové výpravy, Mongolové a Turci, stoletá válka', topics: ['zivot', 'kriz', 'vych', 'osman', 'zap'] },
     { t: 'Český stát ve vrcholném a pozdním středověku', d: 'Poslední Přemyslovci, Lucemburkové, husité, Jagellonci, gotika', topics: ['prem2', 'lucemb', 'husit', 'podebr', 'got'] },
     { t: 'Raný novověk', d: 'Objevy, renesance, reformace, Habsburkové, třicetiletá válka', topics: ['objev', 'human', 'refor', 'evr16', 'habsb', 'valka'] },
     { t: 'Opakování napříč dějinami', d: 'Letopočty, století, pořadí událostí, osobnosti a obrázky', topics: ['kdy', 'stoleti', 'driv', 'kdo', 'obr'] }
@@ -1372,7 +1402,8 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     roman: ['románsk', 'rotund', 'bazilik', 'juditin', 'kodex vyšehrad', 'půlkruh'],
     zivot: ['kolonizac', 'lokátor', 'měst', 'cech', 'tovaryš', 'učeň', 'mistr', 'hanza', 'hrad', 'mílové', 'várečné', 'hrdelní', 'trh', 'jarmark', 'univerzit', 'bergfrit'],
     kriz: ['křížov', 'křižá', 'jeruzalém', 'urban', 'saladin', 'templář', 'johanit', 'akkon', 'svatá země', 'lví srdce'],
-    vych: ['mongol', 'tatar', 'čingis', 'osman', 'turk', 'turc', 'zlatá horda', 'lehnic', 'kosov', 'moháč', 'mehmed'],
+    vych: ['mongol', 'tatar', 'čingis', 'zlatá horda', 'lehnic'],
+    osman: ['osman', 'turk', 'turc', 'sultán', 'janičá', 'vezír', 'díván', 'sulejman', 'mehmed', 'moháč', 'kosov', 'nikopol', 'konstantinop', 'istanbul', 'lepant', 'sobiesk', 'obléhání vídně'],
     zap: ['stoletá', 'magna charta', 'kresčak', 'johanka', 'orléans', 'válka růží', 'reconquist', 'avignon', 'schizma', 'černá smrt', 'mor '],
     prem2: ['zlatá bula sicil', 'přemysl otakar', 'železný a zlatý', 'moravské pole', 'václav ii', 'václav iii', 'groš', 'kutná hora', 'anežka', 'ota branibor', 'ius regale'],
     lucemb: ['lucembur', 'karel iv', 'jan lucembursk', 'eliška', 'otec vlasti', 'karlštejn', 'karlův most', 'univerzit', 'václav iv', 'zikmund', 'nepomuck', 'dekret kutnohor', 'zlatá bula karla', 'maiestas', 'vita caroli', 'nové město'],

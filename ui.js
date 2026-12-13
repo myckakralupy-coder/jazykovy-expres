@@ -277,6 +277,7 @@ function appsHTML(p) {
 /* Domů v režimu soustředění: jedna věc teď (velké tlačítko), pod ní nejvýš tři další, zbytek schovaný */
 function focusNext(p) {
   const out = typeof Lek !== 'undefined' ? Lek.focusItems(p) : [];
+  if (typeof Rz !== 'undefined' && Acct.can('ukoly')) out.push(...Rz.focusItems(p));
   if (typeof Uk !== 'undefined' && Acct.can('ukoly')) {
     const it = Uk._.itemsFor(p.id).filter(x => !Uk._.acked(x.t) || ['todo', 'back'].includes(Uk._.stat(Uk._.stOf(x.t, x.k)))).slice(0, 3);
     for (const x of it) out.push({ k: 'uk', t: x.t.title || 'Úkol', sub: Uk._.acked(x.t) ? 'Úkol na dnešek' : 'Nový úkol – potvrď ho', btn: 'Otevřít úkol', act: 'data-act="tab" data-tab="ukoly"', ico: 'task' });
@@ -291,7 +292,7 @@ function focusNext(p) {
 }
 function vHomeFocus(p) {
   const L = focusNext(p), a = L[0];
-  let h = `<section class="homehead fhead"><div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1></div></section>`;
+  let h = `<section class="homehead fhead"><div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1>${typeof Pocasi !== 'undefined' ? Pocasi.headHTML() : ''}</div></section>`;
   h += a ? `<section class="fnow"><p class="fnl">Teď</p><div class="row" style="gap:12px;align-items:flex-start">${ic(a.ico)}<div class="grow"><h2>${esc(a.t)}</h2><p class="mut">${esc(a.sub)}</p></div></div><button class="btn wide fbig" ${a.act}>${esc(a.btn)}</button></section>`
     : `<section class="fnow"><p class="fnl">Teď</p><h2>Na dnešek máš hotovo 🎉</h2><p class="mut">Nic nečeká. Klidně si odpočiň.</p></section>`;
   const rest = L.slice(1, 4);
@@ -301,7 +302,7 @@ function vHomeFocus(p) {
 function vHome(p) {
   if (focusOn(p) && !V.focusAll) return vHomeFocus(p);
   const d = new Date(), date = `${DAYN[d.getDay()]} ${d.getDate()}. ${MONG[d.getMonth()]}`;
-  let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
+  let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p>${!p.auto && typeof Pocasi !== 'undefined' ? Pocasi.headHTML() : ''}</div></section>`;
   if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div>${Sync.ready ? '<p class="small mut" style="margin-top:12px">Používáte aplikaci už na jiném zařízení? Přihlaste se – bude tu všechno jako tam.</p><button class="btn sm ghost" data-act="acctLogin" style="margin-top:8px">Přihlásit se</button>' : ''}</div></div>`;
   else h += Acct.noticeHTML(p);
   if (!p.auto && typeof Tema !== 'undefined') h += Tema.homeHTML(p);
@@ -1161,7 +1162,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

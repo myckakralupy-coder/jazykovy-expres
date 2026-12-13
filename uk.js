@@ -54,6 +54,7 @@ const Uk = (() => {
   }
   const overdue = (t, k) => !t.rep && t.due && (t.due < today() || (t.due === today() && t.time && t.time < hm(now()).padStart(5, '0'))) && ['todo', 'back'].includes(stat(stOf(t, k)));
   const canAssign = p => !!p && Acct.can('ukolyZadat', p);
+  const RZ = () => typeof Rz !== 'undefined';
   const shopN = () => (typeof Shop !== 'undefined' && Shop.joined ? (Shop.homeInfo() || {}).n || 0 : 0);
   const shopOpen = () => { try { return typeof Shop !== 'undefined' && Shop.joined ? Object.values(Shop._.st().lists.s.data.items).filter(i => i && !i.x && !i.d).length : 0; } catch (e) { return 0; } };
 
@@ -198,8 +199,9 @@ const Uk = (() => {
     if (!canAssign(p)) {
       const news = mine.filter(x => !acked(x.t)), rest = mine.filter(x => acked(x.t)), reg = itemsFor(p.id, true).filter(x => !x.k);
       const open = rest.filter(x => ['todo', 'back'].includes(stat(stOf(x.t, x.k)))), fin = rest.filter(x => !['todo', 'back'].includes(stat(stOf(x.t, x.k))));
-      return `<div class="row"><h1 class="grow">Úkoly</h1>${pts ? `<span class="ukpts">⭐ ${pts} tento týden</span>` : ''}</div>
+      return `<div class="row"><h1 class="grow">Úkoly</h1>${RZ() ? `<button class="rzpts" data-act="rzRewards" data-pid="${esc(p.id)}">⭐ ${Rz.balance(p.id)}</button>` : pts ? `<span class="ukpts">⭐ ${pts} tento týden</span>` : ''}</div>
         ${pushHTML(p, false)}
+        ${RZ() ? Rz.dayHTML(p) : ''}
         ${news.length ? `<section class="sec"><h2>Nové – potvrď, že víš</h2><div class="uklist">${news.map(myCard).join('')}</div></section>` : ''}
         <section class="sec"><h2>Na řadě</h2>${open.length ? `<div class="uklist">${open.map(myCard).join('')}</div>` : `<p class="mut" style="margin-top:6px">${news.length ? 'Nejdřív potvrď nové úkoly nahoře.' : 'Teď nic. 🎉'}</p>`}</section>
         ${fin.length ? `<section class="sec"><h2>Hotovo</h2><div class="uklist">${fin.map(myCard).join('')}</div></section>` : ''}
@@ -208,13 +210,17 @@ const Uk = (() => {
     const chk = toCheck(), who = profilesList().filter(x => x.id !== p.id).sort((a, b) => (a.age === 'adult') - (b.age === 'adult'));
     const sec = x => {
       const any = itemsFor(x.id, true), its = any.filter(y => !y.k || stat(stOf(y.t, y.k)) !== 'done'), w = ptsWeek(x.id), waiting = its.filter(y => !acked(y.t)).length;
-      if (!any.length && x.age === 'adult') return '';
-      return `<section class="sec ukkid"><div class="row" style="gap:10px">${avatar(x)}<h2 class="grow">${esc(x.name)}</h2>${w ? `<span class="ukpts">⭐ ${w}</span>` : ''}<button class="pill" data-act="ukNew" data-for="${x.id}">${ic('plus')} Úkol</button></div>
+      const inRz = RZ() && Rz.has(x.id);
+      if (!any.length && x.age === 'adult' && !inRz) return '';
+      return `<section class="sec ukkid"><div class="row" style="gap:10px">${avatar(x)}<h2 class="grow">${esc(x.name)}</h2>${RZ() && (inRz || x.age !== 'adult') ? `<button class="rzpts" data-act="rzRewards" data-pid="${esc(x.id)}">⭐ ${Rz.balance(x.id)}</button>` : w ? `<span class="ukpts">⭐ ${w}</span>` : ''}<button class="pill" data-act="ukNew" data-for="${x.id}">${ic('plus')} Úkol</button></div>
+        ${inRz ? Rz.kidLine(x) : ''}
         ${its.length ? `<div class="uklist">${its.map(boardCard).join('')}</div>${waiting ? `<p class="small mut" style="margin-top:6px">${waiting === 1 ? '1 úkol čeká na potvrzení' : waiting + ' ' + plural(waiting, 'úkol čeká', 'úkoly čekají', 'úkolů čeká') + ' na potvrzení'} – připomínka přijde sama za 2 hodiny.</p>` : ''}` : `<p class="small mut" style="margin-top:6px">${any.length ? 'Ostatní je hotové – čeká na kontrolu nahoře.' : 'Žádné úkoly.'}</p>`}</section>`;
     };
     return `<div class="row"><h1 class="grow">Úkoly</h1></div>
       <button class="btn ukadd" data-act="ukNew">${ic('plus')} Zadat úkol</button>
+      ${RZ() ? Rz.toolsHTML(p) : ''}
       ${pushHTML(p, true)}
+      ${RZ() ? Rz.dayHTML(p) : ''}
       ${chk.length ? `<section class="sec"><h2>Ke kontrole</h2><div class="uklist">${chk.map(boardCard).join('')}</div></section>` : ''}
       ${who.map(sec).join('')}
       ${mine.length ? `<section class="sec"><h2>Moje úkoly</h2><div class="uklist">${mine.map(myCard).join('')}</div></section>` : ''}
@@ -227,9 +233,11 @@ const Uk = (() => {
   }
   function homeInfo(p) {
     const mine = itemsFor(p.id), news = mine.filter(x => !acked(x.t)).length, open = mine.filter(x => acked(x.t) && ['todo', 'back'].includes(stat(stOf(x.t, x.k)))).length, lines = [];
-    if (news) lines.push({ t: news === 1 ? '1 nový úkol – potvrď' : `${news} nové úkoly – potvrď`, hot: true });
+    const rzl = RZ() ? Rz.homeLine(p) : null, rzp = RZ() ? Rz.pendingFor(p) : 0;
+    if (rzl) lines.push(rzl);
+    if (rzp) lines.push({ t: `🎁 ${rzp === 1 ? 'Žádost o odměnu' : rzp + ' ' + plural(rzp, 'žádost', 'žádosti', 'žádostí') + ' o odměnu'}`, hot: true });
     if (open) lines.push({ t: `Na řadě: ${open} ${plural(open, 'úkol', 'úkoly', 'úkolů')}` });
-    let n = news + open;
+    let n = news + open + rzp;
     if (canAssign(p)) {
       const chk = toCheck().length, wait = all().filter(t => t.for !== p.id && !acked(t)).length;
       if (chk) lines.push({ t: `Ke kontrole: ${chk}`, hot: true });
