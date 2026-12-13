@@ -257,7 +257,7 @@ const Prace = (() => {
     return d.fakLast[mk(f.id, m)];
   }
   let mailI = null;
-  async function mailInfo() { if (mailI && Date.now() - mailI.at < 10 * 60e3) return mailI; try { const j = await fn('mailinfo'); mailI = { ok: !!(j && j.ok && j.mail), from: (j && j.from) || '', at: Date.now() }; } catch (e) { mailI = { ok: false, from: '', at: Date.now() }; } return mailI; }
+  async function mailInfo() { if (mailI && Date.now() - mailI.at < (mailI.ok ? 10 * 60e3 : 60e3)) return mailI; /* nezapnuté se ověří znovu po minutě */ try { const j = await fn('mailinfo'); mailI = { ok: !!(j && j.ok && j.mail), from: (j && j.from) || '', at: Date.now() }; } catch (e) { mailI = { ok: false, from: '', at: Date.now() }; } return mailI; }
 
   /* ---------- skeny: soubory v IndexedDB (jen toto zařízení) ---------- */
   let dbP = null;
@@ -413,6 +413,7 @@ const Prace = (() => {
   const chip = (i) => (i.done ? '' : !i.due ? '' : `<span class="prdue${i.late ? ' late' : i.soon ? ' soon' : ''}">${i.late ? 'po termínu · ' : ''}do ${fD(i.due)}</span>`);
   const uplOf = f => (f && /^https:\/\/[^\s"'<>]+$/.test(f.upl || '') ? f.upl : '');
   const uplName = f => { try { const h = new URL(uplOf(f)).hostname; return /(^|\.)uol\.cz$/.test(h) ? 'UOL' : h.replace(/^www\./, ''); } catch (e) { return 'účetnictví'; } };
+  const impName = f => (/uol\.cz$/i.test(String(f.impTo || '').split('@')[1] || '') ? 'UOL' : 'účetnictví');
   function toolBtn(f, m, s) {
     const a = `data-f="${esc(f.id)}" data-m="${m}"`;
     if (s.k === 'bill' || s.k === 'fak' || s.k === 'pair') return `<button class="btn sm ghost" data-act="prFak" ${a}>🔎 Fakturoid</button>`;
@@ -420,7 +421,7 @@ const Prace = (() => {
     if (s.k === 'cash') return `<button class="btn sm ghost" data-act="prCash" ${a}>💵 Soupis</button>`;
     if (s.k === 'send') return uplOf(f) ? `<button class="btn sm ghost" data-act="prPack" ${a}>📤 Do ${esc(uplName(f))}</button>` : `<button class="btn sm ghost" data-act="prPack" ${a}>📨 Balíček</button>`;
     if (s.k === 'dph') return `<button class="btn sm ghost" data-act="prDph" ${a}>Částka</button>`;
-    if (s.k === 'eshop') return f.eshop ? `<a class="btn sm ghost" href="${esc(f.eshop)}" target="_blank" rel="noopener">Otevřít e-shop</a>` : `<button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}">Odkaz na e-shop</button>`;
+    if (s.k === 'eshop') return f.impTo ? `<button class="btn sm ghost" data-act="prExp" ${a}>📤 Exporty do ${esc(impName(f))}</button>` : f.eshop ? `<a class="btn sm ghost" href="${esc(f.eshop)}" target="_blank" rel="noopener">Otevřít e-shop</a>` : `<button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}">Odkaz na e-shop</button>`;
     return '';
   }
   function stepRow(f, m, i) {
@@ -699,7 +700,10 @@ Formát:
       <label class="small mut">E-mail účetní<input class="inp" id="pfA" type="email" value="${esc(f.acc || '')}" maxlength="120"></label><label class="small mut">Oslovení<input class="inp" id="pfAn" value="${esc(f.accName || '')}" maxlength="40" placeholder="paní Kykalová"></label>
       <label class="small mut">Účet ve Fakturoidu<select class="inp" id="pfK"><option value="">– žádný –</option>${acc.map(a => `<option value="${esc(a.slug)}"${f.fak === a.slug ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>
       <label class="small mut">Odkaz na e-shop (administrace)<input class="inp" id="pfE" type="url" value="${esc(f.eshop || '')}" maxlength="300" placeholder="https://"></label>
-      <label class="small mut">Doklady se nahrávají do (odkaz na účetnictví online)<input class="inp" id="pfU" type="url" value="${esc(f.upl || '')}" maxlength="300" placeholder="prázdné = posílají se e-mailem"></label></div>
+      <label class="small mut">Doklady se nahrávají do (odkaz na účetnictví online)<input class="inp" id="pfU" type="url" value="${esc(f.upl || '')}" maxlength="300" placeholder="prázdné = posílají se e-mailem"></label>
+      <label class="small mut">Exporty z e-shopu posílat na (e-mail importu)<input class="inp" id="pfIt" type="email" value="${esc(f.impTo || '')}" maxlength="120" placeholder="např. adresa pro import v účetnictví"></label>
+      <label class="small mut">Předmět e-mailu s exporty<input class="inp" id="pfIs" value="${esc(f.impSubj || '')}" maxlength="80" placeholder="${esc(f.name)}"></label>
+      <label class="small mut">Psát z účtu Gmail (nepovinné)<input class="inp" id="pfIf" type="email" value="${esc(f.impFrom || '')}" maxlength="120" placeholder="kvůli tlačítku Napsat v Gmailu"></label></div>
       ${!d.fak ? '<p class="small mut">Účet ve Fakturoidu půjde vybrat po připojení Fakturoidu.</p>' : ''}
       <h3 style="margin-top:16px">Kroky uzávěrky</h3><p class="small mut">Den = termín v následujícím měsíci (DPH 23 = do 23. dalšího měsíce). Prázdný den = bez termínu.</p>
       <div id="pfS">${stepsEd()}</div><div class="acts"><button class="btn sm ghost" id="pfAdd">+ Přidat krok</button><button class="btn sm ghost" id="pfRst">Výchozí kroky</button></div>
@@ -715,6 +719,8 @@ Formát:
         f.name = $('#pfN', dd).value.trim() || f.name; f.full = $('#pfF', dd).value.trim(); f.acc = $('#pfA', dd).value.trim(); f.accName = $('#pfAn', dd).value.trim();
         f.fak = $('#pfK', dd).value; const e = $('#pfE', dd).value.trim(); f.eshop = /^https:\/\//.test(e) ? e : '';
         const u = $('#pfU', dd).value.trim(); f.upl = /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+        const em = v => (/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(v) ? v : '');
+        f.impTo = em($('#pfIt', dd).value.trim()); f.impSubj = $('#pfIs', dd).value.trim().slice(0, 80); f.impFrom = em($('#pfIf', dd).value.trim());
         f.upd = Date.now(); delete f.def; data().steps[f.id] = L.filter(s => s.t); data().stepsAt[f.id] = Date.now(); save(); closeDlg(); renderTab(); toast('Uloženo.');
       };
     }, 'Nastavení firmy');
@@ -798,6 +804,64 @@ Formát:
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pdOk">Uložit</button></div>`, d => {
       $('#pdOk', d).onclick = () => { const v = Math.max(0, Math.round(+$('#pdA', d).value || 0)); data().months[mk(f.id, m)] = Object.assign({}, monthRec(f.id, m), { dph: v, upd: Date.now() }); save(); closeDlg(); renderTab(); };
     }, 'DPH');
+  }
+  /* rozbor exportu dokladů (XML pro Pohodu): faktury nebo dobropisy, měna, počet dokladů, rozsah dat */
+  async function expInfo(x, m) {
+    let t = ''; try { t = await x.blob.text(); } catch (e) { return null; }
+    if (!/dataPack|<(?:\w+:)?invoice[\s>]/.test(t.slice(0, 20000)) && !/\.xml$/i.test(x.name)) return null;
+    const n = (t.match(/<(?:\w+:)?invoice(?=[\s>])/g) || []).length;
+    const credit = /creditnot/i.test(x.name) || /issuedCreditNotice/.test(t);
+    const fc = /<(?:\w+:)?foreignCurrency[\s>][\s\S]*?<(?:\w+:)?ids>\s*([A-Z]{3})\s*</.exec(t);
+    let ds = [...t.matchAll(/<(?:\w+:)?dateTax>(\d{4}-\d{2}-\d{2})/g)].map(r => r[1]);
+    if (!ds.length) ds = [...t.matchAll(/<(?:\w+:)?date>(\d{4}-\d{2}-\d{2})/g)].map(r => r[1]);
+    ds.sort();
+    return { kind: credit ? 'dobropisy' : 'faktury', cur: fc ? fc[1] : n ? 'CZK' : '', n, from: ds[0] || '', to: ds[ds.length - 1] || '', out: ds.filter(d => d.slice(0, 7) !== m).length };
+  }
+  /* exporty dokladů z e-shopu: e-mail na adresu importu účetnictví s daným předmětem a bez textu – naimportuje je stroj */
+  function dlgExp(f, m) {
+    const to = f.impTo, subj = f.impSubj || f.name, un = impName(f), files = [], st0 = steps(f).find(s => s.k === 'eshop'), lk = mk(f.id, m) + '|imp';
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subj)}${f.impFrom ? '&authuser=' + encodeURIComponent(f.impFrom) : ''}`;
+    const log = (via, n, sz) => { const sl = data().sent[lk] = (data().sent[lk] || []).slice(); sl.push({ at: Date.now(), by: meName(), to, n, size: sz, via }); if (st0) setDone(f.id, m, st0.id, true); else save(); };
+    const prev = data().sent[lk] || [];
+    openDlg(`<h2>📤 Exporty z e-shopu do ${esc(un)} – ${esc(mName(m))}</h2>
+      <ol class="small"><li>V e-shopu stáhněte exporty dokladů za ${esc(mName(m))} pro Pohodu: faktury v CZK a v EUR (stormware_invoices) a dobropisy v CZK a v EUR (stormware_creditNotes).${f.eshop ? ` <a href="${esc(f.eshop)}" target="_blank" rel="noopener">Otevřít e-shop</a>` : ''}</li><li>Soubory sem přetáhněte nebo vyberte.</li><li>Odešlou se na <b>${esc(to)}</b> s předmětem „${esc(subj)}“ a bez textu – ${esc(un)} je naimportuje sám.</li></ol>
+      ${prev.length ? `<p class="small prok">Už odesláno: ${prev.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} souborů)`).join('; ')}</p>` : ''}
+      <input class="inp" type="file" id="peF" multiple accept=".xml,.zip,.csv,.isdoc,.pdf,application/xml,text/xml" aria-label="Exporty z e-shopu">
+      <div class="prdrop" id="peDrop"><span>Sem jde soubory i přetáhnout myší.</span></div>
+      <div id="peL" class="prfiles" style="margin-top:8px"></div><div class="small" id="peC"></div><p class="small" id="peW"></p>
+      <p class="small mut" id="peI">Zjišťuji, jestli jde posílat přímo z aplikace…</p>
+      <div class="acts prwrap"><button class="btn ghost" data-act="dlgClose">Zavřít</button><a class="btn ghost" id="peG" href="${esc(gmail)}" target="_blank" rel="noopener">Napsat v Gmailu</a><button class="btn ghost" id="peM">Odesláno ručně</button><button class="btn" id="peS" disabled>Odeslat do ${esc(un)}</button></div>`, d => {
+      let mi = null;
+      const fd = s => (s ? fD(s) : '');
+      const draw = () => {
+        const tot = files.reduce((a, x) => a + x.blob.size, 0), nm = files.map(x => fold(x.name)), w = [];
+        $('#peL', d).innerHTML = files.map((x, i) => { const a = x.info; return `<div class="prbr"><span class="grow">${esc(x.name)}${a ? `<span class="small mut"> · ${a.kind === 'dobropisy' ? 'dobropisy' : 'faktury'}${a.cur ? ' ' + esc(a.cur) : ''} · ${a.n} ${a.n === 1 ? 'doklad' : a.n > 1 && a.n < 5 ? 'doklady' : 'dokladů'}${a.from ? ` · ${fd(a.from)}${a.to !== a.from ? '–' + fd(a.to) : ''}` : ''}</span>` : ''}</span><span class="small mut">${size(x.blob.size)}</span><button type="button" class="btn sm ghost" data-rm="${i}" aria-label="Odebrat ${esc(x.name)}">×</button></div>`; }).join('');
+        /* kontrola: faktury a dobropisy v CZK i v EUR (prázdný export měnu nemá – započte se jako ten chybějící) */
+        const inf = files.map(x => x.info).filter(Boolean), used = new Set();
+        const pick = (k, c) => { let i = inf.findIndex((a, j) => !used.has(j) && a.kind === k && a.cur === c); if (i < 0) i = inf.findIndex((a, j) => !used.has(j) && a.kind === k && !a.n); if (i >= 0) used.add(i); return i < 0 ? null : inf[i]; };
+        const C = files.length ? [['faktury', 'CZK'], ['faktury', 'EUR'], ['dobropisy', 'CZK'], ['dobropisy', 'EUR']].map(([k, c]) => { const a = pick(k, c); return `<span class="prbr" style="display:inline-flex;margin:3px 4px 0 0">${a ? (a.n ? '✓' : '○') : '⚠️'} ${k === 'faktury' ? 'Faktury' : 'Dobropisy'} ${c}${a ? (a.n ? ` (${a.n})` : ' – prázdný') : ' – chybí'}</span>`; }).join('') : '';
+        $('#peC', d).innerHTML = C;
+        for (const x of files) if (x.info && x.info.out) w.push(`⚠️ ${x.name}: ${x.info.out} ${x.info.out === 1 ? 'doklad je' : 'dokladů je'} mimo ${mName(m)} – je export za správný měsíc?`);
+        if (files.length && !nm.some(n => /invoice|faktur/.test(n)) && !inf.some(a => a.kind === 'faktury')) w.push('⚠️ Mezi soubory nejsou faktury (stormware_invoices).');
+        if (tot > 24 * 1048576) w.push('⚠️ Soubory mají přes 24 MB.');
+        $('#peW', d).textContent = w.join(' ');
+        $('#peS', d).disabled = !files.length || !mi || !mi.ok || tot > 24 * 1048576;
+      };
+      const add = list => { for (const fl of Array.from(list || [])) { if (files.length >= 20) break; if (!files.some(x => x.name === fl.name && x.blob.size === fl.size)) { const x = { name: String(fl.name || 'export.xml').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 120) || 'export.xml', blob: fl, info: null }; files.push(x); expInfo(x, m).then(a => { x.info = a; if ($('#peL', d)) draw(); }); } } draw(); }; /* původní názvy – podle nich může účetnictví poznat druh dokladů */
+      $('#peF', d).onchange = e => { add(e.target.files); e.target.value = ''; };
+      const dz = $('#peDrop', d);
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); }); dz.addEventListener('dragleave', () => dz.classList.remove('on'));
+      dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); add(e.dataTransfer && e.dataTransfer.files); });
+      $('#peL', d).addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.dataset.rm, 1); draw(); } });
+      $('#peM', d).onclick = () => confirmDlg(`Odesláno do ${un}?`, `${f.name} · ${mName(m)} – krok se odškrtne.`, 'Ano, odesláno', () => { log('ručně', files.length, files.reduce((a, x) => a + x.blob.size, 0)); renderTab(); toast('Zapsáno.'); }, 'Zpět');
+      $('#peS', d).onclick = () => confirmDlg(`Odeslat do ${un}?`, `${to} · „${subj}“ · ${files.length} souborů`, 'Odeslat', async () => {
+        toast('Odesílám…');
+        try { const j = await fn('send', { to, subject: subj, text: '' }, files.map(x => ({ name: x.name, blob: x.blob }))); if (!j.ok) throw new Error(j.err || 'Nepovedlo se.'); log('srv', files.length, files.reduce((a, x) => a + x.blob.size, 0)); renderTab(); toast(`Odesláno na ${to}.`); }
+        catch (e) { toast('Neodesláno: ' + e.message); }
+      }, 'Zpět');
+      mailInfo().then(x => { mi = x; const i = $('#peI', d); if (!i) return; i.textContent = x.ok ? `Odešle se z ${x.from}.` : 'Odesílání přímo z aplikace se ještě zapíná (na serveru chybí heslo pro aplikace Gmailu). Zatím: Napsat v Gmailu – adresa a předmět se vyplní, soubory jen přiložíte. Pak Odesláno ručně.'; draw(); });
+      draw();
+    }, 'Exporty z e-shopu');
   }
   async function packFiles(f, m, opts) {
     const out = [];
@@ -1007,6 +1071,7 @@ Formát:
     prDph: el => { const f = F(el); if (f) dlgDph(f, M(el)); },
     prBank: el => { const f = F(el); if (f) dlgBank(f, M(el)); },
     prPack: el => { const f = F(el); if (f) dlgPack(f, M(el)); },
+    prExp: el => { const f = F(el); if (f && f.impTo) dlgExp(f, M(el)); },
     prNoteSave: el => { const f = F(el); if (!f) return; const m = M(el), t = $('#prNote'); data().months[mk(f.id, m)] = Object.assign({}, monthRec(f.id, m), { note: t ? t.value.slice(0, 1500) : '', upd: Date.now() }); save(); toast('Poznámka uložená.'); },
     prSignSave: () => { const i = $('#prSign'), m = login(); if (!i) return; data().me[m ? m.l : 'x'] = { sign: i.value.trim().slice(0, 60), upd: Date.now() }; save(); toast('Podpis uložený.'); },
     prDocOpen: async el => { const x = data().docs[el.dataset.id]; if (!x) return; const b = await docBlob(x); if (!b) { toast(x.srv ? 'Doklad se nepodařilo stáhnout ze serveru.' : 'Soubor je jen v zařízení, kde se skenoval.'); return; } const u = URL.createObjectURL(b); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 120000); },
