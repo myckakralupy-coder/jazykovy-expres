@@ -19,7 +19,7 @@ const Shop = (() => {
     pec: 'rohlik chleb chlebic baget housk kaiserk veka veky toust croissant kroasan kolac koblih buchet buchta buchty vanock pecivo tortil =pita bulk loupak dalamank sendvic makovk pletynk mazanec knedlik strudl zavin',
     mas: 'maso masa kure kurat kurec krut krocan vepr hovez telec telet jehnec kachn kachen =husa husi krkovic kotlet plec panenk mlete mleteho rizek rizk steak slanin sunk salam parek parky klobas spekac jitrnic jelit tlacenk pastik uzen ryb losos pstruh kapr treska krevet filet prsa prsic stehn stehyn kridl kridel jatr hamburger sekan cevap gyros',
     mle: 'mlek mlecn mlicn jogurt tvaroh tvaruz smetan slehack masl syr eidam gouda mozzarel parmaz hermelin =niva cottage lucin ricott mascarpon kefir podmasl acidof vejce vajec vajic puding margarin =rama pomazank termix zakys cheddar feta balkansk drozd hummus bramborovy_salat jogobel tavene',
-    trv: 'mouk cukr =sul soli ryz testovin spaget makaron penne fusill kolink nudl lasagn kuskus bulgur quinoa cocka cocky cocku fazol hrach ovesn vlock musli cerealie cornflak olej ocet octa kecup horcic majonez tatark dresink omack konzerv tunak sardink koren koreni pepr bujon =med medu dzem marmelad nutell arasidove_masl kakao kav =caj caje cajov pudink prasek_do_peci vanilk skoric kypric strouhank kokos rozink orech semink sezam chia polevk instant oliv protlak passata pyre kukuric krupic kroupy pohank mleta_paprik kokosove_mlek pesto',
+    trv: 'mouk cukr =sul soli ryz testovin spaget makaron penne fusill kolink nudl lasagn kuskus bulgur quinoa cocka cocky cocku fazol hrach ovesn vlock musli cerealie cornflak olej ocet octa kecup horcic majonez tatark dresink omack konzerv tunak sardink koren koreni pepr bujon =med medu dzem marmelad nutell arasidove_masl kakao kav =caj caje cajov pudink prasek_do_peci vanilk skoric kypric strouhank kokos rozink orech semink sezam chia polevk instant oliv protlak passata pyre kukuric krupic kroupy pohank mleta_paprik kokosove_mlek pesto mung cizrn jahl amarant spald lusteni sojov tofu tempeh seitan kesu mandl lnene psyllium datl',
     sla: 'cokolad bonbon susenk oplatk tycink chips lupink bramburk krekr preclik popcorn gumov medvid lizat zvykack dort zakusk muffin pernik cukrov orisk arasid pistac kesu mandl lentilk marshmal sladkost bonbonier kinder =milka tatrank horalk',
     nap: 'voda vody vodu mineralk dzus limonad sirup cola kofol sprit fanta pivo piva =vino vina svarak =rum vodk slivovic becherovk whisk =gin prosecc sekt tonic energet redbull ledovy_caj smoothie mattoni radler cider',
     mra: 'mrazen zmrzlin nanuk hranolk pizz =led ledu kostky_ledu rybi_prsty',
@@ -68,6 +68,11 @@ const Shop = (() => {
 
   /* ---------- pomůcky ---------- */
   const now = () => Date.now();
+  /* letáky a akce: odkazy na Kupi.cz (veřejné stránky s letáky; nic se odtud nestahuje) */
+  const KUPI = { billa: 'billa', lidl: 'lidl', albert: 'albert', kaufland: 'kaufland', tesco: 'tesco', penny: 'penny-market', pennymarket: 'penny-market', globus: 'globus', dm: 'dm-drogerie', rossmann: 'rossmann', teta: 'teta-drogerie', coop: 'coop', norma: 'norma', flop: 'flop', makro: 'makro', hruska: 'hruska', zabka: 'zabka' };
+  const kupiFind = n => 'https://www.kupi.cz/hledej?f=' + encodeURIComponent(String(n || '').trim());
+  /* vlastní seznam (babička): zařízení má jen svůj seznam – bez rodinných věcí, hlídání akcí a spíže */
+  const ownMode = () => { try { return !!(typeof Acct !== 'undefined' && Acct.ownProf && Acct.ownProf()); } catch (e) { return false; } };
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const cap = s => (s ? s.charAt(0).toLocaleUpperCase('cs') + s.slice(1) : s);
   const low = s => (s && s.length > 1 && s[1] === s[1].toLocaleLowerCase('cs') ? s.charAt(0).toLocaleLowerCase('cs') + s.slice(1) : s);
@@ -313,6 +318,8 @@ const Shop = (() => {
     const it = D(k).items[id]; if (!live(it)) return;
     const t = now(); it.d = it.d ? 0 : t; it.db = it.d ? me().name : ''; it.du = t;
     changedLocal(k);
+    /* koupené (mimo drogerii) si zapamatuje spíž „Doma máme“ – recepty pak vědí, co chybí */
+    try { if (k === 's' && it.d && it.c !== 'dro' && !ownMode() && typeof Rec !== 'undefined' && Rec.pantryAdd && Acct.can('recepty')) Rec.pantryAdd(it.n); } catch (e) { /* nic */ }
     try { if (it.d && navigator.vibrate) navigator.vibrate(25); } catch (e) { /* nic */ }
   }
   function remove(k, id) { const it = D(k).items[id]; if (!live(it)) return null; const t = now(); it.x = t; it.u = t; pendDel(k, it.n); changedLocal(k); return it; }
@@ -474,6 +481,25 @@ const Shop = (() => {
     const id = Remind.ident(); if (!id || !st.notif.on) return;
     Sync.rpc('expres_shop_sub', { p_dev: id.dev, p_secret: id.secret, p_code: code, p_add: false, p_go: false }).catch(() => {});
   }
+  /* vlastní seznam člena: bez soukromé sekce a bez přenášení položek z rodinného seznamu; bez kódu založí nový */
+  async function own(code) {
+    need();
+    if (L('p')) await leave('p');
+    const cur = L('s');
+    if (code) {
+      if (cur && cur.code === code) return code;
+      const r = await fetchList(code);
+      if (r) {
+        if (cur && cur.code) unsubOne(cur.code);
+        st.lists.s = { code, ver: r.version, data: merge(null, r.data) }; delete st.pend.s; delete st.seen.s;
+        persist(); RT.restart(); syncAll(); resub(); return code;
+      }
+    }
+    if (cur && cur.code) unsubOne(cur.code);
+    delete st.lists.s; delete st.pend.s; delete st.seen.s;
+    await create('s');
+    return L('s') ? L('s').code : '';
+  }
   async function leave(k) {
     const ks = k ? [k] : KS;
     for (const x of ks) { const l = L(x); if (!l) continue; unsubOne(l.code); delete st.lists[x]; delete st.pend[x]; delete st.seen[x]; }
@@ -484,6 +510,69 @@ const Shop = (() => {
     const base = location.origin + location.pathname.replace(/index\.html$/, '');
     const codes = L('s').code + (withP && L('p') ? '.' + L('p').code : '');
     return base + '#nakup=' + codes + (withP && Sync.linked ? '&rodina=' + Sync.code : '');
+  }
+
+  /* ---------- hlídané akce a páteční připomínka letáků (rodinná data S.custom 'watch') ---------- */
+  const wData = () => { const o = S.custom.watch; return o && !o.deleted ? o : null; };
+  const wNew = () => { let o = wData(); if (!o) { const t = now(); o = S.custom.watch = { id: 'watch', t: 'watch', for: 'all', it: {}, rem: {}, createdAt: t, updatedAt: t }; } return o; };
+  const watchOk = () => Sync.linked && !ownMode();
+  const watchList = () => { const o = wData(); return o && o.it ? Object.values(o.it).filter(v => v && v.n && !v.x).sort((a, b) => a.n.localeCompare(b.n, 'cs')) : []; };
+  const watched = n => watchList().some(v => norm(v.n) === norm(n));
+  function watchSet(n, on) {
+    const nm = cap(String(n || '').trim()).slice(0, 60); if (!nm) return;
+    const o = wNew(), t = now(); o.it = Object.assign({}, o.it, { [norm(nm)]: { n: nm, u: t, x: on ? 0 : t, by: CURPID || '' } });
+    touch(o); flyPlan(true);
+  }
+  const remOn = pid => { const o = wData(), r = o && o.rem && o.rem[pid]; return !!(r && r.on); };
+  function remSet(pid, on) { const o = wNew(), t = now(); o.rem = Object.assign({}, o.rem, { [pid]: { on: on ? 1 : 0, u: t } }); touch(o); flyPlan(true); }
+  /* letáky na další týden bývají venku koncem týdne: připomínka v pátek v 17:00, naplánovaná na serveru dva pátky dopředu */
+  const fridays = n => { const out = [], d = new Date(); for (let i = 0; out.length < n && i < 22; i++) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 17, 0, 0); if (x.getDay() === 5 && x.getTime() > Date.now() + 60e3) out.push(x); } return out; };
+  const ymd8 = x => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`;
+  let flyT = 0;
+  function flyPlan(force) {
+    const p = CUR(); if (!p || !Sync.linked || ownMode()) return;
+    const items = watchList().map(v => v.n), on = remOn(p.id) && items.length > 0, sig = JSON.stringify([p.id, on, items, ymd8(new Date())]);
+    if (!force && lsGet('jx1:flyplan') === sig) return;
+    clearTimeout(flyT);
+    flyT = setTimeout(async () => {
+      if (navigator.onLine === false) return;
+      try {
+        for (const f of fridays(2)) {
+          const id = ('lt:' + p.id + ':' + ymd8(f)).toLowerCase().replace(/[^a-z0-9:_-]/g, '').slice(0, 80);
+          if (on) await Sync.rpc('expres_fam_note', { p_code: Sync.code, p_id: id, p_to: p.id, p_kind: 'info', p_title: '🏷️ Letáky na příští týden', p_body: `Mrkni, co je v akci: ${items.slice(0, 6).join(', ')}${items.length > 6 ? '…' : ''}`.slice(0, 240), p_url: './?nakup', p_at: f.toISOString() });
+          else await Sync.rpc('expres_fam_note_del', { p_code: Sync.code, p_id: id }).catch(() => {});
+        }
+        lsSet('jx1:flyplan', sig);
+      } catch (e) { /* zkusí se příště */ }
+    }, force ? 400 : 4000);
+  }
+  function watchHTML() {
+    if (!watchOk()) return '';
+    const W = watchList(), p = CUR(), on = p && remOn(p.id);
+    if (!W.length) return `<p class="small mut shopwa0"><button class="link" data-act="shopWatch">🏷️ Hlídat akce</button> – u věcí, které chcete koupit ve slevě. V pátek můžu připomenout letáky na příští týden.</p>`;
+    return `<section class="shopwatch"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b>🏷️ Hlídané akce</b><button class="link" data-act="shopWatch">Upravit</button></div>
+      <div class="shopwal">${W.map(v => `<a class="pill" href="${esc(kupiFind(v.n))}" target="_blank" rel="noopener" title="Kde je ${esc(v.n)} v akci? (Kupi.cz)">${esc(v.n)} ↗</a>`).join('')}</div>
+      <p class="small mut" style="margin-top:6px">${on ? '🔔 V pátek v 17:00 ti připomenu letáky na příští týden.' : 'Klepnutím na věc uvidíš, kde je teď v akci.'}</p></section>`;
+  }
+  function dlgWatch() {
+    const p = CUR();
+    const draw = () => watchList().map(v => `<span class="pill shopwai">${esc(v.n)} <a href="${esc(kupiFind(v.n))}" target="_blank" rel="noopener" aria-label="Kde je ${esc(v.n)} v akci">↗</a><button type="button" class="icon-btn" data-wx="${esc(v.n)}" aria-label="Přestat hlídat ${esc(v.n)}">${ic('x')}</button></span>`).join('') || '<p class="small mut">Zatím nic.</p>';
+    const pushBtn = () => (typeof Skola !== 'undefined' && Skola.wantsPush && !Skola.wantsPush() ? `<button class="btn sm" id="waPush">${ic('bolt')} Zapnout upozornění na tomhle telefonu</button>` : '');
+    openDlg(`<h2>🏷️ Hlídané akce</h2>
+      <p class="small mut" style="margin-top:4px">Věci, které chcete koupit ve slevě. U každé jedním klepnutím uvidíte, kde je teď v akci (Kupi.cz). Letáky na další týden bývají venku už koncem týdne – v pátek v 17:00 vám to můžu připomenout.</p>
+      <form id="waF" class="row" style="gap:8px;margin-top:10px"><input class="inp grow" id="waI" placeholder="Třeba káva, mungo, prací gel" autocomplete="off" maxlength="120"><button class="btn" type="submit">${ic('plus')} Hlídat</button></form>
+      <div class="shopwal" id="waL" style="margin-top:10px">${draw()}</div>
+      ${p ? `<label class="pzchk" style="margin-top:14px"><input type="checkbox" id="waR"${remOn(p.id) ? ' checked' : ''}> 🔔 Připomínat mi v pátek v 17:00 letáky na příští týden</label>` : ''}
+      <div id="waP" style="margin-top:8px">${remOn(p && p.id) ? pushBtn() : ''}</div>
+      <p class="small mut" style="margin-top:10px">Aplikace Kupi.cz umí hlídat oblíbené zboží sama a upozorní, jakmile je v nějakém letáku.</p>
+      <div class="acts"><button class="btn" data-act="dlgClose">Hotovo</button></div>`, d => {
+      $('#waF', d).onsubmit = e => { e.preventDefault(); const v = $('#waI', d).value; v.split(/[,;\n]/).map(z => z.trim()).filter(Boolean).slice(0, 12).forEach(n => watchSet(n, true)); $('#waI', d).value = ''; $('#waL', d).innerHTML = draw(); };
+      $('#waL', d).addEventListener('click', e => { const b = e.target.closest('[data-wx]'); if (!b) return; watchSet(b.dataset.wx, false); $('#waL', d).innerHTML = draw(); });
+      const R = $('#waR', d); if (R) R.onchange = () => { remSet(p.id, R.checked); $('#waP', d).innerHTML = R.checked ? pushBtn() : ''; bindPush(); if (R.checked) toast('V pátek v 17:00 přijde připomínka letáků.'); };
+      const bindPush = () => { const b = $('#waPush', d); if (b) b.onclick = async () => { b.disabled = true; try { await Skola.pushOn(); toast('Upozornění jsou zapnutá.'); $('#waP', d).innerHTML = ''; } catch (er) { toast(er.message || 'Nepovedlo se.'); b.disabled = false; } }; };
+      bindPush();
+      setTimeout(() => { const i = $('#waI', d); if (i) i.focus(); }, 60);
+    }, 'Hlídané akce');
   }
 
   /* ---------- upozornění na tomto telefonu ---------- */
@@ -565,7 +654,7 @@ const Shop = (() => {
       ? `<div class="shopgo me">${ic('cart')}<div class="grow"><b>Jsi ${esc(where)}</b><span class="small">Od ${esc(hm(g.at))}. Co ostatní přidají, objeví se tu hned.</span></div><button class="btn sm" data-act="shopDone">${ic('check')} Nakoupeno</button></div>`
       : `<div class="shopgo">${avatar({ name: g.by, color: g.bc })}<div class="grow"><b>${esc(g.by)} je ${esc(where)}</b><span class="small">Od ${esc(hm(g.at))}. Co teď přidáte, uvidí hned.</span></div></div>`;
     else if (joined()) h += `<button class="btn shopgob" data-act="shopGo">${ic('cart')} Jdu nakupovat</button>`;
-    if (joined() && !g && typeof Uk !== 'undefined' && CUR() && Acct.can('ukolyZadat') && profilesList().some(x => x.age !== 'adult')) h += `<button class="btn ghost sm shopkid" data-act="ukShop">${ic('task')} Zadat nákup dítěti</button>`;
+    if (joined() && !g && !ownMode() && typeof Uk !== 'undefined' && CUR() && Acct.can('ukolyZadat') && profilesList().some(x => x.age !== 'adult')) h += `<button class="btn ghost sm shopkid" data-act="ukShop">${ic('task')} Zadat nákup dítěti</button>`;
     if (st.tip && k === 's' && !Sync.linked) h += `<div class="notice shoptip">${ic('share')}<div class="grow"><b>Pozvěte druhého rodiče</b><p class="small mut">Pošlete mu odkaz – uvidí stejný seznam.</p></div><button class="btn sm" data-act="shopInv" data-w="p">Pozvat</button><button class="icon-btn" data-act="shopTipNo" aria-label="Skrýt">${ic('x')}</button></div>`;
     return h;
   }
@@ -575,10 +664,12 @@ const Shop = (() => {
     picNeed(k);
     return `<div class="shopfavs" role="group" aria-label="Oblíbené – klepnutím přidat nebo odebrat">${fs.map(f => { const o = on.has(norm(f.n)); return `<button class="shopfav${o ? ' on' : ''}" data-act="shopFav" data-f="${esc(f.id)}" aria-pressed="${o}" aria-label="${esc(f.n)}${o ? ' (na seznamu – klepnutím odebrat)' : ''}"><span class="fp">${f.p && PICS[f.p] ? `<img src="${esc(PICS[f.p])}" alt="">` : `<span class="fe" aria-hidden="true">${esc(f.e || emojiOf(f.n, f.c))}</span>`}</span><span class="fn">${esc(f.n)}</span>${o ? `<span class="fck">${ic('check')}</span>` : ''}</button>`; }).join('')}<button class="shopfav add" data-act="shopFavs" aria-label="Upravit oblíbené"><span class="fp">${ic(fs.length ? 'edit' : 'plus')}</span><span class="fn">${fs.length ? 'Upravit' : 'Oblíbené'}</span></button></div>`;
   }
+  function kupiSlug(id) { const n = norm(storeName(id)); return n ? KUPI[n.replace(/ /g, '')] || KUPI[n.split(' ')[0]] || '' : ''; }
+  function flyHTML() { const cs = curStore(), sl = kupiSlug(cs); return sl ? `<a class="pill shopfly" href="https://www.kupi.cz/letaky/${sl}" target="_blank" rel="noopener">📰 Leták ${esc(storeName(cs))}</a>` : ''; }
   function whereHTML(k) {
     const ss = storesOf(); if (!ss.length) return '';
     const cs = curStore(), open = openItems(k), cnt = s => open.filter(it => inStore(it, s)).length;
-    return `<div class="shopwhere" role="group" aria-label="Obchod"><button data-act="shopWhere" data-s="" aria-pressed="${!cs}">Všude${open.length ? ` (${open.length})` : ''}</button>${ss.map(x => { const n = cnt(x.id); return `<button data-act="shopWhere" data-s="${esc(x.id)}" aria-pressed="${cs === x.id}">${esc(x.n)}${n ? ` (${n})` : ''}</button>`; }).join('')}</div>`;
+    return `<div class="shopwhere" role="group" aria-label="Obchod"><button data-act="shopWhere" data-s="" aria-pressed="${!cs}">Všude${open.length ? ` (${open.length})` : ''}</button>${ss.map(x => { const n = cnt(x.id); return `<button data-act="shopWhere" data-s="${esc(x.id)}" aria-pressed="${cs === x.id}">${esc(x.n)}${n ? ` (${n})` : ''}</button>`; }).join('')}</div>${flyHTML()}`;
   }
   function sugHTML(k) {
     const q = parseQty(V.shopQ || '').n, nq = norm(q), d = D(k);
@@ -622,7 +713,7 @@ const Shop = (() => {
     if (V.shopHi[k] == null) V.shopHi[k] = st.seen[k] || 0;
     if (L(k)) { st.seen[k] = now(); persist(); }
     return `<div class="shopv">
-      <div class="row shophead"><h1 class="grow">Nákup</h1><button class="pill" data-act="shopShare" aria-label="Poslat seznam jako text">${ic('share')} Poslat</button><button class="icon-btn" data-act="shopSet" aria-label="Nastavení nákupu">${ic('cog')}</button></div>
+      <div class="row shophead"><h1 class="grow">${ownMode() ? 'Můj nákup' : 'Nákup'}</h1><button class="pill" data-act="shopShare" aria-label="Poslat seznam jako text">${ic('share')} Poslat</button><button class="icon-btn" data-act="shopSet" aria-label="Nastavení nákupu">${ic('cog')}</button></div>
       <div id="shopSeg">${segHTML(k)}</div>
       ${L(k) ? `<div id="shopTop">${topHTML(k)}</div>
       <div id="shopWh">${whereHTML(k)}</div>
@@ -630,7 +721,8 @@ const Shop = (() => {
       <div id="shopFav">${favHTML(k)}</div>
       <div id="shopSug" class="shopsug">${sugHTML(k)}</div>
       <div id="shopList">${listHTML(k)}</div>
-      <p class="small mut shopst" id="shopSt">${statusText(k)}</p>` : privIntro()}
+      <p class="small mut shopst" id="shopSt">${statusText(k)}</p>
+      <div id="shopWa">${k === 's' ? watchHTML() : ''}</div>` : privIntro()}
     </div>`;
   }
   let rT = 0;
@@ -643,7 +735,7 @@ const Shop = (() => {
       if (!$('#shopList') && L(k)) { renderTab(); return; }
       if (L(k)) { st.seen[k] = now(); persist(); }
       const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
-      set('#shopSeg', segHTML(k)); set('#shopTop', topHTML(k)); set('#shopWh', whereHTML(k)); set('#shopFav', favHTML(k)); set('#shopList', listHTML(k)); set('#shopSug', sugHTML(k)); status();
+      set('#shopSeg', segHTML(k)); set('#shopTop', topHTML(k)); set('#shopWh', whereHTML(k)); set('#shopFav', favHTML(k)); set('#shopList', listHTML(k)); set('#shopSug', sugHTML(k)); set('#shopWa', k === 's' ? watchHTML() : ''); status();
       const inp = $('#shopIn'); if (inp && inp.placeholder !== phText(k)) inp.placeholder = phText(k);
       wake();
     } else if (V.tab === 'home' && typeof homeTileHTML === 'function') { const t = $('#home-shop'); if (t) { const h = homeTileHTML('shop'); if (h && t.outerHTML !== h) t.outerHTML = h; } }
@@ -689,6 +781,7 @@ const Shop = (() => {
       <div class="seg shopcats" id="seC">${CATS.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[2]}</span> ${esc(c[1])}</button>`).join('')}</div>
       <p class="small mut" style="margin-top:12px">Přidal(a) ${esc(it.by || '?')} ${esc(ago(it.at))}${it.d ? ` · v košíku${it.db ? ' (' + esc(it.db) + ')' : ''}` : ''}</p>
       <button class="link" id="seF" type="button">${favOf(k, it.n) ? ic('star') + ' Je v oblíbených' : ic('star') + ' Přidat do oblíbených'}</button>
+      <div class="row wrap" style="gap:16px;margin-top:6px"><a class="link" href="${esc(kupiFind(it.n))}" target="_blank" rel="noopener">🏷️ Je někde v akci?</a>${k === 's' && watchOk() ? `<button class="link" id="seWa" type="button">${watched(it.n) ? '🏷️ Hlídáte akce ✓' : '🏷️ Hlídat akce'}</button>` : ''}</div>
       <div class="acts">${canMove ? `<button class="btn ghost" id="seM">${k === 's' ? ic('lock') + ' Do soukromé sekce' : 'Do společného seznamu'}</button>` : ''}<button class="btn ghost" id="seD">${ic('trash')} Smazat</button><button class="btn" id="seS" autofocus>${ic('check')} Uložit</button></div>`, d => {
       $$('#seC [data-c]', d).forEach(b => { b.onclick = () => { cat = b.dataset.c; $$('#seC [data-c]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
       $$('#seW [data-w]', d).forEach(b => { b.onclick = () => { shp = b.dataset.w; $$('#seW [data-w]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
@@ -697,6 +790,7 @@ const Shop = (() => {
       $$('input', d).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }));
       $('#seD', d).onclick = () => { const r = remove(k, id); closeDlg(); if (r) toast(`${r.n}: smazáno ze seznamu.`); };
       const m = $('#seM', d); if (m) m.onclick = () => { move(k, id, other); closeDlg(); toast(other === 'p' ? 'Přesunuto do soukromé sekce.' : 'Přesunuto do společného seznamu.'); };
+      const wa = $('#seWa', d); if (wa) wa.onclick = () => { const on = !watched(it.n); watchSet(it.n, on); closeDlg(); toast(on ? `${it.n}: hlídáte akce – najdete je dole pod seznamem.` : `${it.n}: už nehlídáte.`); refresh(); };
       $('#seF', d).onclick = () => { const ex = favOf(k, it.n); closeDlg(); if (ex) dlgFav(k, ex.id); else { favSave(k, { n: it.n, c: it.c, s: it.s, q: it.q }); toast(`${it.n}: přidáno do oblíbených.`); } };
     }, 'Upravit položku');
   }
@@ -864,6 +958,7 @@ const Shop = (() => {
       toast((await copyText(t)) ? 'Seznam je zkopírovaný jako text.' : 'Kopírování nejde.');
     },
     shopSet: () => dlgSet(),
+    shopWatch: () => dlgWatch(),
     shopInv(el) { dlgInv(el.dataset.w); },
     shopTipNo() { delete st.tip; persist(); refresh(); },
     shopJoinDlg: () => dlgJoin(),
@@ -919,7 +1014,7 @@ const Shop = (() => {
     else go();
   }
   function mounted() {
-    if (V.tab !== 'shop') { V.shopHi = null; } else wake();
+    if (V.tab !== 'shop') { V.shopHi = null; } else { wake(); flyPlan(); }
     updBadge();
   }
   function init() {
@@ -952,6 +1047,7 @@ const Shop = (() => {
     get joined() { return joined(); },
     codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),
-    _: { parseQty, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush }
+    _: { parseQty, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, kupiFind, kupiSlug, watchList, watchSet, remSet, flyPlan,
+      items: k => (L(k) ? Object.values(D(k).items).filter(live) : []) }
   };
 })();

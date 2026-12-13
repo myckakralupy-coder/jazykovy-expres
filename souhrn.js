@@ -49,7 +49,7 @@ const Souhrn = (() => {
       row('Rodina na více zařízeních', yes(Sync.linked, 'Propojeno', 'Jen toto zařízení')),
       row('Poslední synchronizace', Sync.last ? esc(ago(Sync.last)) + (Sync.err ? ` <span class="sn-s bad">${esc(Sync.err)}</span>` : '') : '–')
     ]);
-    h += card('Co smím', 'shield', [`<div class="sn-grid">${Acct.AREAS.map(([k, l]) => `<span class="sn-a ${Acct.can(k, p) ? 'on' : 'off'}">${Acct.can(k, p) ? ic('check') : ic('x')} ${esc(l)}</span>`).join('')}</div>`, `<p class="small mut" style="margin-top:8px">${m && m.r === 'admin' ? 'Jste správce – smíte všechno.' : 'Práva nastavuje správce rodiny.'}</p>`]);
+    h += card('Co smím', 'shield', [`<div class="sn-grid">${Acct.AREAS.filter(([k]) => !(k === 'nakupVl' && m && m.r === 'admin')).map(([k, l]) => `<span class="sn-a ${Acct.can(k, p) ? 'on' : 'off'}">${Acct.can(k, p) ? ic('check') : ic('x')} ${esc(l)}</span>`).join('')}</div>`, `<p class="small mut" style="margin-top:8px">${m && m.r === 'admin' ? 'Jste správce – smíte všechno.' : 'Práva nastavuje správce rodiny.'}</p>`]);
     const famPush = typeof Skola !== 'undefined' && Skola.wantsPush(), perm = 'Notification' in window ? Notification.permission : 'none';
     h += card('Upozornění na tomhle zařízení', 'bolt', [
       row('Povolení v prohlížeči', perm === 'granted' ? yes(true, 'Povoleno') : perm === 'denied' ? '<span class="sn-s bad">Zakázáno v prohlížeči</span>' : perm === 'none' ? '<span class="mut">tenhle prohlížeč neumí</span>' : '<span class="mut">zatím nepovoleno</span>'),
@@ -82,7 +82,7 @@ const Souhrn = (() => {
   async function fillVer() { const el = $('#sVer'); if (!el) return; try { const k = (await caches.keys()).find(x => /^expres-v\d+/.test(x)); el.textContent = k ? k.replace('expres-', '') : '–'; } catch (e) { el.textContent = '–'; } }
 
   /* ---------- přehled pro správce ---------- */
-  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', dohled: 'Kdo se učí', rodina: 'Upravovat rodinu' };
+  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', nakupVl: 'Vlastní nákup', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', dohled: 'Kdo se učí', rodina: 'Upravovat rodinu' };
   function adminView(p) {
     if (!Acct.isAdmin()) return `<h1>Přehled nastavení rodiny</h1><p class="mut" style="margin-top:8px">Přehled vidí jen správce rodiny.</p>`;
     const ps = profilesList(), g = kalG(), bk = typeof Baka !== 'undefined' ? Baka.st : null;
@@ -100,7 +100,7 @@ const Souhrn = (() => {
       ];
       return `<div class="card sn-mc"><div class="row" style="gap:10px;align-items:center">${avatar(x)}<b class="grow" style="font-size:18px">${esc(x.name)}</b></div><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm ghost" data-act="editProfile" data-id="${esc(x.id)}">${ic('edit')} Profil</button>${Acct.memberBtn(x)}</div><dl class="sn-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
     }).join('')}</div></section>`;
-    h += `<section class="sec"><h2 class="lkh">Kdo co smí</h2><div class="sn-tblw"><table class="sn-tbl"><thead><tr><th>Oblast</th>${ps.map(x => `<th>${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${Acct.AREAS.map(([k, l]) => `<tr><th scope="row">${esc(SHORT[k] || l)}</th>${ps.map(x => `<td class="${Acct.can(k, x) ? 'on' : 'off'}" aria-label="${Acct.can(k, x) ? 'smí' : 'nesmí'}">${Acct.can(k, x) ? ic('check') : ic('x')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mut" style="margin-top:6px">Práva změníte u člena tlačítkem Nastavit. Správce smí všechno.</p></section>`;
+    h += `<section class="sec"><h2 class="lkh">Kdo co smí</h2><div class="sn-tblw"><table class="sn-tbl"><thead><tr><th>Oblast</th>${ps.map(x => `<th>${acctOf(x.id) && acctOf(x.id).role !== 'admin' ? `<button class="link sn-who" data-act="acctMember" data-id="${esc(x.id)}" title="Upravit, kam má ${esc(x.name)} přístup">${esc(x.name)} ${ic('edit')}</button>` : esc(x.name)}</th>`).join('')}</tr></thead><tbody>${Acct.AREAS.map(([k, l]) => `<tr><th scope="row">${esc(SHORT[k] || l)}</th>${ps.map(x => `<td class="${Acct.can(k, x) ? 'on' : 'off'}" aria-label="${Acct.can(k, x) ? 'smí' : 'nesmí'}">${Acct.can(k, x) ? ic('check') : ic('x')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mut" style="margin-top:6px">Přístupy změníte klepnutím na jméno v záhlaví tabulky (nebo u člena tlačítkem Přístupy). Správce smí všechno – vlastní nákupní seznam má jen ten, komu ho zapnete.</p></section>`;
     h += card('Služby a data', 'cloud', [
       row('Synchronizace rodiny', Sync.linked ? (Sync.last ? 'naposledy ' + esc(ago(Sync.last)) : 'propojeno') + (Sync.err ? ` <span class="sn-s bad">${esc(Sync.err)}</span>` : '') : '<span class="sn-s off">nepropojeno</span>'),
       row('Noční zálohy na serveru', yes(Sync.linked, 'Každou noc, 30 dní zpět', 'Bez propojení'), 'data-act="srvBackups"'),

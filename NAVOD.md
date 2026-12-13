@@ -72,14 +72,16 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 - **Založení rodiny = správce:** na jednom zařízení zvolte **Založit novou rodinu** (Domů nebo Rodina) a zadejte své jméno, e-mail a heslo. Kdo rodinu založí, je **správce rodiny**. Na jiném zařízení nebo telefonu už nic nezakládejte – vznikla by druhá, oddělená rodina.
 - **Další zařízení:** otevřete aplikaci, klepněte na **Přihlásit se** a zadejte e-mail (nebo přihlašovací jméno) a heslo. Heslo nevíte? **Poslat přihlašovací odkaz na e-mail** – klepnete na odkaz v e-mailu a jste přihlášení. Uvidíte totéž co všude jinde: členy rodiny, postup, Školu, známky, úkoly i nákupní seznam.
-- **Ostatní členové (Max, babička, Zuzana…):** správce v Rodině u člena klepne na **Nastavit → Poslat odkaz zprávou** a pošle odkaz přes WhatsApp, SMS nebo Messenger (tlačítka jsou přímo v okně, jde i Zkopírovat). Člen na svém telefonu nebo tabletu klepne na odkaz a je přihlášený – heslo ani e-mail nepotřebuje. Pozvánka platí 7 dní, jde použít jednou a platí vždy jen poslední vytvořený odkaz. Když se členovi aplikace někdy odhlásí, správce mu stejně pošle nový odkaz (ten platí 2 dny). Jde to u členů bez vlastního e-mailu a u dětí; kdo má vlastní e-mail, nechá si odkaz poslat na něj.
-- **Pozvánka e-mailem:** totéž e-mailem – Nastavit → **Pozvat e-mailem**. Kdo má e-mail, nechá si pak nový přihlašovací odkaz poslat sám. Heslo si nastaví jen ten, kdo chce (z odkazu „Chci si nastavit i heslo“); kdo nemá e-mail, přihlašuje se pak jménem a tím heslem.
-- **Přihlásit další zařízení odkazem:** každý přihlášený si v Rodině u svého jména (Nastavit) klepne na **Přihlásit další zařízení** a pošle si odkaz do telefonu nebo tabletu.
+- **Ostatní členové (Max, babička, Zuzana…):** správce v Rodině u člena klepne na **Přístupy → Poslat odkaz zprávou** a pošle odkaz přes WhatsApp, SMS nebo Messenger (tlačítka jsou přímo v okně, jde i Zkopírovat). Člen na svém telefonu nebo tabletu klepne na odkaz a je přihlášený – heslo ani e-mail nepotřebuje. Pozvánka platí 7 dní, jde použít jednou a platí vždy jen poslední vytvořený odkaz. Když se členovi aplikace někdy odhlásí, správce mu stejně pošle nový odkaz (ten platí 2 dny). Jde to u členů bez vlastního e-mailu a u dětí; kdo má vlastní e-mail, nechá si odkaz poslat na něj.
+- **Pozvánka e-mailem:** totéž e-mailem – Přístupy → **Pozvat e-mailem**. Kdo má e-mail, nechá si pak nový přihlašovací odkaz poslat sám. Heslo si nastaví jen ten, kdo chce (z odkazu „Chci si nastavit i heslo“); kdo nemá e-mail, přihlašuje se pak jménem a tím heslem.
+- **Přihlásit další zařízení odkazem:** každý přihlášený si v Rodině u svého jména (Přístupy, u člena bez správcovství Přihlášení) klepne na **Přihlásit další zařízení** a pošle si odkaz do telefonu nebo tabletu.
 - **E-mail u staršího účtu:** kdo má účet jen se jménem, tomu Domů nabídne **Doplňte e-mail** (nebo Rodina → u přihlášení **Doplnit e-mail**). Pak se přihlašuje e-mailem a přijde mu přihlašovací odkaz.
-- **Co kdo smí:** správce u člena (Nastavit) zaškrtá oblasti – Úkoly, zadávat úkoly, Škola, Známky, Nákupní seznam, soukromá sekce nákupu, Dárkovník, „Kdo se učí“, upravovat rodinu. Může z člena udělat i dalšího správce. Na ostatních zařízeních se změna projeví do pár minut.
-- **Zapomenuté heslo:** v přihlášení klepněte na **Poslat přihlašovací odkaz na e-mail**. Odkaz platí hodinu, jde použít jednou a otevřete ho na zařízení, kde se chcete přihlásit. Nové heslo si pak můžete nastavit v Rodině → **Změnit heslo** (staré k tomu není potřeba). Bez e-mailu: členům nastaví nové heslo správce (Nastavit → **Nové heslo**), případně pomůže záchranný kód, pokud jste si ho dřív vytvořili. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle); přihlašovací odkaz zámek zruší.
+- **Kdo co smí – rychle:** Já → **Kdo co smí – přístupy členů** (jen správce) ukáže tabulku; klepnutím na jméno v záhlaví upravíte, kam má člen přístup.
+- **Vlastní nákupní seznam** (třeba babička): v přístupech zaškrtněte „Vlastní nákupní seznam“. Člen pak na svém telefonu místo rodinného seznamu dostane vlastní – jen pro sebe; rodinný seznam ani soukromou sekci neuvidí.
+- **Co kdo smí:** správce u člena (Přístupy) zaškrtá oblasti – Úkoly, zadávat úkoly, Škola, Známky, Nákupní seznam, soukromá sekce nákupu, Dárkovník, „Kdo se učí“, upravovat rodinu. Může z člena udělat i dalšího správce. Na ostatních zařízeních se změna projeví do pár minut.
+- **Zapomenuté heslo:** v přihlášení klepněte na **Poslat přihlašovací odkaz na e-mail**. Odkaz platí hodinu, jde použít jednou a otevřete ho na zařízení, kde se chcete přihlásit. Nové heslo si pak můžete nastavit v Rodině → **Změnit heslo** (staré k tomu není potřeba). Bez e-mailu: členům nastaví nové heslo správce (Přístupy → **Nové heslo**), případně pomůže záchranný kód, pokud jste si ho dřív vytvořili. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle); přihlašovací odkaz zámek zruší.
 - **Posílání e-mailů:** aplikace posílá odkazy a pozvánky z Gmailu správce. V Supabase → Edge Functions → Secrets musí být **SMTP_USER** (ten Gmail) a **SMTP_PASS** (heslo pro aplikace z účtu Google, myaccount.google.com/apppasswords – vyžaduje zapnuté dvoufázové ověření).
-- **Ztracený telefon:** správce → Nastavit → **Odhlásit ze všech zařízení**. Na těch zařízeních se aplikace odhlásí a data rodiny z nich zmizí.
+- **Ztracený telefon:** správce → Přístupy → **Odhlásit ze všech zařízení**. Na těch zařízeních se aplikace odhlásí a data rodiny z nich zmizí.
 - **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (body a dny se sečtou, nic se nezdvojí). Když na zařízení byl někdo s jiným jménem, aplikace se zeptá „Je to váš dosavadní postup?“.
 - **Někdo je v rodině dvakrát:** správce → Rodina → **Sloučit dva členy**.
 - **Odhlásit se:** Rodina → **Odhlásit se**. Data rodiny zůstanou na serveru, ze zařízení zmizí.
@@ -120,7 +122,12 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 - **Sbírka:** jídla, snídaně, smoothie, dezerty (i sváteční – cukroví, mazanec, dýňová polévka…) a **stacky** (kombinace vitamínů a doplňků).
 - **Hledání** podle názvu, surovin i štítků, filtry podle druhu, **Oblíbené** (srdíčko) a **Skryté**.
-- **Recept:** tlačítka − a + přepočítají suroviny na jiný počet porcí, suroviny a kroky jde odškrtávat, **Přečíst postup** ho přečte nahlas, **Na nákup** dá suroviny na nákupní seznam.
+- **Recept:** tlačítka − a + přepočítají suroviny na jiný počet porcí, suroviny a kroky jde odškrtávat, **Přečíst postup** ho přečte nahlas.
+- **Co chybí:** u každé suroviny je vidět **✓ doma**, **🛒 v nákupu** nebo **chybí**. Klepnutím se stav přepne (doma ↔ došlo). **Chybí N – do nákupu** pošle na nákupní seznam jen to, co doma není – rovnou jako do obchodu: „2 lžíce oleje“ přijde jako „Olej“, „200 g munga“ jako „Mungo 200 g“. Základy (sůl, pepř, olej, cukr, mouka, ocet, kmín, majoránka, oregano, skořice) se berou jako doma, dokud u nich neklepnete „došlo“.
+- **🧺 Doma máme:** spíž, podle které recepty poznají, co chybí. Co v Nákupu odškrtnete jako koupené (kromě drogerie), přidá se samo; co se koupilo v posledních 14 dnech, bere se jako doma.
+- **🍽️ Co uvaříme?** (nahoře v Receptáři): **🙋 Přání** – kdo by si co dal (recept nebo vlastní text, třeba „sushi“); ostatní se přidají **👍**. Pod tím návrhy podle přání, oblíbených, toho, co je doma, a svátků – co se vařilo v posledních dnech, jde dozadu. U návrhu je rovnou **Chybí N – do nákupu**. **✓ Uvařeno** přání splní a zapíše, kdy se jídlo vařilo. Nejsilnější přání je vidět i na dlaždici na Domů.
+- **🤖 Monsieur Cuisine:** recepty se štítkem **MC** mají kroky pro hrnec (program, REVERSE, čas, teplota, stupeň) – filtr **Monsieur Cuisine**. **Do Monsieur Cuisine** ukáže recept rozdělený na pole (název, porce, suroviny, kroky s nastavením), každé jde zkopírovat, nebo celý recept poslat do telefonu. V aplikaci **Monsieur Cuisine** (účet My Lidl) se pak založí vlastní recept a hrnec si ho stáhne sám, když je zapnutý a připojený. Přímo do hrnce aplikace recepty posílat neumí – Lidl na to nemá veřejné rozhraní.
+- **Vlastní recept pro hrnec:** v úpravě receptu je pole **Postup pro Monsieur Cuisine** – každý krok na řádek, nastavení oddělené svislou čarou: `Cibuli nasekej | 5 s | stupeň 5`, `Uvař | REVERSE | 20 min | 100 °C | stupeň 1`, `Vypracuj těsto | KNEAD | 3 min`.
 - **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
 - **Stack** jde jedním klepnutím přidat do rozvrhu léků vybraného člena (stacky jsou příklady pro dospělé, u dětí jen po poradě s lékařem).
 
@@ -147,7 +154,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Školní prázdniny** jsou podle MŠMT pro ZŠ Dobříš (okres Příbram): podzimní, vánoční, pololetní, jarní (2027: 8.–14. 2.), velikonoční, letní, začátek a konec školního roku. Jarní prázdniny 2028 se doplní, až je MŠMT zveřejní.
 - **Vlastní události:** Kalendář → Přidat událost (co, kdy, čas, do kdy, pro koho, každý rok). Vidí je celá rodina.
 - **Kalendář Google:** správce v Kalendáři klepne na Napojit a vloží adresu iCal rodinného kalendáře (Kalendář Google na počítači → Nastavení → kalendář → Integrace kalendáře). Pro neveřejný kalendář tajnou adresu ve formátu iCal. Události z Googlu se pak ukážou v aplikaci i v odpočtu (obnovují se zhruba každých 10 minut). Novou událost z aplikace jde jedním klepnutím přidat i do Googlu.
-- **Kdo kalendář vidí:** správce u člena (Nastavit → Co smí) → Rodinný kalendář.
+- **Kdo kalendář vidí:** správce u člena (Přístupy → Co smí) → Rodinný kalendář.
 
 ## Dárkovník
 
@@ -163,7 +170,11 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Založení:** Rodina → Nákupní seznam → Založit. Na Domů pak přibude dlaždice **Nákup** (a záložka ve spodní liště).
 - **Druhý telefon:** Nákup → ⚙ → **Pozvat druhého rodiče** (i soukromá sekce) nebo **Pozvat dítě** (jen společný seznam). Odkaz pošlete třeba přes WhatsApp. Kdo odkaz nedostane (babička), nákup neuvidí.
 - **Jen rodiče:** soukromá sekce má vlastní klíč, do telefonu dítěte se vůbec nestáhne.
-- **Obchody:** u každé věci jde vybrat Billa, Lidl nebo kdekoli (aplikace si to pamatuje); nahoře se přepíná, co se kupuje kde. Další obchody v ⚙.
+- **Obchody:** u každé věci jde vybrat Billa, Lidl nebo kdekoli (aplikace si to pamatuje); nahoře se přepíná, co se kupuje kde. Další obchody v ⚙ (třeba Albert Hypermarket, Zdravá výživa).
+- **📰 Leták:** když je nahoře vybraný obchod, odkaz **Leták …** otevře jeho aktuální leták na Kupi.cz (Billa, Lidl, Albert, Kaufland, Tesco, Penny, Globus, dm, Rossmann…).
+- **🏷️ Je někde v akci?** v úpravě věci (tužka) hledá tu věc v akcích všech obchodů na Kupi.cz.
+- **🏷️ Hlídané akce:** u věci **Hlídat akce** – pod seznamem je pak přehled hlídaných věcí s odkazem na akce. Volitelně **připomínka v pátek v 17:00**, že vyšly letáky na příští týden (musí být zapnutá upozornění v telefonu). Letáky aplikace sama nečte – odkazuje na Kupi.cz; kdo chce upozornění přímo na konkrétní zboží, může si je nastavit v aplikaci Kupi.
+- **Můj nákup:** člen se zapnutým „Vlastní nákupní seznam“ (Přístupy) má na svém telefonu jen vlastní seznam – rodinný ani soukromou sekci nevidí.
 - **Oblíbené:** dlaždice s obrázkem nebo vlastní fotkou – klepnutím přidat, dalším odebrat.
 - **Jdu nakupovat / Nakoupeno:** ostatním přijde upozornění (zapíná se v ⚙ na každém telefonu zvlášť).
 - Funguje i v obchodě bez signálu, změny se pošlou, až bude internet.
@@ -179,6 +190,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 ## Bakaláři (známky ze školy)
 
 - **Připojení:** Škola → Známky → **Připojit**. Přihlašovací jméno a heslo do Bakalářů (stačí rodičovský účet) se napíše přímo do aplikace a vybere se, komu chodí upozornění (rodiče, babička). Pozor: jsou to údaje od školy, ne přihlášení do Rodinného expresu. Prohlížeč je do okna sám nevyplní, a kdyby tam někdo omylem dal přihlášení do aplikace, aplikace ho Bakalářům neodešle.
+- **Jen čtení:** aplikace v Bakalářích nic nemění – neoznačuje zprávy jako přečtené, nic nepotvrzuje, neomlouvá ani neodesílá. Server rodiny pustí do Bakalářů jen dotazy, které data čtou; jiné neumí ani odeslat. Potvrdit zprávu nebo omluvit absenci jde dál jen v Bakalářích.
 - **Heslo se nikde neukládá** – ani v telefonu, ani na serveru. Server rodiny si nechá jen zašifrovaný přístup a každých 20 minut (v noci po 3 hodinách) stáhne novinky. Když přístup vyprší, aplikace požádá o nové přihlášení.
 - **Co se ukazuje:** známky s vahou (tučný rámeček = vyšší váha; N, A, ? = zatím bez známky), průměry (když je škola nezveřejňuje, aplikace je spočítá ze známek a vah jako vážený průměr a napíše „vypočteno z vah“), srovnání s posledním vysvědčením, kdo předmět učí, plánované písemky z rozvrhu, změny v rozvrhu, zprávy ze školy (i co čeká na potvrzení), nástěnka třídy a akce školy. Domácí úkoly a absence jen tehdy, když je škola v Bakalářích zveřejňuje.
 - **Upozornění:** nová známka, zpráva, příspěvek na nástěnce nebo změna rozvrhu na dnes či zítra. Chodí na telefony, kde je zapnuté upozornění pro Školu.

@@ -92,7 +92,8 @@ const Baka = (() => {
         ${ks.length > 1 ? `<label class="small mut" for="bkK" style="display:block;margin-top:10px">Dítě</label><select class="inp" id="bkK">${ks.map(k => `<option value="${esc(k.id)}"${k.id === kid.id ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}
         <p class="small" style="margin-top:12px"><b>Upozornění na novou známku, zprávu, nástěnku nebo změnu rozvrhu pro:</b></p>
         <div class="bkwho">${profilesList().map(x => `<label class="pzchk"><input type="checkbox" value="${esc(x.id)}"${notify.includes(x.id) ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</div>
-        <p class="small mut" style="margin-top:10px">🔒 Heslo se použije jen teď na přihlášení a nikde se neuloží – ani v telefonu, ani na serveru. Server rodiny si nechá jen zašifrovaný přístup, každých 20 minut stáhne novinky a pošle upozornění. Odpojit jde kdykoli.</p>
+        <p class="small" style="margin-top:10px">👁️ <b>Jen čtení.</b> Aplikace v Bakalářích nic nemění: neoznačuje zprávy jako přečtené, nic nepotvrzuje, neomlouvá ani neposílá škole. Jen si stahuje, co tam je.</p>
+        <p class="small mut" style="margin-top:6px">🔒 Heslo se použije jen teď na přihlášení a nikde se neuloží – ani v telefonu, ani na serveru. Server rodiny si nechá jen zašifrovaný přístup, každých 20 minut stáhne novinky a pošle upozornění. Odpojit jde kdykoli.</p>
         <p class="small mut" id="bkE" style="color:var(--bad)"></p>
         <div class="acts"><button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button><button type="submit" class="btn" id="bkGo">${ic('check')} Připojit</button></div>
       </form>`, d => {
@@ -132,6 +133,7 @@ const Baka = (() => {
       <p class="small" style="margin-top:12px"><b>Upozornění na novinky pro:</b></p>
       <div class="bkwho">${profilesList().map(x => `<label class="pzchk"><input type="checkbox" value="${esc(x.id)}"${notify.includes(x.id) ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</div>
       <p class="small mut" style="margin-top:6px">Upozornění přijde na telefony, kde jsou zapnutá.</p>
+      <p class="small" style="margin-top:10px">👁️ <b>Jen čtení</b> – v Bakalářích aplikace nic nemění (zprávy nečte za vás, nic nepotvrzuje ani neodesílá). Potvrdit zprávu nebo omluvit absenci jde jen v Bakalářích.</p>
       ${typeof Skola !== 'undefined' && !Skola.wantsPush() ? `<div class="row wrap" style="margin-top:8px"><button class="btn" id="bkPush">${ic('bolt')} Zapnout upozornění na tomhle telefonu</button></div>` : '<p class="small" style="margin-top:6px">✓ Na tomhle telefonu jsou upozornění zapnutá.</p>'}
       <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn ghost" id="bkRe">${ic('cog')} Přihlásit znovu</button><button class="btn ghost" id="bkOff">${ic('x')} Odpojit Bakaláře</button></div>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="bkSave">${ic('check')} Uložit</button></div>`, d => {

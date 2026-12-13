@@ -32,13 +32,13 @@ const Acct = (() => {
 
   /* ---------- práva: co kdo v aplikaci vidí a smí (správce smí všechno) ---------- */
   const AREAS = [['ukoly', 'Úkoly', 'vidí svoje úkoly'], ['ukolyZadat', 'Zadávat úkoly', 'ostatním, hlavně dětem'], ['skola', 'Škola', 'rozvrh, úkoly a plán učení'], ['znamky', 'Známky', 'z Bakalářů'],
-    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
-  const ADULT = new Set(['ukolyZadat', 'nakupP', 'lekyDeti']);
-  const defCan = (area, p) => (ADULT.has(area) ? !!p && p.age === 'adult' : true);
+    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['nakupVl', 'Vlastní nákupní seznam', 'jen pro sebe místo rodinného – rodinný ani soukromou sekci pak neuvidí'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
+  const ADULT = new Set(['ukolyZadat', 'nakupP', 'lekyDeti']), OFF = new Set(['nakupVl']); /* OFF = jen když ho správce zapne */
+  const defCan = (area, p) => (OFF.has(area) ? false : ADULT.has(area) ? !!p && p.age === 'adult' : true);
   function can(area, p) {
     p = p || CUR(); if (!p) return true;
     const m = mine(), a = acctOf(p.id) || (m && m.p === p.id ? { role: m.r, perm: m.m } : null);
-    if (a && a.role === 'admin') return true;
+    if (a && a.role === 'admin') return !OFF.has(area); /* správce smí všechno – vlastní nákup ale jen ten, komu ho zapne */
     const v = a && a.perm ? a.perm[area] : undefined;
     return v === true || v === false ? v : defCan(area, p);
   }
@@ -329,9 +329,25 @@ const Acct = (() => {
 
   /* ---------- nákupní seznam patří k rodině: kdo je přihlášený, má ten rodinný ---------- */
   let shopBusy = false;
+  /* vlastní nákupní seznam (babička…): zařízení jeho účtu má jen ten – bez rodinného seznamu a soukromé sekce. Kód je v rodinných
+     datech u člena, aby ho měla i další zařízení stejného účtu; v aplikaci ho nikdo jiný nevidí. Rozhoduje účet zařízení, ne přepnutý profil. */
+  const ownProf = () => { const m = mine(); const ap = m && m.p ? S.profiles[m.p] : null; return ap && !ap.deleted && can('nakupVl', ap) ? ap : null; };
+  async function ownShop(ap) {
+    const lk = 'jx1:shopown:' + ap.id, fam = S.family.shopOwn || {}, own = fam[ap.id] || lsGet(lk) || '', cur = Shop.joined ? Shop.codes(true).split('.') : [];
+    if (own && cur[0] === own && !cur[1]) { if (fam[ap.id] !== own) { S.family.shopOwn = Object.assign({}, fam, { [ap.id]: own }); touch(S.family); } return; }
+    shopBusy = true;
+    try {
+      const code = await Shop._.own(own);
+      if (code) { lsSet(lk, code); if ((S.family.shopOwn || {})[ap.id] !== code) { S.family.shopOwn = Object.assign({}, S.family.shopOwn || {}, { [ap.id]: code }); touch(S.family); } }
+      if (calm()) render();
+    } catch (e) { /* zkusí se při další synchronizaci */ }
+    finally { shopBusy = false; }
+  }
   async function shopFollow() {
     if (shopBusy || !Sync.linked || typeof Shop === 'undefined' || navigator.onLine === false || Sync.busy) return;
+    const ap = ownProf(); if (ap) { await ownShop(ap); return; }
     const fs = S.family.shop && S.family.shop.s ? S.family.shop : null, cur = Shop.joined ? Shop.codes(true).split('.') : [], p = CUR(), ad = !p || can('nakupP', p);
+    if (cur[0] && Object.values(S.family.shopOwn || {}).includes(cur[0])) return; /* cizí vlastní seznam se za rodinný nikdy nevydává */
     if (!fs) { if (cur[0]) { S.family.shop = { s: cur[0], p: cur[1] || '' }; touch(S.family); } return; }
     if (p && !can('nakup', p)) return;
     if (lsGet('jx1:shopoff') === fs.s) return;
@@ -467,7 +483,7 @@ const Acct = (() => {
       <p>${self ? 'Jste správce rodiny. Na každém dalším zařízení' : `Na telefonu, který bude používat ${esc(x.name)},`} otevřete aplikaci, klepněte na <b>Přihlásit se</b> a napište ${email ? 'e-mail' : 'jméno'}</p>
       <div class="codebox big">${esc(email || showL(l))}</div>
       <p>a heslo, které jste teď zadali.</p>
-      ${self ? '<p class="small mut" style="margin-top:10px">Ostatní pozvete v Rodině: u každého člena tlačítko <b>Nastavit</b> → pozvánka e-mailem.</p>' : ''}
+      ${self ? '<p class="small mut" style="margin-top:10px">Ostatní pozvete v Rodině: u každého člena tlačítko <b>Přístupy</b> → pozvánka e-mailem.</p>' : ''}
       <p class="small mut" style="margin-top:12px">Adresa aplikace: <b>${esc(appUrl().replace(/^https?:\/\//, ''))}</b></p>
       <div class="acts"><button class="btn ghost" id="acCp">${ic('copy')} Zkopírovat adresu</button><button class="btn" data-act="dlgClose">Hotovo</button></div>`, d => {
       $('#acCp', d).onclick = async () => toast((await copyText(appUrl())) ? 'Adresa je zkopírovaná.' : 'Kopírování nejde – adresu opište.');
@@ -517,7 +533,7 @@ const Acct = (() => {
   function dlgSent(x, email) {
     openDlg(`<h2>${ic('check')} Pozvánka odešla</h2>
       <p>${esc(x.name)} najde e-mail na adrese <b>${esc(email)}</b> – někdy ve spamu nebo v záložce Hromadné. Klepne na odkaz na svém telefonu nebo tabletu a je přihlášený.</p>
-      <p class="small mut">Odkaz platí 7 dní. Když nedorazí, pošlete ho znovu: Rodina → ${esc(x.name)} → Nastavit.</p>
+      <p class="small mut">Odkaz platí 7 dní. Když nedorazí, pošlete ho znovu: Rodina → ${esc(x.name)} → Přístupy.</p>
       <div class="acts"><button class="btn" data-act="dlgClose">Hotovo</button></div>`, null, 'Pozvánka odešla');
     if (V.tab === 'family') renderTab();
   }
@@ -555,7 +571,7 @@ const Acct = (() => {
         if (!box || !box.isConnected) return;
         box.innerHTML = `<div class="codebox" id="shUrl">${esc(url)}</div>
           <div class="row wrap" style="gap:8px;margin-top:12px">${navigator.share ? `<button type="button" class="btn" id="shGo">${ic('share')} Poslat…</button>` : ''}<a class="btn${navigator.share ? ' ghost' : ''}" id="shWa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><a class="btn ghost" id="shSms" href="sms:?&amp;body=${encodeURIComponent(msg)}">${ic('send')} SMS</a><button type="button" class="btn ghost" id="shCp">${ic('copy')} Zkopírovat</button></div>
-          <p class="small mut" style="margin-top:12px">Odkaz platí ${r.days === 7 ? '7 dní' : '2 dny'} a jde použít jen jednou.${self ? '' : ` Když se ${esc(x.name)} někdy odhlásí, uděláte nový: Rodina → ${esc(x.name)} → Nastavit.`}</p>`;
+          <p class="small mut" style="margin-top:12px">Odkaz platí ${r.days === 7 ? '7 dní' : '2 dny'} a jde použít jen jednou.${self ? '' : ` Když se ${esc(x.name)} někdy odhlásí, uděláte nový: Rodina → ${esc(x.name)} → Přístupy.`}</p>`;
         const go = $('#shGo', d);
         if (go) go.onclick = async () => { try { await navigator.share({ title: 'Rodinný expres', text: msg }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sdílení tu nejde – použijte Zkopírovat.'); } };
         $('#shCp', d).onclick = async () => toast((await copyText(msg)) ? 'Zpráva s odkazem je zkopírovaná – vložte ji do WhatsAppu nebo SMS.' : 'Kopírování nejde – odkaz označte a zkopírujte ručně.');
@@ -637,7 +653,7 @@ const Acct = (() => {
     }, inv ? 'Pozvánka' : 'Přihlášení');
   }
 
-  /* nové heslo: vlastní (Změnit heslo) nebo členovi od správce (Nastavit → Nové heslo) */
+  /* nové heslo: vlastní (Změnit heslo) nebo členovi od správce (Přístupy → Nové heslo) */
   function dlgPass(x, l) {
     const self = mine() && mine().l === l;
     openDlg(`<h2>Nové heslo: ${esc(showL(l))}</h2>
@@ -680,7 +696,7 @@ const Acct = (() => {
         <p class="small" id="acE" role="alert" style="color:var(--bad);margin-top:8px"></p>
         <div class="acts"><button type="submit" class="btn" id="rcGo">Nastavit a přihlásit</button></div>
       </form></details>
-      <p class="small mut" style="margin-top:12px">K účtu nemáte e-mail? Heslo vám nastaví správce rodiny: Rodina → u vašeho jména <b>Nastavit</b> → <b>Nové heslo</b>, nebo vám pošle pozvánku e-mailem.</p>`, d => {
+      <p class="small mut" style="margin-top:12px">K účtu nemáte e-mail? Heslo vám nastaví správce rodiny: Rodina → u vašeho jména <b>Přístupy</b> → <b>Nové heslo</b>, nebo vám pošle pozvánku e-mailem.</p>`, d => {
       showPw(d, true);
       $$('[data-fr]', d).forEach(b => { b.onclick = () => dlgFresh(b.dataset.fr); });
       $('#fgF', d).onsubmit = async ev => {
@@ -759,6 +775,9 @@ const Acct = (() => {
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="pmS">Uložit</button></div>
       <div class="row wrap" style="gap:8px;margin-top:14px">${a.login === me.l ? `<button class="btn sm ghost" id="acEm">${a.email ? 'Změnit e-mail' : 'Doplnit e-mail'}</button>` : `<button class="btn sm ghost" id="acIv">${a.email ? 'Poslat přihlašovací odkaz' : 'Pozvat e-mailem'}</button>`}<button class="btn sm ghost" id="acPw">Nové heslo</button><button class="btn sm ghost" id="acKill">Odhlásit ze všech zařízení</button>${a.login === me.l ? '' : '<button class="btn sm ghost" id="acDel">Zrušit přihlášení</button>'}</div>`, d => {
       $('#pmA', d).onchange = e => { $('#pmL', d).hidden = e.target.checked; };
+      const pv = $('#pmL [data-k=nakupVl]', d), pk = k => $(`#pmL [data-k=${k}]`, d);
+      if (pv) pv.onchange = () => { if (pv.checked) ['nakup', 'nakupP'].forEach(k => { const c = pk(k); if (c) c.checked = false; }); };
+      ['nakup', 'nakupP'].forEach(k => { const c = pk(k); if (c && pv) c.addEventListener('change', () => { if (c.checked) pv.checked = false; }); });
       $('#acPw', d).onclick = () => dlgPass(x, a.login);
       const iv = $('#acIv', d); if (iv) iv.onclick = () => dlgInvite(x, a.email || '');
       const em = $('#acEm', d); if (em) em.onclick = () => dlgEmail();
@@ -827,14 +846,14 @@ const Acct = (() => {
       ${m.t ? '' : `<p class="note-box" style="margin-top:10px">Pro správu rodiny se na tomhle zařízení přihlaste znovu. <button class="link" data-act="acctForgot">Zapomenuté heslo?</button></p>`}
       ${m.t ? (oa && oa.email ? `<p class="small" style="margin-top:10px">E-mail: <b>${esc(oa.email)}</b> – přihlašujete se jím a přijde na něj přihlašovací odkaz. <button class="link" data-act="acctEmail">Změnit</button></p>` : `<div class="notice" style="margin-top:10px">${ic('lock')}<div class="grow"><b>Doplňte e-mail</b><p class="small mut">Pak se jím budete přihlašovat a když se vám aplikace odhlásí, přijde vám přihlašovací odkaz.</p></div><button class="btn sm" data-act="acctEmail">Doplnit</button></div>`) : ''}
       <div class="row wrap" style="margin-top:12px">${m.t ? '' : `<button class="btn" data-act="acctLogin">Přihlásit znovu</button>`}<button class="btn ghost" data-act="syncNow">Synchronizovat teď</button>${m.t ? '<button class="btn ghost" data-act="acctPw">Změnit heslo</button>' : ''}${m.t && m.rec ? '<button class="btn ghost" data-act="acctRec">Nový záchranný kód</button>' : ''}<button class="btn ghost" data-act="acctOut">Odhlásit se</button></div>
-      ${isAdmin() ? `<p class="small mut" style="margin-top:12px">Jste správce: u každého člena nahoře je <b>Nastavit</b> – pozvánka e-mailem, přihlášení a co smí.</p><button class="link" data-act="acctMerge" style="margin-top:6px">Sloučit dva členy</button>` : ''}</section>`;
+      ${isAdmin() ? `<p class="small mut" style="margin-top:12px">Jste správce: u každého člena nahoře je <b>Přístupy</b> – pozvánka e-mailem, přihlášení a co smí.</p><button class="link" data-act="acctMerge" style="margin-top:6px">Sloučit dva členy</button>` : ''}</section>`;
     const fam = Sync.linked && accts().length;
     return `<section class="card sec synccard"><h2>Přihlášení</h2><p class="mut small" style="margin-top:4px">${fam ? 'V rodině už účty jsou. Přihlaste se e-mailem nebo jménem – účet vám založí správce rodiny pozvánkou na e-mail.' : 'Přihlaste se, nebo založte novou rodinu (jméno, e-mail a heslo). Budete správce a ostatní pozvete e-mailem.'}</p><div class="row wrap" style="margin-top:12px"><button class="btn" data-act="acctLogin">Přihlásit se</button>${fam ? '' : '<button class="btn ghost" data-act="acctNew">Založit novou rodinu</button>'}${Sync.linked ? '<button class="btn ghost" data-act="syncNow">Synchronizovat teď</button>' : ''}</div>${Sync.linked && st ? `<p class="small mut" style="margin-top:8px">${st}</p>` : ''}</section>`;
   }
   /* tlačítko u člena v Rodině */
   function memberBtn(x) {
     if (!Sync.ready) return '';
-    if (isAdmin()) return `<button class="btn sm ghost" data-act="acctMember" data-id="${x.id}" title="Přihlášení a práva: ${esc(x.name)}">${ic('lock')} Nastavit</button>`;
+    if (isAdmin()) return `<button class="btn sm ghost" data-act="acctMember" data-id="${x.id}" title="Přihlášení a přístupy: ${esc(x.name)}">${ic('lock')} Přístupy</button>`;
     const m = mine(); return m && m.p === x.id && m.t ? `<button class="btn sm ghost" data-act="acctMember" data-id="${x.id}">${ic('lock')} Přihlášení</button>` : '';
   }
 
@@ -858,5 +877,6 @@ const Acct = (() => {
     acctOut: () => logout(),
     noacct() { lsSet('jx1:noacct', '1'); render(); }
   };
-  return { acts, init, mine, can, isAdmin, loginOf, refresh, accounts: accts, acctOf, defCan, noticeHTML, cardHTML, memberBtn, shopFollow, norm, showL, openLink, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
+  const canShop = p => can('nakup', p) || can('nakupVl', p);
+  return { acts, init, mine, can, canShop, ownProf, isAdmin, loginOf, refresh, accounts: accts, acctOf, defCan, noticeHTML, cardHTML, memberBtn, shopFollow, norm, showL, openLink, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
 })();

@@ -327,6 +327,13 @@ function mergeEntry(kind, cur, inc) {
   else if (kind === 'custom' && (base.t === 'rc' || other.t === 'rc')) {
     /* recept: srdíčka členů (oblíbené / zrušeno) se nikdy neztratí */
     base.fav = maxMap(base.fav, other.fav); base.unfav = maxMap(base.unfav, other.unfav);
+  } else if (kind === 'custom' && (base.t === 'rw' || other.t === 'rw')) {
+    /* přání jídla: hlasy (palec / zrušeno) a splnění se nikdy neztratí */
+    base.votes = maxMap(base.votes, other.votes); base.unv = maxMap(base.unv, other.unv); base.done = Math.max(base.done || 0, other.done || 0);
+  } else if (kind === 'custom' && (/^(pantry|watch)$/.test(base.t || '') || /^(pantry|watch)$/.test(other.t || ''))) {
+    /* spíž „Doma máme“ a hlídané akce: každá věc (a připomínka každého člena) podle vlastního času */
+    const byU = (a, b) => { const o = {}; for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) { const x = (a || {})[k], y = (b || {})[k]; o[k] = !x ? y : !y ? x : ((y.u || 0) > (x.u || 0) ? y : x); } return o; };
+    base.it = byU(base.it, other.it); if (base.rem || other.rem) base.rem = byU(base.rem, other.rem);
   }
   base.updatedAt = Math.max(cur.updatedAt || 0, inc.updatedAt || 0);
   return base;
