@@ -195,12 +195,17 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Facebooku). Objednávky, adresy, sklad i stav zásilek jsou v soukromé Práci a sdílí se mezi lidmi s Prací.
 
-- **Objednávka z Facebooku:** u komentáře s objednávkou klepněte na **📦 Objednávka**. Jméno, zboží, velikost a cena se předvyplní, známé zákaznici i adresa nebo výdejní místo z minula. Komentář se označí jako vyřízený.
+- **Rezervace z Facebooku:** u komentáře s objednávkou klepněte na **📦 Rezervovat**. Založí se objednávka (jméno, zboží, velikost, cena; známé zákaznici i adresa a kontakt z minula) a nabídnou se dvě zprávy:
+  1. odpověď pod komentář (např. „Dávám pro Vás do rezervace, podklady k platbě píšu do sz.“) – **Zkopírovat a otevřít komentář**,
+  2. soukromá zpráva s cenou, poštovným na výdejní místo a na adresu, číslem účtu a VS – **Zkopírovat zprávu**.
+
+  Texty obou zpráv, číslo účtu, poštovné i číslo další objednávky (= variabilní symbol) jsou v ⚙ Odesílání. Ve zprávě se doplní {cena} (zboží bez poštovného), {box} a {adresa} (poštovné), {ucet} a {vs}. Tlačítko 💬 u komentáře zprávy ukáže znovu.
+- **Odpověď zákaznice:** otevřete objednávku a vložte její zprávu (Vložit adresu ze zprávy) – doplní se výdejní místo nebo adresa, telefon a e-mail. Po uložení je komentář vyřízený.
 - **Adresa ze zprávy:** v objednávce **📋 Vložit adresu ze zprávy** – vložte zprávu z Messengeru a **Rozpoznat** vyplní jméno, ulici, PSČ, město, telefon, e-mail i výdejní místo. Vždy to zkontrolujte.
 - **Výdejní místo:** **🗺️ Vybrat na mapě** otevře mapu Zásilkovny (potřebuje API klíč v ⚙). Jde zadat i ručně (ID výdejního místa).
 - **📍 Kam poslat** (v přehledu z Facebooku): jména s adresami podle skupin, co ještě čeká na odeslání. Jde zkopírovat.
 - **Stavy:** Chybí údaje → Čeká na platbu → Zaplaceno – odeslat → Štítek hotový → Odesláno → Doručeno (nebo Storno).
-- **💬 Zpráva s platbou:** text pro zákaznici s číslem účtu, variabilním symbolem (= číslo objednávky), cenou a poštovným. Šablona je v ⚙.
+- **💬 Zpráva s platbou:** stejná soukromá zpráva jde zkopírovat i ze seznamu objednávek.
 - **Štítky Zásilkovny:**
   - bez API: **Stáhnout soubor pro Zásilkovnu** a v Klientské sekci ho nahrajte (import zásilek). Štítky pak vytisknete tam.
   - s API: v ⚙ **Připojit API Zásilkovny** – API heslo z Klientské sekce (Můj účet) zadáte sami, server ho zašifruje. Pak **🏷️ Štítky** založí zásilky a stáhne PDF se štítky A6 na A4 (4 na list, jde začít na 2.–4. pozici načatého listu). Stav zásilek se aktualizuje sám (doručeno = vyzvednuto).

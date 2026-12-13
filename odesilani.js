@@ -64,6 +64,8 @@ const Ship = (() => {
   }
   const qOf = o => [o.no, o.cust.name, o.cust.fb, o.cust.city, o.cust.phone, where(o), linesT(o), o.fb && o.fb.g, o.fb && o.fb.t, o.zas && o.zas.bc].join(' ');
   function nextNo() {
+    const v0 = int(cfg().vs0);
+    if (v0) { let mx = v0 - 1; for (const o of all()) { const n = /^\d{1,7}$/.test(String(o.no || '')) ? +o.no : 0; if (n > mx) mx = n; } return String(mx + 1); } /* vlastní řada variabilních symbolů */
     const d = today(), p = d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10); let mx = 0;
     for (const o of all()) if (String(o.no || '').startsWith(p)) mx = Math.max(mx, parseInt(String(o.no).slice(6), 10) || 0);
     return p + String(mx + 1).padStart(2, '0');
@@ -319,10 +321,12 @@ const Ship = (() => {
   }
 
   /* ---------- zpráva s platbou ---------- */
-  const TPL = 'Dobrý den, děkujeme za objednávku č. {cislo} 🙂\n{zbozi}\nPoštovné: {postovne}\nCelkem: {celkem}\nProsím o platbu na účet {ucet}, variabilní symbol {vs}.\nBalíček pošleme Zásilkovnou na {kam} hned po připsání platby.';
+  const TPL = 'Dobrý den, prosím o {cena} Kč + {box} Kč zasláno na výdejní místo Zásilkovny – na jaké? Nebo + {adresa} Kč zasláno na adresu – na jakou?\nČíslo účtu {ucet}, variabilní symbol {vs}.\nJeště prosím o telefon a e-mail. Děkuji';
+  const REZ = 'Dávám pro Vás do rezervace, podklady k platbě píšu do soukromé zprávy.';
+  const n0 = n => Math.round(num(n)).toLocaleString('cs-CZ');
   function msgText(o) {
     const c = cfg(), V0 = {
-      cislo: o.no, vs: o.no, jmeno: split(o.cust.name).first,
+      cislo: o.no, vs: o.no, jmeno: split(o.cust.name).first, cena: n0(goods(o)), box: n0(c.post), adresa: n0(c.postA),
       zbozi: o.lines.filter(l => l.name).map(l => `${int(l.q)}× ${l.name}${l.v ? ' (' + l.v + ')' : ''} – ${kc(num(l.price) * int(l.q))}`).join('\n'),
       postovne: kc(o.post), celkem: kc(total(o)), ucet: c.acc || '(doplňte číslo účtu v nastavení)',
       kam: o.dl.t === 'addr' ? 'adresu ' + where(o) : o.dl.p && o.dl.p.name ? 'výdejní místo ' + o.dl.p.name : 'vybrané výdejní místo',
@@ -334,7 +338,7 @@ const Ship = (() => {
   const ofC = (k, c) => orders().find(o => o.fb && o.fb.k === k && o.fb.c === c) || null;
   function fbBtn(x, c) {
     const o = ofC(x.k, c.k);
-    return o ? `<button class="btn sm ghost" data-act="odOpen" data-id="${esc(o.id)}">📦 č. ${esc(o.no)} · ${esc(STN[stOf(o)][0])}</button>` : `<button class="btn sm" data-act="odFromFb" data-k="${esc(x.k)}" data-c="${esc(c.k)}">📦 Objednávka</button>`;
+    return o ? `<button class="btn sm ghost" data-act="odOpen" data-id="${esc(o.id)}">📦 č. ${esc(o.no)} · ${esc(STN[stOf(o)][0])}</button><button class="btn sm ghost" data-act="odRez" data-k="${esc(x.k)}" data-c="${esc(c.k)}" aria-label="Zprávy k rezervaci – ${esc(c.kdo || '')}">💬</button>` : `<button class="btn sm" data-act="odRez" data-k="${esc(x.k)}" data-c="${esc(c.k)}">📦 Rezervovat</button>`;
   }
   function fbList(x) {
     const L = orders().filter(o => o.fb && o.fb.k === x.k); if (!L.length) return '';
@@ -358,7 +362,7 @@ const Ship = (() => {
     o.cust.name = s0(c.kdo, 64); o.cust.fb = o.cust.name;
     const ob = c.o || {}, name = ob.z || x.t || '', it = findItem(name, ob.v);
     o.lines = [{ id: rid(), it: it ? it.id : '', name: it ? it.name : s0(name, 100), v: it ? it.v || '' : s0(ob.v, 30), q: Math.min(99, int(ob.n) || 1), price: num(ob.c) || num(x.pr) || (it ? num(it.price) : 0), add: Date.now() }];
-    const k = custFind(o.cust.name, o.cust.fb); if (k) applyCust(o, k);
+    const k = custFind(o.cust.name, o.cust.fb); if (k) { applyCust(o, k); o.known = 1; }
     if (o.dl.t === 'addr' && num(cfg().postA)) o.post = num(cfg().postA);
     return o;
   }
@@ -445,7 +449,7 @@ const Ship = (() => {
   /* ---------- dialogy ---------- */
   function dlgOrder(o0, isNew) {
     const o = oN(JSON.parse(JSON.stringify(o0))), its = items(), byLab = new Map(its.map(it => [itLabel(it), it])), C = cfg();
-    const known = isNew && o.cust.id && S().cust[o.cust.id];
+    const known = (isNew && o.cust.id && S().cust[o.cust.id]) || (o.known && !o.t.paid && !o.t.sent);
     let lines = (o.lines.length ? o.lines : [newLine()]).map(l => Object.assign({}, l));
     const ptH = p => (p && p.id ? `<b>${esc(p.name || 'Výdejní místo')}</b> <span class="small mut">ID ${esc(p.id)}</span>` : p && p.name ? `<span>${esc(p.name)}</span> <span class="small prerr">– vyberte na mapě (chybí ID)</span>` : '<span class="small mut">Výdejní místo zatím není vybrané.</span>');
     const lineH = (l, i) => `<div class="odline" data-i="${i}"><input class="inp odln" list="odItems" maxlength="100" value="${esc(l.name || '')}" placeholder="Zboží" aria-label="Zboží ${i + 1}"><input class="inp odlv" maxlength="30" value="${esc(l.v || '')}" placeholder="Vel." aria-label="Velikost ${i + 1}"><input class="inp odlq" type="number" min="1" max="99" inputmode="numeric" value="${int(l.q) || 1}" aria-label="Kusů ${i + 1}"><input class="inp odlp" type="number" min="0" step="1" inputmode="numeric" value="${num(l.price) || ''}" placeholder="Kč/ks" aria-label="Cena za kus ${i + 1}"><button type="button" class="btn sm ghost" data-rm="${i}" aria-label="Odebrat zboží ${i + 1}">×</button><span class="small odlst" data-st="${i}"></span></div>`;
@@ -454,7 +458,7 @@ const Ship = (() => {
       ${o.fb ? `<p class="small mut">Z Facebooku: ${esc([o.fb.t, o.fb.g].filter(Boolean).join(' · ') || 'příspěvek')}${o.fb.url ? ` · <a href="${esc(o.fb.url)}" target="_blank" rel="noopener">otevřít</a>` : ''}</p>` : ''}
       ${known ? '<p class="prok small" id="odKnown">Známá zákaznice – údaje jsou z minulé objednávky. Zkontrolujte je.</p>' : '<p class="prok small" id="odKnown" hidden></p>'}
       <h3>Zákaznice</h3>
-      <details class="odpaste"${isNew && !known ? ' open' : ''}><summary>📋 Vložit adresu ze zprávy</summary><textarea class="inp" id="odPaste" rows="4" maxlength="1500" placeholder="Sem vložte zprávu s adresou: jméno, ulice, PSČ a město, telefon, e-mail nebo výdejní místo"></textarea><button type="button" class="btn sm" id="odParse">Rozpoznat</button> <span class="small mut" id="odParsed"></span></details>
+      <details class="odpaste"${(isNew && !known) || (!isNew && !o.t.paid && missing(o).some(m => /adresa|místo|telefon/.test(m))) ? ' open' : ''}><summary>📋 Vložit adresu ze zprávy</summary><textarea class="inp" id="odPaste" rows="4" maxlength="1500" placeholder="Sem vložte zprávu s adresou: jméno, ulice, PSČ a město, telefon, e-mail nebo výdejní místo"></textarea><button type="button" class="btn sm" id="odParse">Rozpoznat</button> <span class="small mut" id="odParsed"></span></details>
       <div class="prgrid"><label class="small mut">Jméno a příjmení<input class="inp" id="odN" maxlength="64" value="${esc(o.cust.name || '')}" autocomplete="off"></label>
         <label class="small mut">Telefon<input class="inp" id="odPh" type="tel" maxlength="20" value="${esc(o.cust.phone || '')}"></label>
         <label class="small mut">E-mail<input class="inp" id="odEm" type="email" maxlength="80" value="${esc(o.cust.email || '')}"></label></div>
@@ -554,6 +558,22 @@ const Ship = (() => {
       const g = $('#odMg', d); if (g) g.onclick = async () => { await copyText($('#odMx', d).value); window.open(o.fb.url, '_blank', 'noopener'); mark(); closeDlg(); renderTab(); };
     }, 'Zpráva s platbou');
   }
+  /* rezervace z komentáře: odpověď pod komentář + soukromá zpráva s platbou (Facebook z aplikace psát neumí – kopíruje se) */
+  function dlgRez(o, x, c) {
+    const C = cfg(), url = (c && c.url) || (x && x.url) || (o.fb && o.fb.url) || '';
+    openDlg(`<h2>📦 Rezervace – ${esc(o.cust.name || c && c.kdo || '')}</h2>
+      <p class="small mut">Objednávka č. ${esc(o.no)} · ${esc(linesT(o) || 'zboží doplňte')} · ${esc(kc(goods(o)))}${c && c.text ? ` · „${esc(c.text)}“` : ''}</p>
+      ${C.acc ? '' : '<p class="prwarn1">Chybí číslo účtu – doplňte ho v nastavení odesílání (⚙).</p>'}${o.known ? '<p class="prok small">Známá zákaznice – adresa a kontakt z minulé objednávky jsou v objednávce.</p>' : ''}
+      <h3>1. Odpověď pod komentář</h3><textarea class="inp" id="orR" rows="2" maxlength="600">${esc(C.rez || REZ)}</textarea>
+      <div class="acts prwrap"><button class="btn sm${url ? '' : ' ghost'}" id="orRc">Zkopírovat${url ? ' a otevřít komentář' : ''}</button></div>
+      <h3>2. Soukromá zpráva</h3><textarea class="inp" id="orM" rows="7" maxlength="1500">${esc(msgText(o))}</textarea>
+      <div class="acts prwrap"><button class="btn sm" id="orMc">Zkopírovat zprávu</button></div>
+      <p class="small mut">Facebook z aplikace psát neumí: text se zkopíruje a vy ho vložíte. Až zákaznice pošle výdejní místo nebo adresu, otevřete objednávku a vložte její zprávu (Vložit adresu ze zprávy).</p>
+      <div class="acts prwrap"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" data-act="odOpen" data-id="${esc(o.id)}">Otevřít objednávku</button></div>`, d => {
+      $('#orRc', d).onclick = async () => { const ok = await copyText($('#orR', d).value); if (url) window.open(url, '_blank', 'noopener'); else toast(ok ? 'Zkopírováno.' : 'Kopírování se nepovedlo.'); };
+      $('#orMc', d).onclick = async () => { toast((await copyText($('#orM', d).value)) ? 'Zpráva je zkopírovaná – vložte ji do soukromé zprávy.' : 'Kopírování se nepovedlo.'); const q = orderOf(o.id); if (q && !q.t.msg) { q.t.msg = Date.now(); q.upd = Date.now(); save(); } };
+    }, 'Rezervace');
+  }
   function dlgLabels(list) {
     const z = S().zas, C = cfg(), nw = list.filter(o => !(o.zas && o.zas.id)).length;
     const bad = list.filter(o => missing(o).length), hd = list.some(o => o.dl.t === 'addr') && !C.hd;
@@ -600,14 +620,17 @@ const Ship = (() => {
         <label class="small mut">API klíč – 16 znaků, pro mapu výdejních míst<input class="inp" id="ocKey" maxlength="16" value="${esc(c.zkey || (z && z.key) || '')}" autocomplete="off" spellcheck="false"></label>
         <label class="small mut">Doručení na adresu – ID dopravce<input class="inp" id="ocHd" inputmode="numeric" maxlength="8" value="${v('hd')}" list="ocHdL" placeholder="${z ? 'vyberte ze seznamu' : 'z Klientské sekce'}"><datalist id="ocHdL"></datalist></label></div>
       <p class="small">${z ? `✓ Štítky přes API jsou připojené (od ${esc(fT(z.at))}). <button type="button" class="btn sm ghost" id="ocZoff">Odpojit</button>` : 'Bez API se zásilky předávají souborem (import v Klientské sekci). <button type="button" class="btn sm" id="ocZon">Připojit API Zásilkovny</button>'}</p>
-      <h3>Zpráva s platbou</h3><textarea class="inp" id="ocTpl" rows="6" maxlength="800">${esc(c.tpl || TPL)}</textarea>
-      <p class="small mut">Značky: {cislo} {vs} {jmeno} {zbozi} {postovne} {celkem} {ucet} {kam}</p>
+      <h3>Rezervace z Facebooku</h3>
+      <label class="small mut" for="ocRez">Odpověď pod komentář</label><textarea class="inp" id="ocRez" rows="2" maxlength="600">${esc(c.rez || REZ)}</textarea>
+      <label class="small mut" for="ocTpl" style="display:block;margin-top:8px">Soukromá zpráva s platbou</label><textarea class="inp" id="ocTpl" rows="6" maxlength="800">${esc(c.tpl || TPL)}</textarea>
+      <p class="small mut">Značky: {cena} = zboží bez poštovného, {box} a {adresa} = poštovné na výdejní místo a na adresu, {ucet}, {vs}, {jmeno}, {zbozi}, {celkem}, {postovne}, {kam}. Čísla jsou bez „Kč“.</p>
+      <label class="small mut">Číslo další objednávky = variabilní symbol (prázdné = datum a pořadí, např. 26121401)<input class="inp" id="ocVs" type="number" min="1" max="9999999" step="1" value="${v('vs0')}"></label>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="ocOk">Uložit</button></div>`, d => {
       if (z) X().fn('zcarriers', { blob: z.blob }).then(r => { const dl = $('#ocHdL', d); if (dl && r && r.ok) dl.innerHTML = (r.list || []).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''); }).catch(() => {});
       $('#ocOk', d).onclick = () => {
         const key = s0($('#ocKey', d).value, 16);
         if (key && !/^[0-9a-z]{16}$/i.test(key)) { toast('API klíč má 16 znaků.'); return; }
-        S().cfg = Object.assign({}, c, { acc: s0($('#ocAcc', d).value, 40), post: num($('#ocPost', d).value), postA: num($('#ocPostA', d).value), w: Math.max(0.05, num($('#ocW', d).value) || 0.5), eshop: s0($('#ocEs', d).value, 64), zkey: key, hd: String($('#ocHd', d).value || '').replace(/\D/g, '').slice(0, 8), tpl: String($('#ocTpl', d).value || '').slice(0, 800).trim() === TPL ? '' : String($('#ocTpl', d).value || '').slice(0, 800) });
+        S().cfg = Object.assign({}, c, { acc: s0($('#ocAcc', d).value, 40), post: num($('#ocPost', d).value), postA: num($('#ocPostA', d).value), w: Math.max(0.05, num($('#ocW', d).value) || 0.5), eshop: s0($('#ocEs', d).value, 64), zkey: key, hd: String($('#ocHd', d).value || '').replace(/\D/g, '').slice(0, 8), tpl: String($('#ocTpl', d).value || '').slice(0, 800).trim() === TPL ? '' : String($('#ocTpl', d).value || '').slice(0, 800), rez: String($('#ocRez', d).value || '').trim() === REZ ? '' : String($('#ocRez', d).value || '').slice(0, 600).trim(), vs0: Math.min(9999999, int($('#ocVs', d).value)) || 0 });
         S().cfgAt = Date.now(); save(); closeDlg(); renderTab(); toast('Nastavení uložené.');
       };
       const on = $('#ocZon', d); if (on) on.onclick = () => dlgZas();
@@ -736,9 +759,16 @@ const Ship = (() => {
     odCust: el => dlgCust(el.dataset.id),
     odRefresh: () => zRefresh(true),
     odWhere: () => dlgWhere(),
+    odRez: el => {
+      const x = X().fbD().posts[el.dataset.k], c = x && x.c && x.c[el.dataset.c]; if (!c) return;
+      let o = ofC(x.k, c.k);
+      if (!o) { o = fromFb(x, c); o.no = nextNo(); o.at = Date.now(); o.upd = Date.now(); custSave(o); S().orders[o.id] = o; }
+      if (c.st === 'new') { c.st = 'replied'; c.at = Date.now(); x.upd = Date.now(); }
+      save(); renderTab(); dlgRez(o, x, c);
+    },
   };
   let qT = 0;
   document.addEventListener('input', e => { if (e.target && e.target.id === 'odQ') { V.odQ = e.target.value; clearTimeout(qT); qT = setTimeout(() => { const b = $('#odList'); if (b) b.innerHTML = listHTML(); }, 150); } });
-  return { view, acts, fbBtn, fbList, fbTop, firmBtn, homeLine, _: { parseAddr, nextNo, stOf, missing, total, goods, avail, pend, rets, shTodo, shGroups, shoptetParse, shoptetApply, csvRows, decode, cp1250, shCsvText, zCsvText, pk, custFind, fromFb, msgText, where, counts, findItem } };
+  return { view, acts, fbBtn, fbList, fbTop, firmBtn, homeLine, _: { TPL, REZ, parseAddr, nextNo, stOf, missing, total, goods, avail, pend, rets, shTodo, shGroups, shoptetParse, shoptetApply, csvRows, decode, cp1250, shCsvText, zCsvText, pk, custFind, fromFb, msgText, where, counts, findItem } };
 })();
 if (typeof Prace !== 'undefined') Object.assign(Prace.acts, Ship.acts);

@@ -70,13 +70,16 @@ const Prace = (() => {
     const obj = k => (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) ? s[k] : {});
     return { orders: obj('orders'), cust: obj('cust'), items: obj('items'), cfg: obj('cfg'), cfgAt: s.cfgAt || 0, imp: s.imp && typeof s.imp === 'object' ? s.imp : null, zas: s.zas && s.zas.blob ? s.zas : null, zasOff: s.zasOff || 0 };
   }
+  /* klíče, které tahle verze zná; ostatní (z novější verze aplikace) se nechají beze změny, aby se při sdílení neztratily */
+  const KNOWN = new Set(['v', 'firms', 'steps', 'stepsAt', 'fakOff', 'done', 'cash', 'docs', 'months', 'sent', 'me', 'fak', 'fakLast', 'fb', 'ship', 'updatedAt']);
+  const extraOf = o => { const x = {}; for (const k of Object.keys(o || {})) if (!KNOWN.has(k)) x[k] = o[k]; return x; };
   function norm(o) {
     o = o && typeof o === 'object' ? o : {};
     const firms = Array.isArray(o.firms) && o.firms.length ? o.firms : FIRMS0.map(f => Object.assign({ def: true }, f));
     const steps = o.steps && typeof o.steps === 'object' ? o.steps : {};
     for (const f of firms) if (!Array.isArray(steps[f.id])) steps[f.id] = (STEPS0[f.id] || []).map(s => Object.assign({}, s));
     const obj = k => (o[k] && typeof o[k] === 'object' ? o[k] : {});
-    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, ship: normShip(o.ship), updatedAt: o.updatedAt || 0 };
+    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, ship: normShip(o.ship), updatedAt: o.updatedAt || 0, ...extraOf(o) };
   }
   function data() { const k = KEY(); if (!D || DK !== k) { let o = null; try { o = JSON.parse(lsGet(k) || 'null'); } catch (e) { o = null; } D = norm(o); DK = k; } return D; }
   function persist() { if (!lsSet(KEY(), JSON.stringify(data()))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); }
@@ -137,6 +140,7 @@ const Prace = (() => {
     o.ship.zasOff = Math.max(o.ship.zasOff || 0, R.ship.zasOff || 0);
     const zs = [o.ship.zas, R.ship.zas].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
     o.ship.zas = zs && (zs.at || 0) > o.ship.zasOff ? zs : null;
+    for (const [k, v] of Object.entries(extraOf(R))) if (!(k in o) || (R.updatedAt || 0) > (o.updatedAt || 0)) o[k] = v; /* data novější verze aplikace */
     o.updatedAt = Math.max(o.updatedAt || 0, R.updatedAt || 0);
     return o;
   }
