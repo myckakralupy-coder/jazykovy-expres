@@ -155,7 +155,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 ## Práce (soukromé)
 
-- **Kdo ji vidí:** jen správce rodiny a ten, komu ji správce zapne v Rodině → Přístupy (Kdo co smí). Zapnout ji jde jen dospělým. Data Práce nejsou v rodinných datech, takže se nedostanou ani do telefonů dětí. Zatím jsou uložená v zařízení, kde vznikla. Sdílení mezi účty zapne úložiště Práce na serveru.
+- **Kdo ji vidí:** jen správce rodiny a ten, komu ji správce zapne v Rodině → Přístupy (Kdo co smí). Zapnout ji jde jen dospělým. Data Práce nejsou v rodinných datech, takže se nedostanou ani do telefonů dětí. Sdílí se přes vlastní úložiště Práce na serveru: každá změna se sloučí po položkách (odškrtnutí, soupisy, doklady, komentáře z Facebooku), novější vyhrává. Skeny jsou v soukromém úložišti souborů a druhé zařízení si je stáhne, až je otevře. Data Práce jsou i v noční záloze serveru (30 dní). Obnovit je jde jen ručně ze serveru.
 - **Myčka (Wash Technology 1 s.r.o.):** uzávěrka za minulý měsíc po krocích s termíny v dalším měsíci:
   - faktury ve Fakturoidu a jejich kontrola do 10.
   - doklady a soupis hotovosti do 12.

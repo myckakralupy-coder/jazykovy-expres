@@ -66,14 +66,15 @@ const Prace = (() => {
   let D = null, DK = '';
   function norm(o) {
     o = o && typeof o === 'object' ? o : {};
-    const firms = Array.isArray(o.firms) && o.firms.length ? o.firms : FIRMS0.map(f => Object.assign({}, f));
+    const firms = Array.isArray(o.firms) && o.firms.length ? o.firms : FIRMS0.map(f => Object.assign({ def: true }, f));
     const steps = o.steps && typeof o.steps === 'object' ? o.steps : {};
     for (const f of firms) if (!Array.isArray(steps[f.id])) steps[f.id] = (STEPS0[f.id] || []).map(s => Object.assign({}, s));
     const obj = k => (o[k] && typeof o[k] === 'object' ? o[k] : {});
-    return { v: 1, firms, steps, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice() }, updatedAt: o.updatedAt || 0 };
+    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, updatedAt: o.updatedAt || 0 };
   }
   function data() { const k = KEY(); if (!D || DK !== k) { let o = null; try { o = JSON.parse(lsGet(k) || 'null'); } catch (e) { o = null; } D = norm(o); DK = k; } return D; }
-  function save() { const d = data(); d.updatedAt = Date.now(); if (!lsSet(KEY(), JSON.stringify(d))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); planSoon(); }
+  function persist() { if (!lsSet(KEY(), JSON.stringify(data()))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); }
+  function save() { const d = data(); d.updatedAt = Date.now(); persist(); svDirty(); planSoon(); }
   const firms = () => data().firms.filter(f => !f.off);
   const firmOf = id => data().firms.find(f => f.id === id) || null;
   const steps = f => data().steps[f.id] || [];
@@ -84,6 +85,102 @@ const Prace = (() => {
   const meName = () => (CUR() ? CUR().name : '');
   const login = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return m && m.t ? m : null; };
   const sign = () => { const m = login(), k = m ? m.l : 'x'; return (data().me[k] || {}).sign || meName(); };
+
+  /* ---------- sdílení přes server (úložiště Práce: expres_area_get / expres_area_put) ----------
+     Každé zařízení má svou kopii; při změně a při otevření se sloučí se serverem: novější vyhrává po položkách
+     (odškrtnutí, soupisy, doklady, komentáře z Facebooku), seznam odeslání se sčítá. Verze na serveru brání přepsání. */
+  const VK = () => 'jx1:prace:sv:' + (typeof Sync !== 'undefined' && Sync.code ? Sync.code : 'x');
+  const sv = { ver: null, dirty: false, state: '', at: 0, busy: null, t: 0, err: '', k: '' };
+  function svLoad() {
+    if (sv.k === VK()) return; sv.k = VK(); sv.ver = null; sv.dirty = false; sv.at = 0;
+    try { const o = JSON.parse(lsGet(VK()) || 'null'); if (o) { sv.ver = o.v; sv.dirty = !!o.d; sv.at = o.at || 0; } } catch (e) { /* nic */ }
+    if (sv.ver == null && data().updatedAt) sv.dirty = true; /* data vzniklá před sdílením poslat na server */
+  }
+  const svSave = () => lsSet(VK(), JSON.stringify({ v: sv.ver, d: sv.dirty, at: sv.at }));
+  function svDirty() { svLoad(); sv.dirty = true; svSave(); clearTimeout(sv.t); sv.t = setTimeout(syncNow, 1500); }
+  const tsOf = x => (x && (x.upd || x.at || x.seen || 0)) || 0;
+  function mergeMap(a, b, pick) { const out = Object.assign({}, a || {}); for (const [k, v] of Object.entries(b || {})) { if (!v) continue; const c = out[k]; out[k] = !c ? v : pick ? pick(c, v) : (tsOf(v) > tsOf(c) ? v : c); } return out; }
+  function merge(L, R0) {
+    if (!R0 || typeof R0 !== 'object') return L;
+    const R = norm(JSON.parse(JSON.stringify(R0))), o = norm(JSON.parse(JSON.stringify(L)));
+    const fm = new Map(); for (const f of o.firms) fm.set(f.id, f);
+    const fill = f => ['acc', 'accName', 'fak', 'eshop'].filter(k => f[k]).length;
+    for (const f of R.firms) {
+      const c = fm.get(f.id);
+      const take = !c || (f.upd || 0) > (c.upd || 0) || ((f.upd || 0) === (c.upd || 0) && ((c.def && !f.def) || fill(f) > fill(c)));
+      if (take) { const n = Object.assign({}, f); if (c && c.def && !f.def) delete n.def; fm.set(f.id, n); }
+    }
+    o.firms = [...fm.values()];
+    for (const id of Object.keys(R.steps)) if ((R.stepsAt[id] || 0) > (o.stepsAt[id] || 0)) { o.steps[id] = R.steps[id]; o.stepsAt[id] = R.stepsAt[id]; }
+    o.done = mergeMap(o.done, R.done, (a, b) => ((b.at || 0) > (a.at || 0) ? b : a));
+    for (const k of ['cash', 'docs', 'months', 'me', 'fakLast']) o[k] = mergeMap(o[k], R[k]);
+    o.sent = mergeMap(o.sent, R.sent, (a, b) => { const seen = new Set(); return [...(a || []), ...(b || [])].filter(x => { const k = x.at + '|' + x.by; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => x.at - y.at); });
+    o.fakOff = Math.max(o.fakOff || 0, R.fakOff || 0);
+    const fk = [o.fak, R.fak].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
+    o.fak = fk && (fk.at || 0) > o.fakOff ? fk : null;
+    o.fb.posts = mergeMap(o.fb.posts, R.fb.posts, (a, b) => {
+      const nw = tsOf(b) > tsOf(a), n = nw ? Object.assign({}, a, b) : Object.assign({}, b, a);
+      n.c = mergeMap(a.c || {}, b.c || {}, (x, y) => ((y.at || y.seen || 0) > (x.at || x.seen || 0) ? y : x));
+      n.done = nw ? !!b.done : !!a.done; n.del = !!(a.del || b.del);
+      return n;
+    });
+    if ((R.fb.tplAt || 0) > (o.fb.tplAt || 0)) { o.fb.tpl = R.fb.tpl; o.fb.tplAt = R.fb.tplAt; }
+    o.updatedAt = Math.max(o.updatedAt || 0, R.updatedAt || 0);
+    return o;
+  }
+  function svRefresh() { if (typeof V === 'undefined' || $('#dlg').firstChild) return; if (V.tab === 'prace') renderTab(); else if (V.tab === 'home' && $('#home-prace')) { const t = $('#home-prace'), h = typeof homeTileHTML === 'function' ? homeTileHTML('prace') : ''; if (h) t.outerHTML = h; } }
+  async function syncNow() {
+    svLoad();
+    const m = login(); if (!m || !Sync.linked || navigator.onLine === false || !can()) return null;
+    if (sv.busy) { sv.again = true; return sv.busy; }
+    sv.busy = (async () => {
+      try {
+        for (let i = 0; i < 3; i++) {
+          const r = await Sync.rpc('expres_area_get', { p_login: m.l, p_tok: m.t, p_area: 'prace' });
+          if (!r || !r.ok) { sv.state = r && r.err === 'perm' ? 'perm' : 'err'; sv.err = (r && r.err) || ''; return; }
+          const before = JSON.stringify(data());
+          if (r.data) { D = merge(data(), r.data); DK = KEY(); persist(); }
+          const changed = JSON.stringify(data()) !== before;
+          sv.ver = r.version;
+          if (!sv.dirty && r.version) { sv.state = 'ok'; sv.at = Date.now(); svSave(); if (changed) { svRefresh(); planSoon(); } return; }
+          const p = await Sync.rpc('expres_area_put', { p_login: m.l, p_tok: m.t, p_area: 'prace', p_data: data(), p_version: sv.ver || 0 });
+          if (p && p.ok) { sv.ver = p.version; sv.dirty = false; sv.state = 'ok'; sv.at = Date.now(); svSave(); if (changed) { svRefresh(); planSoon(); } return; }
+          if (p && p.err) { sv.state = 'err'; sv.err = p.err; return; }
+          /* někdo uložil mezitím – načíst znovu, sloučit a zkusit znovu */
+        }
+      } catch (e) { sv.state = /nastaven|404/.test(String(e && e.message)) ? 'off' : 'err'; sv.err = String(e && e.message || ''); }
+      finally { svSave(); sv.busy = null; upDocs(); if (sv.again) { sv.again = false; setTimeout(syncNow, 300); } }
+    })();
+    return sv.busy;
+  }
+  /* skeny: nahrát na server ty, které tam ještě nejsou; stáhnout, co tu chybí */
+  let upBusy = false;
+  async function upDocs() {
+    if (upBusy || !login() || !Sync.linked || navigator.onLine === false) return;
+    upBusy = true;
+    try {
+      let n = 0;
+      for (const x of Object.values(data().docs)) {
+        if (!x || x.del || x.srv) continue;
+        const b = await blobGet(x.id).catch(() => null); if (!b) continue;
+        try { const j = await fn('docput', { id: x.id }, [{ name: x.id + '.pdf', blob: b }]); if (j && j.ok) { x.srv = Date.now(); x.upd = Date.now(); n++; } } catch (e) { break; }
+      }
+      if (n) save();
+      for (const x of Object.values(data().docs)) if (x && x.del && x.srv && !x.srvDel) { try { const j = await fn('docdel', { id: x.id }); if (j && j.ok) { x.srvDel = Date.now(); x.upd = Date.now(); n = -1; } } catch (e) { break; } }
+      if (n === -1) save();
+    } finally { upBusy = false; }
+  }
+  async function docBlob(x) {
+    let b = await blobGet(x.id).catch(() => null);
+    if (b || !x.srv) return b || null;
+    const m = login(); if (!m) return null;
+    const r = await fetch(Sync.cfg().url + '/functions/v1/' + FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: Sync.cfg().key }, body: JSON.stringify({ op: 'docget', id: x.id, login: m.l, tok: m.t, code: Sync.code }), credentials: 'omit' }).catch(() => null);
+    if (!r || !r.ok) return null;
+    b = new Blob([await r.arrayBuffer()], { type: 'application/pdf' });
+    await blobPut(x.id, b).catch(() => {});
+    return b;
+  }
+  const svNote = () => { svLoad(); return sv.state === 'ok' ? `Sdílí se přes server${team().length > 1 ? ' – ' + team().map(p => p.name).join(' a ') + ' vidí totéž' : ''}. Naposledy ${new Date(sv.at).toLocaleTimeString('cs-CZ').slice(0, 5)}.` : sv.state === 'perm' ? 'Server Práci tomuto účtu nepustil.' : sv.state === 'off' ? 'Úložiště Práce na serveru není – data jsou jen v tomto zařízení.' : sv.state === 'err' ? 'Server teď neodpověděl – data jsou uložená tady a pošlou se, až bude spojení.' : 'Sdílení přes server se připravuje…'; };
 
   /* ---------- měsíc a kroky ---------- */
   const mk = (f, m) => `${f}|${m}`;
@@ -139,7 +236,7 @@ const Prace = (() => {
   async function loadMonth(f, m) {
     const d = data(); if (!d.fak || !f.fak) return null;
     const j = await fn('month', { blob: d.fak.blob, slug: f.fak, month: m });
-    if (!j.ok) { if (j.relink) { d.fak = null; save(); } throw new Error(j.err || 'Fakturoid se nepodařilo načíst.'); }
+    if (!j.ok) { if (j.relink) { d.fak = null; d.fakOff = Date.now(); save(); } throw new Error(j.err || 'Fakturoid se nepodařilo načíst.'); }
     d.fakLast[mk(f.id, m)] = { s: j.s, at: j.at || Date.now() }; save();
     return d.fakLast[mk(f.id, m)];
   }
@@ -177,7 +274,8 @@ const Prace = (() => {
         x.putImageData(id, 0, 0);
       }
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', bw ? 0.62 : 0.74));
-      return { blob, w, h, thumb: c.toDataURL('image/jpeg', 0.3).length < 60000 ? c.toDataURL('image/jpeg', 0.3) : '' };
+      const tc = document.createElement('canvas'), ts = Math.min(1, 160 / Math.max(w, h)); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts)); tc.getContext('2d').drawImage(c, 0, 0, tc.width, tc.height);
+      return { blob, w, h, thumb: tc.toDataURL('image/jpeg', 0.5) };
     } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
   }
   /* stránky (JPEG) → PDF A4, každá fotka na celou stránku */
@@ -336,7 +434,7 @@ const Prace = (() => {
     return `<section class="sec"><h2>Nastavení Práce</h2>
       <div class="prset"><h3>🧾 Fakturoid</h3>${fak}</div>
       <div class="prset"><h3>🔒 Kdo Práci vidí</h3><p>${t.length ? esc(t.map(p => p.name).join(' a ')) : 'jen správce'}. Ostatní ji v aplikaci nevidí a její data nejsou v rodinných datech.${Acct.isAdmin() ? ' Měnit to jde v Rodině → Přístupy (Kdo co smí).' : ''}</p>
-      <p class="small mut">Data Práce (kroky, skeny, soupisy) jsou zatím uložená jen v tomto zařízení. Sdílení mezi vámi a Zuzanou zapne úložiště Práce na serveru.</p></div>
+      <p class="small mut" id="prSv">${esc(svNote())}</p></div>
       <div class="prset"><h3>✍️ Podpis v e-mailech</h3><div class="row" style="gap:8px"><input class="inp grow" id="prSign" value="${esc(sign())}" maxlength="60" aria-label="Podpis v e-mailech"><button class="btn sm" data-act="prSignSave">Uložit</button></div></div></section>`;
   }
   function overview() {
@@ -491,6 +589,7 @@ Formát:
   function fbFilterQ(v) { const q = fold(v || ''); $$('.prfb').forEach(a => { a.hidden = !!q && !(a.dataset.q || '').includes(q); }); }
   function view() {
     if (!can()) return '<p>Práce je soukromá.</p>';
+    svLoad(); if (!sv.busy && Date.now() - sv.at > 30000) setTimeout(syncNow, 50);
     if (V.prFb) return fbView();
     const f = V.prF ? firmOf(V.prF) : null;
     if (f && /^\d{4}-\d{2}$/.test(V.prM || '')) return monthView(f, V.prM);
@@ -561,8 +660,8 @@ Formát:
           if (!j.ok) throw new Error(j.err || 'Nepovedlo se.');
           const dd = data(); dd.fak = { blob: j.blob, accounts: j.accounts || [], user: j.user || '', at: j.at || Date.now() };
           /* jediný účet ve Fakturoidu → patří Myčce (Wash Technology) */
-          for (const a of dd.fak.accounts) { const f = dd.firms.find(x => !x.fak && (fold(a.name).includes(fold(x.full).split(' ')[0]) || fold(a.name).includes(fold(x.name)))); if (f) f.fak = a.slug; }
-          if (dd.fak.accounts.length === 1 && !dd.firms.some(x => x.fak)) { const f = dd.firms.find(x => x.id === 'myc') || dd.firms[0]; if (f) f.fak = dd.fak.accounts[0].slug; }
+          for (const a of dd.fak.accounts) { const f = dd.firms.find(x => !x.fak && (fold(a.name).includes(fold(x.full).split(' ')[0]) || fold(a.name).includes(fold(x.name)))); if (f) { f.fak = a.slug; f.upd = Date.now(); delete f.def; } }
+          if (dd.fak.accounts.length === 1 && !dd.firms.some(x => x.fak)) { const f = dd.firms.find(x => x.id === 'myc') || dd.firms[0]; if (f) { f.fak = dd.fak.accounts[0].slug; f.upd = Date.now(); delete f.def; } }
           save(); closeDlg(); renderTab();
           toast(`Fakturoid připojený: ${dd.fak.accounts.map(a => a.name).join(', ')}`);
         } catch (er) { e.textContent = er.message; e.hidden = false; b.disabled = false; b.textContent = 'Připojit'; }
@@ -592,7 +691,7 @@ Formát:
         read();
         f.name = $('#pfN', dd).value.trim() || f.name; f.full = $('#pfF', dd).value.trim(); f.acc = $('#pfA', dd).value.trim(); f.accName = $('#pfAn', dd).value.trim();
         f.fak = $('#pfK', dd).value; const e = $('#pfE', dd).value.trim(); f.eshop = /^https:\/\//.test(e) ? e : '';
-        data().steps[f.id] = L.filter(s => s.t); save(); closeDlg(); renderTab(); toast('Uloženo.');
+        f.upd = Date.now(); delete f.def; data().steps[f.id] = L.filter(s => s.t); data().stepsAt[f.id] = Date.now(); save(); closeDlg(); renderTab(); toast('Uloženo.');
       };
     }, 'Nastavení firmy');
   }
@@ -643,7 +742,7 @@ Formát:
             await blobPut(id, o.blob);
             data().docs[id] = { id, f: f.id, m, name: o.name, type: 'application/pdf', size: o.blob.size, pages: o.pages, thumb: o.thumb && o.thumb.length < 40000 ? o.thumb : '', at: Date.now(), by: meName() };
           }
-          save(); closeDlg(); renderTab(); toast(out.length > 1 ? `Uloženo ${out.length} dokladů.` : 'Doklad je uložený.');
+          save(); closeDlg(); renderTab(); toast(out.length > 1 ? `Uloženo ${out.length} dokladů.` : 'Doklad je uložený.'); upDocs();
         } catch (e) { toast('Uložit se nepovedlo: ' + (e.message || e)); b.disabled = false; b.textContent = 'Uložit doklad'; }
       };
       draw();
@@ -678,7 +777,7 @@ Formát:
   }
   async function packFiles(f, m, opts) {
     const out = [];
-    for (const x of docsOf(f.id, m)) { if (opts.skip && opts.skip.has(x.id)) continue; const b = await blobGet(x.id); if (b) out.push({ id: x.id, name: fileSafe(x.name) + '.pdf', blob: b }); }
+    for (const x of docsOf(f.id, m)) { if (opts.skip && opts.skip.has(x.id)) continue; const b = await docBlob(x); if (b) out.push({ id: x.id, name: fileSafe(x.name) + '.pdf', blob: b }); }
     const fl = fakLast(f.id, m); if (fl && fl.s.inv.n && !(opts.skip && opts.skip.has('fak'))) out.push({ id: 'fak', name: `Faktury ${mCap(m)} ${m.slice(0, 4)}.csv`.normalize('NFC'), blob: new Blob([fakCsv(fl.s)], { type: 'text/csv;charset=utf-8' }) });
     const c = cashOf(f.id, m); if (c.length && !(opts.skip && opts.skip.has('cash'))) out.push({ id: 'cash', name: `Prehled vkladu ${m}.txt`, blob: new Blob(['﻿' + c.map(x => cashOne(x, f)).join('\n\n---\n\n')], { type: 'text/plain;charset=utf-8' }) });
     /* stejné názvy příloh odlišit */
@@ -806,20 +905,23 @@ Formát:
     prFbReply: el => { const x = fbD().posts[el.dataset.k], c = x && x.c[el.dataset.c]; if (c) dlgFbReply(x, c); },
     prFak: el => { const f = F(el); if (f) dlgFak(f, M(el)); },
     prFakOn: () => dlgConnect(),
-    prFakOff: () => confirmDlg('Odpojit Fakturoid?', 'Aplikace zapomene přístup. Ve Fakturoidu ho pak smažte i v Nastavení → Uživatelský účet.', 'Odpojit', () => { data().fak = null; save(); renderTab(); }, 'Nechat', true),
+    prFakOff: () => confirmDlg('Odpojit Fakturoid?', 'Aplikace zapomene přístup. Ve Fakturoidu ho pak smažte i v Nastavení → Uživatelský účet.', 'Odpojit', () => { data().fak = null; data().fakOff = Date.now(); save(); renderTab(); }, 'Nechat', true),
     prFirm: el => { const f = F(el); if (f) dlgFirm(f); },
     prScan: el => { const f = F(el); if (f) dlgScan(f, M(el)); },
     prCash: el => { const f = F(el); if (f) dlgCash(f, M(el), el.dataset.id || ''); },
     prDph: el => { const f = F(el); if (f) dlgDph(f, M(el)); },
     prPack: el => { const f = F(el); if (f) dlgPack(f, M(el)); },
     prNoteSave: el => { const f = F(el); if (!f) return; const m = M(el), t = $('#prNote'); data().months[mk(f.id, m)] = Object.assign({}, monthRec(f.id, m), { note: t ? t.value.slice(0, 1500) : '', upd: Date.now() }); save(); toast('Poznámka uložená.'); },
-    prSignSave: () => { const i = $('#prSign'), m = login(); if (!i) return; data().me[m ? m.l : 'x'] = { sign: i.value.trim().slice(0, 60) }; save(); toast('Podpis uložený.'); },
-    prDocOpen: async el => { const x = data().docs[el.dataset.id]; if (!x) return; const b = await blobGet(x.id).catch(() => null); if (!b) { toast('Soubor v tomto zařízení není.'); return; } const u = URL.createObjectURL(b); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 120000); },
-    prDocDel: el => { const x = data().docs[el.dataset.id]; if (!x) return; confirmDlg('Smazat doklad?', x.name, 'Smazat', async () => { data().docs[x.id] = Object.assign({}, x, { del: true, thumb: '', upd: Date.now() }); await blobDel(x.id).catch(() => {}); save(); renderTab(); }, 'Nechat', true); },
+    prSignSave: () => { const i = $('#prSign'), m = login(); if (!i) return; data().me[m ? m.l : 'x'] = { sign: i.value.trim().slice(0, 60), upd: Date.now() }; save(); toast('Podpis uložený.'); },
+    prDocOpen: async el => { const x = data().docs[el.dataset.id]; if (!x) return; const b = await docBlob(x); if (!b) { toast(x.srv ? 'Doklad se nepodařilo stáhnout ze serveru.' : 'Soubor je jen v zařízení, kde se skenoval.'); return; } const u = URL.createObjectURL(b); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 120000); },
+    prDocDel: el => { const x = data().docs[el.dataset.id]; if (!x) return; confirmDlg('Smazat doklad?', x.name, 'Smazat', async () => { data().docs[x.id] = Object.assign({}, x, { del: true, thumb: '', upd: Date.now() }); await blobDel(x.id).catch(() => {}); save(); renderTab(); upDocs(); }, 'Nechat', true); },
   };
   function init() {
-    if (can()) setTimeout(plan, 4000);
+    if (can()) { setTimeout(plan, 4000); setTimeout(syncNow, 1200); }
+    setInterval(() => { if (can() && document.visibilityState === 'visible') syncNow(); }, 120000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && can()) syncNow(); });
+    addEventListener('online', () => { if (can()) syncNow(); });
     document.addEventListener('input', e => { if (e.target && e.target.id === 'prFbQ') { V.prFbQ = e.target.value; fbFilterQ(e.target.value); } });
   }
-  return { view, acts, init, can, homeInfo, closing, _: { fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
+  return { view, acts, init, can, homeInfo, closing, _: { merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
 })();
