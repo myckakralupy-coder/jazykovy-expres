@@ -282,6 +282,16 @@ function backupObject(pids) {
 /* sloučí dvě verze téhož záznamu: novější je základ, ale XP, dny, hotové lekce a karty se nikdy neztratí */
 const maxMap = (a, b) => { const o = Object.assign({}, a || {}); for (const [k, v] of Object.entries(b || {})) o[k] = typeof v === 'number' && typeof o[k] === 'number' ? Math.max(o[k], v) : o[k] === undefined ? v : o[k]; return o; };
 const UK_DEF = ['title', 'emo', 'note', 'for', 'by', 'due', 'time', 'rep', 'from', 'pts', 'shop', 'deleted'];
+/* lék nebo vitamín: zadání podle času zadání (defAt), odškrtnutí dávek (tk) se slučují po klíčích */
+const MED_DEF = ['for', 'name', 'cat', 'dose', 'amt', 'times', 'with', 'days', 'from', 'to', 'stock', 'stockAt', 'per', 'note', 'remind', 'by', 'deleted'];
+function mergeMed(base, other) {
+  if ((other.defAt || 0) > (base.defAt || 0)) for (const k of MED_DEF) { if (other[k] === undefined) delete base[k]; else base[k] = JSON.parse(JSON.stringify(other[k])); }
+  base.defAt = Math.max(base.defAt || 0, other.defAt || 0);
+  const tk = Object.assign({}, other.tk || {});
+  for (const [k, v] of Object.entries(base.tk || {})) tk[k] = maxMap(tk[k] || {}, v);
+  base.tk = tk;
+  return base;
+}
 function mergeEntry(kind, cur, inc) {
   if (!cur) return inc;
   if (!inc) return cur;
@@ -313,6 +323,10 @@ function mergeEntry(kind, cur, inc) {
     const st = Object.assign({}, other.st || {});
     for (const [k, v] of Object.entries(base.st || {})) { const o = st[k] || {}, m = maxMap(o, v); m.note = (v.back || 0) >= (o.back || 0) ? v.note : o.note; if (m.note === undefined) delete m.note; st[k] = m; }
     base.st = st; base.stAt = Math.max(base.stAt || 0, other.stAt || 0);
+  } else if (kind === 'custom' && (base.t === 'med' || other.t === 'med')) mergeMed(base, other);
+  else if (kind === 'custom' && (base.t === 'rc' || other.t === 'rc')) {
+    /* recept: srdíčka členů (oblíbené / zrušeno) se nikdy neztratí */
+    base.fav = maxMap(base.fav, other.fav); base.unfav = maxMap(base.unfav, other.unfav);
   }
   base.updatedAt = Math.max(cur.updatedAt || 0, inc.updatedAt || 0);
   return base;

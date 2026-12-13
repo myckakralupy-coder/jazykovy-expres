@@ -1,7 +1,7 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v47';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'dk.js', 'kal.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
+const CACHE = 'expres-v48';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'tema.js', 'souhrn.js', 'hledat.js', 'ui.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-ext-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-ext-600-normal.woff2',
   'fonts/figtree-latin-700-normal.woff2', 'fonts/figtree-latin-ext-700-normal.woff2', 'fonts/figtree-latin-800-normal.woff2', 'fonts/figtree-latin-ext-800-normal.woff2',
@@ -37,7 +37,9 @@ async function shopNote(d) {
 /* rodina: upozornění pro konkrétního člena (po škole, učení s babičkou, písemka…) */
 async function famNote(d) {
   const tag = 'jx-fam-' + (d.k === 'plan' && d.id ? d.id : d.k === 'task' && d.id ? String(d.id).split(':').slice(0, 2).join(':') : d.k || 'x');
-  await self.registration.showNotification(String(d.title || 'Rodinný expres'), { body: String(d.body || ''), icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag, renotify: true, data: { url: d.u || './' } });
+  /* léky: z upozornění jde rovnou odškrtnout „Vzato“ (jen vlastní dávka, ne zpráva hlídači) */
+  const med = (d.k === 'med' || d.k === 'info') && /^m[dp]:[a-z0-9]+:\d{8}:\d{4}(:n)?$/.test(String(d.id || ''));
+  await self.registration.showNotification(String(d.title || 'Rodinný expres'), { body: String(d.body || ''), icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag, renotify: true, data: { url: d.u || './', id: med ? String(d.id).replace(/:n$/, '') : '' }, actions: med ? [{ action: 'vzato', title: 'Vzato ✓' }] : [] });
 }
 /* připomínka učení: server pošle prázdné upozornění, text složíme tady podle posledního stavu aplikace */
 const DNY = n => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
@@ -63,7 +65,8 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || './';
+  const nd = e.notification.data || {};
+  const url = e.action === 'vzato' && nd.id ? './?leky&vzato=' + encodeURIComponent(nd.id) : nd.url || './';
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) if ('focus' in c) { if (url !== './') c.postMessage({ jx: 'open', url }); return c.focus(); }

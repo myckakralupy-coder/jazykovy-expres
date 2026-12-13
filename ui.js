@@ -60,14 +60,14 @@ function render() {
   const p = CUR();
   if (!p) { renderPicker(root); return; }
   if (!modOf(V.lang) && V.lang !== 'hub' && !p.langs.includes(V.lang)) V.lang = p.langs.includes(p.cur) ? p.cur : p.langs[0];
-  document.body.dataset.lang = V.lang; document.body.classList.toggle('focus', focusOn(p)); setThemeColor();
+  document.body.dataset.lang = V.lang; document.body.classList.toggle('focus', focusOn(p)); if (typeof Tema !== 'undefined') Tema.apply(p); setThemeColor();
   root.innerHTML = shellHTML(p);
   renderTab();
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ...(Acct.can('kalendar') ? [['kal', 'cal', 'Kalendář']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
-  const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0 };
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.can('nakup') ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ...(Acct.can('kalendar') ? [['kal', 'cal', 'Kalendář']] : []), ...(Acct.can('leky') ? [['leky', 'pill', 'Léky']] : []), ...(Acct.can('recepty') ? [['recepty', 'pot', 'Recepty']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0, leky: hub && V.tab !== 'leky' && Acct.can('leky') ? Lek.homeInfo(p).n : 0 };
   return `<div class="shell">
   <header class="top">
     ${hub ? `<button class="hubbrand" data-act="home" aria-label="${APP_NAME} – Domů">${trainLogo()}<span class="disp">${APP_NAME}</span></button>` : `<button class="langbtn" data-act="hub" aria-label="Zpět na Učení (teď ${M ? M.name : LANGS[V.lang].name})"><span class="gridic">${ic('back')}</span>${M ? M.badge() : flag(V.lang)}<span>${M ? M.name : LANGS[V.lang].name}</span></button>`}
@@ -75,11 +75,13 @@ function shellHTML(p) {
     ${navigator.onLine === false ? `<span class="chip" title="Bez internetu funguje vše kromě AI">${ic('cloud')} Offline</span>` : ''}
     <span class="stat fl${st ? '' : ' off'}" title="Série dní v řadě" aria-label="Série ${st} dní">${ic('flame')}${st}</span>
     ${p.freezes ? `<span class="stat sh" title="Ochrana série – podrží sérii, když jeden den vynecháte" aria-label="Ochrany série: ${p.freezes}">${ic('shield')}${p.freezes}</span>` : ''}
+    <button class="icon-btn tsearch" data-act="hledat" aria-label="Hledat v aplikaci" title="Hledat (/)">${ic('search')}</button>
     <button class="avbtn" data-act="tab" data-tab="me" aria-label="Můj profil: ${esc(p.name)}">${avatar(p)}</button>
+    ${hub && typeof Tema !== 'undefined' ? Tema.decoHTML(p) : ''}
   </header>
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -87,7 +89,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, (Shop.joined || Sync.ready) && Acct.can('nakup') ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, Acct.can('leky') ? { leky: Lek.view } : {}, Acct.can('recepty') ? { recepty: Rec.view } : {}, { souhrn: Souhrn.view }, Acct.isAdmin() ? { prehled: Souhrn.adminView } : {}, (Shop.joined || Sync.ready) && Acct.can('nakup') ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -115,6 +117,7 @@ const Back = (() => {
     if ($('#dlg').firstChild) { closeDlg(); return true; }
     if ($('#layer').firstChild) { const b = $('#layer .lx-top .icon-btn'); if (b) b.click(); else { closeOverlay(); render(); } return true; }
     if (!CUR()) return false;
+    if (V.lang === 'hub' && V.tab === 'recepty' && V.rcId) { V.rcId = ''; try { speechSynthesis.cancel(); } catch (e) { /* nic */ } renderTab(); window.scrollTo(0, 0); return true; }
     /* v předmětu nejdřív na jeho hlavní stránku, odtud tam, odkud člověk do předmětu přišel */
     const M = modOf(V.lang), home = M ? M.home : 'route';
     if (V.lang !== 'hub' && V.tab !== home) { navBack = true; V.tab = home; renderTab(); window.scrollTo(0, 0); return true; }
@@ -239,6 +242,8 @@ function homeTileHTML(id) {
   if (id === 'shop') { if (!Acct.can('nakup')) return ''; const x = Shop.homeInfo(); if (!x && !Sync.ready) return ''; return areaTile({ id, tab: 'shop', ic: 'cart', name: 'Nákup', col: '#1d7f47', lines: x ? x.lines : [{ t: 'Založte společný nákupní seznam' }], n: x ? x.n : 0 }); }
   if (id === 'darky') { if (!Acct.can('darky') || !Sync.ready) return ''; const x = Dk.homeInfo(); return areaTile({ id, tab: 'darky', ic: 'gift', name: 'Dárky', col: '#b5179e', lines: x ? x.lines : [{ t: 'Soukromé tipy na dárky – po přihlášení' }] }); }
   if (id === 'kal') { if (!Acct.can('kalendar')) return ''; const x = Kal.homeInfo(); return areaTile({ id, tab: 'kal', ic: 'cal', name: 'Kalendář', col: '#cc2235', lines: x.lines.length ? x.lines : [{ t: 'Narozeniny, svátky, prázdniny a rodinné události' }] }); }
+  if (id === 'leky') { if (!Acct.can('leky')) return ''; const x = Lek.homeInfo(p); return areaTile({ id, tab: 'leky', ic: 'pill', name: 'Léky', col: '#2a6fdb', lines: x.lines, n: x.n }); }
+  if (id === 'recepty') { if (!Acct.can('recepty')) return ''; const x = Rec.homeInfo(); return areaTile({ id, tab: 'recepty', ic: 'pot', name: 'Recepty', col: '#a8601e', lines: x.lines }); }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', ic: 'people', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -271,7 +276,7 @@ function appsHTML(p) {
 }
 /* Domů v režimu soustředění: jedna věc teď (velké tlačítko), pod ní nejvýš tři další, zbytek schovaný */
 function focusNext(p) {
-  const out = [];
+  const out = typeof Lek !== 'undefined' ? Lek.focusItems(p) : [];
   if (typeof Uk !== 'undefined' && Acct.can('ukoly')) {
     const it = Uk._.itemsFor(p.id).filter(x => !Uk._.acked(x.t) || ['todo', 'back'].includes(Uk._.stat(Uk._.stOf(x.t, x.k)))).slice(0, 3);
     for (const x of it) out.push({ k: 'uk', t: x.t.title || 'Úkol', sub: Uk._.acked(x.t) ? 'Úkol na dnešek' : 'Nový úkol – potvrď ho', btn: 'Otevřít úkol', act: 'data-act="tab" data-tab="ukoly"', ico: 'task' });
@@ -299,13 +304,14 @@ function vHome(p) {
   let h = `<section class="homehead">${mascot('happy', 60, 'bob')}<div class="grow"><h1>${p.auto ? 'Vítejte!' : `Ahoj, ${esc(sklon(p.name, 5))}!`}</h1><p class="mut">${date.charAt(0).toUpperCase() + date.slice(1)}</p></div></section>`;
   if (p.auto) h += `<div class="notice hinote">${ic('user')}<div class="grow"><b>Jak se jmenujete?</b><div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="hiName" maxlength="30" placeholder="Jméno" autocomplete="given-name" style="min-height:44px"><button class="btn sm" data-act="hiName">Uložit</button></div>${Sync.ready ? '<p class="small mut" style="margin-top:12px">Používáte aplikaci už na jiném zařízení? Přihlaste se – bude tu všechno jako tam.</p><button class="btn sm ghost" data-act="acctLogin" style="margin-top:8px">Přihlásit se</button>' : ''}</div></div>`;
   else h += Acct.noticeHTML(p);
+  if (!p.auto && typeof Tema !== 'undefined') h += Tema.homeHTML(p);
   if (Acct.can('ukoly')) h += Uk.homeHTML(p);
   h += typeof Live !== 'undefined' && Acct.can('dohled') ? Live.hubHTML() : '';
   /* rodiče a babička: nahoře přehledy dětí; dítě má nahoře svoje oblasti a přehled pod nimi */
   const kids = p.auto ? '' : kidsHTML(p), adult = p.age === 'adult';
   if (!p.auto) h += Kal.homeHTML(p);
   if (adult) h += kids;
-  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'family'].map(homeTileHTML).join('')}</div>`;
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'leky', 'recepty', 'family'].map(homeTileHTML).join('')}</div>`;
   if (!adult) h += kids;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
@@ -653,6 +659,7 @@ function vFamily(p) {
   ${Acct.can('rodina') ? `<button class="btn ghost" data-act="newProfile" style="margin-top:12px">${ic('plus')} Přidat člena rodiny</button>` : ''}</section>
   ${Acct.cardHTML()}
   ${Sync.linked && Acct.isAdmin() && Acct.mine() && Acct.mine().t ? `<section class="card sec"><div class="row"><h2 class="grow">Zálohy na serveru</h2><button class="pill" data-act="srvBackups">${ic('cloud')} Zálohy</button></div><p class="small mut" style="margin-top:6px">Každou noc se celá rodina sama uloží na server – postup, úkoly, rozvrh, kalendář, Dárky i nákupní seznam, 30 dní zpět. Obnovíte jedním klepnutím.</p></section>` : ''}
+  ${Acct.isAdmin() ? `<section class="card sec"><div class="row"><h2 class="grow">Přehled nastavení rodiny</h2><button class="pill" data-act="tab" data-tab="prehled">${ic('people')} Přehled</button></div><p class="small mut" style="margin-top:6px">Všichni členové, jejich přihlášení, nastavení, léky a tabulka práv na jednom místě.</p></section>` : ''}
   ${typeof Live !== 'undefined' && Sync.linked && Acct.can('dohled') ? Live.cardHTML() : ''}
   <section class="card sec"><div class="row"><h2 class="grow">Rodinná výzva týdne</h2><button class="pill" data-act="famGoal">${ic('edit')} Cíl</button></div>
   <p class="mut small" style="margin:6px 0 12px">Společně nasbírejte ${goal} XP do neděle${left > 0 ? ` – zbývá ${left} ${plural(left, 'den', 'dny', 'dní')}` : ' – dnes je poslední den'}.</p>
@@ -745,10 +752,12 @@ function vMe(p) {
     <div><b>Rychlost hlasu</b>${seg('rate', p.set.rate || 1, [[0.8, 'Pomalu'], [1, 'Normálně'], [1.15, 'Rychleji']])}</div>
     <div><b>Výslovnost angličtiny</b>${seg('accent', p.set.accent || 'gb', [['gb', 'Britská'], ['us', 'Americká']])}</div>
     <div><b>Režim soustředění (ADHD)</b><p class="small mut">Na Domů jen jedna věc, kterou je teď potřeba udělat. Krátká kola po 5 úkolech, odpočet 5 minut, zadání přečtené nahlas, větší písmo a nic poskakujícího.</p><div class="seg">${tog('focus', 'Zapnuto', focusOn(p))}</div></div>
+    <div><b>Vzhled podle svátků</b><p class="small mut">${esc(Tema.status(p))}. Vánoce od 1. 12. do 9. 1., ostatní svátky 5 dní předem.</p><div class="seg"><button data-act="set" data-k="tema" data-v="auto" aria-pressed="${(p.set.tema || 'auto') === 'auto'}">${(p.set.tema || 'auto') === 'auto' ? ic('check') : ''}Automaticky</button><button data-act="set" data-k="tema" data-v="off" aria-pressed="${p.set.tema === 'off'}">${p.set.tema === 'off' ? ic('check') : ''}Vypnuto</button></div><div class="tpick" role="group" aria-label="Vyzkoušet vzhled">${Tema.LIST().map(([k, l, e]) => `<button data-act="set" data-k="tema" data-v="${k}" aria-pressed="${p.set.tema === k}">${e} ${esc(l)}</button>`).join('')}</div></div>
     <div><b>Cvičení a zvuky</b><div class="seg">${tog('listen', 'Poslech', p.set.listen !== false)}${tog('speak', 'Mluvení', p.set.speak !== false)}${tog('sfx', 'Zvukové efekty', p.set.sfx !== false)}${tog('fun', 'Vtipné animace', p.set.fun !== false)}</div></div>
     ${AI.state !== 'off' ? `<div><b>Úroveň pro AI</b>${seg('ai', p.set.ai || 'auto', [['auto', 'Automaticky'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2']])}</div>` : ''}
     <p class="small mut">${!TTS.ok ? 'Tento prohlížeč neumí číst nahlas.' : TTS.can('de') && TTS.can('en') ? 'Výslovnost používá hlasy tohoto zařízení – fungují i offline.' : 'Některý hlas v zařízení chybí. Stáhnete ho v nastavení telefonu (Převod textu na řeč / Mluvený obsah).'}</p>
   </div></section>
+  <button class="btn ghost wide sn-sum" data-act="tab" data-tab="souhrn">${ic('cog')} Souhrn mého nastavení</button>
   ${typeof Remind !== 'undefined' ? `<section class="sec"><h2>Připomínky</h2>${Remind.cardHTML()}</section>` : ''}
   <section class="sec"><h2>Aplikace a data</h2><div class="grid2">
     <div class="card stack"><h3>${ic('device')} Instalace a offline</h3>${inst}<p class="small mut">${PWA.persisted ? 'Úložiště je trvalé, prohlížeč data sám nesmaže.' : 'Postup se ukládá v tomto zařízení.'}${navigator.onLine === false ? ' Teď jste offline – funguje vše kromě AI.' : ''}</p></div>
@@ -1085,6 +1094,7 @@ const ACT = {
     else p.set[k] = v;
     if (k === 'accent') TTS.cache = {};
     if (k === 'focus') { touch(p); V.focusAll = false; render(); toast(p.set.focus ? 'Režim soustředění je zapnutý.' : 'Režim soustředění je vypnutý.'); return; }
+    if (k === 'tema') { touch(p); render(); toast(v === 'off' ? 'Sváteční vzhled je vypnutý.' : v === 'auto' ? 'Vzhled se mění podle svátků.' : `Vzhled: ${(Tema.T[v] || {}).t || v}.`); return; }
     touch(p); renderTab();
     if (k === 'rate' || k === 'accent') say(V.lang === 'de' ? 'Guten Tag! Wie geht es dir?' : 'Hello! How are you today?', k === 'accent' ? 'en' : V.lang);
   },
@@ -1150,7 +1160,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, Kal.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1204,7 +1214,9 @@ function openLinks() {
   const hm = location.hash.match(/heslo=([0-9a-f]{64})/);
   if (hm) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nic */ } Acct.openLink(hm[1]); return; }
   const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search), uo = /[?&]ukoly\b/.test(location.search);
-  if (fm || sm || so || ko || uo) { try { history.replaceState(null, '', location.pathname + (so || ko || uo ? '' : location.search)); } catch (e) { /* nic */ } }
+  const lo = location.search.match(/[?&]leky(?:=([a-z0-9]+))?(?=&|$)/), vz = location.search.match(/[?&]vzato=([^&]+)/);
+  if (fm || sm || so || ko || uo || lo) { try { history.replaceState(null, '', location.pathname + (so || ko || uo || lo ? '' : location.search)); } catch (e) { /* nic */ } }
+  if (lo && !fm) { Lek.open(lo[1] || '', vz ? decodeURIComponent(vz[1]) : ''); return; }
   if (ko && !fm) { Skola.open(); return; }
   if (uo && !fm) { if (CUR()) { V.lang = 'hub'; V.tab = 'ukoly'; render(); } return; }
   if (fm && jm) { personalJoin(famNorm(fm[1]), jm[1], sm ? sm[1] : ''); return; }
@@ -1217,7 +1229,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); Lek.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
   if (!profilesList().length && !/rodina=|nakup=|heslo=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;

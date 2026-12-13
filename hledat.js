@@ -1,0 +1,135 @@
+/* Rodinný expres – vyhledávání přes celou aplikaci (lupa nahoře, na počítači i klávesa /).
+   Najde aplikace a předměty, nastavení, recepty (i skryté vlastní), léky (jen čí rozvrh člověk vidí), úkoly, kalendář,
+   členy rodiny, nákupní seznam a slovíčka. Na háčky a velká písmena se nehledí. */
+'use strict';
+const Hledat = (() => {
+  let res = [], timer = 0;
+  const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
+  const MAX = { Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
+  const goTab = tab => () => { V.lang = 'hub'; V.tab = tab; render(); window.scrollTo(0, 0); };
+  const act = (name, data) => () => { const el = document.createElement('button'); Object.assign(el.dataset, data || {}); if (ACT[name]) ACT[name](el); };
+  const then = (f, g) => () => { f(); setTimeout(g, 80); };
+  /* všechno, co jde najít – sestaví se při každém otevření (data se mezitím mohou změnit) */
+  function index(p) {
+    const L = [], admin = Acct.isAdmin(), add = (g, t, s, ico, fn, kw) => L.push({ g, t, s: s || '', ico: ico || 'grid', fn, kw: fold([t, s, kw].join(' ')) });
+    /* aplikace */
+    add('Aplikace', 'Domů', 'přehled dne', 'home', goTab('home'), 'hlavní rozcestník');
+    add('Aplikace', 'Učení', 'jazyky a školní předměty', 'grid', goTab('hub'), 'lekce');
+    if (Acct.can('ukoly')) add('Aplikace', 'Úkoly', 'úkoly a domácí práce', 'task', goTab('ukoly'), 'úkolovník domácnost');
+    if (Acct.can('skola')) add('Aplikace', 'Škola', 'rozvrh, úkoly do školy, známky', 'book', goTab('skola'), 'bakaláři známky rozvrh písemka');
+    if (Acct.can('nakup') && (Shop.joined || Sync.ready)) add('Aplikace', 'Nákup', 'společný nákupní seznam', 'cart', goTab('shop'), 'nákupní seznam koupit');
+    if (Acct.can('darky') && Sync.ready) add('Aplikace', 'Dárky', 'soukromé tipy na dárky', 'gift', goTab('darky'), 'dárkovník narozeniny vánoce');
+    if (Acct.can('kalendar')) add('Aplikace', 'Kalendář', 'svátky, prázdniny, narozeniny', 'cal', goTab('kal'), 'odpočet události prázdniny');
+    if (Acct.can('leky')) add('Aplikace', 'Léky a vitamíny', 'rozvrh, připomínky, co s čím', 'pill', goTab('leky'), 'prášky tablety doplňky');
+    if (Acct.can('recepty')) add('Aplikace', 'Receptář', 'jídla, smoothie, stacky', 'pot', goTab('recepty'), 'recepty vaření jídlo');
+    add('Aplikace', 'Rodina', 'členové, přihlášení, výzva', 'people', goTab('family'), 'členové žebříček');
+    add('Aplikace', 'Já', 'můj profil a nastavení', 'user', goTab('me'), 'profil');
+    for (const s of SUBJECTS) add('Aplikace', s.name, s.kind === 'lang' ? 'jazyk' : 'předmět', s.kind === 'lang' ? 'chat' : 'book', act('subj', { id: s.id }), s.kind);
+    if (typeof Pz !== 'undefined') add('Aplikace', 'Poznávačka ptáků', 'přírodopis', 'eye', act('pzOpen', { m: 'home' }), 'ptáci');
+    /* nastavení */
+    const meSet = (t, s, kw) => add('Nastavení', t, s, 'cog', goTab('me'), kw);
+    meSet('Denní cíl', 'Já → Nastavení', 'cíl xp minut');
+    meSet('Režim soustředění (ADHD)', 'Já → Nastavení', 'adhd soustředění focus jedna věc');
+    meSet('Vzhled podle svátků', 'Já → Nastavení', 'vánoce velikonoce halloween téma vzhled barvy sváteční');
+    meSet('Připomínky učení', 'Já → Připomínky', 'upozornění notifikace připomínka');
+    meSet('Rychlost hlasu a výslovnost', 'Já → Nastavení', 'hlas čtení britská americká');
+    meSet('Zvuky a animace', 'Já → Nastavení', 'zvuk efekty animace poslech mluvení');
+    add('Nastavení', 'Souhrn mého nastavení', 'všechno na jednom místě', 'cog', goTab('souhrn'), 'přehled souhrn');
+    if (admin) add('Nastavení', 'Přehled nastavení rodiny', 'pro správce – všichni a jejich práva', 'people', goTab('prehled'), 'správce práva oprávnění admin');
+    add('Nastavení', 'Upravit můj profil', 'jméno, narozeniny, barva', 'edit', act('editProfile', { id: p.id }), 'jméno narozeniny barva věk');
+    if (Sync.ready) add('Nastavení', 'Přihlášení a heslo', 'Rodina → Přihlášení', 'lock', goTab('family'), 'heslo účet email e-mail login přihlásit odhlásit');
+    if (Acct.can('leky')) add('Nastavení', 'Hlídání léků', 'kdo dostane zprávu, když léky nejsou odškrtnuté', 'pill', then(goTab('leky'), act('lkWatch', { p: p.id })), 'hlídání upozornění léky');
+    if (Acct.can('kalendar') && admin) add('Nastavení', 'Kalendář Google', 'napojit rodinný kalendář', 'cal', then(goTab('kal'), act('kalGoogle')), 'google ical');
+    if (admin && Sync.linked) add('Nastavení', 'Zálohy na serveru', 'každou noc, 30 dní zpět', 'cloud', then(goTab('family'), act('srvBackups')), 'záloha obnovit');
+    add('Nastavení', 'Záloha do souboru', 'uložit nebo obnovit data', 'cloud', act('backup'), 'záloha export soubor');
+    if (Acct.can('rodina')) add('Nastavení', 'Přidat člena rodiny', 'nový profil', 'plus', then(goTab('family'), act('newProfile')), 'nový člen profil');
+    if (admin) add('Nastavení', 'Sloučit dva členy', 'když je někdo v rodině dvakrát', 'people', then(goTab('family'), act('acctMerge')), 'sloučit duplicita');
+    if (!PWA.standalone) add('Nastavení', 'Přidat aplikaci na plochu', 'instalace a offline', 'device', act('install'), 'instalovat plocha offline');
+    /* recepty */
+    if (typeof Rec !== 'undefined' && Acct.can('recepty')) for (const r of Rec.all()) add('Recepty', r.title, [(Rec.CATS.find(c => c[0] === r.cat) || [0, ''])[1], r.priv ? 'skrytý' : r.sb ? 'sbírka' : ''].filter(Boolean).join(' · '), 'pot', act('rcOpen', { id: r.id }), [(r.tags || []).join(' '), (r.ing || []).join(' '), (r.stack || []).map(x => x.name).join(' ')].join(' '));
+    /* léky – jen rozvrhy, které člověk smí vidět */
+    if (typeof Lek !== 'undefined') for (const x of Lek.people()) for (const it of Lek.itemsOf(x.id)) add('Léky', it.name, [x.id === p.id ? 'můj rozvrh' : x.name, (it.times || []).map(t => t.replace(/^0/, '')).join(', '), it.dose].filter(Boolean).join(' · '), 'pill', () => { V.lkWho = x.id; goTab('leky')(); }, (Lek.CAT[it.cat] || {}).t);
+    /* úkoly: moje, zadané mnou, správce všechny */
+    if (typeof Uk !== 'undefined' && Acct.can('ukoly')) for (const t of Object.values(S.custom)) if (t && t.t === 'uk' && !t.deleted && (t.for === p.id || t.by === p.id || admin) && S.profiles[t.for]) add('Úkoly', `${t.emo ? t.emo + ' ' : ''}${t.title}`, `pro ${(S.profiles[t.for] || {}).name || '?'}`, 'task', goTab('ukoly'), t.note);
+    /* kalendář: rok dopředu */
+    if (typeof Kal !== 'undefined' && Acct.can('kalendar')) { try { const seen = new Set(); for (const e of Kal.events({ days: 400 })) { if (seen.has(e.t)) continue; seen.add(e.t); add('Kalendář', e.t, Kal._.when(e).txt, 'cal', then(goTab('kal'), act('kalOpen', { id: e.id })), e.loc); } } catch (e) { /* kalendář ještě nenačtený */ } }
+    /* rodina */
+    for (const x of profilesList()) add('Rodina', x.name, AGES[x.age] + (Acct.loginOf(x.id) ? ' · ' + Acct.showL(Acct.loginOf(x.id)) : ''), 'user', admin ? then(goTab('family'), act('acctMember', { id: x.id })) : goTab('family'), '');
+    /* nákupní seznam */
+    try { if (Shop.joined && Acct.can('nakup')) for (const it of Object.values(Shop._.st().lists.s.data.items)) if (it && !it.x) add('Nákup', it.n, it.d ? 'koupeno' : it.q || 'na seznamu', 'cart', goTab('shop'), it.note); } catch (e) { /* seznam není */ }
+    return L;
+  }
+  function words(p, q) {
+    const out = [], f = fold(q); if (f.length < 2) return out;
+    for (const l of p.langs || []) {
+      if (!COURSE[l]) continue;
+      for (const it of allItems(l)) {
+        const a = fold(it.cz), b = fold(it.disp);
+        if (a.startsWith(f) || b.startsWith(f) || a.includes(' ' + f) || b.includes(' ' + f)) { out.push({ g: 'Slovíčka', t: it.disp, s: `${it.cz} · ${LANGS[l].name}`, ico: 'chat', fn: () => { V.wq = q; switchLang(l); V.tab = 'review'; renderTab(); }, sc: a === f || b === f ? 20 : 8 }); if (out.length > 40) return out; }
+      }
+    }
+    return out;
+  }
+  /* shoda od začátku slova (kratší dotaz uvnitř slova nehledá – „vit“ nenajde „upravit“) */
+  const words2 = s => s.split(/[^a-z0-9]+/).filter(Boolean);
+  function score(e, f) {
+    const t = fold(e.t), qs = words2(f); if (!qs.length) return 0;
+    if (t === f) return 30;
+    if (t.startsWith(f)) return 20;
+    const tw = words2(t), kw = words2(e.kw);
+    if (qs.every(q => tw.some(w => w.startsWith(q)))) return 14;
+    if (f.length >= 4 && t.includes(f)) return 8;
+    if (qs.every(q => kw.some(w => w.startsWith(q)))) return 4;
+    if (f.length >= 5 && e.kw.includes(f)) return 2;
+    return 0;
+  }
+  let base = [];
+  function search(q) {
+    const p = CUR(), f = fold(q.trim());
+    if (!f) return base.filter(e => e.g === 'Aplikace' && !SUBJECTS.some(s => s.name === e.t)).slice(0, 11).concat(base.filter(e => e.g === 'Nastavení').slice(0, 4));
+    const L = base.map(e => Object.assign({}, e, { sc: score(e, f) })).filter(e => e.sc > 0).concat(words(p, q.trim()));
+    const out = [];
+    for (const g of ORDER) out.push(...L.filter(e => e.g === g).sort((a, b) => b.sc - a.sc || String(a.t).localeCompare(String(b.t), 'cs')).slice(0, MAX[g]));
+    return out;
+  }
+  function draw() {
+    const box = $('#hlR'), inp = $('#hlQ'); if (!box || !inp) return;
+    const q = inp.value; res = search(q);
+    if (!res.length) { box.innerHTML = `<p class="mut hd-none">Na „${esc(q)}“ nic nemám. Zkuste jiné slovo.</p>`; return; }
+    let h = '', g = '';
+    res.forEach((e, i) => { if (e.g !== g) { g = e.g; h += `<h3 class="hd-g">${esc(q.trim() ? g : g === 'Aplikace' ? 'Rychle otevřít' : g)}</h3>`; } h += `<button class="hd-row" data-act="hlPick" data-i="${i}">${ic(e.ico)}<span class="grow"><b>${esc(e.t)}</b>${e.s ? `<span class="small mut">${esc(e.s)}</span>` : ''}</span>${ic('next')}</button>`; });
+    box.innerHTML = h;
+  }
+  function open() {
+    const p = CUR(); if (!p) return;
+    closeDlg();
+    base = index(p);
+    $('#layer').innerHTML = `<div class="hd" role="dialog" aria-modal="true" aria-label="Hledat v aplikaci"><div class="hd-bar">${ic('search')}<input class="inp" id="hlQ" type="search" placeholder="Hledat v aplikaci – recept, lék, úkol, nastavení…" autocomplete="off" enterkeyhint="search" aria-label="Hledat"><button class="icon-btn" data-act="hlClose" aria-label="Zavřít">${ic('x')}</button></div><div class="hd-res" id="hlR"></div></div>`;
+    document.body.style.overflow = 'hidden';
+    const inp = $('#hlQ');
+    inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 60); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); draw(); if (res[0]) pick(0); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); const b = $('#hlR .hd-row'); if (b) b.focus(); }
+    });
+    $('#hlR').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const L = $$('#hlR .hd-row'), i = L.indexOf(document.activeElement); if (i < 0) return;
+      e.preventDefault(); const j = i + (e.key === 'ArrowDown' ? 1 : -1);
+      if (j < 0) inp.focus(); else if (L[j]) L[j].focus();
+    });
+    draw();
+    /* hned (ve stejném klepnutí), ať se na telefonu otevře klávesnice */
+    try { inp.focus({ preventScroll: true }); } catch (e) { /* nic */ }
+    setTimeout(() => { try { if (document.activeElement !== inp) inp.focus(); } catch (e) { /* nic */ } }, 60);
+  }
+  function close() { $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
+  function pick(i) { const e = res[i]; close(); if (e && e.fn) e.fn(); }
+  const acts = { hledat: () => open(), hlClose: () => close(), hlPick: el => pick(+el.dataset.i) };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#layer .hd')) { e.preventDefault(); close(); return; }
+    if ((e.key === '/' || (e.key === 'k' && (e.ctrlKey || e.metaKey))) && CUR() && !$('#layer').firstChild && !$('#dlg').firstChild && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable) { e.preventDefault(); open(); }
+  });
+  return { open, close, acts, _: { index, search, fold } };
+})();

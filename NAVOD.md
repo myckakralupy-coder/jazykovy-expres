@@ -21,6 +21,13 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `acct.js` | účty: přihlášení jménem a heslem, správce rodiny a práva, na každém zařízení stejná rodina |
 | `dk.js` | Dárkovník: soukromé tipy na dárky každého člena (lidé, data, tipy, nákup dárků) |
 | `uk.js` | úkolovník: úkoly pro děti (domácnost, škola), potvrzení, odškrtnutí, pochvala a body, spojení s nákupem |
+| `kal.js` | rodinný kalendář a odpočet (svátky, prázdniny, narozeniny, Kalendář Google) |
+| `lek.js` | léky a vitamíny: rozvrh pro každého, připomínky, hlídání, co se s čím bere, denní součty a limity |
+| `rec.js` | receptář: jídla, smoothie, dezerty a stacky, sbírka receptů, skryté i sdílené recepty |
+| `priv.js` | soukromé úložiště účtu (skryté recepty, soukromé léky – vidí jen ten, kdo je zadal) |
+| `tema.js` | sváteční vzhled podle data (Vánoce, Velikonoce, Halloween…) |
+| `souhrn.js` | souhrn mého nastavení a přehled nastavení rodiny pro správce |
+| `hledat.js` | vyhledávání přes celou aplikaci |
 | `config.js` | volitelné nastavení automatické zálohy na Google Disk a rodinného serveru |
 | `.nojekyll` | technický soubor pro GitHub Pages |
 
@@ -97,6 +104,41 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Učení po malých dávkách:** lekce nejvýš 8 úkolů, matematika a předměty po 5 příkladech, v lekci odpočet **5 minut** soustředění a pak pochvala a nabídka pauzy. Tlačítko s reproduktorem přečte zadání nahlas česky.
 - **Bez rušení:** větší písmo, žádné poskakující animace, konfety ani počítadla v řadě.
 
+## Léky a vitamíny
+
+- **Přidat:** Léky → **Přidat**. Vyberte, co to je (vitamín D, hořčík, železo, multivitamín, lék na předpis…), kolik najednou, v kolik (ráno, poledne, večer, před spaním nebo vlastní čas), jak (s jídlem, s jídlem s tukem, nalačno) a jak často (každý den, vybrané dny, obden). V **Další nastavení** je obsah účinné látky (pro hlídání limitů), zásoba v kusech, kúra od–do a poznámka.
+- **Kdo co vidí:** každý svůj rozvrh, správce všechny, dospělí s právem **Léky dětí** rozvrhy dětí. Položka **Soukromé** uvidí jen ten, kdo ji zadal (ani správce).
+- **Dnes:** dávky podle času. Klepnutím se položka odškrtne, **Vzato všechno** odškrtne celou dávku. Dávka je **Teď** od půl hodiny předem, po dvou hodinách **Ještě nevzato**. Pod tím zítřek a posledních 7 dní se sérií.
+- **Připomínky:** na telefonu jednou **Zapnout** (v Lécích). Telefon se ozve v čas dávky, za 30 minut znovu, a na Androidu jde rovnou klepnout **Vzato ✓** v upozornění. **Hlídání:** komu dát vědět, když dávka do 30 minut, hodiny nebo dvou hodin není odškrtnutá (třeba rodič u dítěte).
+- **Co se s čím bere:** aplikace hlídá kolize (železo a vápník, železo a zinek, levothyroxin a minerály, antibiotika a minerály, lisdexamfetamin a vitamín C, vitamín D nalačno) a ke každé položce má krátkou radu se zdrojem.
+- **Kolik je to denně:** součet obsahu všech položek v procentech RHP (z obalu) a proti hornímu bezpečnému limitu EFSA pro daný věk (s narozeninami v profilu je věk přesný). Nad limitem svítí červeně.
+- **Zásoba:** když dochází (na týden a méně), ukáže se **Dochází** s tlačítkem **Doplnit**.
+- **Režim soustředění:** dávka, která je na řadě, je na Domů úplně nahoře s velkým tlačítkem **Vzato ✓**.
+- Rady a limity jsou obecné informace (EFSA, nařízení EU 1169/2011, NIH, příbalové informace). Nenahrazují lékaře ani lékárníka.
+
+## Receptář
+
+- **Sbírka:** jídla, snídaně, smoothie, dezerty (i sváteční – cukroví, mazanec, dýňová polévka…) a **stacky** (kombinace vitamínů a doplňků).
+- **Hledání** podle názvu, surovin i štítků, filtry podle druhu, **Oblíbené** (srdíčko) a **Skryté**.
+- **Recept:** tlačítka − a + přepočítají suroviny na jiný počet porcí, suroviny a kroky jde odškrtávat, **Přečíst postup** ho přečte nahlas, **Na nákup** dá suroviny na nákupní seznam.
+- **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
+- **Stack** jde jedním klepnutím přidat do rozvrhu léků vybraného člena (stacky jsou příklady pro dospělé, u dětí jen po poradě s lékařem).
+
+## Vyhledávání
+
+- **Lupa** nahoře (na počítači i klávesa **/** nebo Ctrl+K) hledá v aplikacích a předmětech, nastavení, receptech, lécích, úkolech, kalendáři, rodině, nákupním seznamu i ve slovíčkách. Na háčky a velká písmena se nehledí. Enter otevře první výsledek.
+
+## Souhrny nastavení
+
+- **Já → Souhrn mého nastavení:** profil, přihlášení, co smím, upozornění na tomhle zařízení, léky, receptář a data – u každé řádky **Změnit**.
+- **Rodina → Přehled nastavení rodiny** (jen správce): všichni členové s přihlášením a nastavením, tabulka **Kdo co smí** a stav služeb (zálohy, Kalendář Google, Bakaláři, nákupní seznam).
+
+## Sváteční vzhled
+
+- **Já → Nastavení → Vzhled podle svátků:** Automaticky, Vypnuto, nebo si vyzkoušet konkrétní svátek.
+- **Vánoce** od 1. 12. do 9. 1. (10. 1. se vypnou). Ostatní svátky naskočí **5 dní předem** a den po svátku zmizí: Valentýn, masopust, Velikonoce (do Velikonočního pondělí), čarodějnice, Den matek, Den dětí, Halloween, svatý Martin. V den **narozenin** má člen vlastní vzhled v barvě profilu.
+- Na Domů je pozdrav s odpočtem a odkaz na recepty ke svátku, o Vánocích v pásu nahoře jemně sněží (ne v režimu soustředění).
+
 ## Rodinný kalendář a odpočet
 
 - **Odpočet na Domů:** nejbližší důležité události jako lístky s počtem dní – narozeniny a svátky rodiny, Vánoce, Velikonoce, volné dny, školní prázdniny a vlastní události. Klepnutím otevřete Kalendář.
@@ -165,6 +207,10 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Režimy:** Učit se (kartičky – fotka, pak jméno), Vybírat (ze 4 jmen), Psát jména (jako v písemce; bez háčků a čárek je to za půl bodu) a Zkouška nanečisto se známkou. Pták je „umí“, když jeho jméno napíše dvakrát po sobě správně.
 - **Seznam ptáků** je společný pro celou rodinu: Upravit seznam → skupiny (stránky 19, 31 a 32 z učebnice, další velcí ptáci, další pěvci) nebo přidat jiného ptáka podle jména.
 - **Ve Škole:** u písemky nebo zkoušení z přírodopisu vyberte téma „Poznávačka ptáků (fotky)“ – tlačítko Přezkoušet pak otevře zkoušku nanečisto.
+
+## Server pro nové funkce (správce)
+
+- Skryté recepty a soukromé léky potřebují na serveru (Supabase) tabulku `expres.priv` a funkce `expres_priv_get` a `expres_priv_put`, připomínky léků druh upozornění `med`. Dokud server aktualizovaný není, aplikace volbu **Jen já** nenabízí a připomínky léků posílá jako běžná rodinná upozornění.
 
 ## 4. Zálohy (důležité)
 
