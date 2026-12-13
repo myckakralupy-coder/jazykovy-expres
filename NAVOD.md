@@ -245,7 +245,11 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Lidé:** narozeniny, svátek (doplní se podle kalendáře), rozpočet a poznámky. Nahoře „Co se blíží“ – Vánoce, narozeniny a svátky s počtem tipů; pod tím, kdo dnes a zítra slaví svátek.
 - **Tipy:** stav Nápad → Koupit → Koupeno → Darováno, hledání a filtry.
 - **Koupit / Možná / Nekoupit:** u každého tipu (v Tipech i v kartě člověka) jsou tři tlačítka na rychlé rozhodnutí. Druhé klepnutí vrátí tip mezi nerozhodnuté. Filtry Nerozhodnuté, Možná a Nekoupit. Do rozpočtu se počítá jen Koupit a Koupeno, Nekoupit se v Aktivních neukazuje.
-- **Nákup dárků:** co je potřeba koupit, seřazené podle obchodu, se součtem a nejbližším termínem. Odškrtnutím je koupeno.
+- **Nákupy:** nahoře přehled – kolik je **na cestě**, kolik **doma** (koupeno, ještě nedarováno) a kolik **ke koupi**.
+  - **🚚 Na cestě:** objednané dárky s obchodem, číslem objednávky a kde se vyzvedávají. **✓ Dorazilo** je přesune mezi doma.
+  - **🏠 Doma:** co už máte; **Darováno** po předání.
+  - **Ke koupi:** podle obchodu, se součtem a nejbližším termínem. Odškrtnutím je koupeno.
+- **Stav Na cestě:** u tipu jde vyplnit obchod a číslo objednávky a kde a kdy dorazí. Na Domů se ukazuje, kolik dárků je na cestě.
 - **Ze samostatného Dárkovníku:** když jste ho používali na tomtéž zařízení, aplikace nabídne tipy jedním klepnutím přenést.
 
 ## Nákupní seznam
