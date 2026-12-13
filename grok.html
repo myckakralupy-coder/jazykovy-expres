@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Import z Facebooku – Rodinný expres</title>
+<style>
+  :root { color-scheme: light; --ink: #1d1d1f; --mut: #5f5f66; --acc: #c2255c; --ok: #2b8a3e; --bad: #c92a2a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #faf7f2; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  p { margin: 8px 0; }
+  .mut { color: var(--mut); font-size: .95rem; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  textarea { width: 100%; min-height: 320px; padding: 12px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1.5px solid #c9c2b8; border-radius: 10px; background: #fff; resize: vertical; }
+  textarea:focus { outline: 3px solid rgba(194, 37, 92, .25); border-color: var(--acc); }
+  button { margin-top: 14px; min-height: 48px; padding: 0 22px; font: 600 1.05rem/1 inherit; color: #fff; background: var(--acc); border: 0; border-radius: 12px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  #msg { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+  #msg:empty { display: none; }
+  #msg.ok { background: #ebfbee; color: var(--ok); }
+  #msg.bad { background: #fff5f5; color: var(--bad); }
+  code { font-size: .9em; background: #efe9df; padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Import příspěvků z Facebooku</h1>
+  <p>Stránka pro Grok bota a aplikaci <b>Rodinný expres</b> (e-shop Fashion Avenue). Vlož celý JSON s příspěvky a komentáři (objekt se seznamem <code>"prispevky"</code>) a klikni na <b>Odeslat do aplikace</b>.</p>
+  <p class="mut" id="keyInfo"></p>
+  <label for="data">JSON s příspěvky</label>
+  <textarea id="data" spellcheck="false" autocomplete="off" placeholder='{"zdroj": "grok", "verze": 1, "prispevky": [ … ]}'></textarea>
+  <button id="send" type="button">Odeslat do aplikace</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+</main>
+<script src="config.js"></script>
+<script>
+'use strict';
+(() => {
+  /* klíč pro import je v odkazu z aplikace: grok.html#k=… (patří jen k téhle rodině, jde s ním jen vkládat) */
+  const pick = s => { const m = /(?:^|[#?&])k=([A-Za-z0-9_-]{40,600})/.exec(s || ''); return m ? m[1] : ''; };
+  const key = pick(location.hash) || pick(location.search);
+  const cfg = (window.JX_CONFIG && window.JX_CONFIG.sync) || {};
+  const $ = id => document.getElementById(id);
+  const msg = (t, ok) => { const m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : t ? 'bad' : ''; };
+  if (!key) { $('keyInfo').textContent = 'V odkazu chybí klíč pro import. Zkopírujte odkaz z aplikace celý (Práce → Facebook → Grok bot).'; $('send').disabled = true; }
+  else $('keyInfo').textContent = 'Odkaz obsahuje klíč pro import – nikomu ho neposílejte.';
+  /* stejná kontrola jako v aplikaci: blok ```json, první { až poslední }, seznam „prispevky“ bez vzoru z promptu */
+  function check(t) {
+    t = String(t || '').trim();
+    if (!t) throw new Error('Pole je prázdné – vlož JSON s příspěvky.');
+    const m = /```(?:json)?\s*([\s\S]*?)```/i.exec(t); if (m) t = m[1];
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b < a) throw new Error('V textu není JSON – musí začínat { a obsahovat "prispevky".');
+    let j; try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { throw new Error('JSON se nedá přečíst (' + e.message + '). Zkontroluj čárky, uvozovky a závorky.'); }
+    if (!j || !Array.isArray(j.prispevky)) throw new Error('V JSONu chybí seznam "prispevky".');
+    const real = j.prispevky.filter(x => x && typeof x === 'object' && x.nazev !== 'Krátký název zboží' && !/…/.test(String(x.url || '')));
+    if (!real.length) throw new Error('V JSONu nejsou žádné skutečné příspěvky (jen prázdný seznam nebo vzor).');
+    return real.length;
+  }
+  $('send').onclick = async () => {
+    const t = $('data').value;
+    try { check(t); } catch (e) { msg(e.message, false); return; }
+    if (t.length > 600000) { msg('JSON je moc dlouhý (nejvýš 600 000 znaků). Pošli příspěvky po částech.', false); return; }
+    $('send').disabled = true; msg('Odesílám…', true);
+    try {
+      const r = await fetch(String(cfg.url || '').replace(/\/+$/, '') + '/functions/v1/expres-prace', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', apikey: String(cfg.key || '') }, body: JSON.stringify({ op: 'fbin', key, data: t }) });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      if (j && j.ok) msg(`✓ Přijato: ${j.posts} ${j.posts === 1 ? 'příspěvek' : j.posts < 5 ? 'příspěvky' : 'příspěvků'}, ${j.comments} ${j.comments === 1 ? 'komentář' : j.comments > 1 && j.comments < 5 ? 'komentáře' : 'komentářů'}. Aplikace si je načte sama.`, true);
+      else msg((j && j.err) || 'Server neodpovídá. Zkus to za chvíli.', false);
+    } catch (e) { msg('Server neodpovídá. Zkus to za chvíli.', false); }
+    $('send').disabled = false;
+  };
+})();
+</script>
+</body>
+</html>

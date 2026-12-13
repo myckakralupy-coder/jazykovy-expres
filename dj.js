@@ -25,7 +25,12 @@ Jak se nazývá věda, která zkoumá hmotné pozůstatky minulosti z vykopávek
 Co je kronika? | zápis událostí tak, jak šly po sobě/erb šlechtického rodu/listina s pečetí krále/kamenný náhrobek | zápis událostí tak, jak šly po sobě | Kronika je písemný pramen – kronikář zapisoval události v časovém pořadí, třeba Kosmas.
 Který z těchto pramenů je hmotný? | meč nalezený při vykopávkách/kronika/listina/pověst | meč nalezený při vykopávkách | Hmotné prameny jsou věci – stavby, nástroje, zbraně, mince. Kronika a listina jsou prameny písemné, pověst je ústní tradice.
 Co znamená zkratka n. l.? | našeho letopočtu/nového letopisu/nad lodí/nejnovější léta | našeho letopočtu | Letopočet počítáme od narození Krista: roky před ním jsou př. n. l., roky po něm n. l.
-Jak se nazývá období od pádu Západořímské říše do objevení Ameriky? | středověk/starověk/novověk/pravěk | středověk | Středověk leží mezi starověkem a novověkem – odtud jeho název.`);
+Jak se nazývá období od pádu Západořímské říše do objevení Ameriky? | středověk/starověk/novověk/pravěk | středověk | Středověk leží mezi starověkem a novověkem – odtud jeho název.
+Kdy zhruba trval vrcholný středověk? | 12.–13. století/5.–11. století/14.–15. století/16.–17. století | 12.–13. století | Raný středověk je 5.–11. století, vrcholný 12.–13. století a pozdní 14.–15. století.
+Co zkoumá diplomatika? | listiny/mince/erby/pečetě | listiny | Listiny jsou úřední písemnosti, třeba o darování půdy. Mince zkoumá numismatika, erby heraldika a pečetě sfragistika.
+Ke kterým pramenům patří pověsti? | k ústním/k hmotným/k obrazovým/k úředním listinám | k ústním | Pověsti se dlouho vyprávěly z generace na generaci, než je někdo zapsal.
+Od které události počítáme letopočet? | od narození Krista/od založení Říma/od zániku Západořímské říše/od objevení Ameriky | od narození Krista | Roky před ním označujeme př. n. l. (před naším letopočtem), roky po něm n. l. (našeho letopočtu).
+`);
 
   const SPOL = B('spol', Q, `
 Jak se nazývá půda, kterou panovník propůjčil šlechtici za věrnost a vojenskou službu? | léno/desátek/robota/úhor | léno | Léno (feudum) dostal vazal od svého pána. Od slova feudum je odvozen název feudalismus.
@@ -43,7 +48,10 @@ Jak se nazýval obřad, při kterém se mladý šlechtic stal rytířem? | pasov
 Kdo byl panoš? | mladík, který sloužil rytíři a učil se na rytíře/sluha na faře/učeň v cechu/vrchní velitel vojska | mladík, který sloužil rytíři a učil se na rytíře | Panoš nosil rytíři zbroj, staral se o koně a učil se boji. Pak mohl být pasován.
 Jak se nazývalo rytířské klání? | turnaj/jarmark/procesí/robota | turnaj | Na turnajích rytíři předváděli svou sílu a obratnost, třeba v souboji na koni s kopím.
 Na čem byla založena moc šlechty? | na vlastnictví půdy/na obchodu s kořením/na znalosti písma/na řemeslné výrobě | na vlastnictví půdy | Kdo měl půdu, měl i poddané, kteří na ní pracovali a odváděli dávky.
-Jak se nazývá znak šlechtického rodu? | erb/pečeť/korouhev/kronika | erb | Erb byl na štítu, praporu i na pečeti. Erby zkoumá heraldika.`);
+Jak se nazývá znak šlechtického rodu? | erb/pečeť/korouhev/kronika | erb | Erb byl na štítu, praporu i na pečeti. Erby zkoumá heraldika.
+Který stav přibyl ve vrcholném středověku k duchovenstvu, šlechtě a poddaným? | měšťané/rytíři/mniši/otroci | měšťané | S rozvojem měst se měšťané – obchodníci a řemeslníci – stali dalším stavem.
+Co byla ozim? | obilí zaseté na podzim/obilí zaseté na jaře/pole, které rok odpočívá/dávka pro církev | obilí zaseté na podzim | Ozim přezimuje na poli. Jař se seje na jaře a úhor rok odpočívá.
+`);
 
   const CIRKEV = B('cirkev', Q, `
 Kdo stál v čele západní (katolické) církve? | papež/patriarcha/chalífa/císař | papež | Papež sídlí v Římě. V čele východní (pravoslavné) církve stál patriarcha.
@@ -59,7 +67,10 @@ Jak se nazýval člověk, který nesouhlasil s učením církve? | kacíř/vazal
 Jak se nazývá církevní soud, který stíhal kacíře? | inkvizice/koncil/konkordát/kapitula | inkvizice | Inkvizice vyšetřovala a soudila kacíře.
 Co je koncil? | sněm nejvyšších církevních představitelů/klášterní knihovna/papežská listina/kostelní věž | sněm nejvyšších církevních představitelů | Na koncilu se rozhodovalo o učení církve – třeba v Kostnici 1414–1418.
 Proč byly kláštery důležité pro vzdělanost? | mniši uměli číst a psát, opisovali knihy a učili/kláštery vyráběly zbraně/sídlili v nich králové/obchodovaly s kořením | mniši uměli číst a psát, opisovali knihy a učili | Klášterní školy a knihovny uchovávaly vzdělanost raného středověku.
-Jak se nazývá cesta věřících na posvátné místo? | pouť/křížová výprava/procesí/robota | pouť | Poutníci putovali třeba do Říma, do Santiaga de Compostela nebo do Jeruzaléma.`);
+Jak se nazývá cesta věřících na posvátné místo? | pouť/křížová výprava/procesí/robota | pouť | Poutníci putovali třeba do Říma, do Santiaga de Compostela nebo do Jeruzaléma.
+Jaké je pořadí v řádu církve od nejvyššího? | papež – arcibiskup – biskup – kněz/biskup – papež – kněz – arcibiskup/kněz – biskup – arcibiskup – papež/arcibiskup – papež – kněz – biskup | papež – arcibiskup – biskup – kněz | Kněz (farář) se staral o věřící ve farnosti, biskup o celou diecézi.
+Jak se nazývá rozdělení církve roku 1054? | schizma/reformace/inkvizice/koncil | schizma | Schizma znamená rozkol. Od té doby jsou katolická a pravoslavná církev oddělené.
+`);
 
   /* ===================== II. Raný středověk ve světě ===================== */
   const STEH = B('steh', Q, `
@@ -74,7 +85,11 @@ Které kmeny se během stěhování národů usadily v Británii? | Anglové a S
 Ve které bitvě byli roku 451 zastaveni Hunové? | na Katalaunských polích/u Poitiers/na řece Lech/u Hastingsu | na Katalaunských polích | Římané se spojenými Germány tam porazili Attilu.
 Která část římské říše přečkala stěhování národů? | Východořímská (Byzantská) říše/Západořímská říše/Franská říše/Velkomoravská říše | Východořímská (Byzantská) říše | Východořímská říše vydržela až do roku 1453.
 Kde vznikla říše Vandalů? | v severní Africe/v Galii/v Británii/v Čechách | v severní Africe | Vandalové prošli Galií a Hispánií až do severní Afriky, kde založili říši s centrem v Kartágu.
-Kdo vládl Ostrogótské říši v Itálii? | Theodorich/Chlodvík/Alarich/Attila | Theodorich | Ostrogót Theodorich ovládl Itálii po Odoakarovi a sídlil v Ravenně.`);
+Kdo vládl Ostrogótské říši v Itálii? | Theodorich/Chlodvík/Alarich/Attila | Theodorich | Ostrogót Theodorich ovládl Itálii po Odoakarovi a sídlil v Ravenně.
+Kde vznikla říše Vizigótů? | ve Španělsku/v Itálii/v severní Africe/v Británii | ve Španělsku | Vizigóti se usadili nejdřív v jižní Galii a pak na Pyrenejském poloostrově. V Itálii vládli Ostrogóti, v severní Africe Vandalové.
+Kdo vedl Vizigóty, když roku 410 vyplenili Řím? | Alarich/Attila/Odoakar/Theodorich | Alarich | Attila byl vládce Hunů, Odoakar sesadil posledního císaře a Theodorich vládl Ostrogótům v Itálii.
+Kde založili svou říši Frankové? | v Galii (dnešní Francie)/v Itálii/ve Španělsku/v severní Africe | v Galii (dnešní Francie) | Z Franské říše se později vyvinula Francie a Německo.
+`);
 
   const FRANK = B('frank', Q, `
 Kdo sjednotil Franky a přijal křesťanství? | Chlodvík/Karel Veliký/Pipin Krátký/Karel Martel | Chlodvík | Chlodvík se kolem roku 500 nechal pokřtít – získal tím podporu církve.
@@ -91,7 +106,10 @@ Co jsou marky? | pohraniční území říše chráněná vojskem/franské mince
 Co rozhodla smlouva ve Verdunu (843)? | rozdělení Franské říše na tři části/korunovaci Karla Velikého/porážku Arabů/vznik Svaté říše římské | rozdělení Franské říše na tři části | Vnuci Karla Velikého si říši rozdělili na západofranskou, středofranskou a východofranskou.
 Z které části Franské říše později vzniklo Německo? | z východofranské/ze západofranské/ze středofranské/z Burgundska | z východofranské | Ze západofranské části vznikla Francie.
 Z které části Franské říše vznikla Francie? | ze západofranské/z východofranské/ze středofranské/z Lombardie | ze západofranské | Z východofranské vzniklo Německo.
-Jak se jmenoval rod Pipina Krátkého a Karla Velikého? | Karlovci/Merovejci/Kapetovci/Otonové | Karlovci | Pipin Krátký sesadil roku 751 posledního Merovejce a stal se králem. Rod dostal jméno podle Karla Martela a Karla Velikého.`);
+Jak se jmenoval rod Pipina Krátkého a Karla Velikého? | Karlovci/Merovejci/Kapetovci/Otonové | Karlovci | Pipin Krátký sesadil roku 751 posledního Merovejce a stal se králem. Rod dostal jméno podle Karla Martela a Karla Velikého.
+Ve kterém roce se Pipin Krátký stal franským králem? | 751/732/800/843 | 751 | Byl majordomem a se souhlasem papeže se stal králem – začala vláda Karlovců. 732 Poitiers, 800 korunovace Karla Velikého, 843 Verdun.
+Kdo stál v čele marky? | markrabě/majordomus/kagan/patriarcha | markrabě | Marka bylo pohraniční území, které markrabě se svým vojskem chránil.
+`);
 
   const BYZ = B('byz', Q, `
 Jak se jmenovalo hlavní město Byzantské říše? | Konstantinopol/Řím/Ravenna/Antiochie | Konstantinopol | Dříve řecké město Byzantion, dnes Istanbul v Turecku.
@@ -105,7 +123,10 @@ Co je ikona? | malovaný obraz světce na dřevěné desce/kruhové okno v koste
 Jaké umění je typické pro Byzanc? | mozaiky a ikony/vitráže a rozety/sgrafita/gotické madony | mozaiky a ikony | Mozaiky se skládaly z barevných kamínků a sklíček, často na zlatém pozadí.
 Který byzantský císař poslal na Velkou Moravu Konstantina a Metoděje? | Michal III./Justinián I./Konstantin Veliký/Mehmed II. | Michal III. | Vyhověl tak prosbě velkomoravského knížete Rostislava.
 Kdo stál v čele východní církve? | patriarcha/papež/chalífa/opat | patriarcha | Konstantinopolský patriarcha. Od roku 1054 se východní a západní církev rozešly.
-Proč byla Byzantská říše bohatá? | ležela na obchodních cestách mezi Evropou a Asií/měla zlaté doly v Americe/vybírala desátky v celé Evropě/vyráběla střelný prach | ležela na obchodních cestách mezi Evropou a Asií | Přes Konstantinopol proudilo hedvábí, koření i drahé kovy.`);
+Proč byla Byzantská říše bohatá? | ležela na obchodních cestách mezi Evropou a Asií/měla zlaté doly v Americe/vybírala desátky v celé Evropě/vyráběla střelný prach | ležela na obchodních cestách mezi Evropou a Asií | Přes Konstantinopol proudilo hedvábí, koření i drahé kovy.
+Co chtěl obnovit císař Justinián I.? | římskou říši v jejích starých hranicích/Franskou říši/Sámovu říši/olympijské hry | římskou říši v jejích starých hranicích | Jeho vojska dobyla zpět Itálii, severní Afriku i část Španělska, ale natrvalo to říše neudržela.
+Jak vypadají typické byzantské stavby? | mají kopule a uvnitř mozaiky/mají lomené oblouky a vitráže/jsou celé ze dřeva/mají arkády a sgrafita | mají kopule a uvnitř mozaiky | Nejslavnější je chrám Boží moudrosti (Hagia Sofia) s obrovskou kopulí. Lomené oblouky jsou gotika, sgrafita renesance.
+`);
 
   const ARAB = B('arab', Q, `
 Kdo založil islám? | Mohamed/Saladin/Harún ar-Rašíd/Sulejman I. Nádherný | Mohamed | Mohamed (asi 570–632) hlásal víru v jediného Boha – Alláha.
@@ -122,7 +143,11 @@ Kam pronikli Arabové roku 711? | na Pyrenejský poloostrov/do Británie/do Čec
 Kde Frankové zastavili postup Arabů do Evropy roku 732? | u Poitiers/u Vídně/u Hastingsu/na Lechu | u Poitiers | Arabské vojsko tam porazil Karel Martel.
 Které číslice používáme díky Arabům? | arabské číslice 1, 2, 3…/římské číslice I, II, III…/řecká písmena/runy | arabské číslice 1, 2, 3… | Arabové je převzali z Indie i s nulou a předali Evropě.
 Kterou dovednost převzali Arabové od Číňanů a přinesli do Evropy? | výrobu papíru/knihtisk/stavbu katedrál/hlaholici | výrobu papíru | Papír byl levnější než pergamen. Knihtisk vynalezl až Gutenberg kolem roku 1450.
-Co je Mekka pro muslimy? | nejposvátnější město, cíl poutí/hlavní město Byzance/sídlo papeže/přístav na Sicílii | nejposvátnější město, cíl poutí | Pouť do Mekky má každý muslim podniknout aspoň jednou za život.`);
+Co je Mekka pro muslimy? | nejposvátnější město, cíl poutí/hlavní město Byzance/sídlo papeže/přístav na Sicílii | nejposvátnější město, cíl poutí | Pouť do Mekky má každý muslim podniknout aspoň jednou za život.
+Kolik pilířů (hlavních povinností) má islám? | pět/tři/sedm/deset | pět | Vyznání víry, modlitba pětkrát denně, almužna, půst v ramadánu a pouť do Mekky.
+Která území dobyli Arabové po Mohamedově smrti? | Blízký východ, severní Afriku a Pyrenejský poloostrov/Skandinávii/Britské ostrovy/celou Franskou říši | Blízký východ, severní Afriku a Pyrenejský poloostrov | Ve Franské říši je roku 732 zastavil Karel Martel u Poitiers.
+Odkud převzali Arabové číslice s nulou? | z Indie/z Číny/z Říma/z Řecka | z Indie | Arabové je přinesli do Evropy, proto jim říkáme arabské. Římané nulu neznali.
+`);
 
   const EVR10 = B('evr10', Q, `
 Kdo porazil Maďary na řece Lech roku 955? | Ota I. Veliký/Karel Veliký/Štěpán I./Vilém Dobyvatel | Ota I. Veliký | Pomáhalo mu i české vojsko knížete Boleslava I. Maďaři pak přestali s nájezdy a usadili se.
@@ -154,7 +179,21 @@ U kterého hradiště porazil Sámo franské vojsko krále Dagoberta? | Wogastis
 Ze kterého pramene víme o Sámovi? | z Fredegarovy kroniky/z Kosmovy kroniky/z Dalimilovy kroniky/z Proglasu | z Fredegarovy kroniky | Fredegarova kronika je franský pramen ze 7. století.
 Jak se jmenoval slovanský bůh hromu a blesku? | Perun/Thor/Zeus/Jupiter | Perun | Slované byli pohané a uctívali přírodní síly.
 Čím se Slované hlavně živili? | zemědělstvím a chovem dobytka/obchodem s kořením/námořním rybolovem/těžbou stříbra | zemědělstvím a chovem dobytka | Pěstovali obilí a luštěniny, chovali dobytek, prasata a drůbež.
-Co bylo hradiště? | opevněné sídliště chráněné valem a palisádou/kamenný gotický hrad/klášter mnichů/tržiště ve městě | opevněné sídliště chráněné valem a palisádou | Na hradištích sídlili knížata a byla útočištěm obyvatel v době nebezpečí.`);
+Co bylo hradiště? | opevněné sídliště chráněné valem a palisádou/kamenný gotický hrad/klášter mnichů/tržiště ve městě | opevněné sídliště chráněné valem a palisádou | Na hradištích sídlili knížata a byla útočištěm obyvatel v době nebezpečí.
+Odkud přišli Slované na naše území? | z oblasti mezi Vislou, Dněprem a Karpaty/ze Skandinávie/ze Střední Asie/z Apeninského poloostrova | z oblasti mezi Vislou, Dněprem a Karpaty | Tam byla jejich pravlast – dnes je to území Polska, Běloruska a Ukrajiny.
+Koho Slované na našem území vystřídali? | Germány, hlavně Langobardy, kteří odešli na jih/Kelty, kteří se sem vrátili/Římany, kteří tu měli provincii/Huny, kteří tu zůstali | Germány, hlavně Langobardy, kteří odešli na jih | Langobardi odtáhli do Panonie a potom do Itálie. Slované se usadili v krajích, které se uvolnily.
+Kde se Slované u nás nejdřív usazovali? | v úrodných nížinách u řek/vysoko v horách/na mořském pobřeží/v hlubokých lesích na horách | v úrodných nížinách u řek | Hlavně v Polabí, Poohří a na Moravě u řeky Moravy, kde byla dobrá půda a voda.
+Jak se nazývá jednoduchá keramika prvních Slovanů u nás? | keramika pražského typu/keramika šňůrová/porcelán/majolika | keramika pražského typu | Jsou to jednoduché nezdobené nádoby, které archeologové poprvé popsali u Prahy.
+V jakých obydlích první Slované bydleli? | v polozemnicích – chatách zahloubených do země/v kamenných domech/na hradech/ve stanech z kůží | v polozemnicích – chatách zahloubených do země | Chata měla čtvercový půdorys, dřevěné stěny a střechu a v rohu kamennou pec.
+Jak Slované zpočátku pohřbívali zemřelé? | spalovali je a popel ukládali do hrobů/mumifikovali je/stavěli jim pyramidy/ukládali je do katakomb | spalovali je a popel ukládali do hrobů | Těmto hrobům se říká žárové. Později, hlavně s příchodem křesťanství, se mrtví pochovávali do země.
+Co byl u Slovanů rod? | skupina příbuzných rodin se společným předkem/svaz několika kmenů/sněm knížat/pohanský chrám | skupina příbuzných rodin se společným předkem | Několik rodů tvořilo kmen, v jehož čele stál kníže.
+Kdo stál v čele slovanského kmene? | kníže/kagan/papež/císař | kníže | Kníže velel vojsku a rozhodoval spolu se sněmem svobodných mužů a se stařešiny rodů.
+Jak Slované získávali novou půdu na pole? | vypalovali a káceli lesy (žďáření)/vysoušeli moře/kupovali ji od Římanů/dostávali ji od Avarů | vypalovali a káceli lesy (žďáření) | Popel z vypáleného lesa půdu pohnojil. Pole obdělávali dřevěným radlem.
+Které plodiny Slované pěstovali? | proso, pšenici, ječmen, žito a luštěniny/brambory a kukuřici/rýži a čaj/cukrovou třtinu a bavlnu | proso, pšenici, ječmen, žito a luštěniny | Brambory a kukuřice přišly do Evropy až z Ameriky po roce 1492.
+Který slovanský bůh ochraňoval dobytek? | Veles/Perun/Thor/Mars | Veles | Perun byl bůh hromu a blesku, Svarog bůh nebe a ohně, Mokoš bohyně plodnosti. Thor je germánský a Mars římský bůh.
+Kde Slované uctívali své bohy? | v posvátných hájích, u pramenů a na obětištích/v kostelech/v mešitách/v klášterech | v posvátných hájích, u pramenů a na obětištích | Bohům přinášeli oběti. Kostely a kláštery se začaly stavět až s křesťanstvím.
+Z jakého jazyka se vyvinula čeština? | z praslovanštiny/z latiny/z němčiny/z maďarštiny | z praslovanštiny | Slované mluvili společným jazykem – praslovanštinou. Z ní se postupně vyvinuly slovanské jazyky.
+`);
 
   const SAMO = B('samo', Q, `
 Kdy přišli Slované na naše území? | v 6. století/ve 4. století/v 9. století/v 10. století | v 6. století | Přišli z oblasti mezi Vislou a Dněprem a usadili se na místě, odkud odešli Germáni.
@@ -177,7 +216,51 @@ Z jakého pramene víme o Sámově říši? | z Fredegarovy kroniky/z Kosmovy kr
 Jak nazývá Fredegarova kronika Slovany? | Vinidové (Venedové)/Germáni/Keltové/Avaři | Vinidové (Venedové) | Frankové Slovanům říkali Vinidové nebo Venedové.
 Kde bylo centrum Sámovy říše? | přesně to nevíme, nejspíš v oblasti řeky Moravy/na Pražském hradě/v Krakově/v Konstantinopoli | přesně to nevíme, nejspíš v oblasti řeky Moravy | Historici uvažují o jižní Moravě, Dolním Rakousku nebo jihozápadním Slovensku.
 Co se stalo se Sámovou říší po Sámově smrti? | rozpadla se/stala se z ní Velká Morava/připadla Frankům/ovládli ji Turci | rozpadla se | Byl to spíš svaz kmenů, který držel pohromadě hlavně Sámo.
-Proč je Sámova říše v dějinách důležitá? | je to první známý státní útvar Slovanů/byla to první křesťanská říše/měla první slovanské písmo/byla největší říší Evropy | je to první známý státní útvar Slovanů | Další velký slovanský stát u nás vznikl až v 9. století – Velká Morava.`);
+Proč je Sámova říše v dějinách důležitá? | je to první známý státní útvar Slovanů/byla to první křesťanská říše/měla první slovanské písmo/byla největší říší Evropy | je to první známý státní útvar Slovanů | Další velký slovanský stát u nás vznikl až v 9. století – Velká Morava.
+Ve které nížině měli Avaři své sídlo? | v Panonii (dnešní Maďarsko)/v Polabí/v Pomoraví/v Pádské nížině | v Panonii (dnešní Maďarsko) | Z Panonie podnikali Avaři nájezdy do okolních zemí a ovládali okolní Slovany.
+Kdo byli Frankové? | germánský kmen, který vytvořil velkou říši na západě Evropy/slovanský kmen z Moravy/kočovníci z Asie/obyvatelé Byzance | germánský kmen, který vytvořil velkou říši na západě Evropy | Franská říše ležela na území dnešní Francie a západního Německa. Sámo pocházel od Franků.
+Jaký titul dává Sámovi Fredegarova kronika? | král/kníže/císař/kagan | král | Slované si podle kroniky Sáma „zvolili za krále“. Kagan byl vládce Avarů.
+Kdo napsal Fredegarovu kroniku? | neznámý franský kronikář, kterému se říká Fredegar/kníže Sámo/kronikář Kosmas/Konstantin a Metoděj | neznámý franský kronikář, kterému se říká Fredegar | Jméno Fredegar dostal autor kroniky až mnohem později. Kosmas psal svou kroniku až o pět set let později.
+Jakým jazykem je napsaná Fredegarova kronika? | latinsky/staroslověnsky/česky/řecky | latinsky | Latina byla ve středověku jazykem vzdělanců a kronik v západní Evropě.
+Ve kterém století vznikla Fredegarova kronika? | v 7. století/v 9. století/v 12. století/v 14. století | v 7. století | Vznikla ve Franské říši kolem poloviny 7. století, tedy v Sámově době. Kosmova kronika je z 12. století.
+Jak dlouho podle kroniky trvala bitva u Wogastisburgu? | tři dny/jeden den/tři týdny/tři měsíce | tři dny | Po třech dnech bojů franské vojsko uteklo a v táboře nechalo zbraně i stany.
+Jak dopadla bitva u Wogastisburgu? | Slované zvítězili a Frankové utekli/Frankové zvítězili a Sáma zajali/skončila smírem/obě vojska porazili Avaři | Slované zvítězili a Frankové utekli | Bylo to velké vítězství Sámových Slovanů nad mocnou Franskou říší.
+Co podnikali Slované po vítězství u Wogastisburgu? | nájezdy do Franské říše, hlavně do Durynska/výpravy do Byzance/stavbu kamenných kostelů/obchod s Araby | nájezdy do Franské říše, hlavně do Durynska | Durynsko je kraj ve střední části dnešního Německa, tehdy patřilo Frankům.
+Kdy zhruba Sámo zemřel? | kolem roku 658/roku 631/kolem roku 623/kolem roku 863 | kolem roku 658 | Králem byl zvolen kolem roku 623 a vládl asi 35 let: 623 + 35 = 658.
+Kolik měl Sámo podle Fredegarovy kroniky dětí? | 22 synů a 15 dcer/jen jednoho syna/12 synů/žádné | 22 synů a 15 dcer | Měl je s dvanácti slovanskými manželkami.
+Co odpověděl Sámo franskému poslovi, když nazval Slovany psy? | že psi Boží smějí kousat služebníky Boží, kteří jednají proti Bohu/že se Frankům podřídí/že zaplatí za oloupené kupce/že se dá pokřtít | že psi Boží smějí kousat služebníky Boží, kteří jednají proti Bohu | Posel řekl, že křesťané, služebníci Boží, se nemohou přátelit se psy. Po této hádce začala válka.
+Kde žili Lužičtí Srbové? | na území dnešního východního Německa/na Balkáně/v Panonii/na Moravě | na území dnešního východního Německa | Jsou to západní Slované a žijí tam dodnes. Nepleť si je se Srby na Balkáně – to jsou jižní Slované.
+Na kterém území se Sámova říše nejspíš rozkládala? | na Moravě, na Slovensku a v Dolním Rakousku, možná i v Čechách/v Polsku a v Rusku/ve Francii a v Německu/na Balkáně | na Moravě, na Slovensku a v Dolním Rakousku, možná i v Čechách | Přesné hranice neznáme, protože Fredegarova kronika je nepopisuje.
+Jaký útvar byla Sámova říše? | volný svaz slovanských kmenů/pevný stát s úřady a daněmi/provincie Franské říše/část Avarské říše | volný svaz slovanských kmenů | Kmeny držel pohromadě hlavně Sámo a společný boj. Proto se po jeho smrti rozpadla.
+Proti komu bojovali Slované v Sámově říši? | proti Avarům a proti Frankům/proti Turkům/proti Římanům/proti Maďarům | proti Avarům a proti Frankům | Nejdřív se ubránili Avarům, pak roku 631 porazili Franky. Turci a Maďaři přišli až mnohem později.
+Kdo byl Dagobert I.? | franský král z rodu Merovejců/avarský kagan/kníže Lužických Srbů/byzantský císař | franský král z rodu Merovejců | Proti Sámovi poslal vojsko, které bylo poraženo u Wogastisburgu.
+Jaké náboženství měli Slované v době Sámovy říše? | byli pohané a uctívali přírodní bohy/byli křesťané/byli muslimové/byli židé | byli pohané a uctívali přírodní bohy | Proto je franský posel nazval psy. Křesťanství k nám přišlo až v 9. století.
+Co znamenalo pro Slovany vítězství u Wogastisburgu? | ubránili se Frankům a zůstali nezávislí/museli Frankům platit daň/stali se součástí Franské říše/museli přijmout křest | ubránili se Frankům a zůstali nezávislí | Frankové už proti Sámovi další výpravu nevedli a Slované naopak napadali franská území.
+V jakých letech zhruba trvala Sámova říše? | asi 623–658/asi 833–906/476–1492/1306–1310 | asi 623–658 | Vznikla kolem roku 623 a po Sámově smrti kolem roku 658 se rozpadla. Roky 833–906 patří Velké Moravě.
+Kdo nakonec Avary porazil a jejich říši zničil? | franský panovník Karel Veliký na konci 8. století/kníže Sámo/kníže Svatopluk/císař Ota I. | franský panovník Karel Veliký na konci 8. století | Sámo se Avarům ubránil, ale jejich říši zničil až Karel Veliký asi o 150 let později.
+`);
+
+  /* zkoušení – otázky bez možností (odpověď vlastními slovy) */
+  const ASK_SAMO = QUIZ.askBank('samo', `
+Kdo byli Avaři a jak se chovali ke Slovanům? | Avaři byli kočovní bojovníci z Asie, kteří sídlili v Panonii (dnešní Maďarsko); vládl jim kagan. Slovany utiskovali: vybírali od nich dávky, ve válce je posílali do první řady, přezimovali u nich a brali jim ženy a dcery. | kočovníci z Asie ~ kocov/asie/asij/nomad; sídlili v Panonii (dnešní Maďarsko) ~ panon/madar/uhr; vládce kagan ~ kagan/chan; vybírali od Slovanů dávky ~ davk/dane/dani/odvad/plat/tribut; ve válce je posílali do první řady ~ prvni rad/predvoj/vpred/v cele/stit/do boje/ve valce; brali jim ženy ~ zen/dcer
+Kdo byl Sámo a jak se stal králem? | Sámo byl franský kupec, který přišel ke Slovanům obchodovat. Když se Slované vzbouřili proti Avarům, přidal se k nim a v boji se osvědčil. Slované si ho proto kolem roku 623 zvolili za krále. | franský ~ fransk/frank/francie; kupec (obchodník) ~ kupec/kupc/obchod; přidal se k povstání proti Avarům ~ povstan/vzbour/proti avar/avarum/avary/avaru; osvědčil se v boji ~ osvedc/statec/schopn/udatn/vitez/vedl/velel/hrdin; Slované ho zvolili za krále ~ zvol/kral/vladc; kolem roku 623 ~ 623
+Kdy vznikla Sámova říše a proč je důležitá? | Sámova říše vznikla kolem roku 623 po vítězném povstání Slovanů proti Avarům. Je to první známý státní útvar Slovanů – svaz slovanských kmenů, který vedl Sámo. | kolem roku 623 ~ 623; po povstání proti Avarům ~ povstan/vzbour/avar; první ~ prvni; státní útvar (svaz kmenů) ~ statn/stat/svaz/kmen/utvar; Slovanů ~ slovan
+Proč došlo k válce mezi Sámem a Franky? | Slované přepadli, oloupili a pobili franské kupce. Franský král Dagobert I. žádal náhradu a poslal k Sámovi posla Sicharia. Jednání skončilo hádkou a urážkami – posel nazval Slovany psy – a začala válka. | Slované přepadli franské kupce ~ kupc/kupec/kupce/obchodn; kupce oloupili a pobili ~ olou/prepad/okrad/zabil/pobil/napadl; král Dagobert žádal náhradu ~ dagobert/nahrad/odskodn; poslal posla Sicharia ~ posel/posl/sichari/vyslan; jednání skončilo urážkami ~ uraz/psi/pes/psy/hadk/nadav/pohad
+Jak dopadla bitva u Wogastisburgu? | Roku 631 porazil Sámo franské vojsko krále Dagoberta I. v bitvě, která trvala tři dny. Frankové utekli a Slované pak sami podnikali nájezdy do Franské říše, hlavně do Durynska. | rok 631 ~ 631; Sámo zvítězil, Frankové prohráli ~ vyhral/zvitez/porazil/porazen/utekl/prohral/vitezstvi; Dagobert I. ~ dagobert; bitva trvala tři dny ~ tri dny/3 dny/tridenn/tri dni; Slované pak napadali Franskou říši (Durynsko) ~ najezd/utocil/napad/durynsk/plenil
+Kdo byl Dervan a proč je v příběhu Sámovy říše důležitý? | Dervan byl kníže Lužických Srbů. Po Sámově vítězství u Wogastisburgu se odtrhl od Franků a přidal se k Sámovi. | kníže ~ knize/vladce/vudce/panovnik; Lužických Srbů ~ luzic/srb; přidal se k Sámovi ~ pridal/spojil/spojen/k samovi/ke samovi/na stranu; po vítězství u Wogastisburgu ~ vitez/wogast/bitv/631; odtrhl se od Franků ~ frank/odtrh/opustil
+Odkud víme o Sámově říši? | Jediným pramenem je Fredegarova kronika – franská kronika ze 7. století psaná latinsky. Slovany v ní kronikář nazývá Vinidové (Venedové) a Sáma králem. | Fredegarova kronika ~ fredegar; je to jediný pramen ~ jedin/pramen/zdroj; franská ~ fransk/frank; ze 7. století ~ 7/sedm; psaná latinsky ~ latin; Slované = Vinidové (Venedové) ~ vinid/vened
+Jak velká byla Sámova říše a kde ležela? | Přesné hranice ani centrum neznáme. Říše se nejspíš rozkládala na Moravě, na Slovensku a v Dolním Rakousku, možná i v Čechách. Centrum bylo asi v oblasti řeky Moravy. Nevíme ani, kde ležel Wogastisburg. | přesně to nevíme ~ nevi/nezna/presne/nejspis/asi/mozna/nejist; Morava ~ morav; Slovensko ~ slovens; Dolní Rakousko ~ rakous; možná i Čechy ~ cech
+Jaký útvar byla Sámova říše a co se s ní stalo po Sámově smrti? | Byl to volný svaz slovanských kmenů, který držel pohromadě hlavně Sámo. Sámo zemřel kolem roku 658 a říše se pak rozpadla. | volný svaz kmenů ~ svaz/kmen/spolek/spojen; držel ji pohromadě Sámo ~ drzel/osobn/vudce/vedl/diky samovi; Sámo zemřel kolem roku 658 ~ 658/smrt/zemrel/umrel; říše se rozpadla ~ rozpad/zanik/rozdel/skoncil
+Jak dlouho Sámo vládl a co víme o jeho rodině? | Sámo vládl asi 35 let (asi 623–658). Podle Fredegarovy kroniky měl 12 manželek ze slovanského rodu a s nimi 22 synů a 15 dcer. | vládl asi 35 let ~ 35; 12 manželek ~ 12/dvanact; 22 synů ~ 22; 15 dcer ~ 15
+Co si řekli franský posel a Sámo? | Posel Sicharius řekl, že křesťané, služebníci Boží, se nemohou přátelit se psy. Sámo odpověděl: jsou-li Frankové služebníci Boží a Slované psi Boží, smějí psi kousat ty, kdo jednají proti Bohu. Po této hádce začala válka. | posel Sicharius ~ sichari/posel/posl; křesťané se nebudou přátelit se psy ~ krest/sluzebn/psi/psy/pes/psum; Sámo: psi Boží smějí kousat ~ kous/pokous/rvat/trhat/rozsap; pak začala válka ~ valk/bitv/boj
+Odkud a kdy přišli Slované na naše území? | Slované přišli v 6. století z pravlasti mezi Vislou, Dněprem a Karpaty. Usadili se v úrodných nížinách u řek, odkud předtím odešli Germáni (Langobardi). | v 6. století ~ 6/sest/500; z oblasti mezi Vislou a Dněprem ~ visl/dnepr/karpat/vychod/ukrajin/polsk; usadili se v úrodných nížinách u řek ~ niz/reky/u rek/polab/morav/urodn; po Germánech (Langobardech) ~ german/langobard
+Co se dělo po Sámově smrti a co přišlo potom? | Po rozpadu Sámovy říše se Slované na Moravě a na Slovensku znovu dostali pod vliv Avarů. Avarskou říši zničil až franský panovník Karel Veliký na konci 8. století. Další velký slovanský stát u nás – Velká Morava – vznikl v 9. století. | Slované se znovu dostali pod vliv Avarů ~ avar; Avary porazil Karel Veliký ~ karel/velik; na konci 8. století ~ 8/osm/osmeho/796/791; Velká Morava ~ velka morav/velkou morav/velke morav/velkomorav; vznikla v 9. století ~ 9/devat/833`);
+  const ASK_SLOV = QUIZ.askBank('slov', `
+Odkud a kdy přišli Slované na naše území a kde se usadili? | Slované přišli v 6. století z pravlasti mezi Vislou, Dněprem a Karpaty. Usadili se v úrodných nížinách u řek (Polabí, Poohří, Pomoraví), odkud předtím odešli Germáni (Langobardi). | v 6. století ~ 6/sest/500; z oblasti mezi Vislou a Dněprem ~ visl/dnepr/karpat/vychod/ukrajin/polsk; v úrodných nížinách u řek ~ niz/reky/u rek/polab/poohr/pomorav/urodn; po Germánech (Langobardech) ~ german/langobard
+Jak žili první Slované na našem území? | Bydleli v polozemnicích – chatách zahloubených do země s kamennou pecí v rohu. Žili v rodech, rody tvořily kmeny v čele s knížetem. Sídlili ve vesnicích a na opevněných hradištích. | polozemnice (chaty zahloubené do země) ~ polozem/zahloub/chat/chys/obydl; kamenná pec ~ pec/kamna/ohnist; rody a kmeny ~ rod/kmen; v čele kmene kníže ~ knize; opevněná hradiště ~ hradist/val/palisad
+Čím se Slované živili? | Hlavně zemědělstvím a chovem dobytka. Novou půdu získávali vypalováním lesů (žďáření), pole obdělávali radlem. Pěstovali proso, pšenici, ječmen, žito a luštěniny. Věnovali se i řemeslům – hrnčířství, tkaní a kovářství. | zemědělství ~ zemedel/pole/obdel/pestov; chov dobytka ~ dobyt/chov/zvir/skot/prasat; vypalování lesů (žďáření) ~ zdar/vypal/palil/kacel/kacen; proso, pšenice, žito, luštěniny ~ proso/psenic/zito/jecmen/obil/lusten; řemesla ~ remesl/hrnc/hrnic/tkan/kovar
+V co Slované věřili? | Byli pohané – uctívali přírodní síly a bohy, například Peruna (hrom a blesk), Velese (dobytek), Svaroga (oheň) a Mokoš (plodnost). Bohy uctívali v posvátných hájích, u pramenů a na obětištích a přinášeli jim oběti. | byli pohané ~ pohan; uctívali přírodní síly ~ prirod/slunc/hrom/ohen/blesk; Perun ~ perun; další bohové (Veles, Svarog, Mokoš) ~ veles/svarog/mokos/svantov; posvátné háje a obětiště ~ haj/obet/pramen/posvat
+Jak se Slované dělí? Uveď i národy. | Na západní Slovany (Češi, Slováci, Poláci, Lužičtí Srbové), východní (Rusové, Ukrajinci, Bělorusové) a jižní (Slovinci, Chorvati, Srbové, Bulhaři). | západní ~ zapad; Češi, Slováci, Poláci ~ cesi/cech/slovac/polac/polsk; východní ~ vychod; Rusové, Ukrajinci, Bělorusové ~ rusov/rusk/ukrajin/belorus; jižní ~ jizn; Slovinci, Chorvati, Srbové, Bulhaři ~ slovin/chorvat/srb/bulhar`);
 
   const VMOR = B('vmor', Q, `
 Kdo byl první známý velkomoravský kníže? | Mojmír I./Rostislav/Svatopluk/Bořivoj I. | Mojmír I. | Mojmír I. sjednotil Moravany a roku 833 připojil Nitransko.
@@ -219,7 +302,11 @@ Ve kterém roce získal Vratislav II. královskou korunu? | 1085/1158/1212/973 |
 Kdo byl druhým českým králem (1158)? | Vladislav II./Vratislav II./Přemysl Otakar I./Soběslav I. | Vladislav II. | Korunu dostal od císaře Fridricha Barbarossy za pomoc ve válce v Itálii. Ani jeho titul nebyl dědičný.
 Kdo napsal nejstarší českou kroniku – Kroniku Čechů? | Kosmas/Dalimil/Václav Hájek z Libočan/Fredegar | Kosmas | Kosmas byl děkanem pražské kapituly. Kroniku dokončil roku 1125.
 Jakým jazykem psal Kosmas svou kroniku? | latinsky/česky/staroslověnsky/německy | latinsky | Latina byla jazykem vzdělanců. První česky psaná kronika je až Dalimilova.
-Kde se ještě v 11. století sloužila staroslověnská bohoslužba? | v Sázavském klášteře/v Břevnovském klášteře/v katedrále sv. Víta/v Betlémské kapli | v Sázavském klášteře | Klášter na Sázavě založil svatý Prokop. Staroslověnští mniši odtud museli roku 1096 odejít.`);
+Kde se ještě v 11. století sloužila staroslověnská bohoslužba? | v Sázavském klášteře/v Břevnovském klášteře/v katedrále sv. Víta/v Betlémské kapli | v Sázavském klášteře | Klášter na Sázavě založil svatý Prokop. Staroslověnští mniši odtud museli roku 1096 odejít.
+Kdo byla podle pověsti kněžna, která si vzala Přemysla Oráče? | Libuše/Ludmila/Drahomíra/Eliška | Libuše | Podle pověsti pro něj Libuše poslala posly do Stadic. Ludmila byla skutečná kněžna, manželka Bořivoje I.
+Na čí straně bojovali Čechové Boleslava I. roku 955 na řece Lech? | na straně krále Oty I. proti Maďarům/na straně Maďarů proti Otovi I./na straně Avarů proti Frankům/na straně Mongolů | na straně krále Oty I. proti Maďarům | Po porážce na Lechu Maďaři přestali s nájezdy do střední Evropy. Ota I. se roku 962 stal císařem.
+Který panovník dal postavit Juditin most? | Vladislav II./Karel IV./Vratislav II./Boleslav I. | Vladislav II. | Most se jmenoval podle jeho manželky Judity. Byl to první kamenný most v Praze, předchůdce Karlova mostu.
+`);
 
   const ROMAN = B('roman', Q, `
 Jaký oblouk je typický pro románský sloh? | půlkruhový/lomený/rovný/vlnitý | půlkruhový | Lomený oblouk je znakem gotiky.
@@ -310,7 +397,9 @@ Kdo porazil Turky u Vídně roku 1683? | polský král Jan III. Sobieski/Ferdina
 Ve které námořní bitvě porazilo roku 1571 křesťanské loďstvo Turky? | u Lepanta/u Trafalgaru/u Salamíny/u Moháče | u Lepanta | Spojené loďstvo Španělska, Benátek a papeže zničilo tureckou flotilu u břehů Řecka.
 Co znamenalo turecké nebezpečí pro české země? | vysoké daně a vojáky na obranu Uher a Rakouska/obsazení Prahy Turky/zákaz obchodu s Orientem/povinnost přijmout islám | vysoké daně a vojáky na obranu Uher a Rakouska | Habsburkové žádali po českých stavech peníze a vojsko na války s Turky.
 Proč hledali Evropané koncem 15. století cestu do Indie po moři? | Turci ovládli obchodní cesty na Východ/Indie zakázala obchod po souši/papež zakázal cestovat po souši/v Evropě došlo dřevo na vozy | Turci ovládli obchodní cesty na Východ | Koření a hedvábí zdražilo, proto Portugalci a Španělé hledali cestu po moři.
-Kdy zanikla Osmanská říše? | 1922, po první světové válce/1683, po porážce u Vídně/1526, po bitvě u Moháče/1453, po dobytí Konstantinopole | 1922, po první světové válce | Roku 1923 vznikla Turecká republika s hlavním městem Ankarou.`);
+Kdy zanikla Osmanská říše? | 1922, po první světové válce/1683, po porážce u Vídně/1526, po bitvě u Moháče/1453, po dobytí Konstantinopole | 1922, po první světové válce | Roku 1923 vznikla Turecká republika s hlavním městem Ankarou.
+Ve kterém roce porazili Turci u Nikopole křižáky Zikmunda Lucemburského? | 1396/1389/1453/1526 | 1396 | Roku 1389 bylo Kosovo pole, 1453 pád Konstantinopole a 1526 Moháč.
+`);
   const ZAP = B('zap', Q, `
 Jak dlouho trvala stoletá válka? | 1337–1453/1618–1648/1419–1436/1455–1485 | 1337–1453 | Trvala vlastně 116 let, s přestávkami.
 Mezi kterými státy se vedla stoletá válka? | mezi Anglií a Francií/mezi Francií a Španělskem/mezi Anglií a Skotskem/mezi Čechami a Uhrami | mezi Anglií a Francií | Anglický král si nárokoval francouzský trůn a území ve Francii.
@@ -326,7 +415,10 @@ Kde sídlili papežové v letech 1309–1377? | v Avignonu/v Římě/v Kostnici/
 Co bylo papežské schizma (1378–1417)? | období, kdy vládli zároveň dva nebo tři papežové/rozdělení církve na katolickou a pravoslavnou/zákaz přijímání pod obojí/válka papeže s Turky | období, kdy vládli zároveň dva nebo tři papežové | Papežové se navzájem prokleli a Evropa se rozdělila. Rozdělení církve na západní a východní (1054) je jiné schizma.
 Který koncil ukončil papežské schizma? | kostnický/tridentský/basilejský/clermontský | kostnický | Kostnický koncil (1414–1418) zvolil papeže Martina V. Odsoudil také Jana Husa.
 Jak se nazývala morová epidemie v polovině 14. století? | černá smrt/španělská chřipka/lepra/neštovice | černá smrt | Mor řádil v Evropě v letech 1347–1352.
-Kolik obyvatel Evropy zhruba zahubila černá smrt? | asi třetinu/asi desetinu/skoro všechny/jen pár tisíc | asi třetinu | V některých krajích zemřela i polovina lidí. České země zasáhl mor méně.`);
+Kolik obyvatel Evropy zhruba zahubila černá smrt? | asi třetinu/asi desetinu/skoro všechny/jen pár tisíc | asi třetinu | V některých krajích zemřela i polovina lidí. České země zasáhl mor méně.
+Kdo zvítězil ve stoleté válce? | Francie/Anglie/Španělsko/Svatá říše římská | Francie | Angličané ve Francii nakonec udrželi jen přístav Calais.
+Který rod nakonec zvítězil ve válce růží? | Tudorovci/Yorkové/Stuartovci/Habsburkové | Tudorovci | Jindřich VII. Tudor porazil roku 1485 Richarda III. z rodu Yorků a stal se anglickým králem.
+`);
 
   /* ===================== V. Český stát ve vrcholném a pozdním středověku ===================== */
   const PREM2 = B('prem2', Q, `
@@ -347,7 +439,9 @@ Kterou další korunu získal Václav II. roku 1300? | polskou/uherskou/římsko
 Kde byl roku 1306 zavražděn Václav III.? | v Olomouci/v Praze/v Kutné Hoře/ve Staré Boleslavi | v Olomouci | Šestnáctiletý král tam chystal výpravu do Polska. Vrah nebyl nikdy zjištěn.
 Ve kterém roce vymřeli Přemyslovci po meči? | 1306/1278/1310/1346 | 1306 | Po meči = po mužské linii. Václav III. neměl syna.
 Kdo byl posledním Přemyslovcem na českém trůně? | Václav III./Václav II./Přemysl Otakar II./Jan Lucemburský | Václav III. | Po něm vládli krátce Habsburk a Korutanský, roku 1310 nastoupili Lucemburkové.
-Která přemyslovská princezna založila klášter a špitál a byla prohlášena za svatou? | Anežka Česká/Ludmila/Eliška Přemyslovna/Doubravka | Anežka Česká | Anežka byla dcerou Přemysla Otakara I. Svatořečena byla roku 1989.`);
+Která přemyslovská princezna založila klášter a špitál a byla prohlášena za svatou? | Anežka Česká/Ludmila/Eliška Přemyslovna/Doubravka | Anežka Česká | Anežka byla dcerou Přemysla Otakara I. Svatořečena byla roku 1989.
+Proti komu bránil Václav I. české země roku 1241? | proti Mongolům/proti Avarům/proti Turkům/proti Švédům | proti Mongolům | Mongolové tehdy vpadli do Polska a Uher. Do Čech nevtrhli.
+`);
 
   const LUCEMB = B('lucemb', Q, `
 Jak se stal Jan Lucemburský českým králem? | oženil se s Eliškou Přemyslovnou/zvítězil na Moravském poli/zdědil korunu po otci/zvolil ho papež | oženil se s Eliškou Přemyslovnou | Eliška byla dcera Václava II. Sňatek roku 1310 přivedl Lucemburky na český trůn.
@@ -372,7 +466,10 @@ Kdo vydal roku 1409 Dekret kutnohorský? | Václav IV./Karel IV./Zikmund/Jiří 
 Co změnil Dekret kutnohorský? | hlasování na pražské univerzitě – Češi získali tři hlasy/dědičnost královského titulu/pravidla těžby stříbra/volbu krále kurfiřty | hlasování na pražské univerzitě – Češi získali tři hlasy | Cizí „národy“ měly dohromady jen jeden hlas. Mnoho německých mistrů pak odešlo z Prahy.
 Který kněz byl roku 1393 umučen a svržen z Karlova mostu? | Jan Nepomucký/Jan Hus/Jeroným Pražský/Jan Želivský | Jan Nepomucký | Generální vikář Jan z Pomuku zemřel ve sporu krále Václava IV. s arcibiskupem. Později byl prohlášen za svatého.
 Kterého Lucemburka nazývali „liška ryšavá“? | Zikmund/Václav IV./Jan Lucemburský/Karel IV. | Zikmund | Husité ho nenáviděli, protože dal Husovi glejt, a přesto ho nechal upálit.
-Kdy vymřeli Lucemburkové po meči? | 1437/1378/1419/1306 | 1437 | Roku 1437 zemřel Zikmund Lucemburský, poslední muž rodu.`);
+Kdy vymřeli Lucemburkové po meči? | 1437/1378/1419/1306 | 1437 | Roku 1437 zemřel Zikmund Lucemburský, poslední muž rodu.
+Co dal Zikmund Janu Husovi před cestou do Kostnice? | glejt – slib bezpečného průchodu/korunu/biskupský úřad/odpustky | glejt – slib bezpečného průchodu | Slib nedodržel a Hus byl v Kostnici upálen. Husité pak Zikmunda nenáviděli.
+Od kterého roku byl Zikmund uznán za českého krále? | od roku 1436/od roku 1419/od roku 1310/od roku 1415 | od roku 1436 | Husité ho dlouho nepřijali. Uznali ho až po kompaktátech roku 1436 a o rok později zemřel.
+`);
 
   const HUSIT = B('husit', Q, `
 Kde kázal mistr Jan Hus? | v Betlémské kapli/v katedrále sv. Víta/v Týnském chrámu/na Vyšehradě | v Betlémské kapli | V Betlémské kapli na Starém Městě se kázalo česky.
@@ -397,7 +494,9 @@ Kdo vedl husity po Žižkově smrti a podnikal spanilé jízdy? | Prokop Holý/J
 Kde se dala na útěk poslední křížová výprava proti husitům roku 1431? | u Domažlic/na Vítkově/u Lipan/u Kutné Hory | u Domažlic | Prý stačilo, že křižáci uslyšeli píseň Ktož jsú boží bojovníci.
 Ve které bitvě porazili roku 1434 umírnění husité a katolíci radikální husity? | u Lipan/u Domažlic/na Vítkově/u Sudoměře | u Lipan | Padl v ní Prokop Holý. Husitské války skončily.
 Co povolovala Basilejská kompaktáta (1436)? | přijímání pod obojí v Čechách/svobodu všech náboženství/návrat cizích mistrů na univerzitu/zrušení desátků | přijímání pod obojí v Čechách | Kompaktáta byla vyhlášena roku 1436 v Jihlavě. Zikmund byl pak přijat za krále.
-Jak začíná slavná husitská válečná píseň? | Ktož jsú boží bojovníci/Hospodine, pomiluj ny/Svatý Václave/Kde domov můj | Ktož jsú boží bojovníci | Píseň sloužila i jako vojenský řád.`);
+Jak začíná slavná husitská válečná píseň? | Ktož jsú boží bojovníci/Hospodine, pomiluj ny/Svatý Václave/Kde domov můj | Ktož jsú boží bojovníci | Píseň sloužila i jako vojenský řád.
+Kterým anglickým kazatelem se Jan Hus inspiroval? | Janem Viklefem/Martinem Lutherem/Janem Kalvínem/Erasmem Rotterdamským | Janem Viklefem | Viklef kritizoval bohatství církve už ve 14. století. Luther a Kalvín působili až v 16. století.
+`);
 
   const PODEBR = B('podebr', Q, `
 Kdo byl roku 1458 zvolen českým králem? | Jiří z Poděbrad/Vladislav II. Jagellonský/Ladislav Pohrobek/Matyáš Korvín | Jiří z Poděbrad | Jiří byl český šlechtic, ne člen královského rodu. Zvolili ho stavové.
@@ -429,7 +528,9 @@ Kdo vymaloval obrazy v kapli sv. Kříže na Karlštejně? | Mistr Theodorik/Pet
 Jak se jmenuje první česky psaná veršovaná kronika? | Dalimilova kronika/Kosmova kronika/Fredegarova kronika/Vita Caroli | Dalimilova kronika | Vznikla na počátku 14. století a je psaná česky.
 Kde stojí gotický chrám sv. Barbory? | v Kutné Hoře/v Praze/v Brně/v Táboře | v Kutné Hoře | Patronkou horníků je svatá Barbora – Kutná Hora byla město stříbra.
 Jak se jmenuje slavná gotická katedrála v Paříži? | Notre-Dame/Hagia Sofia/Svatý Petr/Westminster | Notre-Dame | Notre-Dame znamená Naše Paní – Panna Maria.
-Jaká gotická stavba vede přes Vltavu? | Karlův most/Juditin most/Mánesův most/Nuselský most | Karlův most | Karlův most stavěl Petr Parléř od roku 1357.`);
+Jaká gotická stavba vede přes Vltavu? | Karlův most/Juditin most/Mánesův most/Nuselský most | Karlův most | Karlův most stavěl Petr Parléř od roku 1357.
+Který gotický chrám stojí na Staroměstském náměstí v Praze? | Týnský chrám/katedrála sv. Víta/chrám sv. Barbory/Notre-Dame | Týnský chrám | Katedrála sv. Víta je na Pražském hradě, chrám sv. Barbory v Kutné Hoře a Notre-Dame v Paříži.
+`);
 
   /* ===================== VI. Raný novověk ===================== */
   const OBJEV = B('objev', Q, `
@@ -450,7 +551,9 @@ Jak se nazývala lehká plachetnice zámořských objevitelů? | karavela/drakka
 Jaký přístroj pomáhal námořníkům určit směr? | kompas/dalekohled/teploměr/parní stroj | kompas | Střelka kompasu ukazuje na sever. Dalekohled vznikl až kolem roku 1608.
 Která plodina pochází z Ameriky? | brambory/pšenice/žito/ječmen | brambory | Z Ameriky jsou i kukuřice, rajčata, kakao, tabák, fazole a paprika.
 Která plodina pochází z Ameriky? | kukuřice/rýže/oves/hrách | kukuřice | Kukuřici pěstovali už Mayové a Aztékové.
-Co přinesly zámořské objevy původním obyvatelům Ameriky? | zánik jejich říší a nemoci/obchod s kořením/vzdělání a univerzity/ochranu před Turky | zánik jejich říší a nemoci | Mnoho Indiánů zemřelo na nemoci z Evropy. Do Ameriky se pak dováželi otroci z Afriky.`);
+Co přinesly zámořské objevy původním obyvatelům Ameriky? | zánik jejich říší a nemoci/obchod s kořením/vzdělání a univerzity/ochranu před Turky | zánik jejich říší a nemoci | Mnoho Indiánů zemřelo na nemoci z Evropy. Do Ameriky se pak dováželi otroci z Afriky.
+Kam se po zámořských objevech přesunul hlavní obchod? | k Atlantiku – do přístavů Španělska, Portugalska, Nizozemí a Anglie/do Středomoří k Benátkám/na Hedvábnou stezku/do Kutné Hory | k Atlantiku – do přístavů Španělska, Portugalska, Nizozemí a Anglie | Benátky a Janov přestaly být hlavními obchodními městy Evropy.
+`);
 
   const HUMAN = B('human', Q, `
 Kde vznikl humanismus a renesance? | v Itálii/ve Francii/v Čechách/v Anglii | v Itálii | Hlavně ve Florencii, ve 14. a 15. století.
@@ -472,7 +575,11 @@ Která stavba je renesanční? | letohrádek královny Anny/katedrála sv. Víta
 Který zámek je typickou renesanční stavbou se sgrafity? | Litomyšl/Karlštejn/Bouzov/Hluboká | Litomyšl | Zámek Litomyšl je zapsán na seznamu UNESCO.
 Jak se nazývá bible přeložená Jednotou bratrskou? | Bible kralická/Bible Gutenbergova/Kodex vyšehradský/Dalimilova kronika | Bible kralická | Vytiskli ji v Kralicích nad Oslavou v letech 1579–1593. Její čeština se stala vzorem.
 Kdo byl slavný český vydavatel doby humanismu? | Daniel Adam z Veleslavína/Václav Hájek z Libočan/Petr Chelčický/Kosmas | Daniel Adam z Veleslavína | Konec 16. století se podle něj nazývá doba veleslavínská.
-Kdo napsal Kroniku českou plnou pověstí (1541)? | Václav Hájek z Libočan/Kosmas/Dalimil/Daniel Adam z Veleslavína | Václav Hájek z Libočan | Hájkova kronika byla oblíbená, ale mnohé si vymyslel.`);
+Kdo napsal Kroniku českou plnou pověstí (1541)? | Václav Hájek z Libočan/Kosmas/Dalimil/Daniel Adam z Veleslavína | Václav Hájek z Libočan | Hájkova kronika byla oblíbená, ale mnohé si vymyslel.
+Který italský básník psal sonety o Lauře? | Francesco Petrarca/Dante Alighieri/Giovanni Boccaccio/Erasmus Rotterdamský | Francesco Petrarca | Dante napsal Božskou komedii, Boccaccio Dekameron. Erasmus byl nizozemský humanista.
+Který renesanční malíř proslul obrazy madon a freskou Athénská škola? | Raffael/Leonardo da Vinci/Michelangelo/Mistr Theodorik | Raffael | Leonardo namaloval Monu Lisu, Michelangelo strop Sixtinské kaple. Theodorik byl gotický malíř z Karlštejna.
+Které české město má renesanční náměstí a zámek zapsané na seznamu UNESCO? | Telč/Kutná Hora/Tábor/Cheb | Telč | Domy na náměstí mají arkády a štíty. Renesanční jsou i letohrádek královny Anny a zámek Litomyšl.
+`);
 
   const REFOR = B('refor', Q, `
 Kdo zahájil roku 1517 reformaci? | Martin Luther/Jan Kalvín/Jan Hus/Ignác z Loyoly | Martin Luther | Luther byl německý kněz a profesor ve Wittenbergu.
@@ -505,7 +612,9 @@ Který rod vládl v Anglii v 16. století? | Tudorovci/Habsburkové/Bourboni/Kap
 Který francouzský král vydal edikt nantský? | Jindřich IV./Ludvík XIV./Karel VII./František I. | Jindřich IV. | Jindřich IV. byl dřív hugenot, kvůli trůnu přestoupil ke katolíkům.
 Kdo byl prvním ruským carem (1547)? | Ivan IV. Hrozný/Vladimír I./Petr Veliký/Ivan III. | Ivan IV. Hrozný | Car je ruský titul odvozený od slova caesar – císař.
 Kdo v Rusku setřásl roku 1480 nadvládu Zlaté hordy? | Ivan III./Ivan IV. Hrozný/Vladimír I./Rurik | Ivan III. | Ivan III. sjednotil ruské země kolem Moskvy.
-Který sultán vedl Osmanskou říši na vrcholu její moci? | Sulejman I. Nádherný/Mehmed II./Saladin/Čingischán | Sulejman I. Nádherný | Za něj Turci zvítězili u Moháče (1526) a obléhali Vídeň (1529).`);
+Který sultán vedl Osmanskou říši na vrcholu její moci? | Sulejman I. Nádherný/Mehmed II./Saladin/Čingischán | Sulejman I. Nádherný | Za něj Turci zvítězili u Moháče (1526) a obléhali Vídeň (1529).
+Co povolil edikt nantský (1598)? | svobodu vyznání hugenotům/prodej odpustků/vyhnání jezuitů/volbu krále | svobodu vyznání hugenotům | Vydal ho francouzský král Jindřich IV. a ukončil tak náboženské války ve Francii.
+`);
 
   const HABSB = B('habsb', Q, `
 Kdy nastoupili Habsburkové na český trůn? | 1526/1471/1620/1437 | 1526 | Po smrti Ludvíka Jagellonského u Moháče zvolili stavové Ferdinanda I. Habsburského.
@@ -529,7 +638,9 @@ Proč musel Jan Amos Komenský odejít do exilu? | nebyl katolík – byl člene
 Jak se přezdívá Janu Amosi Komenskému? | učitel národů/Otec vlasti/král Bene/husitský král | učitel národů | Jeho myšlenky o škole ovlivnily celou Evropu.
 Která Komenského kniha je první obrázková učebnice? | Orbis pictus/Labyrint světa a ráj srdce/Didaktika/Kronika česká | Orbis pictus | Orbis pictus znamená Svět v obrazech.
 Kde zemřel Jan Amos Komenský? | v Amsterdamu/v Praze/v Ženevě/v Kostnici | v Amsterdamu | Zemřel roku 1670 a je pohřben v nedalekém Naardenu.
-Co znamená Komenského myšlenka „škola hrou“? | učit názorně, zajímavě a s radostí/ve škole si jen hrát/zrušit školy/učit jen hry | učit názorně, zajímavě a s radostí | Komenský chtěl, aby se děti učily rády a pochopily, co se učí.`);
+Co znamená Komenského myšlenka „škola hrou“? | učit názorně, zajímavě a s radostí/ve škole si jen hrát/zrušit školy/učit jen hry | učit názorně, zajímavě a s radostí | Komenský chtěl, aby se děti učily rády a pochopily, co se učí.
+Kterou knihu napsal Komenský jako alegorii o putování poutníka světem? | Labyrint světa a ráj srdce/Orbis pictus/Kronika česká/Bible kralická | Labyrint světa a ráj srdce | Orbis pictus je obrázková učebnice. Kroniku českou napsal Václav Hájek z Libočan, Bibli kralickou přeložila Jednota bratrská.
+`);
 
   const VALKA = B('valka', Q, `
 Jak dlouho trvala třicetiletá válka? | 1618–1648/1337–1453/1419–1436/1455–1485 | 1618–1648 | Válka trvala třicet let, odtud název.
@@ -1334,12 +1445,12 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     evr10: { t: 'Evropa kolem roku 1000', d: 'Svatá říše římská, Uhry, Polsko, Rus, Vikingové', items: EVR10,
       h: 'Ota I.: Lech 955 a císař 962. Štěpán I. – Uhry. Měšek I. – Polsko. Vladimír I. – Rus, křest 988. Vikingové = Normané. Hastings 1066.',
       rules: ['Ota I. Veliký porazil roku 955 Maďary na řece Lech a roku 962 se stal císařem – vznikla Svatá říše římská (patřily k ní i české země).', 'Staří Maďaři se usadili v Panonii. Štěpán I. přijal křesťanství a kolem roku 1000 se stal prvním uherským králem.', 'Polsko: Měšek I. z rodu Piastovců přijal roku 966 křest; jeho manželkou byla Doubravka, dcera Boleslava I.', 'Kyjevská Rus: kníže Vladimír I. přijal roku 988 křesťanství z Byzance (pravoslaví, písmo z cyrilice).', 'Vikingové (Normané) ze Skandinávie podnikali nájezdy a plavby – až na Island, do Grónska a k Americe (Leif Eriksson, kolem roku 1000).', 'Roku 1066 porazil normanský vévoda Vilém Dobyvatel u Hastingsu Anglosasy a stal se anglickým králem.', 'Ve Francii vládli od roku 987 Kapetovci.'] },
-    slov: { t: 'Slované a Sámova říše', d: 'Příchod Slovanů, Avaři, Sámo', items: SLOV, img: [hradiste()],
-      h: 'Slované přišli v 6. století. Češi = západní Slované. Avaři je ohrožovali. Sámo – franský kupec, říše kolem roku 623, Wogastisburg, Fredegarova kronika.',
-      rules: ['Slované přišli na naše území v 6. století z oblasti mezi Vislou a Dněprem.', 'Západní Slované: Češi, Slováci, Poláci, Lužičtí Srbové. Východní: Rusové, Ukrajinci, Bělorusové. Jižní: Slovinci, Chorvati, Srbové, Bulhaři.', 'Živili se zemědělstvím a chovem dobytka, žili v rodech a kmenech, sídlili na opevněných hradištích. Byli pohané – bůh hromu Perun.', 'Slovany ohrožovali kočovní Avaři.', 'Franský kupec Sámo vedl Slovany proti Avarům. Kolem roku 623 vznikla Sámova říše – první známý státní útvar Slovanů.', 'Sámo porazil Franky krále Dagoberta u Wogastisburgu. O Sámovi píše Fredegarova kronika. Po jeho smrti říše zanikla.'] },
-    samo: { t: 'Sámova říše', d: 'Avaři, kupec Sámo, Wogastisburg 631, Fredegar', items: SAMO,
+    slov: { t: 'Slované a Sámova říše', d: 'Příchod Slovanů, život, víra, Avaři, Sámo', items: SLOV, ask: ASK_SLOV, img: [hradiste()],
+      h: 'Slované přišli v 6. století. Češi = západní Slované. Bydleli v polozemnicích, byli pohané (Perun). Avaři je ohrožovali. Sámo – franský kupec, říše kolem roku 623, Wogastisburg, Fredegarova kronika.',
+      rules: ['Slované přišli na naše území v 6. století z pravlasti mezi Vislou, Dněprem a Karpaty. Usadili se v úrodných nížinách u řek (Polabí, Poohří, Pomoraví), odkud odešli Germáni (Langobardi).', 'Západní Slované: Češi, Slováci, Poláci, Lužičtí Srbové. Východní: Rusové, Ukrajinci, Bělorusové. Jižní: Slovinci, Chorvati, Srbové, Bulhaři. Mluvili praslovanštinou – z ní se vyvinula i čeština.', 'Bydleli v polozemnicích (chatách zahloubených do země s kamennou pecí v rohu) a vyráběli jednoduchou keramiku pražského typu. Mrtvé zpočátku spalovali (žárové hroby).', 'Živili se zemědělstvím a chovem dobytka. Novou půdu získávali vypalováním lesů (žďáření), pěstovali proso, pšenici, ječmen, žito a luštěniny. Řemesla: hrnčířství, tkaní, kovářství.', 'Žili v rodech (příbuzné rodiny se společným předkem), rody tvořily kmeny v čele s knížetem. Sídlili na opevněných hradištích (val, palisáda, příkop).', 'Byli pohané: Perun – bůh hromu a blesku, Veles – ochránce dobytka, Svarog – bůh nebe a ohně, Mokoš – bohyně plodnosti. Bohy uctívali v posvátných hájích, u pramenů a na obětištích.', 'Slovany ohrožovali kočovní Avaři. Franský kupec Sámo vedl Slovany proti Avarům. Kolem roku 623 vznikla Sámova říše – první známý státní útvar Slovanů.', 'Sámo porazil Franky krále Dagoberta u Wogastisburgu (631). O Sámovi píše Fredegarova kronika. Po jeho smrti říše zanikla.'] },
+    samo: { t: 'Sámova říše', d: 'Avaři, kupec Sámo, Wogastisburg 631, Fredegar', items: SAMO, ask: ASK_SAMO,
       h: 'Avaři (kočovníci z Asie, vládce kagan) utiskovali Slovany. Franský kupec Sámo vedl povstání a kolem roku 623 se stal králem (vládl asi 35 let). Roku 631 porazil franského krále Dagoberta I. u Wogastisburgu, přidal se Dervan (Lužičtí Srbové). Pramen: Fredegarova kronika. Po Sámově smrti (kolem 658) se říše rozpadla.',
-      rules: ['Slované přišli na naše území v 6. století. Ohrožovali je kočovní Avaři z Asie, kteří ovládli Panonii (dnešní Maďarsko); jejich vládcem byl kagan.', 'Avaři od Slovanů vybírali dávky, ve válce je posílali do první řady a brali jim ženy. Proti útlaku se Slované vzbouřili.', 'V čele povstání stál franský kupec Sámo. Slované si ho kolem roku 623 zvolili za krále – vznikla Sámova říše, první známý státní útvar Slovanů.', 'Sámo vládl asi 35 let, měl 12 manželek, 22 synů a 15 dcer (podle Fredegarovy kroniky).', 'Slované přepadli franské kupce, král Dagobert I. poslal posla Sicharia a jednání skončilo urážkami. Roku 631 porazil Sámo Franky v třídenní bitvě u Wogastisburgu.', 'Po vítězství se k Sámovi přidal Dervan, kníže Lužických Srbů.', 'Jediným pramenem je Fredegarova kronika (franská, 7. století). Slovany nazývá Vinidové (Venedové).', 'Kde bylo centrum říše a kde ležel Wogastisburg, nevíme – nejspíš v oblasti řeky Moravy.', 'Po Sámově smrti (kolem roku 658) se říše – volný svaz kmenů – rozpadla. Další velký slovanský stát u nás vznikl až v 9. století: Velká Morava.'] },
+      rules: ['Slované přišli na naše území v 6. století. Ohrožovali je kočovní Avaři z Asie, kteří sídlili v Panonii (dnešní Maďarsko); jejich vládcem byl kagan.', 'Avaři od Slovanů vybírali dávky, ve válce je posílali do první řady, přezimovali u nich a brali jim ženy a dcery. Jako první se vzbouřili synové Avarů a slovanských žen.', 'V čele povstání stál Sámo, franský kupec (Frankové byli germánský kmen s velkou říší na západě Evropy). V boji se osvědčil a Slované si ho kolem roku 623 zvolili za krále – vznikla Sámova říše, první známý státní útvar Slovanů.', 'Byl to volný svaz slovanských kmenů, který držel pohromadě hlavně Sámo. Rozkládal se nejspíš na Moravě, na Slovensku a v Dolním Rakousku, možná i v Čechách. Kde bylo centrum a kde ležel Wogastisburg, nevíme – nejspíš v oblasti řeky Moravy.', 'Sámo vládl asi 35 let (asi 623–658), měl 12 manželek, 22 synů a 15 dcer. Slované byli pohané.', 'Slované přepadli a oloupili franské kupce. Franský král Dagobert I. (z rodu Merovejců) poslal posla Sicharia. Ten nazval Slovany psy a Sámo odpověděl, že psi Boží smějí kousat služebníky Boží, kteří jednají proti Bohu – začala válka.', 'Roku 631 porazil Sámo Franky v třídenní bitvě u Wogastisburgu. Slované se ubránili a zůstali nezávislí, pak sami podnikali nájezdy do Franské říše (Durynsko). Přidal se k nim Dervan, kníže Lužických Srbů (dnešní východní Německo).', 'Jediným pramenem je Fredegarova kronika – franská kronika ze 7. století psaná latinsky; jejímu neznámému autorovi říkáme Fredegar. Slovany nazývá Vinidové (Venedové) a Sáma králem.', 'Po Sámově smrti (kolem roku 658) se říše rozpadla a Slované se znovu dostali pod vliv Avarů. Avary porazil až Karel Veliký na konci 8. století. Další velký slovanský stát u nás vznikl v 9. století: Velká Morava.'] },
     vmor: { t: 'Velká Morava', d: 'Mojmír, Rostislav, Svatopluk, Cyril a Metoděj', items: VMOR,
       h: 'Mojmír I. → Rostislav (863 Konstantin a Metoděj, hlaholice, staroslověnština) → Svatopluk (největší rozsah, tři pruty). Zánik – Staří Maďaři.',
       rules: ['Velká Morava (9. století) byla prvním velkým státem Slovanů u nás. Hradiště: Mikulčice, Staré Město, Pohansko.', 'Mojmír I. – první známý kníže, připojil Nitransko.', 'Rostislav si vyžádal z Byzance učitele: roku 863 přišli ze Soluně Konstantin a Metoděj.', 'Konstantin sestavil písmo hlaholici a s Metodějem přeložili knihy do staroslověnštiny. Papež staroslověnštinu uznal jako bohoslužebný jazyk.', 'Konstantin přijal v Římě jméno Cyril a zemřel tam (869). Metoděj se stal arcibiskupem.', 'Svatopluk – největší rozsah říše, pověst o třech prutech. Po Metodějově smrti (885) byli jeho žáci vyhnáni do Bulharska (tam vznikla cyrilice).', 'Počátkem 10. století Velkou Moravu vyvrátili Staří Maďaři.'] },
@@ -1398,10 +1509,10 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
       h: 'Válka 1618–1648: katolíci (Habsburkové) proti protestantům. Valdštejn († 1634 Cheb), Gustav II. Adolf († 1632). Švédové v Praze 1648. Vestfálský mír 1648.',
       rules: ['Začala stavovským povstáním v Čechách (1618) a rozšířila se po celé Evropě.', 'Bojovali katolíci (Habsburkové, Katolická liga) proti protestantům – o víru i o moc.', 'Albrecht z Valdštejna – vrchní velitel císařských vojsk, Frýdlantské vévodství, palác v Praze; zavražděn v Chebu (1634).', 'Švédský král Gustav II. Adolf padl roku 1632 u Lützenu.', 'Roku 1648 Švédové obsadili Hradčany a Malou Stranu, odvezli rudolfínské sbírky; Staré Město ubránili studenti a měšťané.', 'Vestfálský mír (1648, Münster a Osnabrück) – nezávislost Nizozemí a Švýcarska. České země zůstaly Habsburkům a katolické, zpustošené a vylidněné.'] },
     stoleti: { t: 'Kolikáté je to století?', d: 'Letopočty a století', gen: gStoleti, h: 'Století počítáme od jedničky: 1301–1400 je 14. století. Vezmi číslo před posledními dvěma číslicemi a přičti 1. Rok s 00 na konci je poslední rok století (1400 → 14. století).', rules: ['1.–100. rok = 1. století, 101.–200. = 2. století…', 'Rok 1348: 13 + 1 = 14. století. Rok 476: 4 + 1 = 5. století.', 'Pozor na roky s nulami: rok 1400 je ještě 14. století, rok 1401 už 15. století.', '15. století = roky 1401–1500.'] },
-    kdy: { t: 'Kdy se to stalo?', d: 'Nejdůležitější letopočty', gen: gKdy, h: 'Vybav si, co se dělo kolem: kdo tehdy vládl, co bylo předtím a co potom. Pomůže časová osa ve výpiscích.', rules: ['476 zánik Západořímské říše · 800 Karel Veliký císařem · 863 Konstantin a Metoděj', '935 zavraždění Václava · 973 pražské biskupství · 1085 první král', '1212 Zlatá bula sicilská · 1278 Moravské pole · 1306 konec Přemyslovců · 1310 Lucemburkové', '1348 univerzita · 1415 upálení Husa · 1419 defenestrace · 1434 Lipany', '1458 Jiří z Poděbrad · 1492 Amerika · 1517 Luther · 1526 Habsburkové', '1618 defenestrace · 1620 Bílá hora · 1648 vestfálský mír'] },
+    kdy: { t: 'Kdy se to stalo?', d: 'Nejdůležitější letopočty', gen: gKdy, pool: true, h: 'Vybav si, co se dělo kolem: kdo tehdy vládl, co bylo předtím a co potom. Pomůže časová osa ve výpiscích.', rules: ['476 zánik Západořímské říše · 800 Karel Veliký císařem · 863 Konstantin a Metoděj', '935 zavraždění Václava · 973 pražské biskupství · 1085 první král', '1212 Zlatá bula sicilská · 1278 Moravské pole · 1306 konec Přemyslovců · 1310 Lucemburkové', '1348 univerzita · 1415 upálení Husa · 1419 defenestrace · 1434 Lipany', '1458 Jiří z Poděbrad · 1492 Amerika · 1517 Luther · 1526 Habsburkové', '1618 defenestrace · 1620 Bílá hora · 1648 vestfálský mír'] },
     driv: { t: 'Co bylo dřív?', d: 'Události ve správném pořadí', gen: gDriv, h: 'Zkus ke každé události přiřadit století nebo panovníka. Raný středověk → Přemyslovci → Lucemburkové → husité → Jagellonci → Habsburkové.', rules: ['Pořadí českých rodů: Přemyslovci (do 1306) → Lucemburkové (1310–1437) → Jiří z Poděbrad (1458) → Jagellonci (1471–1526) → Habsburkové (od 1526).', 'Ve světě: stěhování národů → Franská říše → křížové výpravy → stoletá válka → objevy → reformace → třicetiletá válka.'] },
-    kdo: { t: 'Kdo to byl?', d: 'Osobnosti středověku a raného novověku', gen: gKdo, h: 'Všímej si klíčových slov v popisu: století, místo, čím se proslavil. Pak vybírej mezi postavami ze stejné doby.', rules: ['Panovníci: Karel IV. (Otec vlasti), Přemysl Otakar II. (král železný a zlatý), Jiří z Poděbrad (husitský král), Vladislav II. (král Bene), Rudolf II. (Praha – umění a věda).', 'Církev a víra: Jan Hus, Martin Luther, Jan Kalvín, Ignác z Loyoly, Petr Chelčický, Jan Amos Komenský.', 'Objevitelé: Kolumbus, da Gama, Dias, Magalhães, Vespucci; dobyvatelé Cortés a Pizarro.'] },
-    obr: { t: 'Poznej z obrázku', d: 'Slohy, stavby, části hradu a chrámu', gen: gObr, img: [OPER.draw(null, true)], h: 'Románský = půlkruhový oblouk a malá okna. Gotika = lomený oblouk, vysoká okna s vitrážemi, rozeta, opěrný systém. Renesance = pravoúhlá okna se štítem, arkády, sgrafito.', rules: ['Románský sloh: půlkruhový oblouk, silné zdi, malá okna, rotundy a baziliky.', 'Gotika: lomený oblouk, žebrová klenba, opěrný pilíř a opěrný oblouk, fiály, rozeta, vitráže.', 'Renesance: arkády, okna se štítky, atika, sgrafito.', 'Hrad: věž (bergfrit), palác, hradby s cimbuřím, brána, padací most, příkop.'] }
+    kdo: { t: 'Kdo to byl?', d: 'Osobnosti středověku a raného novověku', gen: gKdo, pool: true, h: 'Všímej si klíčových slov v popisu: století, místo, čím se proslavil. Pak vybírej mezi postavami ze stejné doby.', rules: ['Panovníci: Karel IV. (Otec vlasti), Přemysl Otakar II. (král železný a zlatý), Jiří z Poděbrad (husitský král), Vladislav II. (král Bene), Rudolf II. (Praha – umění a věda).', 'Církev a víra: Jan Hus, Martin Luther, Jan Kalvín, Ignác z Loyoly, Petr Chelčický, Jan Amos Komenský.', 'Objevitelé: Kolumbus, da Gama, Dias, Magalhães, Vespucci; dobyvatelé Cortés a Pizarro.'] },
+    obr: { t: 'Poznej z obrázku', d: 'Slohy, stavby, části hradu a chrámu', gen: gObr, pool: true, img: [OPER.draw(null, true)], h: 'Románský = půlkruhový oblouk a malá okna. Gotika = lomený oblouk, vysoká okna s vitrážemi, rozeta, opěrný systém. Renesance = pravoúhlá okna se štítem, arkády, sgrafito.', rules: ['Románský sloh: půlkruhový oblouk, silné zdi, malá okna, rotundy a baziliky.', 'Gotika: lomený oblouk, žebrová klenba, opěrný pilíř a opěrný oblouk, fiály, rozeta, vitráže.', 'Renesance: arkády, okna se štítky, atika, sgrafito.', 'Hrad: věž (bergfrit), palác, hradby s cimbuřím, brána, padací most, příkop.'] }
   };
   const CHS = [
     { t: 'Úvod do středověku', d: 'Kdy byl středověk, jak žili lidé a jakou roli měla církev', topics: ['obdobi', 'spol', 'cirkev'] },
@@ -1422,8 +1533,8 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
     byz: ['byzan', 'byzanc', 'konstantinopol', 'justinián', 'hagia', 'boží moudrosti', 'ikon', 'mozaik', 'východořím'],
     arab: ['arab', 'islám', 'mohamed', 'mekk', 'medin', 'korán', 'mešit', 'chalíf', 'hidžr', 'muslim', 'ramadán'],
     evr10: ['svatá říše', 'ota i', 'oto i', 'lech', 'uhers', 'štěpán', 'maďar', 'polsk', 'měšek', 'kyjev', 'vladimír', 'viking', 'norman', 'hastings', 'kapet'],
-    slov: ['slovan', 'hradišt', 'perun', 'pohan'],
-    samo: ['sámo', 'sámov', 'avař', 'avar', 'kagan', 'wogastisburg', 'fredegar', 'dagobert', 'dervan', 'sichari', 'vinid'],
+    slov: ['slovan', 'hradišt', 'perun', 'pohan', 'polozemnic', 'pražského typu', 'žďář', 'veles', 'mokoš', 'svarog', 'langobard', 'praslovan', 'pravlast'],
+    samo: ['sámo', 'sámov', 'avař', 'avar', 'kagan', 'wogastisburg', 'fredegar', 'dagobert', 'dervan', 'sichari', 'vinid', 'durynsk'],
     vmor: ['velká morava', 'velkomorav', 'mojmír', 'rostislav', 'svatopluk', 'cyril', 'metoděj', 'konstantin', 'hlaholic', 'staroslověn', 'mikulčic', 'proglas', '863'],
     prem1: ['přemysl', 'bořivoj', 'ludmil', 'václav', 'boleslav', 'slavník', 'libice', 'vojtěch', 'břetislav', 'oldřich', 'vratislav', 'kosmas', 'stará boleslav', 'denár', 'biskupství', 'sázav'],
     roman: ['románsk', 'rotund', 'bazilik', 'juditin', 'kodex vyšehrad', 'půlkruh'],

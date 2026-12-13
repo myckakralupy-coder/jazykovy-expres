@@ -487,21 +487,18 @@ const Prace = (() => {
      (prompt je v aplikaci) nebo ručně. Odpovídá se na Facebooku: aplikace text zkopíruje a otevře originál.
      Stav komentáře: new = nevyřešeno, replied = odpovězeno (čeká), done = vyřešeno. Nové vložení nové komentáře doplní,
      stavy nechá. Naše odpověď pod komentářem (typ „nase“) ho označí jako odpovězený. */
-  const GROK = `Jsi asistent e-shopu s oblečením. Dostaneš snímky obrazovky nebo zkopírovaný text prodejních příspěvků z Facebooku (příspěvky ve skupinách) i s komentáři. Převeď je do přesného JSONu pro aplikaci Rodinný expres.
-
-Pravidla:
-1. Odpověz jen jedním blokem \`\`\`json … \`\`\` – žádný další text.
-2. Nic si nevymýšlej. Co v podkladech není, nech prázdné ("") nebo null.
-3. Každý příspěvek je jedna položka v "prispevky". Odkaz na příspěvek ("url") vezmi z podkladů – uživatel ho připíše ke snímku. Když chybí, dej "" a do "poznamka" napiš "chybí odkaz".
-4. Přepiš všechny komentáře i odpovědi, od nejstaršího. Odpovědi prodávající (autorky příspěvku nebo stránky e-shopu) označ "typ": "nase".
-5. U ostatních komentářů urči "typ": "objednavka" (chce koupit nebo rezervovat – „beru“, „chci“, „rezervuji“, „mám zájem“, velikost, počet), "dotaz" (ptá se na cenu, velikost, rozměry, poštovné, dostupnost) nebo "jine".
-6. U objednávky vyplň "objednavka": zbozi, velikost, pocet, cena – jen to, co z komentáře nebo příspěvku jasně plyne.
-7. "kdy" piš jako RRRR-MM-DDTHH:MM, když je čas vidět přesně; jinak tak, jak ho ukazuje Facebook („2 h“, „včera“).
-8. Jména piš přesně jako na Facebooku. "url" u komentáře vyplň, jen když ho máš.
-9. Když dostaneš stejný příspěvek znovu (s novými komentáři), pošli ho celý znovu – aplikace si nové komentáře doplní a vyřešené nechá vyřešené.
-
-Formát:
-{
+  /* pravidla a formát JSONu – společné pro chat s Grokem (odpověď se vloží ručně) i pro rutinu Grok bota (pošle ji sám) */
+  const GROK_R = [
+    'Nic si nevymýšlej. Co v podkladech není, nech prázdné ("") nebo null.',
+    'Každý příspěvek je jedna položka v "prispevky". "url" je odkaz na příspěvek (… → Kopírovat odkaz, nebo adresa příspěvku v prohlížeči). Když ho nemáš, dej "" a do "poznamka" napiš "chybí odkaz".',
+    'Přepiš všechny komentáře i odpovědi, od nejstaršího. Odpovědi prodávající (autorky příspěvku nebo stránky e-shopu) označ "typ": "nase".',
+    'U ostatních komentářů urči "typ": "objednavka" (chce koupit nebo rezervovat – „beru“, „chci“, „rezervuji“, „mám zájem“, velikost, počet), "dotaz" (ptá se na cenu, velikost, rozměry, poštovné, dostupnost) nebo "jine".',
+    'U objednávky vyplň "objednavka": zbozi, velikost, pocet, cena – jen to, co z komentáře nebo příspěvku jasně plyne.',
+    '"kdy" piš jako RRRR-MM-DDTHH:MM, když je čas vidět přesně; jinak tak, jak ho ukazuje Facebook („2 h“, „včera“).',
+    'Jména piš přesně jako na Facebooku. "url" u komentáře vyplň, jen když ho máš.',
+    'Stejný příspěvek klidně pošli znovu celý i s novými komentáři – aplikace si nové komentáře doplní a vyřešené nechá vyřešené.'
+  ];
+  const GROK_F = `{
   "zdroj": "grok",
   "verze": 1,
   "prispevky": [
@@ -521,6 +518,15 @@ Formát:
     }
   ]
 }`;
+  const GROK = `Jsi asistent e-shopu s oblečením. Dostaneš snímky obrazovky, zkopírovaný text nebo odkazy na prodejní příspěvky z Facebooku (příspěvky ve skupinách) i s komentáři. Převeď je do přesného JSONu pro aplikaci Rodinný expres. Tvoji odpověď do aplikace vložím sám.
+
+Pravidla:
+0. Když nemáš snímky, text ani odkazy na příspěvky, které si můžeš otevřít (třeba jen tento prompt nebo „udělej import“), žádný JSON nevytvářej a odpověz jen: „Pošli mi snímky obrazovky prodejních příspěvků i s komentáři a ke každému odkaz na příspěvek.“
+1. Odpověz jen jedním blokem \`\`\`json … \`\`\` – žádný další text.
+${GROK_R.map((r, i) => `${i + 2}. ${r}`).join('\n')}
+
+Formát:
+${GROK_F}`;
   const hsh = x => { let h = 5381; x = String(x); for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return h.toString(36); };
   const fbUrl = u => { u = String(u || '').trim(); return u.length <= 500 && /^https:\/\/(www\.|m\.|web\.|mbasic\.)?(facebook\.com|fb\.com|fb\.watch)\/[^\s"'<>]*$/i.test(u) ? u : ''; };
   function fbKey(url, x) {
@@ -543,12 +549,17 @@ Formát:
   const s0 = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
   function fbParse(text) {
     let t = String(text || '').trim();
+    if (!t) throw new Error('Pole je prázdné – vložte odpověď Groka.');
+    if (/pošli mi snímky/i.test(t) && t.indexOf('{') < 0) throw new Error('Grok zatím nedostal žádné příspěvky. Pošlete mu snímky obrazovky příspěvků s komentáři a odkazy na ně – pak vložte jeho odpověď.');
     const m = /```(?:json)?\s*([\s\S]*?)```/i.exec(t); if (m) t = m[1];
-    const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('V textu není JSON od Groka.');
+    const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('V textu není JSON od Groka. Zkopírujte celou jeho odpověď – blok, který začíná { a obsahuje „prispevky“.');
     let j; try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { throw new Error('JSON se nedá přečíst – vložte celou odpověď Groka.'); }
     const L = Array.isArray(j) ? j : Array.isArray(j.prispevky) ? j.prispevky : null;
     if (!L) throw new Error('V odpovědi chybí seznam „prispevky“.');
-    return L.slice(0, 300);
+    /* Grok někdy vrátí jen vzor z promptu – ten se nenačítá */
+    const real = L.filter(x => !(x && typeof x === 'object' && (x.nazev === 'Krátký název zboží' || /…/.test(String(x.url || '')))));
+    if (!real.length) throw new Error(L.length ? 'Grok poslal jen vzor formátu, ne skutečné příspěvky. Pošlete mu snímky příspěvků s komentáři.' : 'Grok nevrátil žádné příspěvky – poslal jste mu snímky obrazovky s komentáři?');
+    return real.slice(0, 300);
   }
   function fbImport(text) {
     const L = fbParse(text), d = fbD(), now = Date.now(); let np = 0, nc = 0, nn = 0;
@@ -593,6 +604,8 @@ Formát:
       ${cs.length ? `<div class="prfbc">${cs.map(c => fbRow(x, c)).join('')}</div>` : '<p class="small mut">Zatím bez komentářů.</p>'}${typeof Ship !== 'undefined' ? Ship.fbList(x) : ''}
       <p class="small mut">${orders} ${orders === 1 ? 'objednávka' : orders > 1 && orders < 5 ? 'objednávky' : 'objednávek'} · ${cs.length} ${cs.length === 1 ? 'komentář' : cs.length > 1 && cs.length < 5 ? 'komentáře' : 'komentářů'}</p></article>`;
   }
+  /* jak dostat příspěvky z Facebooku do aplikace – Grok sám na Facebook nevidí, snímky mu dává uživatel */
+  const FBHOW = `<ol class="small prhow"><li><b>Prompt pro Groka</b> – zkopírujte ho a vložte do Groka (stačí jednou na začátku konverzace).</li><li>Na Facebooku otevřete prodejní příspěvek, rozbalte komentáře a udělejte <b>snímek obrazovky</b>. Pošlete ho Grokovi a připište <b>odkaz na příspěvek</b> (… → Kopírovat odkaz). Víc příspěvků můžete poslat najednou.</li><li>Grok odpoví blokem JSON – zkopírujte ho (tlačítko Kopírovat u bloku).</li><li>Tady klepněte na <b>Vložit od Groka</b> → <b>Vložit ze schránky</b>.</li></ol><p class="small mut">Grok sám na Facebook nevidí a do aplikace nic nepošle – snímky mu dáváte vy a jeho odpověď vložíte sem.</p>`;
   function fbView() {
     const flt = V.prFbF || 'open';
     const all = fbPosts().sort((a, b) => (fbIsOpen(b) - fbIsOpen(a)) || fbLast(b) - fbLast(a));
@@ -605,7 +618,7 @@ Formát:
       <div class="seg prfbseg">${sb('open', `Nevyřešené (${nOpen})`)}${sb('done', 'Vyřešené')}${sb('all', 'Vše')}</div>
       <input class="inp" id="prFbQ" type="search" placeholder="Hledat jméno, zboží, skupinu…" value="${esc(V.prFbQ || '')}" aria-label="Hledat v příspěvcích" style="margin-top:10px">
       ${nAsk ? `<p class="prwarn1">Čeká ${nAsk} ${nAsk === 1 ? 'objednávka nebo dotaz' : nAsk < 5 ? 'objednávky a dotazy' : 'objednávek a dotazů'} v ${nOpen} ${nOpen === 1 ? 'příspěvku' : 'příspěvcích'}.</p>` : ''}
-      <div class="prfbl">${L.length ? L.map(fbCard).join('') : `<p class="small mut">${all.length ? 'Tady nic není.' : 'Zatím žádné příspěvky. Začněte tlačítkem Prompt pro Groka.'}</p>`}</div>`;
+      <div class="prfbl">${L.length ? L.map(fbCard).join('') : (all.length ? '<p class="small mut">Tady nic není.</p>' : `<div class="card"><h3>Jak na to</h3>${FBHOW}</div>`)}</div>`;
   }
   function fbFilterQ(v) { const q = fold(v || ''); $$('.prfb').forEach(a => { a.hidden = !!q && !(a.dataset.q || '').includes(q); }); }
   function view() {
@@ -943,17 +956,26 @@ Formát:
   }
 
   function dlgFbImp() {
-    openDlg(`<h2>📣 Vložit od Groka</h2><p class="small mut">Vložte celou odpověď Groka (blok JSON). Nové příspěvky a komentáře se přidají, vyřešené zůstanou vyřešené.</p>
-      <textarea class="inp" id="pfbT" rows="10" placeholder='{"zdroj":"grok","prispevky":[…]}' spellcheck="false"></textarea><p class="prerr" id="pfbE" hidden></p>
-      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfbGo">Načíst</button></div>`, d => {
-      $('#pfbGo', d).onclick = () => {
-        try { const r = fbImport($('#pfbT', d).value); closeDlg(); V.prFb = true; renderTab(); toast(`Načteno: ${r.posts} příspěvků, nových komentářů ${r.newC} (objednávek a dotazů ${r.newAsk}).`); }
-        catch (e) { const er = $('#pfbE', d); er.textContent = e.message; er.hidden = false; }
+    openDlg(`<h2>📣 Vložit od Groka</h2><p class="small mut">Zkopírujte v Grokovi jeho odpověď (blok JSON) a klepněte na <b>Vložit ze schránky</b>. Nové příspěvky a komentáře se přidají, vyřešené zůstanou vyřešené.</p>
+      <button class="btn" id="pfbClip" style="margin:10px 0">📋 Vložit ze schránky</button>
+      <details class="small"><summary>Nejde to? Vložte text ručně</summary><textarea class="inp" id="pfbT" rows="8" placeholder='{"zdroj":"grok","prispevky":[…]}' spellcheck="false" style="margin-top:6px"></textarea></details><p class="prerr" id="pfbE" hidden></p>
+      <details class="small" style="margin-top:8px"><summary>Jak získat odpověď od Groka</summary>${FBHOW}</details>
+      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn ghost" id="pfbGo">Načíst text z pole</button></div>`, d => {
+      const er = m => { const e = $('#pfbE', d); e.textContent = m; e.hidden = !m; };
+      const go = t => {
+        try { const r = fbImport(t); closeDlg(); V.prFb = true; renderTab(); toast(`Načteno: ${r.posts} ${r.posts === 1 ? 'příspěvek' : r.posts > 1 && r.posts < 5 ? 'příspěvky' : 'příspěvků'}, nových komentářů ${r.newC} (objednávek a dotazů ${r.newAsk}).`); }
+        catch (e) { er(e.message); }
+      };
+      $('#pfbGo', d).onclick = () => go($('#pfbT', d).value);
+      $('#pfbClip', d).onclick = async () => {
+        let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { t = ''; }
+        if (!t) { const dt = $('details', d); if (dt) dt.open = true; er('Schránku se nepodařilo přečíst. Vložte odpověď Groka do pole (podržte prst → Vložit, nebo Ctrl+V) a klepněte na Načíst text z pole.'); const ta = $('#pfbT', d); if (ta) ta.focus(); return; }
+        $('#pfbT', d).value = t; go(t);
       };
     }, 'Vložit od Groka');
   }
   function dlgFbPrompt() {
-    openDlg(`<h2>🤖 Prompt pro Groka</h2><p class="small mut">Zkopírujte ho do Groka. Pak mu posílejte snímky příspěvků s komentáři a ke každému připište odkaz na příspěvek (Sdílet → Kopírovat odkaz). Odpověď vložte sem tlačítkem Vložit od Groka.</p>
+    openDlg(`<h2>🤖 Prompt pro Groka</h2>${FBHOW}
       <textarea class="inp" id="pfbP" rows="12" readonly spellcheck="false">${esc(GROK)}</textarea>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="pfbC">Zkopírovat prompt</button></div>`, d => {
       $('#pfbC', d).onclick = async () => toast((await copyText(GROK)) ? 'Prompt je zkopírovaný.' : 'Kopírování se nepovedlo – označte text a zkopírujte ho ručně.');

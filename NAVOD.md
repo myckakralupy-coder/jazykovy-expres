@@ -175,8 +175,10 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Domácí skener:** prohlížeč skener přímo ovládat neumí. Naskenujte doklad v aplikaci skeneru do PDF nebo JPG a v Práci zvolte **Ze skeneru nebo souboru** (jde vybrat víc souborů najednou, na počítači je jde i přetáhnout myší). Stránky jako JPG se spojí do jednoho PDF, hotové PDF se uloží pod svým názvem.
 - **Objednávky z Facebooku (Fashion Avenue):** Meta od roku 2024 aplikacím nepouští příspěvky ani komentáře ze skupin. Proto je dodává Grok:
   1. **Prompt pro Groka** zkopírujte do Groka.
-  2. Posílejte mu snímky příspěvků s komentáři a ke každému připište odkaz na příspěvek.
-  3. Jeho odpověď vložte přes **Vložit od Groka**. Opakované vložení doplní jen nové komentáře, vyřešené zůstanou vyřešené.
+  2. Pošlete mu snímky příspěvků s komentáři (nebo odkazy, když si je umí otevřít) a ke každému připište odkaz na příspěvek.
+  3. Jeho odpověď (blok JSON) zkopírujte a v aplikaci klepněte na **Vložit od Groka → Vložit ze schránky**. Opakované vložení doplní jen nové komentáře, vyřešené zůstanou vyřešené.
+
+  Grok sám do aplikace nic nepošle. Když vloží jen vzor formátu nebo napíše, že nemá podklady, aplikace to pozná a řekne, co chybí.
 
   Nevyřešené příspěvky jsou nahoře, vyřešené jdou zvlášť (filtr Nevyřešené / Vyřešené / Vše). U každého příspěvku je **Otevřít na FB**. **Odpovědět** zkopíruje text (šablony) a otevře originál, kam ho vložíte. Naše odpověď pod komentářem ho označí jako odpovězený. Příspěvek jde přidat i ručně.
 - **Soupis hotovosti:** počty bankovek a mincí, aplikace je sečte. Soupis patří k uzávěrce, ze které vznikl (hotovost za listopad se odváží v prosinci). Text pro banku jde zkopírovat.
@@ -275,7 +277,10 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Prázdniny:** svátky, Vánoce, Velikonoce a léto aplikace zná; jarní a podzimní prázdniny se nastaví v ⚙.
 - **Záložky:** Přehled (jak si stojí, co zlepšit, návrh učení podle rozvrhu, na zítra), Známky, Učení (kolik a jak často), Rozvrh. Vidí je dítě, rodiče i babička.
 - **Test z poznámek (bez AI):** Škola → Učení → **📝 Test z poznámek**, nebo při zadání písemky do políčka „Poznámky ze sešitu“. Opište nebo vložte poznámky ze sešitu, nejlépe po řádcích „pojem – vysvětlení“ („sultán – panovník Osmanské říše“), „rok – událost“ („1453 – Turci dobyli Konstantinopol“) nebo celé věty se jménem. Aplikace z nich sama sestaví otázky se 4 možnostmi (Kdy…?, Ke kterému pojmu patří…?, Doplň jméno…). Po každé odpovědi ukáže řádek z poznámek, na konci odhad známky a **Zopakovat chyby**. Nic se nikam neposílá, všechno se počítá v telefonu. Když má písemka i téma z aplikace, tlačítko Přezkoušet nabídne obojí.
-- **Dějepis 7 navíc:** témata **Sámova říše** (21 otázek) a **Osmanská říše** (26 otázek) – Učení → Dějepis, nebo u písemky z dějepisu vyberte téma.
+- **Dějepis 7 navíc:** témata **Sámova říše** (42 otázek a 13 otázek na zkoušení) a **Osmanská říše** (27 otázek) – Učení → Dějepis, nebo u písemky z dějepisu vyberte téma.
+- **Celé téma** (u každého tématu v Dějepisu, Přírodopisu, Češtině i Být v obraze): projde všechny otázky tématu, ne jen kolo po 10. Co nebylo správně, se za pár otázek vrátí, dokud nejsou správně všechny. Průchod se ukládá po každé otázce – příště jde **pokračovat**. Na konci je seznam otázek, které napoprvé nevyšly, a **Procvičit chyby**. U témat, která se generují (letopočty, osobnosti, obrázky), projde všechny položky; u dovedností (třeba Kolikáté je to století?) je **Velké kolo** po 30.
+- **Procvičit** (krátké kolo) teď bere nejdřív otázky, které ještě nebyly nebo nevyšly – po pár kolech projde celé téma. Na kartě tématu je **Umíš X z N otázek**.
+- **🗣️ Zkoušení** – jako u tabule: otázky bez možností, odpovídá se vlastními slovy (nahlas, napsáním nebo nadiktováním). Po **Ukázat odpověď** přijde vzorová odpověď a body, které v ní mají být; co bylo napsané, aplikace s nimi porovná. Pak se hodnotí **Uměl / Napůl / Neuměl** – co nešlo, se vrátí na konci. Na závěr přijde otázka **Řekni, co víš o tématu** s body celého učiva. U Sámovy říše a Slovanů jsou navíc velké otázky (proč došlo k válce s Franky, jak dopadla bitva u Wogastisburgu…).
 
 ## Bakaláři (známky ze školy)
 
