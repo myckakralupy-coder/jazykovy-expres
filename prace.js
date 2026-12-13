@@ -455,6 +455,7 @@ const Prace = (() => {
       <section class="sec"><h2>🧾 Faktury za ${esc(mWord(m))}</h2>${fakBox}</section>
       <section class="sec"><h2>📷 Doklady <span class="small mut">${docs.length}</span></h2>${docs.length ? `<div class="prdocs">${docs.map(x => `<div class="prdoc">${x.thumb ? `<img src="${esc(x.thumb)}" alt="">` : '<span class="prdi">📄</span>'}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${x.pages ? x.pages + ' str. · ' : ''}${size(x.size || 0)} · ${esc(x.by || '')} ${fD(dk(x.at))}</span></div><button class="btn sm ghost" data-act="prDocOpen" data-id="${esc(x.id)}">Zobrazit</button><button class="btn sm ghost" data-act="prDocDel" data-id="${esc(x.id)}" aria-label="Smazat ${esc(x.name)}">${ic('trash')}</button></div>`).join('')}</div>` : '<p class="small mut">Zatím žádné. Doklad vyfotíte tlačítkem Skenovat – uloží se jako PDF.</p>'}<div class="acts"><button class="btn sm" data-act="prScan" ${a}>📷 Skenovat doklad</button></div></section>
       <section class="sec"><h2>💵 Hotovost (přehled vkladů)</h2>${cash.length ? `<div class="prdocs">${cash.map(c => `<div class="prdoc"><span class="prdi">💵</span><div class="grow"><b>${fDY(c.d)} · ${kc0(cashSum(c))}</b><span class="small mut">${esc(c.note || '')} ${esc(c.by || '')}</span></div><button class="btn sm ghost" data-act="prCash" ${a} data-id="${esc(c.id)}">Otevřít</button></div>`).join('')}</div><p><b>Celkem ${kc0(cash.reduce((s, c) => s + cashSum(c), 0))}</b></p>` : '<p class="small mut">Zatím žádný soupis.</p>'}<div class="acts"><button class="btn sm ghost" data-act="prCash" ${a}>Nový soupis hotovosti</button></div></section>
+      ${f.id === 'myc' ? `<section class="sec"><h2>🏦 Banka (Fio)</h2><p class="small mut">Pohyby za ${esc(mWord(m))} z Fio účtu Myčky (přes Servis, jen čtení): vklady hotovosti proti soupisům, platby daní, příjmy bez VS.</p><button class="btn sm" data-act="prBank" ${a}>Otevřít banku</button></section>` : ''}
       <section class="sec"><h2>🏛️ DPH</h2><p>${r.dph ? `K platbě <b>${kc0(r.dph)}</b>.` : 'Částku k platbě pošle účetní s přiznáním (kolem 18.).'} <button class="btn sm ghost" data-act="prDph" ${a}>${r.dph ? 'Změnit' : 'Zapsat částku'}</button></p></section>
       <section class="sec"><h2>📝 Poznámka pro účetní</h2><textarea class="inp" id="prNote" rows="3" maxlength="1500" placeholder="Co má účetní vědět (připojí se k e-mailu)">${esc(r.note || '')}</textarea><div class="acts"><button class="btn sm ghost" data-act="prNoteSave" ${a}>Uložit poznámku</button></div></section>
       <section class="sec"><h2>📨 Balíček pro účetní</h2>${sl.length ? `<p class="small">Odesláno: ${sl.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} příloh, ${size(l.size || 0)}${l.via === 'srv' ? '' : ', ' + esc(l.via || '')})`).join('; ')}</p>` : ''}<p class="small mut">Náhled e-mailu „${esc(mCap(m))} doklady“ s doklady, souhrnem faktur a přehledem vkladů. Komu: ${esc(f.acc || '–')}.</p><button class="btn" data-act="prPack" ${a}>Náhled a odeslání</button></section>`;
@@ -887,6 +888,57 @@ Formát:
     }, 'Příspěvek');
   }
 
+  /* ---------- banka: pohyby z Fio účtu Myčky přes Servis (jen čtení) ---------- */
+  const BANK = 'https://mylyuujwzcvfsenkhmal.supabase.co/functions/v1/prace-banka';
+  const bankC = {};
+  const lastDay = m => `${m}-${pad(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())}`;
+  async function bankLoad(m, force) {
+    if (!force && bankC[m] && Date.now() - bankC[m].at < 10 * 60e3) return bankC[m].r;
+    const lg = login(); if (!lg || !Sync.linked) throw new Error('Na banku je potřeba být přihlášený v rodině.');
+    if (navigator.onLine === false) throw new Error('Na banku je potřeba internet.');
+    let r; try { r = await fetch(BANK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'pohyby', od: `${m}-01`, do: lastDay(m), login: lg.l, tok: lg.t, code: Sync.code }), credentials: 'omit' }); } catch (e) { throw new Error('Servis neodpovídá. Zkuste to za chvíli.'); }
+    const j = await r.json().catch(() => null);
+    if (r.status === 403) throw new Error('Servis tomuto účtu banku nepustil.');
+    if (!j || !j.ok) throw new Error((j && j.err) || 'Banku se nepodařilo načíst.');
+    bankC[m] = { at: Date.now(), r: j }; return j;
+  }
+  /* vklady hotovosti proti soupisům: stejná částka v okně ±7 dní */
+  function bankCheck(r, fid) {
+    const P = Array.isArray(r.pohyby) ? r.pohyby : [], amt = x => +x.castka || 0;
+    const vk = P.filter(x => /vklad/i.test(x.typ || '') && amt(x) > 0);
+    const near = (a, b) => Math.abs(new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) <= 7 * 864e5;
+    const sou = Object.values(data().cash).filter(c => c && !c.del && c.f === fid && c.d >= r.od && c.d <= r.do);
+    const used = new Set(), pairs = [];
+    for (const c of sou) { const v = vk.find(x => !used.has(x.id) && Math.round(amt(x)) === Math.round(cashSum(c)) && near(x.datum, c.d)); if (v) used.add(v.id); pairs.push({ c, v: v || null }); }
+    return {
+      inn: P.filter(x => amt(x) > 0).reduce((a, x) => a + amt(x), 0), out: -P.filter(x => amt(x) < 0).reduce((a, x) => a + amt(x), 0), n: P.length,
+      vk, vkSum: vk.reduce((a, x) => a + amt(x), 0), pairs, vkFree: vk.filter(x => !used.has(x.id)),
+      cnb: P.filter(x => /\/0710$/.test(String(x.protiucet || ''))), bezVs: P.filter(x => amt(x) > 0 && !x.vs && !/vklad/i.test(x.typ || '')),
+    };
+  }
+  function dlgBank(f, m) {
+    const row = x => `<div class="prbr"><span class="small mut">${fD(x.datum)}</span><span class="grow">${esc(x.nazev_protiuctu || x.typ || '')}${x.zprava ? ` <span class="small mut">· ${esc(String(x.zprava).slice(0, 60))}</span>` : ''}${x.vs ? ` <span class="small mut">· VS ${esc(x.vs)}</span>` : ''}</span><b class="${(+x.castka || 0) < 0 ? 'prneg' : 'prpos'}">${kc(x.castka)}</b></div>`;
+    const show = (r, busy, err) => {
+      const k = r ? bankCheck(r, f.id) : null;
+      openDlg(`<h2>🏦 Banka – ${esc(f.name)}, ${esc(mName(m))}</h2>${err ? `<p class="prerr">${esc(err)}</p>` : ''}${busy ? '<p class="mut">Načítám pohyby z Fio (přes Servis)…</p>' : ''}
+        ${k ? `<div class="prkpis">${kpiH(kc0(k.inn), 'příjmy')}${kpiH(kc0(k.out), 'výdaje')}${kpiH(k.n, 'pohybů')}</div>
+          <p class="small mut">Fio účet ze Servisu${r.stav && r.stav.stazeno_do ? `, staženo do ${fDY(r.stav.stazeno_do)}` : ''}${r.zust && r.zust.konec ? ` · zůstatek ${fD(r.zust.konec.datum)} ${kc0(r.zust.konec.zustatek)}` : ''}.${r.stav && r.stav.chyba ? ' ⚠️ ' + esc(r.stav.chyba) : ''}</p>
+          <h3>💵 Vklady hotovosti a soupisy</h3>
+          ${k.pairs.length ? k.pairs.map(p => `<p>${p.v ? '✓' : '⚠️'} Soupis ${fD(p.c.d)} · ${kc0(cashSum(p.c))} ${p.v ? `= vklad ${fD(p.v.datum)}` : '– vklad v bance zatím není'}</p>`).join('') : '<p class="small mut">V tomhle měsíci žádný soupis hotovosti.</p>'}
+          ${k.vkFree.length ? `<p class="prwarn1">Vklady bez soupisu: ${k.vkFree.map(x => `${fD(x.datum)} ${kc0(x.castka)}`).join(', ')}</p>` : ''}
+          <p class="small">Vklady celkem: <b>${kc0(k.vkSum)}</b> (${k.vk.length}×)</p>
+          ${k.cnb.length ? `<h3>🏛️ Platby ČNB (daně, pojistné)</h3>${k.cnb.map(row).join('')}` : ''}
+          ${k.bezVs.length ? `<details class="prdet"><summary>Příjmy bez variabilního symbolu (${k.bezVs.length})</summary><div class="prfl">${k.bezVs.map(row).join('')}</div></details>` : ''}
+          <details class="prdet"><summary>Všechny pohyby (${k.n})</summary><div class="prfl">${(r.pohyby || []).map(row).join('')}</div></details>` : ''}
+        <div class="acts prwrap"><button class="btn ghost" id="pbR"${busy ? ' disabled' : ''}>Načíst znovu</button><button class="btn" data-act="dlgClose">Zavřít</button></div>`, d => {
+        const go = async force => { show(r, true); try { const x = await bankLoad(m, force); show(x, false); } catch (e) { show(r, false, e.message); } };
+        $('#pbR', d).onclick = () => go(true);
+        if (!r && !busy && !err) go(false);
+      }, 'Banka');
+    };
+    show(bankC[m] ? bankC[m].r : null, false);
+  }
+
   /* ---------- akce ---------- */
   const F = el => firmOf(el.dataset.f);
   const M = el => (/^\d{4}-\d{2}$/.test(el.dataset.m || '') ? el.dataset.m : closing());
@@ -910,6 +962,7 @@ Formát:
     prScan: el => { const f = F(el); if (f) dlgScan(f, M(el)); },
     prCash: el => { const f = F(el); if (f) dlgCash(f, M(el), el.dataset.id || ''); },
     prDph: el => { const f = F(el); if (f) dlgDph(f, M(el)); },
+    prBank: el => { const f = F(el); if (f) dlgBank(f, M(el)); },
     prPack: el => { const f = F(el); if (f) dlgPack(f, M(el)); },
     prNoteSave: el => { const f = F(el); if (!f) return; const m = M(el), t = $('#prNote'); data().months[mk(f.id, m)] = Object.assign({}, monthRec(f.id, m), { note: t ? t.value.slice(0, 1500) : '', upd: Date.now() }); save(); toast('Poznámka uložená.'); },
     prSignSave: () => { const i = $('#prSign'), m = login(); if (!i) return; data().me[m ? m.l : 'x'] = { sign: i.value.trim().slice(0, 60), upd: Date.now() }; save(); toast('Podpis uložený.'); },
@@ -923,5 +976,5 @@ Formát:
     addEventListener('online', () => { if (can()) syncNow(); });
     document.addEventListener('input', e => { if (e.target && e.target.id === 'prFbQ') { V.prFbQ = e.target.value; fbFilterQ(e.target.value); } });
   }
-  return { view, acts, init, can, homeInfo, closing, _: { merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
+  return { view, acts, init, can, homeInfo, closing, _: { bankCheck, bankLoad, merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
 })();

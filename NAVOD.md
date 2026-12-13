@@ -180,6 +180,11 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
   Nevyřešené příspěvky jsou nahoře, vyřešené jdou zvlášť (filtr Nevyřešené / Vyřešené / Vše). U každého příspěvku je **Otevřít na FB**. **Odpovědět** zkopíruje text (šablony) a otevře originál, kam ho vložíte. Naše odpověď pod komentářem ho označí jako odpovězený. Příspěvek jde přidat i ručně.
 - **Soupis hotovosti:** počty bankovek a mincí, aplikace je sečte. Soupis patří k uzávěrce, ze které vznikl (hotovost za listopad se odváží v prosinci). Text pro banku jde zkopírovat.
+- **Banka (Myčka):** v náhledu měsíce → 🏦 Banka. Pohyby z Fio účtu bere z aplikace Servis (jen čte, pouze pro správce a lidi s Prací). Ukáže:
+  - příjmy, výdaje a zůstatek
+  - vklady hotovosti proti soupisům (stejná částka do 7 dnů ✓, soupis bez vkladu ⚠️, vklad bez soupisu)
+  - platby na účty ČNB (daně, pojistné)
+  - příjmy bez variabilního symbolu (k dohledání pro účetní)
 - **Balíček pro účetní:** e-mail „<Měsíc> doklady“ jako dosud. V příloze jsou doklady (PDF), CSV faktur a přehled vkladů, v textu souhrn faktur a vkladů. Před odesláním je vidět náhled, přílohy jde vypnout.
   - Odeslat jde přímo z aplikace, z firemního Gmailu, až bude na serveru heslo pro aplikace (viz Server).
   - Do té doby: Sdílet (telefon), nebo Stáhnout ZIP a Otevřít e-mail.
