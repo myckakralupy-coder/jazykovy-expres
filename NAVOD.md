@@ -172,6 +172,13 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
   - Souhrn ukáže počet, základ a DPH podle sazeb, nezaplacené, placené hotově, chybějící čísla v řadě, faktury po splatnosti, nespárované platby a další upozornění Fakturoidu.
   - Souhrn jde stáhnout jako CSV pro účetní.
 - **Skenování:** 📷 Skenovat doklad → vyfotit (víc stran = víc fotek) → aplikace stránky vyčistí (černobíle) a uloží jako PDF. Jde nahrát i PDF nebo fotku ze souboru.
+- **Domácí skener:** prohlížeč skener přímo ovládat neumí. Naskenujte doklad v aplikaci skeneru do PDF nebo JPG a v Práci zvolte **Ze skeneru nebo souboru** (jde vybrat víc souborů najednou, na počítači je jde i přetáhnout myší). Stránky jako JPG se spojí do jednoho PDF, hotové PDF se uloží pod svým názvem.
+- **Objednávky z Facebooku (Fashion Avenue):** Meta od roku 2024 aplikacím nepouští příspěvky ani komentáře ze skupin. Proto je dodává Grok:
+  1. **Prompt pro Groka** zkopírujte do Groka.
+  2. Posílejte mu snímky příspěvků s komentáři a ke každému připište odkaz na příspěvek.
+  3. Jeho odpověď vložte přes **Vložit od Groka**. Opakované vložení doplní jen nové komentáře, vyřešené zůstanou vyřešené.
+
+  Nevyřešené příspěvky jsou nahoře, vyřešené jdou zvlášť (filtr Nevyřešené / Vyřešené / Vše). U každého příspěvku je **Otevřít na FB**. **Odpovědět** zkopíruje text (šablony) a otevře originál, kam ho vložíte. Naše odpověď pod komentářem ho označí jako odpovězený. Příspěvek jde přidat i ručně.
 - **Soupis hotovosti:** počty bankovek a mincí, aplikace je sečte. Soupis patří k uzávěrce, ze které vznikl (hotovost za listopad se odváží v prosinci). Text pro banku jde zkopírovat.
 - **Balíček pro účetní:** e-mail „<Měsíc> doklady“ jako dosud. V příloze jsou doklady (PDF), CSV faktur a přehled vkladů, v textu souhrn faktur a vkladů. Před odesláním je vidět náhled, přílohy jde vypnout.
   - Odeslat jde přímo z aplikace, z firemního Gmailu, až bude na serveru heslo pro aplikace (viz Server).

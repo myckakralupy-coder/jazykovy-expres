@@ -58,6 +58,7 @@ const Prace = (() => {
       st('faktury', '📨', 'Všechny prodejní faktury odeslané účetní', 10, 'send', ''),
     ],
   };
+  const TPL0 = ['Dobrý den, rezervováno ✅ Ozvu se vám do zprávy.', 'Dobrý den, napište mi prosím do zprávy adresu a telefon 🙂', 'Dobrý den, poslala jsem vám informace do zprávy 🙂', 'Dobrý den, bohužel už je prodáno 😔'];
   const KINDS = { bill: 'Faktury ve Fakturoidu', fak: 'Kontrola Fakturoidu', docs: 'Doklady', cash: 'Hotovost', send: 'Odeslání účetní', dph: 'DPH', jmhz: 'JMHZ', pair: 'Nespárované platby', eshop: 'E-shop', '': 'Jiné' };
 
   /* ---------- soukromé úložiště (jen toto zařízení) ---------- */
@@ -69,7 +70,7 @@ const Prace = (() => {
     const steps = o.steps && typeof o.steps === 'object' ? o.steps : {};
     for (const f of firms) if (!Array.isArray(steps[f.id])) steps[f.id] = (STEPS0[f.id] || []).map(s => Object.assign({}, s));
     const obj = k => (o[k] && typeof o[k] === 'object' ? o[k] : {});
-    return { v: 1, firms, steps, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), updatedAt: o.updatedAt || 0 };
+    return { v: 1, firms, steps, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice() }, updatedAt: o.updatedAt || 0 };
   }
   function data() { const k = KEY(); if (!D || DK !== k) { let o = null; try { o = JSON.parse(lsGet(k) || 'null'); } catch (e) { o = null; } D = norm(o); DK = k; } return D; }
   function save() { const d = data(); d.updatedAt = Date.now(); if (!lsSet(KEY(), JSON.stringify(d))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); planSoon(); }
@@ -317,7 +318,7 @@ const Prace = (() => {
       <button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}" aria-label="Nastavení – ${esc(f.name)}">${ic('cog')}</button></div>
       <div class="row prmon"><b class="grow">Uzávěrka za ${esc(mName(m))}</b><span class="small mut">${p.done} z ${p.n}</span></div><div class="mbar"><i style="width:${pct}%"></i></div>
       <div class="prsteps">${p.list.map(i => stepRow(f, m, i)).join('')}</div>
-      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button></div></section>`;
+      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button>${f.id === 'fa' ? `<button class="btn sm ghost" data-act="prFb">📣 Objednávky z FB${fbAsk() ? ` (${fbAsk()})` : ''}</button>` : ''}</div></section>`;
   }
   function monthsTable() {
     const ms = [], cur = mOf(today()); for (let i = 0; i < 12; i++) ms.push(mAdd(cur, -i));
@@ -361,8 +362,136 @@ const Prace = (() => {
       <section class="sec"><h2>📨 Balíček pro účetní</h2>${sl.length ? `<p class="small">Odesláno: ${sl.map(l => `${fDY(dk(l.at))} ${esc(l.by || '')} (${l.n} příloh, ${size(l.size || 0)}${l.via === 'srv' ? '' : ', ' + esc(l.via || '')})`).join('; ')}</p>` : ''}<p class="small mut">Náhled e-mailu „${esc(mCap(m))} doklady“ s doklady, souhrnem faktur a přehledem vkladů. Komu: ${esc(f.acc || '–')}.</p><button class="btn" data-act="prPack" ${a}>Náhled a odeslání</button></section>`;
   }
   const kpiH = (v, l) => `<div class="kpi"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`;
+
+  /* ---------- Facebook: prodejní příspěvky ze skupin (data od Groka nebo ručně) ----------
+     Skupiny Meta pro aplikace zavřela (Groups API od 2024), proto se příspěvky s komentáři vkládají jako JSON od Groka
+     (prompt je v aplikaci) nebo ručně. Odpovídá se na Facebooku: aplikace text zkopíruje a otevře originál.
+     Stav komentáře: new = nevyřešeno, replied = odpovězeno (čeká), done = vyřešeno. Nové vložení nové komentáře doplní,
+     stavy nechá. Naše odpověď pod komentářem (typ „nase“) ho označí jako odpovězený. */
+  const GROK = `Jsi asistent e-shopu s oblečením. Dostaneš snímky obrazovky nebo zkopírovaný text prodejních příspěvků z Facebooku (příspěvky ve skupinách) i s komentáři. Převeď je do přesného JSONu pro aplikaci Rodinný expres.
+
+Pravidla:
+1. Odpověz jen jedním blokem \`\`\`json … \`\`\` – žádný další text.
+2. Nic si nevymýšlej. Co v podkladech není, nech prázdné ("") nebo null.
+3. Každý příspěvek je jedna položka v "prispevky". Odkaz na příspěvek ("url") vezmi z podkladů – uživatel ho připíše ke snímku. Když chybí, dej "" a do "poznamka" napiš "chybí odkaz".
+4. Přepiš všechny komentáře i odpovědi, od nejstaršího. Odpovědi prodávající (autorky příspěvku nebo stránky e-shopu) označ "typ": "nase".
+5. U ostatních komentářů urči "typ": "objednavka" (chce koupit nebo rezervovat – „beru“, „chci“, „rezervuji“, „mám zájem“, velikost, počet), "dotaz" (ptá se na cenu, velikost, rozměry, poštovné, dostupnost) nebo "jine".
+6. U objednávky vyplň "objednavka": zbozi, velikost, pocet, cena – jen to, co z komentáře nebo příspěvku jasně plyne.
+7. "kdy" piš jako RRRR-MM-DDTHH:MM, když je čas vidět přesně; jinak tak, jak ho ukazuje Facebook („2 h“, „včera“).
+8. Jména piš přesně jako na Facebooku. "url" u komentáře vyplň, jen když ho máš.
+9. Když dostaneš stejný příspěvek znovu (s novými komentáři), pošli ho celý znovu – aplikace si nové komentáře doplní a vyřešené nechá vyřešené.
+
+Formát:
+{
+  "zdroj": "grok",
+  "verze": 1,
+  "prispevky": [
+    {
+      "url": "https://www.facebook.com/groups/…/posts/…",
+      "skupina": "Název skupiny",
+      "autor": "Kdo příspěvek vložil",
+      "datum": "2026-12-12",
+      "nazev": "Krátký název zboží",
+      "cena": "450 Kč",
+      "text": "Text příspěvku, nejvýš 300 znaků",
+      "poznamka": "",
+      "komentare": [
+        { "kdo": "Jméno Příjmení", "kdy": "2026-12-12T18:40", "text": "Beru M", "typ": "objednavka",
+          "objednavka": { "zbozi": "šaty", "velikost": "M", "pocet": 1, "cena": "450 Kč" }, "url": "" }
+      ]
+    }
+  ]
+}`;
+  const hsh = x => { let h = 5381; x = String(x); for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const fbUrl = u => { u = String(u || '').trim(); return u.length <= 500 && /^https:\/\/(www\.|m\.|web\.|mbasic\.)?(facebook\.com|fb\.com|fb\.watch)\/[^\s"'<>]*$/i.test(u) ? u : ''; };
+  function fbKey(url, x) {
+    const u = fbUrl(url);
+    if (u) {
+      const g = /groups\/([^/?#]+)\/(?:posts|permalink)\/([^/?#]+)/.exec(u); if (g) return 'g' + hsh(g[1]) + hsh(g[2]);
+      const st2 = /story_fbid=([^&#]+)/.exec(u) || /\/posts\/([^/?#]+)/.exec(u) || /fbid=([^&#]+)/.exec(u); if (st2) return 'p' + hsh(st2[1]);
+      return 'u' + hsh(u.replace(/[?#].*$/, ''));
+    }
+    return 'x' + hsh(`${x.skupina || ''}|${x.nazev || ''}|${String(x.text || '').slice(0, 60)}`);
+  }
+  const ckeyOf = c => 'c' + hsh(`${String(c.kdo || '').trim().toLowerCase()}|${String(c.text || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 120)}`);
+  const fbD = () => data().fb;
+  const fbPosts = () => Object.values(fbD().posts).filter(x => x && !x.del);
+  const isAsk = c => c.typ === 'objednavka' || c.typ === 'dotaz';
+  const fbOpenC = x => Object.values(x.c || {}).filter(c => isAsk(c) && c.st !== 'done');
+  const fbIsOpen = x => !x.done && fbOpenC(x).length > 0;
+  const fbLast = x => Math.max(x.at || 0, ...Object.values(x.c || {}).map(c => c.seen || 0));
+  const fbAsk = () => fbPosts().reduce((a, x) => a + (x.done ? 0 : fbOpenC(x).length), 0);
+  const s0 = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+  function fbParse(text) {
+    let t = String(text || '').trim();
+    const m = /```(?:json)?\s*([\s\S]*?)```/i.exec(t); if (m) t = m[1];
+    const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('V textu není JSON od Groka.');
+    let j; try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { throw new Error('JSON se nedá přečíst – vložte celou odpověď Groka.'); }
+    const L = Array.isArray(j) ? j : Array.isArray(j.prispevky) ? j.prispevky : null;
+    if (!L) throw new Error('V odpovědi chybí seznam „prispevky“.');
+    return L.slice(0, 300);
+  }
+  function fbImport(text) {
+    const L = fbParse(text), d = fbD(), now = Date.now(); let np = 0, nc = 0, nn = 0;
+    for (const x of L) {
+      if (!x || typeof x !== 'object') continue;
+      const k = fbKey(x.url, x), q = d.posts[k] || (np++, { k, at: now, c: {} });
+      const set = (f, v) => { if (v) q[f] = v; };
+      set('url', fbUrl(x.url)); set('g', s0(x.skupina, 80)); set('a', s0(x.autor, 60)); set('d', s0(x.datum, 20)); set('t', s0(x.nazev, 100)); set('pr', s0(x.cena, 30)); set('tx', s0(x.text, 400)); q.pn = s0(x.poznamka, 120);
+      let lastOur = -1; const added = [];
+      (Array.isArray(x.komentare) ? x.komentare : []).slice(0, 500).forEach((c, i) => {
+        if (!c || typeof c !== 'object' || !s0(c.text, 1)) return;
+        const ck = ckeyOf(c), old = q.c[ck], typ = ['objednavka', 'dotaz', 'nase', 'jine'].includes(c.typ) ? c.typ : 'jine';
+        const ob = c.objednavka && typeof c.objednavka === 'object' ? { z: s0(c.objednavka.zbozi, 60), v: s0(c.objednavka.velikost, 20), n: s0(c.objednavka.pocet, 6), c: s0(c.objednavka.cena, 20) } : null;
+        if (!old) { nc++; if (isAsk({ typ })) nn++; if (q.done && isAsk({ typ })) q.done = false; }
+        q.c[ck] = Object.assign({ k: ck, st: 'new', seen: now + i }, old || {}, { kdo: s0(c.kdo, 60), text: s0(c.text, 600), kdy: s0(c.kdy, 20), typ, o: ob, url: fbUrl(c.url) || (old && old.url) || '' });
+        added.push([ck, i]); if (typ === 'nase') lastOur = i;
+      });
+      for (const [ck, i] of added) { const c = q.c[ck]; if (isAsk(c) && c.st === 'new' && lastOur > i) c.st = 'replied'; }
+      q.upd = now; d.posts[k] = q;
+    }
+    save();
+    return { posts: L.length, newPosts: np, newC: nc, newAsk: nn };
+  }
+  const FST = { new: ['Nevyřešeno', 'n'], replied: ['Odpovězeno', 'r'], done: ['Vyřešeno', 'd'] };
+  function fbRow(x, c) {
+    const stt = isAsk(c) ? c.st || 'new' : '', o = c.o && (c.o.z || c.o.v || c.o.n) ? [c.o.z, c.o.v && 'vel. ' + c.o.v, c.o.n && c.o.n + ' ks', c.o.c].filter(Boolean).join(', ') : '';
+    const a = `data-k="${esc(x.k)}" data-c="${esc(c.k)}"`;
+    return `<div class="prfbr t-${esc(c.typ)}${stt ? ' s-' + stt : ''}"><div class="grow"><b>${esc(c.kdo || '?')}</b> <span class="small mut">${esc(c.kdy || '')}${c.typ === 'nase' ? ' · naše odpověď' : c.typ === 'dotaz' ? ' · dotaz' : ''}</span>
+      <span class="prfbt">${esc(c.text)}</span>${o ? `<span class="small prfbo">🛍️ ${esc(o)}</span>` : ''}</div>
+      ${stt ? `<div class="prfba"><span class="prfbst ${FST[stt][1]}">${FST[stt][0]}</span><button class="btn sm ghost" data-act="prFbReply" ${a}>Odpovědět</button><button class="rzck" data-act="prFbDone" ${a} aria-pressed="${stt === 'done'}" aria-label="${stt === 'done' ? 'Vrátit mezi nevyřešené' : 'Vyřešeno'}: ${esc(c.kdo || '')}">${ic('check')}</button></div>` : ''}</div>`;
+  }
+  function fbCard(x) {
+    const cs = Object.values(x.c || {}).sort((a, b) => (a.seen || 0) - (b.seen || 0)), open = fbIsOpen(x), oc = fbOpenC(x).length;
+    const orders = cs.filter(c => c.typ === 'objednavka').length, q = fold([x.t, x.g, x.a, x.tx, ...cs.map(c => `${c.kdo} ${c.text}`)].join(' '));
+    const hide = V.prFbQ && !q.includes(fold(V.prFbQ));
+    return `<article class="prfb ${open ? 'open' : 'done'}" id="fb-${esc(x.k)}" data-q="${esc(q)}"${hide ? ' hidden' : ''}>
+      <div class="row prfbh"><div class="grow"><b>${esc(x.t || 'Příspěvek')}</b>${x.pr ? ` <span class="prdue">${esc(x.pr)}</span>` : ''}<span class="small mut prsub">${esc([x.g, x.a, x.d].filter(Boolean).join(' · '))}</span></div>
+        <span class="prfbst ${open ? 'n' : 'd'}">${open ? `${oc} nevyřešeno` : '✓ vyřešeno'}</span></div>
+      ${x.tx ? `<p class="small prfbtx">${esc(x.tx)}</p>` : ''}${x.pn ? `<p class="small prerr">${esc(x.pn)}</p>` : ''}
+      <div class="acts prwrap">${x.url ? `<a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener">Otevřít na FB</a>` : `<button class="btn sm ghost" data-act="prFbEdit" data-k="${esc(x.k)}">Doplnit odkaz</button>`}
+        <button class="btn sm ghost" data-act="prFbPost" data-k="${esc(x.k)}">${open ? 'Vše vyřešeno' : 'Znovu otevřít'}</button><button class="btn sm ghost" data-act="prFbEdit" data-k="${esc(x.k)}" aria-label="Upravit příspěvek">${ic('edit')}</button></div>
+      ${cs.length ? `<div class="prfbc">${cs.map(c => fbRow(x, c)).join('')}</div>` : '<p class="small mut">Zatím bez komentářů.</p>'}
+      <p class="small mut">${orders} ${orders === 1 ? 'objednávka' : orders > 1 && orders < 5 ? 'objednávky' : 'objednávek'} · ${cs.length} ${cs.length === 1 ? 'komentář' : cs.length > 1 && cs.length < 5 ? 'komentáře' : 'komentářů'}</p></article>`;
+  }
+  function fbView() {
+    const flt = V.prFbF || 'open';
+    const all = fbPosts().sort((a, b) => (fbIsOpen(b) - fbIsOpen(a)) || fbLast(b) - fbLast(a));
+    const L = all.filter(x => flt === 'all' || (flt === 'open' ? fbIsOpen(x) : !fbIsOpen(x)));
+    const nOpen = all.filter(fbIsOpen).length, nAsk = fbAsk();
+    const sb = (v, l) => `<button data-act="prFbF" data-v="${v}" aria-pressed="${flt === v}">${l}</button>`;
+    return `<div class="row" style="align-items:center;gap:8px"><button class="btn sm ghost" data-act="prBack" aria-label="Zpět na Práci">${ic('back')}</button><h1 class="grow">📣 Objednávky z Facebooku</h1></div>
+      <p class="small mut">Prodejní příspěvky ze skupin a komentáře pod nimi. Data dodá Grok (vložte jeho odpověď) nebo je zapíšete ručně. Odpovídá se na Facebooku – aplikace text zkopíruje a otevře originál.</p>
+      <div class="acts prwrap"><button class="btn sm" data-act="prFbImp">Vložit od Groka</button><button class="btn sm ghost" data-act="prFbPrompt">Prompt pro Groka</button><button class="btn sm ghost" data-act="prFbAdd">+ Příspěvek ručně</button></div>
+      <div class="seg prfbseg">${sb('open', `Nevyřešené (${nOpen})`)}${sb('done', 'Vyřešené')}${sb('all', 'Vše')}</div>
+      <input class="inp" id="prFbQ" type="search" placeholder="Hledat jméno, zboží, skupinu…" value="${esc(V.prFbQ || '')}" aria-label="Hledat v příspěvcích" style="margin-top:10px">
+      ${nAsk ? `<p class="prwarn1">Čeká ${nAsk} ${nAsk === 1 ? 'objednávka nebo dotaz' : nAsk < 5 ? 'objednávky a dotazy' : 'objednávek a dotazů'} v ${nOpen} ${nOpen === 1 ? 'příspěvku' : 'příspěvcích'}.</p>` : ''}
+      <div class="prfbl">${L.length ? L.map(fbCard).join('') : `<p class="small mut">${all.length ? 'Tady nic není.' : 'Zatím žádné příspěvky. Začněte tlačítkem Prompt pro Groka.'}</p>`}</div>`;
+  }
+  function fbFilterQ(v) { const q = fold(v || ''); $$('.prfb').forEach(a => { a.hidden = !!q && !(a.dataset.q || '').includes(q); }); }
   function view() {
     if (!can()) return '<p>Práce je soukromá.</p>';
+    if (V.prFb) return fbView();
     const f = V.prF ? firmOf(V.prF) : null;
     if (f && /^\d{4}-\d{2}$/.test(V.prM || '')) return monthView(f, V.prM);
     return overview();
@@ -373,6 +502,7 @@ const Prace = (() => {
     for (const f of firms()) {
       const p = progress(f, m), open = p.list.filter(x => !x.done);
       n += p.late + p.soon;
+      if (f.id === 'fa' && fbAsk()) { n += fbAsk(); lines.push({ t: `${f.name}: ${fbAsk()} z Facebooku čeká`, hot: true }); continue; }
       if (!open.length) { lines.push({ t: `${f.name}: ${mWord(m)} hotový ✓` }); continue; }
       const nx = open.filter(x => x.due).sort((a, b) => a.due.localeCompare(b.due))[0] || open[0];
       lines.push({ t: `${f.name}: ${nx.s.t}${nx.due ? ` do ${fD(nx.due)}` : ''}${nx.late ? ' ⚠️' : ''}`, hot: nx.late || nx.soon });
@@ -470,11 +600,12 @@ const Prace = (() => {
     const pages = []; let bw = true;
     const name0 = `${today()} doklad ${docsOf(f.id, m).length + 1}`;
     openDlg(`<h2>📷 Doklad – ${esc(f.name)}, ${esc(mName(m))}</h2>
-      <p class="small mut">Vyfoťte doklad na celou obrazovku, na tmavším podkladu. Víc stran = víc fotek. Aplikace ho vyčistí a uloží jako PDF.</p>
+      <div class="prsrc"><label class="btn" for="prCam">📷 Vyfotit telefonem</label><input type="file" id="prCam" accept="image/*" capture="environment" hidden>
+        <label class="btn ghost" for="prFile">🖨️ Ze skeneru nebo souboru</label><input type="file" id="prFile" accept="image/*,application/pdf" multiple hidden></div>
+      <div class="prdrop" id="prDrop"><span>Sem jde soubory ze skeneru i přetáhnout myší.</span></div>
+      <details class="prhow"><summary>Jak skenovat domácím skenerem</summary><p class="small">Naskenujte doklad v aplikaci skeneru (HP Smart, Epson, Canon, Brother… nebo Windows Skener) do PDF nebo JPG a uložte ho. Tady pak klepněte na Ze skeneru nebo souboru a vyberte ho – jde vybrat i víc souborů najednou. Stránky jako JPG se spojí do jednoho PDF, hotové PDF se uloží tak, jak je.</p></details>
       <div class="prpages" id="prPg"></div>
-      <div class="acts prwrap"><label class="btn" for="prCam">📷 Vyfotit stranu</label><input type="file" id="prCam" accept="image/*" capture="environment" hidden>
-        <label class="btn ghost" for="prFile">📎 Ze souboru (foto nebo PDF)</label><input type="file" id="prFile" accept="image/*,application/pdf" multiple hidden></div>
-      <button type="button" class="upsw" role="switch" id="prBw" aria-checked="true">Černobíle – menší a čitelnější</button>
+      <div class="prswrow"><button type="button" class="upsw" role="switch" id="prBw" aria-checked="true" aria-labelledby="prBwL"><span></span></button><label id="prBwL" for="prBw">Černobíle – menší a čitelnější <span class="small mut">(fotky; u skeneru můžete vypnout)</span></label></div>
       <label class="small mut" for="prDn" style="display:block;margin-top:10px">Název</label><input class="inp" id="prDn" value="${esc(name0)}" maxlength="80">
       <div class="chips" id="prKind">${['Účtenka', 'Přijatá faktura', 'Pokladní doklad', 'Bankovní výpis', 'Jiné'].map(k => `<button type="button" class="chip" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <p class="small mut" id="prSt"></p>
@@ -494,6 +625,10 @@ const Prace = (() => {
       $('#prFile', d).addEventListener('change', e => { add([...e.target.files]); e.target.value = ''; });
       $('#prPg', d).addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { pages.splice(+b.dataset.rm, 1); draw(); } });
       $('#prBw', d).addEventListener('click', () => { bw = !bw; $('#prBw', d).setAttribute('aria-checked', String(bw)); });
+      const dz = $('#prDrop', d);
+      d.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+      d.addEventListener('dragleave', e => { if (!d.contains(e.relatedTarget)) dz.classList.remove('on'); });
+      d.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); const fs = [...(e.dataTransfer && e.dataTransfer.files || [])].filter(f => /^image\/|^application\/pdf$/.test(f.type)); if (fs.length) add(fs); else toast('Přetáhněte PDF nebo obrázek.'); });
       $('#prKind', d).addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = $('#prDn', d); n.value = `${today()} ${b.dataset.k.toLowerCase()} ${docsOf(f.id, m).length + 1}`; $$('#prKind .chip', d).forEach(x => x.classList.toggle('on', x === b)); });
       $('#prSave', d).onclick = async () => {
         const b = $('#prSave', d); b.disabled = true; b.textContent = 'Ukládám…';
@@ -502,7 +637,7 @@ const Prace = (() => {
           const imgs = pages.filter(p => !p.pdf), pdfs = pages.filter(p => p.pdf);
           const out = [];
           if (imgs.length) out.push({ blob: await pdf(imgs), name: nm, pages: imgs.length, thumb: imgs[0].thumb });
-          pdfs.forEach((p, i) => out.push({ blob: p.blob, name: pdfs.length === 1 && !imgs.length ? nm : `${nm} ${i + 1}`, pages: 0, thumb: '' }));
+          pdfs.forEach((p, i) => { const base = String(p.name || '').replace(/\.pdf$/i, '').trim().slice(0, 60); out.push({ blob: p.blob, name: pdfs.length === 1 && !imgs.length ? nm : base ? `${today()} ${base}` : `${nm} ${i + 1}`, pages: 0, thumb: '' }); });
           for (const o of out) {
             const id = 'doc-' + rid();
             await blobPut(id, o.blob);
@@ -600,13 +735,75 @@ const Prace = (() => {
     mailInfo().then(x => { mi = x; if ($('#ppInfo')) render0(); });
   }
 
+  function dlgFbImp() {
+    openDlg(`<h2>📣 Vložit od Groka</h2><p class="small mut">Vložte celou odpověď Groka (blok JSON). Nové příspěvky a komentáře se přidají, vyřešené zůstanou vyřešené.</p>
+      <textarea class="inp" id="pfbT" rows="10" placeholder='{"zdroj":"grok","prispevky":[…]}' spellcheck="false"></textarea><p class="prerr" id="pfbE" hidden></p>
+      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfbGo">Načíst</button></div>`, d => {
+      $('#pfbGo', d).onclick = () => {
+        try { const r = fbImport($('#pfbT', d).value); closeDlg(); V.prFb = true; renderTab(); toast(`Načteno: ${r.posts} příspěvků, nových komentářů ${r.newC} (objednávek a dotazů ${r.newAsk}).`); }
+        catch (e) { const er = $('#pfbE', d); er.textContent = e.message; er.hidden = false; }
+      };
+    }, 'Vložit od Groka');
+  }
+  function dlgFbPrompt() {
+    openDlg(`<h2>🤖 Prompt pro Groka</h2><p class="small mut">Zkopírujte ho do Groka. Pak mu posílejte snímky příspěvků s komentáři a ke každému připište odkaz na příspěvek (Sdílet → Kopírovat odkaz). Odpověď vložte sem tlačítkem Vložit od Groka.</p>
+      <textarea class="inp" id="pfbP" rows="12" readonly spellcheck="false">${esc(GROK)}</textarea>
+      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="pfbC">Zkopírovat prompt</button></div>`, d => {
+      $('#pfbC', d).onclick = async () => toast((await copyText(GROK)) ? 'Prompt je zkopírovaný.' : 'Kopírování se nepovedlo – označte text a zkopírujte ho ručně.');
+    }, 'Prompt pro Groka');
+  }
+  function dlgFbReply(x, c) {
+    const tpl = fbD().tpl;
+    openDlg(`<h2>💬 Odpověď – ${esc(c.kdo || '')}</h2><p class="prfbq">„${esc(c.text)}“</p><p class="small mut">${esc(x.t || '')}${x.g ? ' · ' + esc(x.g) : ''}</p>
+      <div class="chips" id="pfrT">${tpl.map((t, i) => `<button type="button" class="chip" data-i="${i}">${esc(t.length > 38 ? t.slice(0, 36) + '…' : t)}</button>`).join('')}</div>
+      <textarea class="inp" id="pfrX" rows="4" maxlength="800" style="margin-top:8px">${esc(tpl[0] || '')}</textarea>
+      <p class="small mut">Facebook odpověď z aplikace neumožňuje: text se zkopíruje, otevře se příspěvek a vy ho vložíte pod komentář.</p>
+      <div class="acts prwrap"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn ghost" id="pfrC">Jen zkopírovat</button><button class="btn" id="pfrGo"${x.url || c.url ? '' : ' disabled'}>Zkopírovat a otevřít na FB</button></div>`, d => {
+      $('#pfrT', d).addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) $('#pfrX', d).value = tpl[+b.dataset.i]; });
+      const mark = () => { if (c.st !== 'done') c.st = 'replied'; c.at = Date.now(); save(); };
+      $('#pfrC', d).onclick = async () => { toast((await copyText($('#pfrX', d).value)) ? 'Zkopírováno.' : 'Kopírování se nepovedlo.'); mark(); closeDlg(); renderTab(); };
+      $('#pfrGo', d).onclick = async () => { await copyText($('#pfrX', d).value); window.open(c.url || x.url, '_blank', 'noopener'); mark(); closeDlg(); renderTab(); };
+    }, 'Odpověď');
+  }
+  function dlgFbEdit(x0) {
+    const x = x0 || { k: '', c: {} };
+    openDlg(`<h2>${x0 ? 'Upravit příspěvek' : 'Nový příspěvek'}</h2>
+      <div class="prgrid"><label class="small mut">Odkaz na příspěvek<input class="inp" id="pfeU" type="url" value="${esc(x.url || '')}" placeholder="https://www.facebook.com/groups/…" maxlength="500"></label>
+      <label class="small mut">Skupina<input class="inp" id="pfeG" value="${esc(x.g || '')}" maxlength="80"></label><label class="small mut">Zboží<input class="inp" id="pfeT" value="${esc(x.t || '')}" maxlength="100"></label><label class="small mut">Cena<input class="inp" id="pfeP" value="${esc(x.pr || '')}" maxlength="30"></label></div>
+      <h3 style="margin-top:14px">Přidat komentář</h3><div class="prgrid"><label class="small mut">Kdo<input class="inp" id="pfeK" maxlength="60"></label><label class="small mut">Druh<select class="inp" id="pfeY"><option value="objednavka">Objednávka</option><option value="dotaz">Dotaz</option><option value="jine">Jiné</option></select></label></div>
+      <label class="small mut" for="pfeX">Text komentáře</label><input class="inp" id="pfeX" maxlength="600">
+      <p class="prerr" id="pfeE" hidden></p>
+      <div class="acts prwrap">${x0 ? '<button class="btn ghost badb" id="pfeDel">Smazat příspěvek</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfeOk">Uložit</button></div>`, d => {
+      $('#pfeOk', d).onclick = () => {
+        const u = $('#pfeU', d).value.trim(), e = $('#pfeE', d);
+        if (u && !fbUrl(u)) { e.textContent = 'Odkaz musí vést na facebook.com.'; e.hidden = false; return; }
+        const fbx = fbD(), k = x0 ? x0.k : fbKey(u, { skupina: $('#pfeG', d).value, nazev: $('#pfeT', d).value, text: '' }), q = fbx.posts[k] || x0 || { k, at: Date.now(), c: {} };
+        if (x0 && u && fbUrl(u) !== x0.url) { q.url = fbUrl(u); } else if (!x0) q.url = fbUrl(u);
+        q.g = s0($('#pfeG', d).value, 80); q.t = s0($('#pfeT', d).value, 100); q.pr = s0($('#pfeP', d).value, 30); q.pn = q.url ? '' : q.pn;
+        const kdo = s0($('#pfeK', d).value, 60), tx = s0($('#pfeX', d).value, 600);
+        if (tx) { const c = { kdo: kdo || '?', text: tx, typ: $('#pfeY', d).value }; const ck = ckeyOf(c); q.c[ck] = Object.assign({ k: ck, st: 'new', seen: Date.now(), kdy: fD(today()), o: null, url: '' }, q.c[ck] || {}, c); q.done = false; }
+        q.k = k; q.upd = Date.now(); fbx.posts[k] = q; save(); closeDlg(); renderTab();
+      };
+      const del = $('#pfeDel', d); if (del) del.onclick = () => confirmDlg('Smazat příspěvek?', x0.t || x0.url || 'Příspěvek', 'Smazat', () => { fbD().posts[x0.k] = Object.assign({}, x0, { del: true, c: {}, upd: Date.now() }); save(); renderTab(); }, 'Nechat', true);
+    }, 'Příspěvek');
+  }
+
   /* ---------- akce ---------- */
   const F = el => firmOf(el.dataset.f);
   const M = el => (/^\d{4}-\d{2}$/.test(el.dataset.m || '') ? el.dataset.m : closing());
   const acts = {
     prTick: el => { const f = F(el); if (!f) return; const m = M(el), s = steps(f).find(x => x.id === el.dataset.s); if (!s) return; setDone(f.id, m, s.id, !isDone(f.id, m, s)); renderTab(); },
     prMonth: el => { const f = F(el); if (!f) return; closeDlg(); V.prF = f.id; V.prM = M(el); renderTab(); window.scrollTo(0, 0); },
-    prBack: () => { V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); },
+    prBack: () => { V.prF = ''; V.prM = ''; V.prFb = false; renderTab(); window.scrollTo(0, 0); },
+    prFb: () => { closeDlg(); V.prFb = true; V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); },
+    prFbF: el => { V.prFbF = el.dataset.v; renderTab(); },
+    prFbImp: () => dlgFbImp(),
+    prFbPrompt: () => dlgFbPrompt(),
+    prFbAdd: () => dlgFbEdit(null),
+    prFbEdit: el => dlgFbEdit(fbD().posts[el.dataset.k] || null),
+    prFbPost: el => { const x = fbD().posts[el.dataset.k]; if (!x) return; if (fbIsOpen(x)) { x.done = true; for (const c of Object.values(x.c || {})) if (isAsk(c)) c.st = 'done'; } else x.done = false; x.upd = Date.now(); save(); renderTab(); },
+    prFbDone: el => { const x = fbD().posts[el.dataset.k], c = x && x.c[el.dataset.c]; if (!c) return; c.st = c.st === 'done' ? 'new' : 'done'; if (c.st !== 'done') x.done = false; c.at = Date.now(); save(); renderTab(); },
+    prFbReply: el => { const x = fbD().posts[el.dataset.k], c = x && x.c[el.dataset.c]; if (c) dlgFbReply(x, c); },
     prFak: el => { const f = F(el); if (f) dlgFak(f, M(el)); },
     prFakOn: () => dlgConnect(),
     prFakOff: () => confirmDlg('Odpojit Fakturoid?', 'Aplikace zapomene přístup. Ve Fakturoidu ho pak smažte i v Nastavení → Uživatelský účet.', 'Odpojit', () => { data().fak = null; save(); renderTab(); }, 'Nechat', true),
@@ -620,6 +817,9 @@ const Prace = (() => {
     prDocOpen: async el => { const x = data().docs[el.dataset.id]; if (!x) return; const b = await blobGet(x.id).catch(() => null); if (!b) { toast('Soubor v tomto zařízení není.'); return; } const u = URL.createObjectURL(b); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 120000); },
     prDocDel: el => { const x = data().docs[el.dataset.id]; if (!x) return; confirmDlg('Smazat doklad?', x.name, 'Smazat', async () => { data().docs[x.id] = Object.assign({}, x, { del: true, thumb: '', upd: Date.now() }); await blobDel(x.id).catch(() => {}); save(); renderTab(); }, 'Nechat', true); },
   };
-  function init() { if (can()) setTimeout(plan, 4000); }
-  return { view, acts, init, can, homeInfo, closing, _: { data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
+  function init() {
+    if (can()) setTimeout(plan, 4000);
+    document.addEventListener('input', e => { if (e.target && e.target.id === 'prFbQ') { V.prFbQ = e.target.value; fbFilterQ(e.target.value); } });
+  }
+  return { view, acts, init, can, homeInfo, closing, _: { fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
 })();
