@@ -82,7 +82,7 @@ const Souhrn = (() => {
   async function fillVer() { const el = $('#sVer'); if (!el) return; try { const k = (await caches.keys()).find(x => /^expres-v\d+/.test(x)); el.textContent = k ? k.replace('expres-', '') : '–'; } catch (e) { el.textContent = '–'; } }
 
   /* ---------- přehled pro správce ---------- */
-  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', nakupVl: 'Vlastní nákup', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', dohled: 'Kdo se učí', rodina: 'Upravovat rodinu' };
+  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', nakupVl: 'Vlastní nákup', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', dohled: 'Kdo se učí', rodina: 'Upravovat rodinu', prace: 'Práce' };
   function adminView(p) {
     if (!Acct.isAdmin()) return `<h1>Přehled nastavení rodiny</h1><p class="mut" style="margin-top:8px">Přehled vidí jen správce rodiny.</p>`;
     const ps = profilesList(), g = kalG(), bk = typeof Baka !== 'undefined' ? Baka.st : null;

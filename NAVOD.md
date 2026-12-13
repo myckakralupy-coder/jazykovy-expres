@@ -153,6 +153,31 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
 - **Stack** jde jedním klepnutím přidat do rozvrhu léků vybraného člena (stacky jsou příklady pro dospělé, u dětí jen po poradě s lékařem).
 
+## Práce (soukromé)
+
+- **Kdo ji vidí:** jen správce rodiny a ten, komu ji správce zapne v Rodině → Přístupy (Kdo co smí). Zapnout ji jde jen dospělým. Data Práce nejsou v rodinných datech, takže se nedostanou ani do telefonů dětí. Zatím jsou uložená v zařízení, kde vznikla. Sdílení mezi účty zapne úložiště Práce na serveru.
+- **Myčka (Wash Technology 1 s.r.o.):** uzávěrka za minulý měsíc po krocích s termíny v dalším měsíci:
+  - faktury ve Fakturoidu a jejich kontrola do 10.
+  - doklady a soupis hotovosti do 12.
+  - odeslání účetní do 15.
+  - DPH a kontrolní hlášení podané datovkou a zaplacené do 23. (zákonná lhůta je 25.)
+  - protokol JMHZ z datovky do 25.
+  - nespárované platby
+  
+  Kroky i termíny jdou upravit (⚙ u firmy).
+- **Fashion Avenue:** import faktur z e-shopu do 8., všechny prodejní faktury účetní do 10. V ⚙ jde uložit odkaz na administraci e-shopu.
+- **Měsíce:** tabulka posledních 12 měsíců. Klepnutím se otevře náhled měsíce: kroky, faktury, doklady, hotovost, DPH, poznámka pro účetní a co se kdy odeslalo.
+- **Fakturoid:** ve Fakturoidu Nastavení → Uživatelský účet → API → vytvořit přístup. Client ID a Client Secret vložte v Práci → Připojit Fakturoid. Aplikace dostane jen zašifrovaný přístup a Fakturoid jen čte.
+  - Faktury za měsíc se počítají podle DUZP, protože se vystavují až v dalším měsíci.
+  - Souhrn ukáže počet, základ a DPH podle sazeb, nezaplacené, placené hotově, chybějící čísla v řadě, faktury po splatnosti, nespárované platby a další upozornění Fakturoidu.
+  - Souhrn jde stáhnout jako CSV pro účetní.
+- **Skenování:** 📷 Skenovat doklad → vyfotit (víc stran = víc fotek) → aplikace stránky vyčistí (černobíle) a uloží jako PDF. Jde nahrát i PDF nebo fotku ze souboru.
+- **Soupis hotovosti:** počty bankovek a mincí, aplikace je sečte. Soupis patří k uzávěrce, ze které vznikl (hotovost za listopad se odváží v prosinci). Text pro banku jde zkopírovat.
+- **Balíček pro účetní:** e-mail „<Měsíc> doklady“ jako dosud. V příloze jsou doklady (PDF), CSV faktur a přehled vkladů, v textu souhrn faktur a vkladů. Před odesláním je vidět náhled, přílohy jde vypnout.
+  - Odeslat jde přímo z aplikace, z firemního Gmailu, až bude na serveru heslo pro aplikace (viz Server).
+  - Do té doby: Sdílet (telefon), nebo Stáhnout ZIP a Otevřít e-mail.
+- **Připomínky:** 3 dny před termínem a v den termínu v 8:00. Chodí jen lidem s Prací a bez částek.
+
 ## Vyhledávání
 
 - **Lupa** nahoře (na počítači i klávesa **/** nebo Ctrl+K) hledá v aplikacích a předmětech, nastavení, receptech, lécích, úkolech, kalendáři, rodině, nákupním seznamu i ve slovíčkách. Na háčky a velká písmena se nehledí. Enter otevře první výsledek.
@@ -245,6 +270,12 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Ve Škole:** u písemky nebo zkoušení z přírodopisu vyberte téma „Poznávačka ptáků (fotky)“ – tlačítko Přezkoušet pak otevře zkoušku nanečisto.
 
 ## Server pro nové funkce (správce)
+
+- **Práce – e-mail účetní z firemního Gmailu:**
+  1. V účtu Google firmy (se zapnutým dvoufázovým ověřením) vytvořte **heslo pro aplikace**.
+  2. V Supabase (projekt Rodinného expresu) otevřete Edge Functions → Secrets a přidejte `PRACE_SMTP_USER` = adresa firemního Gmailu a `PRACE_SMTP_PASS` = heslo pro aplikace.
+  
+  Heslo zadává jen správce sám. Funkce `expres-prace` pak tlačítko Odeslat účetní zapne.
 
 - Skryté recepty a soukromé léky potřebují na serveru (Supabase) tabulku `expres.priv` a funkce `expres_priv_get` a `expres_priv_put`, připomínky léků druh upozornění `med`. Dokud server aktualizovaný není, aplikace volbu **Jen já** nenabízí a připomínky léků posílá jako běžná rodinná upozornění.
 

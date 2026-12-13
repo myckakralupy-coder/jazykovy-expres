@@ -66,7 +66,7 @@ function render() {
 }
 function shellHTML(p) {
   const M = modOf(V.lang), hub = V.lang === 'hub', st = liveStreak(p), due = M || hub ? 0 : dueList(p.id, V.lang).length;
-  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.canShop() ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ...(Acct.can('kalendar') ? [['kal', 'cal', 'Kalendář']] : []), ...(Acct.can('leky') ? [['leky', 'pill', 'Léky']] : []), ...(Acct.can('recepty') ? [['recepty', 'pot', 'Recepty']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
+  const tabs = hub ? [['home', 'home', 'Domů'], ['hub', 'grid', 'Učení'], ...(Acct.can('ukoly') ? [['ukoly', 'task', 'Úkoly']] : []), ...(Skola.visible() && Acct.can('skola') ? [['skola', 'book', 'Škola']] : []), ...(Shop.joined && Acct.canShop() ? [['shop', 'cart', 'Nákup']] : []), ...(Acct.can('darky') && Sync.ready ? [['darky', 'gift', 'Dárky']] : []), ...(Acct.can('kalendar') ? [['kal', 'cal', 'Kalendář']] : []), ...(Acct.can('leky') ? [['leky', 'pill', 'Léky']] : []), ...(Acct.can('recepty') ? [['recepty', 'pot', 'Recepty']] : []), ...(typeof Prace !== 'undefined' && Prace.can() ? [['prace', 'brief', 'Práce']] : []), ['family', 'people', 'Rodina'], ['me', 'user', 'Já']] : M ? M.tabs : [['route', 'rail', 'Trasa'], ['review', 'review', 'Opakovat'], ['read', 'book', 'Číst'], ['talk', 'chat', 'Mluvit'], ['family', 'people', 'Rodina'], ['me', 'user', 'Já']];
   const bdg = { review: due, ukoly: hub && V.tab !== 'ukoly' && Acct.can('ukoly') ? Uk.attention(p) : 0, shop: hub && Shop.joined && V.tab !== 'shop' ? Shop.badge() : 0, skola: hub && V.tab !== 'skola' && Skola.visible() ? Skola.attention(p) : 0, leky: hub && V.tab !== 'leky' && Acct.can('leky') ? Lek.homeInfo(p).n : 0 };
   return `<div class="shell">
   <header class="top">
@@ -81,7 +81,7 @@ function shellHTML(p) {
   </header>
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' || k === 'prace' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -89,7 +89,7 @@ function shellHTML(p) {
 function renderTab() {
   const p = CUR(), main = $('#main'); if (!p || !main) return;
   const M = modOf(V.lang), hub = V.lang === 'hub';
-  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, Acct.can('leky') ? { leky: Lek.view } : {}, Acct.can('recepty') ? { recepty: Rec.view } : {}, { souhrn: Souhrn.view }, Acct.isAdmin() ? { prehled: Souhrn.adminView } : {}, (Shop.joined || Sync.ready) && Acct.canShop() ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
+  const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, Acct.can('leky') ? { leky: Lek.view } : {}, Acct.can('recepty') ? { recepty: Rec.view } : {}, typeof Prace !== 'undefined' && Prace.can() ? { prace: Prace.view } : {}, { souhrn: Souhrn.view }, Acct.isAdmin() ? { prehled: Souhrn.adminView } : {}, (Shop.joined || Sync.ready) && Acct.canShop() ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
   $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
@@ -117,6 +117,7 @@ const Back = (() => {
     if ($('#dlg').firstChild) { closeDlg(); return true; }
     if ($('#layer').firstChild) { const b = $('#layer .lx-top .icon-btn'); if (b) b.click(); else { closeOverlay(); render(); } return true; }
     if (!CUR()) return false;
+    if (V.lang === 'hub' && V.tab === 'prace' && V.prF) { V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); return true; }
     if (V.lang === 'hub' && V.tab === 'recepty' && V.rcId) { V.rcId = ''; try { speechSynthesis.cancel(); } catch (e) { /* nic */ } renderTab(); window.scrollTo(0, 0); return true; }
     /* v předmětu nejdřív na jeho hlavní stránku, odtud tam, odkud člověk do předmětu přišel */
     const M = modOf(V.lang), home = M ? M.home : 'route';
@@ -244,6 +245,7 @@ function homeTileHTML(id) {
   if (id === 'kal') { if (!Acct.can('kalendar')) return ''; const x = Kal.homeInfo(); return areaTile({ id, tab: 'kal', ic: 'cal', name: 'Kalendář', col: '#cc2235', lines: x.lines.length ? x.lines : [{ t: 'Narozeniny, svátky, prázdniny a rodinné události' }] }); }
   if (id === 'leky') { if (!Acct.can('leky')) return ''; const x = Lek.homeInfo(p); return areaTile({ id, tab: 'leky', ic: 'pill', name: 'Léky', col: '#2a6fdb', lines: x.lines, n: x.n }); }
   if (id === 'recepty') { if (!Acct.can('recepty')) return ''; const x = Rec.homeInfo(); return areaTile({ id, tab: 'recepty', ic: 'pot', name: 'Recepty', col: '#a8601e', lines: x.lines }); }
+  if (id === 'prace') { if (typeof Prace === 'undefined' || !Prace.can()) return ''; const x = Prace.homeInfo(); return areaTile({ id, tab: 'prace', ic: 'brief', name: 'Práce', col: '#3b5b92', lines: x.lines, n: x.n }); }
   if (id === 'family') {
     const n = profilesList().length, goal = S.family.goal || 600;
     return areaTile({ id, tab: 'family', ic: 'people', name: 'Rodina', col: '#d9480f', lines: [{ t: `${n} ${plural(n, 'člen', 'členové', 'členů')}` }, { t: `Výzva týdne: ${familyWeek()} z ${goal} XP` }] });
@@ -312,7 +314,7 @@ function vHome(p) {
   const kids = p.auto ? '' : kidsHTML(p), adult = p.age === 'adult';
   if (!p.auto) h += Kal.homeHTML(p);
   if (adult) h += kids;
-  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'leky', 'recepty', 'family'].map(homeTileHTML).join('')}</div>`;
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'leky', 'recepty', 'prace', 'family'].map(homeTileHTML).join('')}</div>`;
   if (!adult) h += kids;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
@@ -1162,7 +1164,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, typeof Pis !== 'undefined' ? Pis.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, typeof Pis !== 'undefined' ? Pis.acts : {}, typeof Prace !== 'undefined' ? Prace.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {
@@ -1215,12 +1217,13 @@ function openLinks() {
   /* …#heslo=… z e-mailu: přihlášení odkazem nebo pozvánka do rodiny */
   const hm = location.hash.match(/heslo=([0-9a-f]{64})/);
   if (hm) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nic */ } Acct.openLink(hm[1]); return; }
-  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search), uo = /[?&]ukoly\b/.test(location.search);
+  const fm = location.hash.match(/rodina=([0-9A-Za-z-]+)/), sm = location.hash.match(/nakup=([0-9A-Za-z.-]+)/), so = /[?&]nakup\b/.test(location.search), jm = location.hash.match(/[#&]ja=([0-9a-z]+)/), ko = /[?&]skola\b/.test(location.search), uo = /[?&]ukoly\b/.test(location.search), po = /[?&]prace\b/.test(location.search);
   const lo = location.search.match(/[?&]leky(?:=([a-z0-9]+))?(?=&|$)/), vz = location.search.match(/[?&]vzato=([^&]+)/);
-  if (fm || sm || so || ko || uo || lo) { try { history.replaceState(null, '', location.pathname + (so || ko || uo || lo ? '' : location.search)); } catch (e) { /* nic */ } }
+  if (fm || sm || so || ko || uo || lo || po) { try { history.replaceState(null, '', location.pathname + (so || ko || uo || lo || po ? '' : location.search)); } catch (e) { /* nic */ } }
   if (lo && !fm) { Lek.open(lo[1] || '', vz ? decodeURIComponent(vz[1]) : ''); return; }
   if (ko && !fm) { Skola.open(); return; }
   if (uo && !fm) { if (CUR()) { V.lang = 'hub'; V.tab = 'ukoly'; render(); } return; }
+  if (po && !fm) { if (CUR() && typeof Prace !== 'undefined' && Prace.can()) { V.lang = 'hub'; V.tab = 'prace'; V.prF = ''; render(); } return; }
   if (fm && jm) { personalJoin(famNorm(fm[1]), jm[1], sm ? sm[1] : ''); return; }
   if (sm) Shop.fromLink(sm[1], fm ? famNorm(fm[1]) : '');
   else if (so) Shop.open();
@@ -1231,7 +1234,7 @@ function openLinks() {
   }
 }
 (function boot() {
-  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); Lek.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init();
+  loadLocal(); rebuildCustom(); TTS.init(); PWA.init(); Shop.init(); Skola.init(); Acct.init(); Uk.init(); Dk.init(); Lek.init(); if (typeof Tm !== 'undefined') Tm.init(); if (typeof Baka !== 'undefined') Baka.init(); if (typeof Prace !== 'undefined') Prace.init();
   if (!profilesList().length && !/rodina=|nakup=|heslo=/.test(location.hash)) { const np = newProfile({ name: 'Já', color: COLORS[0], age: 'adult', langs: ['de', 'en'], goal: 20 }); np.auto = 1; setCur(np.id); flushLocal(); }
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;

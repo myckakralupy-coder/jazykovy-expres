@@ -32,14 +32,16 @@ const Acct = (() => {
 
   /* ---------- práva: co kdo v aplikaci vidí a smí (správce smí všechno) ---------- */
   const AREAS = [['ukoly', 'Úkoly', 'vidí svoje úkoly'], ['ukolyZadat', 'Zadávat úkoly', 'ostatním, hlavně dětem'], ['skola', 'Škola', 'rozvrh, úkoly a plán učení'], ['znamky', 'Známky', 'z Bakalářů'],
-    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['nakupVl', 'Vlastní nákupní seznam', 'jen pro sebe místo rodinného – rodinný ani soukromou sekci pak neuvidí'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
+    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['nakupVl', 'Vlastní nákupní seznam', 'jen pro sebe místo rodinného – rodinný ani soukromou sekci pak neuvidí'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['prace', 'Práce', 'soukromé – Myčka, Fashion Avenue, uzávěrky pro účetní'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
   const ADULT = new Set(['ukolyZadat', 'nakupP', 'lekyDeti']), OFF = new Set(['nakupVl']); /* OFF = jen když ho správce zapne */
-  const defCan = (area, p) => (OFF.has(area) ? false : ADULT.has(area) ? !!p && p.age === 'adult' : true);
+  const PRIV = new Set(['prace']); /* soukromé: správce ano, ostatní jen když ho správce zapne – a jen dospělým */
+  const defCan = (area, p) => (OFF.has(area) || PRIV.has(area) ? false : ADULT.has(area) ? !!p && p.age === 'adult' : true);
   function can(area, p) {
     p = p || CUR(); if (!p) return true;
     const m = mine(), a = acctOf(p.id) || (m && m.p === p.id ? { role: m.r, perm: m.m } : null);
     if (a && a.role === 'admin') return !OFF.has(area); /* správce smí všechno – vlastní nákup ale jen ten, komu ho zapne */
     const v = a && a.perm ? a.perm[area] : undefined;
+    if (PRIV.has(area)) return v === true && !!p && p.age === 'adult';
     return v === true || v === false ? v : defCan(area, p);
   }
 
@@ -770,7 +772,7 @@ const Acct = (() => {
       ${shareOk ? `<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn sm" id="acSh">${selfA ? `${ic('device')} Přihlásit další zařízení` : `${ic('send')} Poslat odkaz zprávou`}</button><span class="small mut">${selfA ? 'odkaz do telefonu nebo tabletu' : 'WhatsApp, SMS… – přihlásí se bez hesla'}</span></div>` : ''}
       <h3 style="margin-top:16px">Co smí</h3>
       <label class="pzchk" style="margin-top:8px"><input type="checkbox" id="pmA"${adm ? ' checked' : ''}${a.login === me.l ? ' disabled' : ''}> <b>Správce rodiny</b> <span class="small mut">– smí všechno a nastavuje ostatní</span></label>
-      <div class="pmlist" id="pmL"${adm ? ' hidden' : ''}>${AREAS.map(([k, l, h]) => `<label class="pzchk"><input type="checkbox" data-k="${k}"${(perm[k] === true || perm[k] === false ? perm[k] : defCan(k, x)) ? ' checked' : ''}> ${esc(l)}${h ? ` <span class="small mut">– ${esc(h)}</span>` : ''}</label>`).join('')}</div>
+      <div class="pmlist" id="pmL"${adm ? ' hidden' : ''}>${AREAS.filter(([k]) => !PRIV.has(k) || x.age === 'adult').map(([k, l, h]) => `<label class="pzchk"><input type="checkbox" data-k="${k}"${(perm[k] === true || perm[k] === false ? perm[k] : defCan(k, x)) ? ' checked' : ''}> ${esc(l)}${h ? ` <span class="small mut">– ${esc(h)}</span>` : ''}</label>`).join('')}</div>
       <p class="small" id="pmE" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="pmS">Uložit</button></div>
       <div class="row wrap" style="gap:8px;margin-top:14px">${a.login === me.l ? `<button class="btn sm ghost" id="acEm">${a.email ? 'Změnit e-mail' : 'Doplnit e-mail'}</button>` : `<button class="btn sm ghost" id="acIv">${a.email ? 'Poslat přihlašovací odkaz' : 'Pozvat e-mailem'}</button>`}<button class="btn sm ghost" id="acPw">Nové heslo</button><button class="btn sm ghost" id="acKill">Odhlásit ze všech zařízení</button>${a.login === me.l ? '' : '<button class="btn sm ghost" id="acDel">Zrušit přihlášení</button>'}</div>`, d => {
