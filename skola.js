@@ -231,7 +231,7 @@ const Skola = (() => {
     const row = (c, kind) => {
       const d = fromIso(c.d), late = c.d < iso(today()), t = kind === 'ts' ? topicTitle(c.s, c.top) : '';
       return `<div class="skrow${late ? ' late' : ''}">${chip(c.s)}<div class="grow"><b>${kind === 'ts' ? (c.k === 'zk' ? 'Zkoušení' : 'Písemka') + ' z ' + esc(SUBJ2[c.s] || c.s) : 'Úkol – ' + esc(SUBJ[c.s] || c.s)}</b><span class="small mut">${esc(dayLabel(d))}${t ? ' · ' + esc(t) : ''}${c.note ? ' · ' + esc(c.note) : ''}</span></div>
-        <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${kind === 'ts' ? `<button class="btn sm" data-act="skQuiz" data-id="${esc(c.id)}">${ic('spark')} Přezkoušet</button><button class="btn sm ghost" data-act="skPlan" data-id="${esc(c.id)}">${ic('people')} Učení</button>` : `<button class="btn sm ghost" data-act="skHelp" data-id="${esc(c.id)}">${ic('spark')} Pomoct</button>`}<button class="icon-btn" data-act="skDone" data-id="${esc(c.id)}" aria-label="Hotovo">${ic('check')}</button></div></div>`;
+        <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${kind === 'ts' ? `${canLearn(c) ? `<button class="btn sm" data-act="skLearn" data-id="${esc(c.id)}">📖 Naučit se</button>` : ''}<button class="btn sm${canLearn(c) ? ' ghost' : ''}" data-act="skQuiz" data-id="${esc(c.id)}">${ic('spark')} Přezkoušet</button><button class="btn sm ghost" data-act="skPlan" data-id="${esc(c.id)}">${ic('people')} Učení</button>` : `<button class="btn sm ghost" data-act="skHelp" data-id="${esc(c.id)}">${ic('spark')} Pomoct</button>`}<button class="icon-btn" data-act="skDone" data-id="${esc(c.id)}" aria-label="Hotovo">${ic('check')}</button></div></div>`;
     };
     return `<section class="sec"><h2>Úkoly a písemky</h2><div class="sklist">${ts.map(c => row(c, 'ts')).join('')}${hw.map(c => row(c, 'hw')).join('')}</div>${isKid ? '' : `<p class="small mut" style="margin-top:6px">„Přezkoušet“ pošle procvičování přímo do telefonu – ${esc(kid.name)} dostane upozornění.</p>`}</section>`;
   }
@@ -687,6 +687,19 @@ const Skola = (() => {
     if (o.top === 'pozn' && typeof Pz !== 'undefined') { setTimeout(() => Pz.open('test'), 60); return; }
     const M = MODS[m]; if (M && o.top && M.TOP && M.TOP[o.top]) setTimeout(() => M.practice(o.top), 60);
   }
+  /* „Naučit se“ před písemkou: učivo tématu po kouscích a hned si ho vybavit; rodič nebo babička to pošle do telefonu */
+  const learnMod = o => { const m = MOD[o.s], M = m && MODS[m]; return M && M.learn && o.top && M.TOP && M.TOP[o.top] ? M : null; };
+  const canLearn = o => !!learnMod(o) || (o.top === 'pozn' && typeof Pz !== 'undefined');
+  function learnFor(o) {
+    const me = CUR(); if (!me) return;
+    if (me.id !== o.for) {
+      const t = topicTitle(o.s, o.top);
+      note('nl-' + o.id.slice(3) + '-' + Date.now().toString(36), o.for, 'test', `📖 ${me.name}: nauč se na ${o.k === 'zk' ? 'zkoušení' : 'písemku'} z ${SUBJ2[o.s] || o.s}`, `${t || 'Učivo'} – v Škole klepni na Naučit se.`)
+        .then(ok => toast(ok ? `Posláno – ${nameOf(o.for)} dostane upozornění.` : `Upozornění teď poslat nejde. Ať si ${nameOf(o.for)} otevře Škola → Naučit se.`)); return;
+    }
+    if (o.top === 'pozn' && typeof Pz !== 'undefined') { openSubj(o.s); setTimeout(() => Pz.open('learn'), 60); return; }
+    const M = learnMod(o); if (M && openSubj(o.s)) setTimeout(() => M.learn(o.top), 60);
+  }
   function helpFor(o) {
     if (o.top === 'pozn' && typeof Pz !== 'undefined') { openSubj(o.s); setTimeout(() => Pz.open('learn'), 60); return; }
     if (MOD[o.s] && MODS[MOD[o.s]]) { openSubj(o.s); const M = MODS[MOD[o.s]], t = nowTopic(o.for, o.s); if (t && M.howTo) setTimeout(() => M.howTo(t.id), 60); return; }
@@ -705,6 +718,7 @@ const Skola = (() => {
     skDone(el) { const c = S.custom[el.dataset.id]; if (!c) return; put(Object.assign(c, { done: now() })); renderTab(); toast(c.t === 'ts' ? 'Odškrtnuto. Ať se daří!' : 'Úkol je hotový. 👍'); },
     skQuiz(el) { const c = S.custom[el.dataset.id]; if (c) quiz(c); },
     skHelp(el) { const c = S.custom[el.dataset.id]; if (c) helpFor(c); },
+    skLearn(el) { const c = S.custom[el.dataset.id]; if (c) learnFor(c); },
     skPrep(el) { const k = kidOf(), s = el.dataset.s; if (!k) return; if (CUR().id !== k.id) { quiz({ id: 'sk-pp-' + s, for: k.id, s, top: (nowTopic(k.id, s) || {}).id || '' }); return; } const t = nowTopic(k.id, s); openSubj(s); const M = MODS[MOD[s]]; if (t && M && M.practice) setTimeout(() => M.practice(t.id), 60); },
     skPlan(el) { const k = kidOf(); if (!k) return; const c = el.dataset.id ? S.custom[el.dataset.id] : null; dlgPlan(k, c ? { s: c.s, top: c.top, note: `${c.k === 'zk' ? 'zkoušení' : 'písemka'} ${dayLabel(fromIso(c.d))}` } : null); },
     skPlanEd(el) { const k = kidOf(), c = S.custom[el.dataset.id]; if (k && c) dlgPlan(k, null, c); },

@@ -1575,6 +1575,13 @@ Jak dopadly české země po třicetileté válce? | byly zpustošené a ubyla a
 
   return build({
     id: 'dj', A: 'dj', TOP, CHS, KEYS, whyNot, hero, elim: true, retrySame: true, sheetTop: timeline,
+    /* časová osa v „Naučit se“: letopočty, které jsou v učivu tématu a zároveň mají s tématem společné slovo */
+    events: id => {
+      const T = TOP[id]; if (!T || !T.rules) return [];
+      const tx = T.rules.join(' ') + ' ' + (T.h || ''), st = new Set(QUIZ.stems(tx + ' ' + T.t));
+      return DATES.filter(d => new RegExp('(^|[^\\d])' + d[0] + '(?!\\d)').test(tx) && QUIZ.stems(d[1] + ' ' + d[2]).some(x => !/^\d/.test(x) && st.has(x)))
+        .map(d => ({ y: d[0], t: d[1], lab: (d[3] ? 'asi ' : '') + d[0] }));
+    },
     tabs: ['jhome', 'jtest', 'jsheet'],
     badge: () => '<span class="mbadge djb" aria-hidden="true">D</span>',
     all: () => [].concat(OBDOBI, SPOL, CIRKEV, STEH, FRANK, BYZ, ARAB, EVR10, SLOV, VMOR, PREM1, ROMAN, ZIVOT, KRIZ, VYCH, ZAP, PREM2, LUCEMB, HUSIT, PODEBR, GOT, OBJEV, HUMAN, REFOR, EVR16, HABSB, VALKA),
