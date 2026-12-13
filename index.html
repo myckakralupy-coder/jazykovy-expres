@@ -1467,6 +1467,17 @@ button.rzi{cursor:pointer}
 .rzed .ic{width:18px;height:18px;color:var(--mut)}
 .rzpast{margin-top:10px}.rzpast summary{cursor:pointer;font-weight:700;color:var(--mut);padding:6px 4px}
 .rq-ok{opacity:.75}.rq-no{opacity:.55}.rzrw.far{opacity:.6}
+/* Upozornění na jednom místě (Já) */
+.uplist{display:grid;gap:4px}
+.uprow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.uprow:last-child{border-bottom:0}
+.uprow .grow{min-width:0}.uprow b{display:block;line-height:1.25}.uprow .small{display:block;margin-top:2px}
+.upic{flex:none;font-size:22px;width:30px;text-align:center}
+.upsw{flex:none;position:relative;width:52px;height:32px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0;transition:background .15s}
+.upsw span{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.upsw[aria-checked=true]{background:#2b8a3e}.upsw[aria-checked=true] span{left:23px}
+.upsw:disabled{opacity:.45;cursor:default}
+.upst{flex:none;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}.upst.on{background:color-mix(in srgb,#2b8a3e 16%,var(--bg));color:#2b8a3e}.upst.off{background:var(--srf);color:var(--mut)}
+.updet{margin-top:10px}.updet summary{cursor:pointer;font-weight:700;padding:6px 2px}
 /* Počasí u pozdravu (ČHMÚ) */
 .wx{display:flex;align-items:stretch;gap:6px;margin-top:8px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;flex-wrap:wrap;text-align:left}
 .wxd{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--srf);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;white-space:nowrap}
@@ -1707,6 +1718,7 @@ main.wrap{padding-top:22px}
 <script src="souhrn.js"></script>
 <script src="hledat.js"></script>
 <script src="pocasi.js"></script>
+<script src="upoz.js"></script>
 <script src="ui.js"></script>
 <script src="live.js"></script>
 <script src="foto.js"></script>

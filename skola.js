@@ -789,5 +789,5 @@ const Skola = (() => {
   const attention = p => { try { return homeInfo(p).n; } catch (e) { return 0; } };
   /* záložka Škola: kde je dítě (a babička, rodiče); u rodiny bez dětí se neukazuje */
   const visible = () => kids().length > 0 || profilesList().some(x => x.age !== 'adult');
-  return { view, acts, init, open, visible, wantsPush, pushOn, srvOk: () => srv !== 'off', kids, homeInfo, homeKidHTML, attention, bkOf, bagFor, plansOn, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
+  return { view, acts, init, open, visible, wantsPush, pushOn, pushOff, srvOk: () => srv !== 'off', kids, homeInfo, homeKidHTML, attention, bkOf, bagFor, plansOn, _: { appS, markNum, subjStats, overall, trend, bkTests, allTests, recent, finOf, lessonsOn, endOf, studyAt, parity, holiday, isoWeek, T7A, setFake: t => { fake = t; }, scheduleCheckins, proposePlan, acceptPlan, ttOf, nextSchoolDay, dayLabel, topicSelect, addTest, topicTitle } };
 })();

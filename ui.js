@@ -760,7 +760,7 @@ function vMe(p) {
   </div></section>
   <button class="btn ghost wide sn-sum" data-act="tab" data-tab="souhrn">${ic('cog')} Souhrn mého nastavení</button>
   ${Acct.isAdmin() ? `<button class="btn ghost wide sn-sum" data-act="tab" data-tab="prehled">${ic('lock')} Kdo co smí – přístupy členů</button>` : ''}
-  ${typeof Remind !== 'undefined' ? `<section class="sec"><h2>Připomínky</h2>${Remind.cardHTML()}</section>` : ''}
+  ${typeof Upoz !== 'undefined' ? Upoz.sectionHTML(p) : typeof Remind !== 'undefined' ? `<section class="sec"><h2>Připomínky</h2>${Remind.cardHTML()}</section>` : ''}
   <section class="sec"><h2>Aplikace a data</h2><div class="grid2">
     <div class="card stack"><h3>${ic('device')} Instalace a offline</h3>${inst}<p class="small mut">${PWA.persisted ? 'Úložiště je trvalé, prohlížeč data sám nesmaže.' : 'Postup se ukládá v tomto zařízení.'}${navigator.onLine === false ? ' Teď jste offline – funguje vše kromě AI.' : ''}</p></div>
     <div class="card stack"><h3>${ic('cloud')} Záloha postupu</h3><p class="small mut">${S.family.lastBackup ? 'Poslední záloha ' + esc(ago(S.family.lastBackup)) + '.' : 'Zatím žádná záloha.'} Záloha obsahuje všechny členy na tomto zařízení.</p><div class="row wrap"><button class="btn sm" data-act="backup">Zálohovat</button><button class="btn sm ghost" data-act="restore">Obnovit</button></div></div>
@@ -1162,7 +1162,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

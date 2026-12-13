@@ -99,6 +99,10 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Upravit nebo smazat:** klepněte na název úkolu.
 - Upozornění na telefonu se zapínají v Úkolech (tlačítko **Zapnout**) – na dětském telefonu i u rodičů.
 
+## Upozornění – všechna na jednom místě
+
+- **Já → 🔔 Upozornění:** přehled všech upozornění se stavem a přepínačem: rodinná upozornění na tomhle telefonu (úkoly, rozvrh, škola, léky, známky, odměny), nové známky z Bakalářů pro mě, připomínky rozvrhu a léků (počet, odkaz na úpravu), nákup (přidané věci / jde nakupovat), letáky v pátek a připomínka učení. Nahoře je vidět, jestli telefon upozornění povolil (a co dělat, když jsou v prohlížeči zakázaná). Přepínače platí pro daný telefon.
+
 ## Denní rozvrh, body a odměny (v Úkolech)
 
 - **Rozvrh:** Úkoly → **🗓️ Denní rozvrh** → **✨ Vložit vzorový rozvrh** (pro vybrané členy) a pak upravit, nebo **+ Přidat**. U položky je čas, co, pro koho (víc lidí = společná položka), dny (Po–Pá, víkend, Ne–Čt večer…), body a **🔔 připomínka** do telefonu v ten čas.
