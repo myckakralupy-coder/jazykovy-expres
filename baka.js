@@ -58,6 +58,26 @@ const Baka = (() => {
     finally { syncing = false; changed(); }
   }
   const adults = () => profilesList().filter(x => x.age === 'adult');
+  /* Prohlížeč má pro tuhle adresu uložené přihlášení do Rodinného expresu a rád by ho vyplnil i sem.
+     Pole jsou proto jen ke čtení, dokud do nich člověk neklepne, a přihlášení do aplikace se Bakalářům neodešle. */
+  const autoFilled = el => [':autofill', ':-webkit-autofill'].some(s => { try { return el.matches(s); } catch (e) { return false; } });
+  function appIds() {
+    const m = new Map();
+    try {
+      (Acct.accounts() || []).forEach(a => { if (a.login) m.set(String(a.login).toLowerCase(), 'login'); if (a.email) m.set(String(a.email).toLowerCase(), 'mail'); });
+      const me = Acct.mine(); if (me && me.l) m.set(String(me.l).toLowerCase(), 'login');
+    } catch (e) { /* bez účtů */ }
+    return m;
+  }
+  function guardFields(d) {
+    const fs = [$('#bkU', d), $('#bkP', d)];
+    const open = e => { const el = e.currentTarget; if (el.readOnly) el.readOnly = false; };
+    fs.forEach(el => ['pointerdown', 'touchstart', 'focus', 'keydown'].forEach(t => el.addEventListener(t, open, { passive: true })));
+    /* kdyby prohlížeč přesto něco vyplnil dřív, než člověk začne psát, smazat */
+    const wipe = () => { if (fs.some(autoFilled) && !fs.some(el => el.dataset.typed)) fs.forEach(el => { el.value = ''; }); };
+    fs.forEach(el => el.addEventListener('input', e => { if (e.isTrusted && e.inputType) el.dataset.typed = '1'; }));
+    [400, 1200].forEach(t => setTimeout(wipe, t));
+  }
   function dlgConnect() {
     if (!Sync.linked) { toast('Nejdřív se přihlaste – Rodina → Přihlášení. Známky pak uvidí každý přihlášený.'); return; }
     const ks = Skola.kids(), kid = (st && S.profiles[st.kid]) || ks[0];
@@ -65,9 +85,10 @@ const Baka = (() => {
     const notify = st && Array.isArray(st.notify) ? st.notify : adults().map(x => x.id);
     openDlg(`<h2>Připojit Bakaláře</h2>
       <p class="small mut" style="margin-top:4px">Škola: <b>${HOST}</b>. Stačí účet rodiče nebo žáka.</p>
-      <form id="bkF" autocomplete="on" style="margin-top:12px">
-        <label class="small mut" for="bkU">Přihlašovací jméno</label><input class="inp" id="bkU" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
-        <label class="small mut" for="bkP" style="display:block;margin-top:10px">Heslo</label><input class="inp" id="bkP" name="password" type="password" autocomplete="current-password" required>
+      <p class="small" style="margin-top:8px">Napište jméno a heslo <b>do Bakalářů</b> – máte je od školy a jsou stejné jako na webu Bakalářů. Přihlášení do Rodinného expresu sem nepatří.</p>
+      <form id="bkF" autocomplete="off" style="margin-top:12px">
+        <label class="small mut" for="bkU">Přihlašovací jméno do Bakalářů</label><input class="inp" id="bkU" name="bk-jmeno" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly required>
+        <label class="small mut" for="bkP" style="display:block;margin-top:10px">Heslo do Bakalářů</label><input class="inp" id="bkP" name="bk-heslo" type="password" autocomplete="off" readonly required>
         ${ks.length > 1 ? `<label class="small mut" for="bkK" style="display:block;margin-top:10px">Dítě</label><select class="inp" id="bkK">${ks.map(k => `<option value="${esc(k.id)}"${k.id === kid.id ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}
         <p class="small" style="margin-top:12px"><b>Upozornění na novou známku, zprávu, nástěnku nebo změnu rozvrhu pro:</b></p>
         <div class="bkwho">${profilesList().map(x => `<label class="pzchk"><input type="checkbox" value="${esc(x.id)}"${notify.includes(x.id) ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</div>
@@ -77,18 +98,30 @@ const Baka = (() => {
       </form>`, d => {
       $('#bkF', d).onsubmit = async e => {
         e.preventDefault();
-        const user = $('#bkU', d).value.trim(), pass = $('#bkP', d).value, k = ($('#bkK', d) || {}).value || kid.id;
+        const uEl = $('#bkU', d), pEl = $('#bkP', d);
+        const user = uEl.value.trim(), pass = pEl.value, k = ($('#bkK', d) || {}).value || kid.id;
         const who = $$('.bkwho input', d).filter(c => c.checked).map(c => c.value);
         if (!user || !pass) { $('#bkE', d).textContent = 'Vyplňte jméno i heslo.'; return; }
+        const own = appIds().get(user.toLowerCase());
+        if (own === 'login' || (own === 'mail' && (autoFilled(uEl) || autoFilled(pEl)))) {
+          uEl.value = ''; pEl.value = ''; delete uEl.dataset.typed; delete pEl.dataset.typed;
+          $('#bkE', d).textContent = 'Tohle je přihlášení do Rodinného expresu, ne do Bakalářů – prohlížeč ho sem nejspíš vyplnil sám. Napište jméno a heslo do Bakalářů, které máte od školy.';
+          uEl.focus(); return;
+        }
         const b = $('#bkGo', d); b.disabled = true; b.textContent = 'Přihlašuji…'; $('#bkE', d).textContent = '';
         try {
           const j = await post({ op: 'login', code: Sync.code, host: HOST, kid: k, kidName: (S.profiles[k] || kid).name, user, pass, notify: who });
           $('#bkP', d).value = '';
-          if (!j.ok) { $('#bkE', d).textContent = j.err || 'Připojení se nepovedlo.'; b.disabled = false; b.innerHTML = `${ic('check')} Připojit`; return; }
+          if (!j.ok) {
+            const er = j.err || 'Připojení se nepovedlo.';
+            $('#bkE', d).innerHTML = esc(er) + (/nepustili/.test(er) ? ` <span style="color:var(--ink)">Zkuste se stejným jménem a heslem přihlásit na <a href="https://${HOST}/" target="_blank" rel="noopener">webu Bakalářů</a>. Když to nepůjde ani tam, nové heslo vám dá škola.</span>` : '');
+            b.disabled = false; b.innerHTML = `${ic('check')} Připojit`; return;
+          }
           st = { kid: k, host: HOST, who: j.who, status: 'ok', err: '', at: new Date().toISOString(), notify: who, data: j.data }; keep();
           closeDlg(); toast('Bakaláři jsou připojení.'); V.skTab = 'znamky'; renderTab(); load(true);
         } catch (er) { $('#bkE', d).textContent = er.name === 'AbortError' ? 'Bakaláři neodpověděli včas. Zkuste to znovu.' : (er.message || 'Připojení se nepovedlo.'); b.disabled = false; b.innerHTML = `${ic('check')} Připojit`; }
       };
+      guardFields(d);
       setTimeout(() => { const u = $('#bkU', d); if (u) u.focus(); }, 60);
     }, 'Připojit Bakaláře');
   }

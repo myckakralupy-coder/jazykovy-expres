@@ -178,9 +178,9 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 ## Bakaláři (známky ze školy)
 
-- **Připojení:** Škola → Známky → **Připojit**. Přihlašovací jméno a heslo do Bakalářů (stačí rodičovský účet) se napíše přímo do aplikace a vybere se, komu chodí upozornění (rodiče, babička).
+- **Připojení:** Škola → Známky → **Připojit**. Přihlašovací jméno a heslo do Bakalářů (stačí rodičovský účet) se napíše přímo do aplikace a vybere se, komu chodí upozornění (rodiče, babička). Pozor: jsou to údaje od školy, ne přihlášení do Rodinného expresu. Prohlížeč je do okna sám nevyplní, a kdyby tam někdo omylem dal přihlášení do aplikace, aplikace ho Bakalářům neodešle.
 - **Heslo se nikde neukládá** – ani v telefonu, ani na serveru. Server rodiny si nechá jen zašifrovaný přístup a každých 20 minut (v noci po 3 hodinách) stáhne novinky. Když přístup vyprší, aplikace požádá o nové přihlášení.
-- **Co se ukazuje:** známky s vahou (tučný rámeček = vyšší váha; N, A, ? = zatím bez známky), průměry, srovnání s posledním vysvědčením, kdo předmět učí, plánované písemky z rozvrhu, změny v rozvrhu, zprávy ze školy (i co čeká na potvrzení), nástěnka třídy a akce školy. Domácí úkoly a absence jen tehdy, když je škola v Bakalářích zveřejňuje.
+- **Co se ukazuje:** známky s vahou (tučný rámeček = vyšší váha; N, A, ? = zatím bez známky), průměry (když je škola nezveřejňuje, aplikace je spočítá ze známek a vah jako vážený průměr a napíše „vypočteno z vah“), srovnání s posledním vysvědčením, kdo předmět učí, plánované písemky z rozvrhu, změny v rozvrhu, zprávy ze školy (i co čeká na potvrzení), nástěnka třídy a akce školy. Domácí úkoly a absence jen tehdy, když je škola v Bakalářích zveřejňuje.
 - **Upozornění:** nová známka, zpráva, příspěvek na nástěnce nebo změna rozvrhu na dnes či zítra. Chodí na telefony, kde je zapnuté upozornění pro Školu.
 - **Odpojit:** Škola → Známky → ⚙ → Odpojit. Data z Bakalářů se ze serveru smažou.
 

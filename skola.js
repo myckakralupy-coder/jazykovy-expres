@@ -320,6 +320,13 @@ const Skola = (() => {
     const mk = (k, x) => (by[k] = by[k] || { id: k, a: x.a || k, n: x.n || x.a || k, app: appS(x.a, x.n), avgT: x.avg || '', avg: avgNum(x.avg), note: x.note || '', marks: [] });
     Object.entries(D.subj || {}).forEach(([k, x]) => mk(k, x));
     (D.marks || []).forEach(m => mk(m.s, (D.subj || {})[m.s] || { a: m.s }).marks.push(m));
+    /* škola průměr neposílá: vážený průměr ze známek a jejich vah (N, A, ? a body se nepočítají) */
+    Object.values(by).forEach(x => {
+      if (x.avg != null) return;
+      let sw = 0, sm = 0;
+      x.marks.forEach(m => { const v = m.isP ? null : markNum(m.t), w = typeof m.w === 'number' && m.w > 0 ? m.w : 1; if (v != null) { sw += w; sm += v * w; } });
+      if (sw) { x.avg = sm / sw; x.avgT = fmtAvg(x.avg); x.calc = true; }
+    });
     return Object.values(by).filter(x => x.marks.length || x.avg != null).map(x => { const fk = F ? keyFor(F.m, x) : '', tk = keyFor(D.tch, x); x.fin = fk ? F.m[fk] : ''; x.tch = tk ? D.tch[tk] : ''; return x; })
       .sort((a, b) => ordOf(a.app) - ordOf(b.app) || a.n.localeCompare(b.n, 'cs'));
   }
@@ -452,8 +459,9 @@ const Skola = (() => {
     let h = bkStatusHTML(kid, D);
     if (!D) return h;
     const st = subjStats(D), ov = overall(D), nw = recent(D, 7), tr = trend(D), F = finOf(D), fa = finAvg(F);
-    h += `<div class="skkpi">${kt('🎓', 'Průměr', fmtAvg(ov), 'průměr předmětů', 'skTab', 'znamky', gcls(ov))}${kt('🆕', 'Za týden', String(nw.length), plural(nw.length, 'nová známka', 'nové známky', 'nových známek'), 'skTab', 'znamky')}${kt(tr === 1 ? '📈' : tr === -1 ? '📉' : '➡️', 'Poslední měsíc', tr === 1 ? 'lepší' : tr === -1 ? 'horší' : 'stejné', 'proti předtím', 'skTab', 'znamky', tr === -1 ? 'g4' : tr === 1 ? 'g1' : '')}${F ? kt('📜', 'Vysvědčení', fmtAvg(fa), finLbl(F), 'skTab', 'znamky', gcls(fa)) : kt('📚', 'Známek', String((D.marks || []).length), `z ${st.length} předmětů`, 'skTab', 'znamky')}</div>`;
-    h += `<section class="sec"><h2>Předměty</h2><div class="bksubj">${st.map(x => `<button class="bkrow" data-act="skSubj" data-id="${esc(x.id)}">${schip(x.app)}<span class="grow"><b>${esc(x.n)}</b><span class="mks">${x.marks.slice(0, 8).map(mkChip).join('')}</span></span><span class="bkavgw"><span class="bkavg ${gcls(x.avg)}">${esc(x.avgT || '–')}</span>${x.fin ? `<span class="small mut">vysv. ${esc(x.fin)}</span>` : ''}</span></button>`).join('')}</div><p class="small mut" style="margin-top:6px">Barva: zelená 1, žlutá 3, červená 5. Tučný rámeček = váha ${HV} a víc. N, A, ? = zatím bez známky.${F ? ` Vysv. = ${esc(finLbl(F))}.` : ''}</p></section>`;
+    const calc = st.some(x => x.calc);
+    h += `<div class="skkpi">${kt('🎓', 'Průměr', fmtAvg(ov), calc ? 'vypočteno z vah' : 'průměr předmětů', 'skTab', 'znamky', gcls(ov))}${kt('🆕', 'Za týden', String(nw.length), plural(nw.length, 'nová známka', 'nové známky', 'nových známek'), 'skTab', 'znamky')}${kt(tr === 1 ? '📈' : tr === -1 ? '📉' : '➡️', 'Poslední měsíc', tr === 1 ? 'lepší' : tr === -1 ? 'horší' : 'stejné', 'proti předtím', 'skTab', 'znamky', tr === -1 ? 'g4' : tr === 1 ? 'g1' : '')}${F ? kt('📜', 'Vysvědčení', fmtAvg(fa), finLbl(F), 'skTab', 'znamky', gcls(fa)) : kt('📚', 'Známek', String((D.marks || []).length), `z ${st.length} předmětů`, 'skTab', 'znamky')}</div>`;
+    h += `<section class="sec"><h2>Předměty</h2><div class="bksubj">${st.map(x => `<button class="bkrow" data-act="skSubj" data-id="${esc(x.id)}">${schip(x.app)}<span class="grow"><b>${esc(x.n)}</b><span class="mks">${x.marks.slice(0, 8).map(mkChip).join('')}</span></span><span class="bkavgw"><span class="bkavg ${gcls(x.avg)}">${esc(x.avgT || '–')}</span>${x.fin ? `<span class="small mut">vysv. ${esc(x.fin)}</span>` : ''}</span></button>`).join('')}</div><p class="small mut" style="margin-top:6px">Barva: zelená 1, žlutá 3, červená 5. Tučný rámeček = váha ${HV} a víc. N, A, ? = zatím bez známky.${calc ? ' Průměry škola nezveřejňuje – aplikace je počítá ze známek a vah, jako vážený průměr v Bakalářích.' : ''}${F ? ` Vysv. = ${esc(finLbl(F))}.` : ''}</p></section>`;
     h += `<section class="sec"><h2>Poslední známky</h2><div class="sklist">${(D.marks || []).slice(0, 12).map(m => { const x = (D.subj || {})[m.s] || {}; return `<div class="skrow bkm">${mkChip(m)}<div class="grow"><b>${esc(x.n || m.s)}</b><span class="small mut">${esc([SPEC[m.t] || '', m.cap, tnOf(m), m.w != null ? 'váha ' + m.w : ''].filter(Boolean).join(' · '))}</span></div><span class="small mut">${esc(dshort(m.d))}</span></div>`; }).join('') || '<p class="small mut">Zatím žádné známky.</p>'}</div></section>`;
     if (D.abs) {
       const a = D.abs, t = a.tot || {};
@@ -506,7 +514,7 @@ const Skola = (() => {
     const M = MODS[MOD[x.app]];
     const F = finOf(D);
     openDlg(`<div class="row" style="gap:10px;align-items:center">${schip(x.app)}<h2 class="grow">${esc(x.n)}</h2><span class="bkavg ${gcls(x.avg)}">${esc(x.avgT || '–')}</span></div>${x.note ? `<p class="small mut">${esc(x.note)}</p>` : ''}
-      ${x.tch || x.fin ? `<p class="small mut" style="margin-top:4px">${[x.tch ? 'Učí: ' + esc(x.tch) : '', x.fin && F ? `Vysvědčení (${esc(finLbl(F))}): <b>${esc(x.fin)}</b>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
+      ${x.tch || x.fin || x.calc ? `<p class="small mut" style="margin-top:4px">${[x.calc ? 'Průměr vypočtený ze známek a vah' : '', x.tch ? 'Učí: ' + esc(x.tch) : '', x.fin && F ? `Vysvědčení (${esc(finLbl(F))}): <b>${esc(x.fin)}</b>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
       <div class="sklist" style="margin-top:10px">${x.marks.map(m => `<div class="skrow bkm">${mkChip(m)}<div class="grow"><b>${esc(m.cap || tnOf(m) || 'Známka')}</b><span class="small mut">${esc([dshort(m.d), SPEC[m.t] || '', tnOf(m), m.w != null ? 'váha ' + m.w : '', m.th && m.th !== m.cap ? m.th : ''].filter(Boolean).join(' · '))}</span></div></div>`).join('') || '<p class="small mut">Zatím bez známek.</p>'}</div>
       <div class="acts">${M ? `<button class="btn ghost" data-act="skPractice" data-s="${esc(x.app)}" data-top="">${ic('next')} Procvičit</button>` : ''}<button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, x.n);
   }
