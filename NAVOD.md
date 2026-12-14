@@ -245,6 +245,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 
 - **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
 - **Rychlý tip:** nahoře napište třeba „Babička: šála 500 Kč na Vánoce“ – aplikace pozná, pro koho, cenu, příležitost i odkaz. Nový člověk se založí sám.
+- **Společný dárek pro víc lidí:** v okně tipu se u „Pro koho“ dá zaškrtnout víc lidí (a přidat i nové, víc jmen oddělte čárkou). Rychlý tip to pozná z „Babička a děda: kávovar 3000 Kč“ nebo „Jana, Petr: …“. Tip je jeden, ukáže se u každého z nich (👥 + ostatní), v Tipech jde najít filtrem kteréhokoli z nich a v Nákupech se počítá jednou. Do rozpočtu každého se počítá jeho díl ceny (u dvou lidí polovina). Když někoho smažete, společný dárek zůstane ostatním.
 - **Lidé:** narozeniny, svátek (doplní se podle kalendáře), rozpočet a poznámky. Nahoře „Co se blíží“ – Vánoce, narozeniny a svátky s počtem tipů; pod tím, kdo dnes a zítra slaví svátek.
 - **Tipy:** stav Nápad → Koupit → Koupeno → Darováno, hledání a filtry.
 - **Koupit / Možná / Nekoupit:** u každého tipu (v Tipech i v kartě člověka) jsou tři tlačítka na rychlé rozhodnutí. Druhé klepnutí vrátí tip mezi nerozhodnuté. Filtry Nerozhodnuté, Možná a Nekoupit. Do rozpočtu se počítá jen Koupit a Koupeno, Nekoupit se v Aktivních neukazuje.

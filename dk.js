@@ -57,8 +57,16 @@ const Dk = (() => {
   const people = () => Object.entries(load().data.p).filter(([, p]) => p && !p.x).map(([id, p]) => Object.assign({ id }, p)).sort((a, b) => (a.c || 0) - (b.c || 0) || String(a.name).localeCompare(String(b.name), 'cs'));
   const ideas = () => Object.entries(load().data.i).filter(([, i]) => i && !i.x).map(([id, i]) => Object.assign({ id }, i));
   const person = id => { const p = load().data.p[id]; return p && !p.x ? Object.assign({ id }, p) : null; };
-  const ideasOf = pid => ideas().filter(i => i.pid === pid);
+  /* příjemci tipu: společný dárek může být pro víc lidí (pids); starší tipy mají jen pid. pid = první příjemce, aby starší verze aplikace tip pořád ukázaly */
+  const pidsOf = i => { const a = Array.isArray(i.pids) && i.pids.length ? i.pids : i.pid ? [i.pid] : []; return a.filter((x, k) => x && a.indexOf(x) === k && person(x)); };
+  const ideasOf = pid => ideas().filter(i => pidsOf(i).includes(pid));
   const pname = pid => (person(pid) || {}).name || '?';
+  const joinN = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' a ' + a[a.length - 1] : a[0] || '');
+  const pnames = i => joinN(pidsOf(i).map(pname)) || '?';
+  /* společný dárek: do rozpočtu každého se počítá jeho díl ceny */
+  const share = i => (+i.price || 0) / Math.max(1, pidsOf(i).length);
+  const withH = (i, pid) => { const o = pidsOf(i).filter(x => x !== pid); return o.length ? `<span class="small mut dkwith" title="Společný dárek: ${esc(pnames(i))}">👥 + ${esc(joinN(o.map(pname)))}</span>` : ''; };
+  const whoPids = (pids, a) => { const L = [...new Set(pids.filter(Boolean))]; return Object.assign({}, a, { pid: L[0] || '', pids: L }); };
   function mergeIn(remote) {
     let ch = 0;
     for (const k of ['p', 'i']) for (const [id, v] of Object.entries((remote && remote[k]) || {})) { const cur = st.data[k][id]; if (v && (!cur || (v.u || 0) > (cur.u || 0))) { st.data[k][id] = v; ch++; } }
@@ -100,7 +108,12 @@ const Dk = (() => {
     return L.sort((a, b) => a.days - b.days);
   }
   const forOcc = (i, k) => !i.occ || i.occ === k || i.occ === 'kdykoli';
-  function occOf(i) { if (i.occ === 'vanoce') return { label: 'Vánoce', date: nextDate('12-24') }; const p = person(i.pid); if (i.occ === 'narozeniny' && p && p.bday) return { label: 'narozeniny', date: nextDate(p.bday) }; if (i.occ === 'svatek' && p && p.nd) return { label: 'svátek', date: nextDate(p.nd) }; return null; }
+  function occOf(i) {
+    if (i.occ === 'vanoce') return { label: 'Vánoce', date: nextDate('12-24') };
+    let b = null;
+    for (const pid of pidsOf(i)) { const p = person(pid), v = i.occ === 'narozeniny' ? p.bday : i.occ === 'svatek' ? p.nd : ''; if (v) { const d = nextDate(v); if (!b || d < b.date) b = { label: i.occ === 'narozeniny' ? 'narozeniny' : 'svátek', date: d }; } }
+    return b;
+  }
   const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function ndToday() {
     const k = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), t0 = today(), t1 = new Date(t0); t1.setDate(t0.getDate() + 1);
@@ -112,10 +125,10 @@ const Dk = (() => {
   const link = i => { const h = host(i.url); return h ? (/^https:\/\//i.test(i.url) ? `<a class="dklk" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(h)}</a>` : `<span class="dklk">${esc(h)}</span>`) : ''; };
   function personCard(p) {
     const O = { koupit: 0, cesta: 1, mozna: 2, tip: 3, koupeno: 4 }, its = ideasOf(p.id).filter(i => i.status !== 'darovano' && i.status !== 'nekoupit').sort((a, b) => (O[a.status] ?? 5) - (O[b.status] ?? 5) || (b.u || 0) - (a.u || 0));
-    const nx = personOcc(p)[0], plan = its.filter(i => ['koupit', 'cesta', 'koupeno'].includes(i.status)).reduce((a, i) => a + (+i.price || 0), 0);
+    const nx = personOcc(p)[0], plan = Math.round(its.filter(i => ['koupit', 'cesta', 'koupeno'].includes(i.status)).reduce((a, i) => a + share(i), 0));
     const bud = p.budget ? `<span class="dkbud"><span class="meter${plan > p.budget ? ' over' : ''}"><i style="width:${Math.min(100, Math.round(plan / p.budget * 100))}%"></i></span><span class="small mut">${kc(plan)} z ${kc(p.budget)}</span></span>` : '';
     return `<div class="dkp"><button class="dkpb" data-act="dkPerson" data-id="${esc(p.id)}"><b class="dkn">${esc(p.name)}</b>${nx ? `<span class="small mut">${esc(nx.label)} ${esc(showDM(isoD(nx.date)))} · ${esc(inDays(nx.days))}${nx.age ? ` (${nx.age}.)` : ''}</span>` : ''}
-      ${its.length ? `<span class="dkil">${its.slice(0, 4).map(i => `<span class="dki"><i class="dkmk s-${esc(i.status)}"></i><span class="grow">${esc(i.title)}</span><span class="small mut">${i.price ? kc(i.price) : ''}</span></span>`).join('')}</span>` : '<span class="small mut">Zatím žádný tip</span>'}${its.length > 4 ? `<span class="small mut">a ${its.length - 4} ${plural(its.length - 4, 'další', 'další', 'dalších')}</span>` : ''}${bud}</button>
+      ${its.length ? `<span class="dkil">${its.slice(0, 4).map(i => `<span class="dki"><i class="dkmk s-${esc(i.status)}"></i><span class="grow">${esc(i.title)} ${withH(i, p.id)}</span><span class="small mut">${i.price ? kc(i.price) : ''}</span></span>`).join('')}</span>` : '<span class="small mut">Zatím žádný tip</span>'}${its.length > 4 ? `<span class="small mut">a ${its.length - 4} ${plural(its.length - 4, 'další', 'další', 'dalších')}</span>` : ''}${bud}</button>
       <button class="pill dkadd" data-act="dkIdea" data-pid="${esc(p.id)}">${ic('plus')} Tip</button></div>`;
   }
   function vLide() {
@@ -133,12 +146,12 @@ const Dk = (() => {
   }
   function vTipy() {
     const f = V.dkF || (V.dkF = { p: '', s: 'aktivni', q: '' }), q = normT(f.q), O = { koupit: 0, cesta: 1, mozna: 2, tip: 3, koupeno: 4, nekoupit: 5, darovano: 6 };
-    const all = ideas(), its = all.filter(i => (f.s === 'vse' || (f.s === 'aktivni' ? i.status !== 'darovano' && i.status !== 'nekoupit' : i.status === f.s)) && (!f.p || i.pid === f.p) && (!q || normT([i.title, i.note, i.shop, pname(i.pid), host(i.url)].join(' ')).includes(q)))
+    const all = ideas(), its = all.filter(i => (f.s === 'vse' || (f.s === 'aktivni' ? i.status !== 'darovano' && i.status !== 'nekoupit' : i.status === f.s)) && (!f.p || pidsOf(i).includes(f.p)) && (!q || normT([i.title, i.note, i.shop, pnames(i), host(i.url)].join(' ')).includes(q)))
       .sort((a, b) => (O[a.status] ?? 7) - (O[b.status] ?? 7) || (b.u || 0) - (a.u || 0));
     return `<div class="row wrap dkfil" style="gap:8px;margin-top:14px"><select class="inp" id="dkFp" aria-label="Pro koho"><option value="">Všichni</option>${people().map(p => `<option value="${esc(p.id)}"${p.id === f.p ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select><input class="inp grow" id="dkFq" type="search" placeholder="Hledat" value="${esc(f.q)}"></div>
       <div class="shopwhere" style="margin-top:8px">${[['aktivni', 'Aktivní'], ['tip', 'Nerozhodnuté'], ['koupit', 'Koupit'], ['mozna', 'Možná'], ['nekoupit', 'Nekoupit'], ['cesta', 'Na cestě'], ['koupeno', 'Koupeno'], ['darovano', 'Darováno'], ['vse', 'Vše']].map(([v, l]) => `<button data-act="dkFs" data-v="${v}" aria-pressed="${f.s === v}">${l}</button>`).join('')}</div>
       <p class="small mut" style="margin-top:8px">${all.length ? `${its.length} z ${all.length}` : ''}</p>
-      <div class="dklist">${its.length ? its.map(i => `<div class="dkrow"><select class="dkst s-${esc(i.status)}" data-dkst="${esc(i.id)}" aria-label="Stav: ${esc(i.title)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k === i.status ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="grow"><b>${esc(i.title)}</b> ${link(i)}${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}<span class="small mut">${esc(pname(i.pid))} · ${esc(OC[i.occ] || 'Kdykoli')}</span></div>${decH(i)}<span class="dkpr">${i.price ? kc(i.price) : '–'}</span><button class="icon-btn" data-act="dkIdea" data-id="${esc(i.id)}" aria-label="Upravit ${esc(i.title)}">${ic('edit')}</button></div>`).join('') : `<p class="mut">${all.length ? 'Tomuhle filtru nic neodpovídá.' : 'Zatím tu není žádný tip. Napište první nahoře.'}</p>`}</div>`;
+      <div class="dklist">${its.length ? its.map(i => `<div class="dkrow"><select class="dkst s-${esc(i.status)}" data-dkst="${esc(i.id)}" aria-label="Stav: ${esc(i.title)}">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k === i.status ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="grow"><b>${esc(i.title)}</b> ${link(i)}${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}<span class="small mut">${pidsOf(i).length > 1 ? '👥 ' : ''}${esc(pnames(i))} · ${esc(OC[i.occ] || 'Kdykoli')}</span></div>${decH(i)}<span class="dkpr">${i.price ? kc(i.price) : '–'}</span><button class="icon-btn" data-act="dkIdea" data-id="${esc(i.id)}" aria-label="Upravit ${esc(i.title)}">${ic('edit')}</button></div>`).join('') : `<p class="mut">${all.length ? 'Tomuhle filtru nic neodpovídá.' : 'Zatím tu není žádný tip. Napište první nahoře.'}</p>`}</div>`;
   }
   function deadline(list) { let b = null; for (const i of list) { const o = occOf(i); if (o) { const d = daysTo(o.date); if (!b || d < b.days) b = Object.assign({}, o, { days: d }); } } return b; }
   const shipH = i => [i.shop, i.kam].filter(Boolean).map(esc).join(' · ');
@@ -146,12 +159,12 @@ const Dk = (() => {
     const buy = ideas().filter(i => i.status === 'koupit'), way = ideas().filter(i => i.status === 'cesta').sort((a, b) => (a.c || 0) - (b.c || 0)), got = ideas().filter(i => i.status === 'koupeno'), G = new Map();
     for (const i of buy) { const h = host(i.url); if (!G.has(h)) G.set(h, []); G.get(h).push(i); }
     const keys = [...G.keys()].sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, 'cs')), sum = L => L.reduce((a, i) => a + (+i.price || 0), 0), dl = deadline(buy);
-    const rowP = i => `<div class="grow"><b>${esc(i.title)}</b> ${link(i)}<span class="small mut">${esc(pname(i.pid))}${i.shop || i.kam ? ' · ' + shipH(i) : ''}</span>${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}</div><span class="dkpr">${i.price ? kc(i.price) : '–'}</span>`;
+    const rowP = i => `<div class="grow"><b>${esc(i.title)}</b> ${link(i)}<span class="small mut">${esc(pnames(i))}${i.shop || i.kam ? ' · ' + shipH(i) : ''}</span>${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}</div><span class="dkpr">${i.price ? kc(i.price) : '–'}</span>`;
     return `<div class="dkkpi"><div><b>${way.length}</b><span class="small mut">na cestě${way.length ? ' · ' + kc(sum(way)) : ''}</span></div><div><b>${got.length}</b><span class="small mut">doma, nedarováno</span></div><div><b>${buy.length}</b><span class="small mut">ke koupi${buy.length ? ' · ' + kc(sum(buy)) : ''}</span></div></div>
       ${way.length ? `<section class="sec"><h2>🚚 Na cestě</h2><div class="dklist">${way.map(i => `<div class="dkrow">${rowP(i)}<button class="btn sm" data-act="dkGot" data-id="${esc(i.id)}">✓ Dorazilo</button></div>`).join('')}</div></section>` : ''}
       ${got.length ? `<section class="sec"><h2>🏠 Doma – ještě nedarováno</h2><div class="dklist">${got.map(i => `<div class="dkrow">${rowP(i)}<button class="btn sm ghost" data-act="dkGive" data-id="${esc(i.id)}">Darováno</button></div>`).join('')}</div></section>` : ''}
       <div class="dksum" style="margin-top:14px"><b class="disp">${kc(sum(buy))}</b><span class="small mut">${buy.length ? `${buy.length} ${plural(buy.length, 'věc', 'věci', 'věcí')} ke koupi${dl ? ` · nejbližší: ${esc(dl.label)} ${esc(showDM(isoD(dl.date)))}, ${esc(inDays(dl.days))}` : ''}` : 'Nic ke koupi'}</span></div>
-      ${buy.length ? keys.map(h => { const L = G.get(h); return `<section class="sec"><div class="row"><h2 class="grow">${esc(h || 'Bez odkazu')}</h2><span class="small mut">${L.length} · ${kc(sum(L))}</span></div><div class="dklist">${L.map(i => `<label class="dkbuy"><input type="checkbox" data-dkbuy="${esc(i.id)}"><span class="grow"><b>${esc(i.title)}</b> ${link(i)}<span class="small mut">${esc(pname(i.pid))} · ${esc(OC[i.occ] || 'Kdykoli')}${i.note ? ' · ' + esc(i.note) : ''}</span></span><span class="dkpr">${i.price ? kc(i.price) : '–'}</span></label>`).join('')}</div></section>`; }).join('') : '<p class="mut" style="margin-top:12px">Tip, který chcete pořídit, přepněte na <b>Koupit</b> – objeví se tady, seřazený podle obchodu.</p>'}
+      ${buy.length ? keys.map(h => { const L = G.get(h); return `<section class="sec"><div class="row"><h2 class="grow">${esc(h || 'Bez odkazu')}</h2><span class="small mut">${L.length} · ${kc(sum(L))}</span></div><div class="dklist">${L.map(i => `<label class="dkbuy"><input type="checkbox" data-dkbuy="${esc(i.id)}"><span class="grow"><b>${esc(i.title)}</b> ${link(i)}<span class="small mut">${esc(pnames(i))} · ${esc(OC[i.occ] || 'Kdykoli')}${i.note ? ' · ' + esc(i.note) : ''}</span></span><span class="dkpr">${i.price ? kc(i.price) : '–'}</span></label>`).join('')}</div></section>`; }).join('') : '<p class="mut" style="margin-top:12px">Tip, který chcete pořídit, přepněte na <b>Koupit</b> – objeví se tady, seřazený podle obchodu.</p>'}
 `;
   }
   /* přenos ze samostatného Dárkovníku na tomtéž zařízení (stejná adresa webu) */
@@ -211,11 +224,15 @@ const Dk = (() => {
         <p class="small" id="dkPe" role="alert" style="color:var(--bad)"></p>
         <div class="acts">${p ? '<button type="button" class="btn ghost" id="dkPx">Smazat</button>' : '<button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button>'}<button type="submit" class="btn">${p ? 'Uložit' : 'Přidat'}</button></div>
       </form>
-      ${p ? `<h3 style="margin-top:16px">Tipy</h3><div class="dklist">${ideasOf(p.id).sort((a, b) => (a.c || 0) - (b.c || 0)).map(i => `<div class="dkrow"><i class="dkmk s-${esc(i.status)}"></i><div class="grow"><b>${esc(i.title)}</b>${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}<span class="small mut"><span class="dkstl">${esc(ST[i.status])}</span>${i.price ? ' · ' + kc(i.price) : ''}</span></div>${decH(i)}<button class="icon-btn" data-act="dkIdea" data-id="${esc(i.id)}" aria-label="Upravit">${ic('edit')}</button></div>`).join('') || '<p class="small mut">Zatím žádný.</p>'}</div><button class="btn ghost" data-act="dkIdea" data-pid="${esc(p.id)}" style="margin-top:8px">${ic('plus')} Přidat tip</button>` : ''}`, d => {
+      ${p ? `<h3 style="margin-top:16px">Tipy</h3><div class="dklist">${ideasOf(p.id).sort((a, b) => (a.c || 0) - (b.c || 0)).map(i => `<div class="dkrow"><i class="dkmk s-${esc(i.status)}"></i><div class="grow"><b>${esc(i.title)}</b>${i.note ? `<span class="small mut dknote">${esc(i.note)}</span>` : ''}<span class="small mut"><span class="dkstl">${esc(ST[i.status])}</span>${i.price ? ' · ' + kc(i.price) : ''}</span>${withH(i, p.id)}</div>${decH(i)}<button class="icon-btn" data-act="dkIdea" data-id="${esc(i.id)}" aria-label="Upravit">${ic('edit')}</button></div>`).join('') || '<p class="small mut">Zatím žádný.</p>'}</div><button class="btn ghost" data-act="dkIdea" data-pid="${esc(p.id)}" style="margin-top:8px">${ic('plus')} Přidat tip</button>` : ''}`, d => {
       const hint = () => { const g = ndFor($('#dkPn', d).value); $('#dkPh', d).textContent = !$('#dkPd', d).value && g.length ? `Svátek podle kalendáře: ${g.map(showDM).join(', ')}` : ''; };
       $('#dkPn', d).addEventListener('input', hint); hint();
       const x = $('#dkPx', d);
-      if (x) x.onclick = () => confirmDlg(`Smazat ${p.name}?`, 'Smažou se i jeho tipy.', 'Smazat', () => { put('p', p.id, Object.assign({}, st.data.p[p.id], { x: 1 })); for (const i of ideasOf(p.id)) put('i', i.id, Object.assign({}, st.data.i[i.id], { x: 1 })); toast('Smazáno.'); renderTab(); }, 'Nechat', true);
+      const shared = ideasOf(p.id).filter(i => pidsOf(i).length > 1).length;
+      if (x) x.onclick = () => confirmDlg(`Smazat ${p.name}?`, shared ? `Smažou se i jeho tipy. ${shared === 1 ? 'Společný dárek zůstane' : 'Společné dárky zůstanou'} ostatním.` : 'Smažou se i jeho tipy.', 'Smazat', () => {
+        for (const i of ideasOf(p.id)) { const o = st.data.i[i.id], rest = pidsOf(i).filter(z => z !== p.id); put('i', i.id, rest.length ? whoPids(rest, o) : Object.assign({}, o, { x: 1 })); }
+        put('p', p.id, Object.assign({}, st.data.p[p.id], { x: 1 })); toast('Smazáno.'); renderTab();
+      }, 'Nechat', true);
       $('#dkPF', d).onsubmit = ev => {
         ev.preventDefault();
         const name = cap($('#dkPn', d).value.trim()).slice(0, 60), bd = parseDate($('#dkPb', d).value), nd = parseDate($('#dkPd', d).value);
@@ -230,11 +247,13 @@ const Dk = (() => {
   function dlgIdea(id, pid, pre) {
     const i0 = id ? load().data.i[id] : null; if (id && (!i0 || i0.x)) return;
     const i = i0 || Object.assign({ pid: pid || '', title: '', url: '', price: null, occ: 'kdykoli', status: 'tip', note: '' }, pre || {});
-    const ps = people();
+    const ps = people(), cur = pidsOf(i), isNew = !ps.length || !!(pre && pre.newName);
     openDlg(`<h2>${i0 ? 'Upravit tip' : 'Nový tip'}</h2>
       <form id="dkIF" autocomplete="off">
-        <label class="field"><span>Pro koho</span><select class="inp" id="dkIp">${ps.map(p => `<option value="${esc(p.id)}"${p.id === i.pid ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="__new"${ps.some(p => p.id === i.pid) ? '' : ' selected'}>+ Nový člověk…</option></select></label>
-        <label class="field" id="dkInl"${ps.some(p => p.id === i.pid) ? ' hidden' : ''}><span>Jméno nového člověka</span><input class="inp" id="dkIn" maxlength="60" value="${esc((pre && pre.newName) || '')}"></label>
+        <fieldset class="field dkwho"><legend>Pro koho <span class="small mut">– jde vybrat víc lidí, dárek pak bude společný</span></legend>
+          <div class="dkchips">${ps.map(p => `<label class="dkchip"><input type="checkbox" name="dkIp" value="${esc(p.id)}"${cur.includes(p.id) ? ' checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}<label class="dkchip"><input type="checkbox" id="dkInew"${isNew ? ' checked' : ''}><span>+ Nový člověk</span></label></div></fieldset>
+        <label class="field" id="dkInl"${isNew ? '' : ' hidden'}><span>Jméno nového člověka</span><input class="inp" id="dkIn" maxlength="120" placeholder="víc jmen oddělte čárkou" value="${esc((pre && pre.newName) || '')}"></label>
+        <p class="small mut" id="dkIw" aria-live="polite"></p>
         <label class="field"><span>Co</span><input class="inp" id="dkIt" maxlength="140" value="${esc(i.title)}" required></label>
         <label class="field"><span>Odkaz (nepovinné)</span><input class="inp" id="dkIu" type="url" inputmode="url" placeholder="https://…" value="${esc(i.url || '')}"></label>
         <div class="row wrap" style="gap:10px"><label class="field"><span>Cena (Kč)</span><input class="inp" id="dkIr" inputmode="numeric" value="${esc(i.price != null ? i.price : '')}" style="max-width:140px"></label>
@@ -246,18 +265,27 @@ const Dk = (() => {
         <p class="small" id="dkIe" role="alert" style="color:var(--bad)"></p>
         <div class="acts">${i0 ? '<button type="button" class="btn ghost" id="dkIdel">Smazat</button>' : '<button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button>'}<button type="submit" class="btn">${i0 ? 'Uložit' : 'Přidat tip'}</button></div>
       </form>`, d => {
-      $('#dkIp', d).onchange = e => { $('#dkInl', d).hidden = e.target.value !== '__new'; };
+      const newNames = () => ($('#dkInew', d).checked ? $('#dkIn', d).value.split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean) : []);
+      const who = () => {
+        $('#dkInl', d).hidden = !$('#dkInew', d).checked;
+        const n = $$('input[name=dkIp]:checked', d).length + newNames().length, pr = num($('#dkIr', d).value);
+        $('#dkIw', d).textContent = n > 1 ? `Společný dárek pro ${n} ${plural(n, 'člověka', 'lidi', 'lidí')}${pr ? ` – do rozpočtu každého se počítá ${kc(Math.round(pr / n))}` : ' – do rozpočtu každého se počítá díl ceny'}.` : '';
+      };
+      $$('.dkchips input', d).forEach(x => { x.onchange = () => { who(); if (x.id === 'dkInew' && x.checked) $('#dkIn', d).focus(); }; });
+      $('#dkIn', d).addEventListener('input', who); $('#dkIr', d).addEventListener('input', who); who();
       const del = $('#dkIdel', d);
       if (del) del.onclick = () => confirmDlg('Smazat tip?', `„${i0.title}“ zmizí.`, 'Smazat', () => { put('i', id, Object.assign({}, i0, { x: 1 })); toast('Tip je smazaný.'); renderTab(); }, 'Nechat', true);
       $('#dkIF', d).onsubmit = ev => {
         ev.preventDefault();
-        const er = $('#dkIe', d), title = cap($('#dkIt', d).value.trim()).slice(0, 140); let pid2 = $('#dkIp', d).value;
+        const er = $('#dkIe', d), title = cap($('#dkIt', d).value.trim()).slice(0, 140), url = $('#dkIu', d).value.trim();
         if (!title) { er.textContent = 'Napište, co by to mělo být.'; return; }
-        if (pid2 === '__new') { const nm = cap($('#dkIn', d).value.trim()).slice(0, 60); if (!nm) { er.textContent = 'Napište jméno, pro koho tip je.'; return; } pid2 = ensurePerson(nm); }
-        const url = $('#dkIu', d).value.trim();
         if (url && !/^https?:\/\//i.test(url)) { er.textContent = 'Odkaz musí začínat https://'; return; }
-        put('i', id || nid(), { pid: pid2, title, url: url.slice(0, 500), price: num($('#dkIr', d).value), occ: $('#dkIo', d).value, status: $('#dkIs', d).value, note: $('#dkIx', d).value.trim().slice(0, 1000), shop: $('#dkIsh', d).value.trim().slice(0, 120), kam: $('#dkIk', d).value.trim().slice(0, 120), c: i0 ? i0.c : now() });
-        closeDlg(); toast(i0 ? 'Uloženo.' : 'Tip je zapsaný.'); renderTab();
+        const nn = newNames(); let pids = $$('input[name=dkIp]:checked', d).map(x => x.value);
+        if ($('#dkInew', d).checked && !nn.length) { er.textContent = 'Napište jméno nového člověka.'; return; }
+        if (!pids.length && !nn.length) { er.textContent = 'Vyberte, pro koho tip je.'; return; }
+        pids = pids.concat(nn.map(ensurePerson));
+        put('i', id || nid(), whoPids(pids, { title, url: url.slice(0, 500), price: num($('#dkIr', d).value), occ: $('#dkIo', d).value, status: $('#dkIs', d).value, note: $('#dkIx', d).value.trim().slice(0, 1000), shop: $('#dkIsh', d).value.trim().slice(0, 120), kam: $('#dkIk', d).value.trim().slice(0, 120), c: i0 ? i0.c : now() }));
+        closeDlg(); toast(i0 ? 'Uloženo.' : new Set(pids).size > 1 ? `Společný tip je zapsaný – ${joinN([...new Set(pids)].map(pname))}.` : 'Tip je zapsaný.'); renderTab();
       };
     }, i0 ? 'Upravit tip' : 'Nový tip');
   }
@@ -265,17 +293,23 @@ const Dk = (() => {
     const f = people().find(p => normT(p.name) === normT(name)); if (f) return f.id;
     const id = nid(); put('p', id, { name: cap(name).slice(0, 60), bday: '', nd: ndFor(name)[0] || '', budget: null, notes: '', c: now() }); return id;
   }
+  /* „Babička a děda: …“, „Jana, Petr: …“ – víc lidí; když se někdo přesně tak jmenuje, je to jeden člověk */
+  function namesIn(s) {
+    const t = String(s || '').trim(); if (!t) return [];
+    if (people().some(p => normT(p.name) === normT(t))) return [t];
+    return t.split(/\s*(?:[,;+&]|\s(?:a|i)\s)\s*/i).map(x => x.trim()).filter(Boolean);
+  }
   function addIdeas(pid, list) {
-    load(); const t = now(), n = list.length;
-    list.forEach((x, k) => { st.data.i[nid()] = { pid, title: cap(String(x.title || '').trim()).slice(0, 140), url: /^https:\/\//i.test(x.url || '') ? String(x.url).slice(0, 500) : '', price: num(x.price), occ: OC[x.occ] ? x.occ : 'kdykoli', status: ST[x.status] ? x.status : 'tip', note: String(x.note || '').trim().slice(0, 1000), shop: String(x.shop || '').trim().slice(0, 120), kam: String(x.kam || '').trim().slice(0, 120), c: t + k, u: t + n - k }; });
+    load(); const t = now(), n = list.length, who = whoPids([].concat(pid || []), {});
+    list.forEach((x, k) => { st.data.i[nid()] = { pid: who.pid, pids: who.pids, title: cap(String(x.title || '').trim()).slice(0, 140), url: /^https:\/\//i.test(x.url || '') ? String(x.url).slice(0, 500) : '', price: num(x.price), occ: OC[x.occ] ? x.occ : 'kdykoli', status: ST[x.status] ? x.status : 'tip', note: String(x.note || '').trim().slice(0, 1000), shop: String(x.shop || '').trim().slice(0, 120), kam: String(x.kam || '').trim().slice(0, 120), c: t + k, u: t + n - k }; });
     persist(); soon(200); return n;
   }
   function quick(raw) {
     const q = parseQuick(raw); if (!q.title) { toast('Napište, co by to mělo být.'); return; }
     if (!q.person) { dlgIdea(null, V.dkF && V.dkF.p || '', { title: q.title, url: q.url, price: q.price, occ: q.occ }); return; }
-    const pid = ensurePerson(q.person);
-    put('i', nid(), { pid, title: q.title, url: q.url, price: q.price, occ: q.occ, status: 'tip', note: '', c: now() });
-    toast(`Tip pro ${pname(pid)} je zapsaný.`); renderTab();
+    const pids = [...new Set(namesIn(q.person).map(ensurePerson))];
+    put('i', nid(), whoPids(pids, { title: q.title, url: q.url, price: q.price, occ: q.occ, status: 'tip', note: '', c: now() }));
+    toast(pids.length > 1 ? `Společný tip je zapsaný – ${joinN(pids.map(pname))}.` : `Tip pro ${pname(pids[0])} je zapsaný.`); renderTab();
   }
 
   function init() {
@@ -309,5 +343,5 @@ const Dk = (() => {
     dkImport: () => { const n = importOld(); toast(n ? `Přeneseno ${n} ${plural(n, 'položka', 'položky', 'položek')}.` : 'Nebylo co přenést.'); renderTab(); },
     dkImportNo: () => { lsSet('jx1:dkimp', '1'); renderTab(); }
   };
-  return { init, view, homeInfo, acts, sync, _: { parseQuick, ndFor, people, ideas, load, importOld, oldData, occasions, addIdeas, ensurePerson, ST, patch: (id, pt) => { const i = load().data.i[id]; if (i && !i.x) put('i', id, Object.assign({}, i, pt)); } } };
+  return { init, view, homeInfo, acts, sync, _: { parseQuick, ndFor, people, ideas, load, importOld, oldData, occasions, addIdeas, ensurePerson, ST, pidsOf, namesIn, occOf, patch: (id, pt) => { const i = load().data.i[id]; if (i && !i.x) put('i', id, Object.assign({}, i, pt)); } } };
 })();

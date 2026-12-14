@@ -974,6 +974,16 @@ body[data-lang=vo]{--c:#93325f;--cT:#7e2a52;--cSoft:#f6e6ed;--cDeep:#4a1830;--mc
 .dklk{font-size:13px;color:var(--cT)}
 .dknote{color:var(--ink)}
 .dksum{display:grid;gap:2px;margin-top:14px}.dksum b{font-size:30px}
+/* Dárkovník – společný dárek pro víc lidí */
+.dkwho{border:0;padding:0;margin:14px 0 0;min-width:0}.dkwho legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}.dkwho legend .mut{font-weight:400}
+.dkchips{display:flex;flex-wrap:wrap;gap:8px}
+.dkchip{position:relative;display:inline-flex;cursor:pointer}
+.dkchip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.dkchip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:600;color:var(--ink)}
+.dkchip input:checked+span{background:#b5179e;border-color:#b5179e;color:#fff}
+.dkchip input:checked+span::before{content:"✓";margin-right:6px}
+.dkchip input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px}
+.dkwith{white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dkoc.soon{background:#2a1424}:root:not([data-theme=light]) .dkst.s-koupit{background:#3a2410;color:#ffc078}:root:not([data-theme=light]) .dkst.s-darovano{background:#33142a;color:#f3a6dd}}
 :root[data-theme=dark] .dkoc.soon{background:#2a1424}:root[data-theme=dark] .dkst.s-koupit{background:#3a2410;color:#ffc078}:root[data-theme=dark] .dkst.s-darovano{background:#33142a;color:#f3a6dd}
 .pmlist{display:grid;gap:8px;margin-top:10px}
