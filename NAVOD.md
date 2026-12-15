@@ -19,7 +19,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `pz.js` | poznávačka ptáků (fotky z Wikipedie nebo z učebnice, kartičky, psaní jmen, zkouška nanečisto) |
 | `shop.js` | nákupní seznam (společný, soukromá sekce rodičů, obchody, oblíbené s fotkami) |
 | `acct.js` | účty: přihlášení jménem a heslem, správce rodiny a práva, na každém zařízení stejná rodina |
-| `dk.js` | Dárkovník: soukromé tipy na dárky každého člena (lidé, data, tipy, nákup dárků) |
+| `dk.js` | Dárkovník: soukromé tipy na dárky každého člena (lidé, data, tipy, nákup dárků) a společní lidé – třeba děti pro oba rodiče |
 | `uk.js` | úkolovník: úkoly pro děti (domácnost, škola), potvrzení, odškrtnutí, pochvala a body, spojení s nákupem |
 | `kal.js` | rodinný kalendář a odpočet (svátky, prázdniny, narozeniny, Kalendář Google) |
 | `lek.js` | léky a vitamíny: rozvrh pro každého, připomínky, hlídání, co se s čím bere, denní součty a limity |
@@ -62,7 +62,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
   - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou.
   - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
-  - **Dárky** – soukromý Dárkovník každého přihlášeného.
+  - **Dárky** – soukromý Dárkovník každého přihlášeného; děti jde mít společné s druhým rodičem.
   - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 - **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
 
@@ -243,7 +243,12 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 
 ## Dárkovník
 
-- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
+- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Když si někdo na vašem zařízení přepne na svůj profil, Dárky se mu neukážou. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
+- **Společné děti (nebo kdokoli další):** Dárky → Pro koho → **Sdílet** → koho a s kým. Druhý rodič pak u nich vidí totéž co vy a může to měnit: tipy, ceny, stav nákupů, rozpočet i poznámky. Ostatní lidé z vašeho Dárkovníku zůstanou jen vám.
+  - **Druhý rodič už má svoje tipy:** v Dárkách mu aplikace nabídne **Propojit** – jeho tipy se přidají ke společným. **Nechat zvlášť** je nechá jen jemu; propojit je jde kdykoli později v kartě člověka.
+  - **Kdo co koupil:** u společných tipů je vidět, kdo tip přidal a kdo ho koupil nebo objednal („Koupeno – Zuzana“), ať totéž nekoupí oba.
+  - **Děti nic neuvidí, ani jedno u druhého.** Kdo od vás dostává dárky, toho mezi ty, kdo je vidí, vybrat nejde – hlídá to aplikace i server.
+  - **Přestat sdílet:** karta člověka → **Sdílení** → Přestat sdílet. Oba si necháte vlastní kopii se vším, co tam v tu chvíli je. Sdílení mění ten, kdo ho nastavil; druhý může ze sdílení odejít.
 - **Rychlý tip:** nahoře napište třeba „Babička: šála 500 Kč na Vánoce“ – aplikace pozná, pro koho, cenu, příležitost i odkaz. Nový člověk se založí sám.
 - **Společný dárek pro víc lidí:** v okně tipu se u „Pro koho“ dá zaškrtnout víc lidí (a přidat i nové, víc jmen oddělte čárkou). Rychlý tip to pozná z „Babička a děda: kávovar 3000 Kč“ nebo „Jana, Petr: …“. Tip je jeden, ukáže se u každého z nich (👥 + ostatní), v Tipech jde najít filtrem kteréhokoli z nich a v Nákupech se počítá jednou. Do rozpočtu každého se počítá jeho díl ceny (u dvou lidí polovina). Když někoho smažete, společný dárek zůstane ostatním.
 - **Lidé:** narozeniny, svátek (doplní se podle kalendáře), rozpočet a poznámky. Nahoře „Co se blíží“ – Vánoce, narozeniny a svátky s počtem tipů; pod tím, kdo dnes a zítra slaví svátek.
@@ -327,6 +332,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
   
   Heslo zadává jen správce sám. Funkce `expres-prace` pak tlačítko Odeslat účetní zapne.
 
+- Společní lidé v Dárkách jsou na serveru (Supabase) v tabulkách `expres.gift_people`, `expres.gift_members` (kdo je vidí) a `expres.gift_ideas`; aplikace s nimi pracuje přes funkce `expres_giftsh_sync`, `expres_giftsh_set`, `expres_giftsh_join` a `expres_giftsh_leave`. Dokud je server nemá, aplikace **Sdílet** nenabízí.
 - Skryté recepty a soukromé léky potřebují na serveru (Supabase) tabulku `expres.priv` a funkce `expres_priv_get` a `expres_priv_put`, připomínky léků druh upozornění `med`. Dokud server aktualizovaný není, aplikace volbu **Jen já** nenabízí a připomínky léků posílá jako běžná rodinná upozornění.
 
 ## 4. Zálohy (důležité)
