@@ -271,7 +271,8 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **🏷️ Je někde v akci?** v úpravě věci (tužka) hledá tu věc v akcích všech obchodů na Kupi.cz.
 - **🏷️ Hlídané akce:** u věci **Hlídat akce** – pod seznamem je pak přehled hlídaných věcí s odkazem na akce. Volitelně **připomínka v pátek v 17:00**, že vyšly letáky na příští týden (musí být zapnutá upozornění v telefonu). Letáky aplikace sama nečte – odkazuje na Kupi.cz; kdo chce upozornění přímo na konkrétní zboží, může si je nastavit v aplikaci Kupi.
 - **Můj nákup:** člen se zapnutým „Vlastní nákupní seznam“ (Přístupy) má na svém telefonu jen vlastní seznam – rodinný ani soukromou sekci nevidí.
-- **Oblíbené:** dlaždice s obrázkem nebo vlastní fotkou – klepnutím přidat, dalším odebrat.
+- **Oblíbené:** dlaždice s obrázkem nebo vlastní fotkou – klepnutím přidat, dalším odebrat. Pás zůstane posunutý tam, kde jste byli. Chleba má bochník, vedle je Toustový chléb; rohlíky jsou normální a celozrnné (obrázek se vybírá podle názvu, jde změnit v **Upravit**).
+- **Kolik kusů:** hned po přidání se pod oblíbenými objeví „Rohlíky – kolik kusů?“ s čísly. V seznamu je u každé věci tlačítko s počtem (dokud není vyplněný, je na něm „ks“) – klepnutím vyberete číslo nebo napíšete jiné množství (2 l, 500 g). Počet je vidět i na dlaždici. Když něco kupujete pokaždé ve stejném počtu, nastavte to v Oblíbených → **Kolik obvykle**.
 - **Jdu nakupovat / Nakoupeno:** ostatním přijde upozornění (zapíná se v ⚙ na každém telefonu zvlášť).
 - Funguje i v obchodě bez signálu, změny se pošlou, až bude internet.
 
