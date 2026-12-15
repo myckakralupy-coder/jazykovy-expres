@@ -73,13 +73,14 @@ const Prace = (() => {
   /* klíče, které tahle verze zná; ostatní (z novější verze aplikace) se nechají beze změny, aby se při sdílení neztratily */
   const KNOWN = new Set(['v', 'firms', 'steps', 'stepsAt', 'fakOff', 'done', 'cash', 'docs', 'months', 'sent', 'me', 'fak', 'fakLast', 'fb', 'ship', 'updatedAt']);
   const extraOf = o => { const x = {}; for (const k of Object.keys(o || {})) if (!KNOWN.has(k)) x[k] = o[k]; return x; };
+  const fbX = (o, k, f) => (o.fb && o.fb[k] && typeof o.fb[k] === 'object' && o.fb[k][f] ? o.fb[k] : null);
   function norm(o) {
     o = o && typeof o === 'object' ? o : {};
     const firms = Array.isArray(o.firms) && o.firms.length ? o.firms : FIRMS0.map(f => Object.assign({ def: true }, f));
     const steps = o.steps && typeof o.steps === 'object' ? o.steps : {};
     for (const f of firms) if (!Array.isArray(steps[f.id])) steps[f.id] = (STEPS0[f.id] || []).map(s => Object.assign({}, s));
     const obj = k => (o[k] && typeof o[k] === 'object' ? o[k] : {});
-    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0 }, ship: normShip(o.ship), updatedAt: o.updatedAt || 0, ...extraOf(o) };
+    return { v: 1, firms, steps, stepsAt: obj('stepsAt'), fakOff: o.fakOff || 0, done: obj('done'), cash: obj('cash'), docs: obj('docs'), months: obj('months'), sent: obj('sent'), me: obj('me'), fak: o.fak && o.fak.blob ? o.fak : null, fakLast: obj('fakLast'), fb: { posts: o.fb && o.fb.posts && typeof o.fb.posts === 'object' ? o.fb.posts : {}, tpl: o.fb && Array.isArray(o.fb.tpl) && o.fb.tpl.length ? o.fb.tpl : TPL0.slice(), tplAt: (o.fb && o.fb.tplAt) || 0, bot: fbX(o, 'bot', 'key'), hook: fbX(o, 'hook', 'at'), last: fbX(o, 'last', 'at'), run: fbX(o, 'run', 'at'), grp: o.fb && typeof o.fb.grp === 'string' ? o.fb.grp : '', grpAt: (o.fb && o.fb.grpAt) || 0 }, ship: normShip(o.ship), updatedAt: o.updatedAt || 0, ...extraOf(o) };
   }
   function data() { const k = KEY(); if (!D || DK !== k) { let o = null; try { o = JSON.parse(lsGet(k) || 'null'); } catch (e) { o = null; } D = norm(o); DK = k; } return D; }
   function persist() { if (!lsSet(KEY(), JSON.stringify(data()))) toast('Práci se nepovedlo uložit – v zařízení je málo místa.'); }
@@ -134,6 +135,8 @@ const Prace = (() => {
       return n;
     });
     if ((R.fb.tplAt || 0) > (o.fb.tplAt || 0)) { o.fb.tpl = R.fb.tpl; o.fb.tplAt = R.fb.tplAt; }
+    for (const k of ['bot', 'hook', 'last', 'run']) if (R.fb[k] && (!o.fb[k] || (R.fb[k].at || 0) > (o.fb[k].at || 0))) o.fb[k] = R.fb[k];
+    if ((R.fb.grpAt || 0) > (o.fb.grpAt || 0)) { o.fb.grp = R.fb.grp; o.fb.grpAt = R.fb.grpAt; }
     for (const k of ['orders', 'cust', 'items']) o.ship[k] = mergeMap(o.ship[k], R.ship[k]);
     if ((R.ship.cfgAt || 0) > (o.ship.cfgAt || 0)) { o.ship.cfg = R.ship.cfg; o.ship.cfgAt = R.ship.cfgAt; }
     if (R.ship.imp && (!o.ship.imp || (R.ship.imp.at || 0) > (o.ship.imp.at || 0))) o.ship.imp = R.ship.imp;
@@ -435,7 +438,7 @@ const Prace = (() => {
       <button class="btn sm ghost" data-act="prFirm" data-f="${esc(f.id)}" aria-label="Nastavení – ${esc(f.name)}">${ic('cog')}</button></div>
       <div class="row prmon"><b class="grow">Uzávěrka za ${esc(mName(m))}</b><span class="small mut">${p.done} z ${p.n}</span></div><div class="mbar"><i style="width:${pct}%"></i></div>
       <div class="prsteps">${p.list.map(i => stepRow(f, m, i)).join('')}</div>
-      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button>${f.id === 'fa' ? `<button class="btn sm ghost" data-act="prFb">📣 Objednávky z FB${fbAsk() ? ` (${fbAsk()})` : ''}</button>${typeof Ship !== 'undefined' ? Ship.firmBtn() : ''}` : ''}</div></section>`;
+      <div class="acts prfa"><button class="btn sm" data-act="prMonth" data-f="${esc(f.id)}" data-m="${m}">Celý měsíc</button><button class="btn sm ghost" data-act="prScan" data-f="${esc(f.id)}" data-m="${m}">📷 Skenovat doklad</button>${f.id === 'fa' ? `<button class="btn sm ghost" data-act="prFb">📣 Objednávky z FB${fbAsk() ? ` (${fbAsk()})` : ''}</button>${fbHook() ? '<button class="btn sm ghost" data-act="prFbRun">🔄 Načíst z FB</button>' : ''}${typeof Ship !== 'undefined' ? Ship.firmBtn() : ''}` : ''}</div></section>`;
   }
   function monthsTable() {
     const ms = [], cur = mOf(today()); for (let i = 0; i < 12; i++) ms.push(mAdd(cur, -i));
@@ -606,6 +609,122 @@ ${GROK_F}`;
   }
   /* jak dostat příspěvky z Facebooku do aplikace – Grok sám na Facebook nevidí, snímky mu dává uživatel */
   const FBHOW = `<ol class="small prhow"><li><b>Prompt pro Groka</b> – zkopírujte ho a vložte do Groka (stačí jednou na začátku konverzace).</li><li>Na Facebooku otevřete prodejní příspěvek, rozbalte komentáře a udělejte <b>snímek obrazovky</b>. Pošlete ho Grokovi a připište <b>odkaz na příspěvek</b> (… → Kopírovat odkaz). Víc příspěvků můžete poslat najednou.</li><li>Grok odpoví blokem JSON – zkopírujte ho (tlačítko Kopírovat u bloku).</li><li>Tady klepněte na <b>Vložit od Groka</b> → <b>Vložit ze schránky</b>.</li></ol><p class="small mut">Grok sám na Facebook nevidí a do aplikace nic nepošle – snímky mu dáváte vy a jeho odpověď vložíte sem.</p>`;
+  /* ---------- Grok bot: na svém počítači projde Facebook a pošle příspěvky do schránky aplikace ----------
+     Povel dá tlačítko Načíst nové (přes webhook rutiny v Grok Botu, volá ho server) a rutina se v Grok Botu spouští i sama
+     každé 3 dny. Když se Facebook 3 dny nekontroloval, aplikace při otevření Práce pošle povel sama. Schránku si aplikace
+     vyzvedává při otevření Práce a po povelu každých 45 s (nejdéle 30 minut). */
+  const fbHook = () => { const h = fbD().hook; return h && h.blob && !h.off ? h : null; };
+  const fbLink = () => { const b = fbD().bot; return b ? `${new URL('grok.html', location.href).href.replace(/[?#].*$/, '')}#k=${b.key}` : ''; };
+  const grpList = () => String(fbD().grp || '').split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 20);
+  async function fbBotKey() { const d = fbD(); if (d.bot && d.bot.key) return d.bot.key; const r = await fn('fbkey', {}); if (!r || !r.ok || !r.key) throw new Error((r && r.err) || 'Klíč pro import se nepodařilo vytvořit.'); d.bot = { key: r.key, at: r.at || Date.now() }; save(); return r.key; }
+  function botText() {
+    const c = Sync.cfg(), d = fbD(), g = grpList();
+    return `Rutina „Facebook → Rodinný expres“ (e-shop Fashion Avenue)
+
+Úkol: na Facebooku najdi objednávky a dotazy pod našimi prodejními příspěvky a pošli je do aplikace Rodinný expres. Na Facebooku nic nepiš, nelajkuj, neodpovídej a nic neměň – jen čti.
+
+1. Na svém počítači otevři v prohlížeči Facebook (jsi přihlášený) a projdi:
+${g.length ? g.map(x => '   – ' + x).join('\n') : '   – skupiny a stránky, kde Fashion Avenue prodává (když je neznáš, zeptej se mě a zapamatuj si je)'}
+2. Vezmi naše prodejní příspěvky z posledních 14 dní. U každého rozbal všechny komentáře i odpovědi („Zobrazit další komentáře“, „Zobrazit odpovědi“).
+3. Sestav JSON podle pravidel a formátu níže.
+4. Pošli ho do aplikace z terminálu: ulož do souboru fb.json objekt {"op": "fbin", "key": "${d.bot ? d.bot.key : ''}", "prispevky": [ … ]} a spusť:
+   curl -sS -X POST "${c.url}/functions/v1/expres-prace" -H "apikey: ${c.key}" -H "Content-Type: application/json" --data-binary @fb.json
+   Odpověď {"ok":true,…} znamená hotovo. Když terminál nejde, otevři v prohlížeči ${fbLink()} , vlož celý JSON do pole a klikni na „Odeslat do aplikace“.
+5. Pošli všechny příspěvky z posledních 14 dní, i když se zdá, že nic nového nepřibylo – aplikace si sama pozná, co už má.
+6. Nakonec napiš jednou větou, kolik příspěvků a komentářů jsi poslal, nebo co nešlo.
+Klíč a odkaz pro import nikomu jinému neposílej.
+
+Pravidla pro JSON:
+${GROK_R.map((r, i) => `${i + 1}. ${r}`).join('\n')}
+
+Formát JSONu:
+${GROK_F}`;
+  }
+  let fbPullAt = 0, fbPullBusy = false, fbPoll = null, fbAutoDone = false;
+  const stopPoll = () => { if (fbPoll) { clearInterval(fbPoll); fbPoll = null; } };
+  /* vyzvednout schránku: příspěvky od Grok bota se načtou stejně jako vložené ručně */
+  async function fbPull(o) {
+    o = o || {};
+    if (fbPullBusy || !can() || !login() || typeof Sync === 'undefined' || !Sync.linked) return 0;
+    if (!o.force && Date.now() - fbPullAt < 60e3) return 0;
+    fbPullBusy = true; fbPullAt = Date.now();
+    try {
+      const r = await fn('fbpull', {});
+      if (!r || !r.ok || !Array.isArray(r.items) || !r.items.length) { if (o.manual) toast('Od Grok bota zatím nic nepřišlo.'); return 0; }
+      let posts = 0, nc = 0, na = 0; const names = [];
+      for (const it of r.items) { names.push(it.name); try { const x = fbImport(JSON.stringify({ prispevky: it.prispevky || [] })); posts += x.posts; nc += x.newC; na += x.newAsk; } catch (e) { /* prázdná nebo vadná zásilka se zahodí */ } }
+      fbD().last = { at: Date.now(), n: posts, c: nc, a: na }; save();
+      try { await fn('fbdone', { names }); } catch (e) { /* smaže se příště */ }
+      if (posts) { stopPoll(); toast(`Grok bot poslal ${posts} ${posts === 1 ? 'příspěvek' : posts < 5 ? 'příspěvky' : 'příspěvků'} – nových komentářů ${nc} (objednávek a dotazů ${na}).`); if (V.tab === 'prace') renderTab(); }
+      return posts;
+    } catch (e) { if (o.manual) toast(e.message); return 0; }
+    finally { fbPullBusy = false; }
+  }
+  function startPoll() { stopPoll(); const t0 = Date.now(); fbPoll = setInterval(() => { if (Date.now() - t0 > 30 * 60e3) { stopPoll(); return; } if (!document.hidden) fbPull({ force: true }); }, 45e3); }
+  /* povel Grok botovi: projdi Facebook a pošli nové */
+  async function grokRun(auto) {
+    const d = fbD(), h = fbHook(); if (!h) { if (!auto) dlgBot(); return; }
+    try {
+      const r = await fn('grokrun', { blob: h.blob, info: { posledni: d.last ? new Date(d.last.at).toISOString().slice(0, 10) : '', skupiny: grpList() } });
+      if (!r || !r.ok) { toast(((r && r.err) || 'Povel se nepodařilo poslat.') + (r && r.relink ? ' Nastavení: Facebook → ⚙ Grok bot.' : '')); return; }
+      d.run = { at: Date.now(), by: meName(), auto: !!auto }; save(); /* čas tohohle zařízení – kvůli porovnání s posledním načtením */
+      if (V.tab === 'prace') renderTab();
+      toast(auto ? 'Facebook se 3 dny nekontroloval – Grok bot dostal povel načíst nové.' : 'Grok bot dostal povel. Nové objednávky se tu objeví, až Facebook projde (obvykle do pár minut).');
+      startPoll();
+    } catch (e) { toast(e.message); }
+  }
+  /* při otevření Práce: vyzvednout schránku a po 3 dnech bez kontroly poslat povel */
+  function fbAuto() {
+    if (!can()) return;
+    setTimeout(() => fbPull({}), 600);
+    const d = fbD(); if (!fbHook() || fbAutoDone) return;
+    const last = Math.max(d.last ? d.last.at : 0, d.run ? d.run.at : 0, d.hook ? d.hook.at : 0);
+    if (Date.now() - last > 3 * 864e5) { fbAutoDone = true; setTimeout(() => grokRun(true), 2500); }
+  }
+  const tm = t => new Date(t).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+  const dayAgo = t => { const n = Math.floor((Date.now() - t) / 864e5); return n <= 0 ? `dnes v ${tm(t)}` : n === 1 ? `včera v ${tm(t)}` : `před ${n} dny`; };
+  function fbBotLine() {
+    const d = fbD(), h = fbHook(), last = d.last && d.last.at, run = d.run && d.run.at;
+    if (!h) return `<p class="small mut">🤖 Grok bot zatím není propojený. Po nastavení (⚙ Grok bot) stačí klepnout na <b>Načíst nové</b> a Grok projde Facebook sám – a každé 3 dny i bez klepnutí.</p>`;
+    const wait = run && (!last || run > last) && Date.now() - run < 45 * 60e3, age = last ? Math.floor((Date.now() - last) / 864e5) : null;
+    return `<p class="small ${!wait && (age == null || age >= 3) ? 'prwarn1' : 'mut'}">🤖 ${wait ? `Grok bot prochází Facebook (povel ${tm(run)}${d.run.by ? ', ' + esc(d.run.by) : ''}) – nové objednávky se tu objeví samy.` : last ? `Naposledy načteno ${dayAgo(last)} (${d.last.n || 0} ${(d.last.n || 0) === 1 ? 'příspěvek' : (d.last.n || 0) > 1 && (d.last.n || 0) < 5 ? 'příspěvky' : 'příspěvků'}, nových komentářů ${d.last.c || 0}).` : 'Od Grok bota zatím nic nepřišlo.'} Kontrola každé 3 dny.</p>`;
+  }
+  function dlgBot() {
+    const d = fbD(), h = fbHook();
+    openDlg(`<h2>🤖 Grok bot – Facebook</h2>
+      <p class="small mut">Grok bot na svém počítači projde Facebook a nové objednávky a dotazy pošle rovnou sem. Spustí ho tlačítko <b>Načíst nové</b> (Zuzana i vy) a sám se spouští každé 3 dny.</p>
+      <h3 style="margin-top:14px">1. Kde prodáváte</h3>
+      <label class="small mut">Skupiny a stránky na Facebooku – každou na řádek (odkaz nebo název)<textarea class="inp" id="pbG" rows="3" maxlength="1500" placeholder="https://www.facebook.com/groups/…">${esc(d.grp || '')}</textarea></label>
+      <h3 style="margin-top:14px">2. Rutina v Grok Botu</h3>
+      <p class="small">Zkopírujte pokyny a v Grok Botu napište: <i>„Vytvoř rutinu s těmito pokyny. Spouštěj ji každé 3 dny v 9:00 a přidej k ní webhook trigger.“</i> Pak pokyny vložte. Grok Bot musí být na svém počítači přihlášený na Facebooku.</p>
+      <div class="acts" style="justify-content:flex-start"><button class="btn" id="pbCopy">📋 Zkopírovat pokyny</button><button class="btn ghost" id="pbShow">Ukázat pokyny</button></div>
+      <textarea class="inp" id="pbT" rows="10" readonly hidden spellcheck="false" aria-label="Pokyny pro Grok bota"></textarea>
+      <h3 style="margin-top:14px">3. Webhook z rutiny</h3>
+      ${h ? `<p class="small">✓ Propojeno (${esc(h.host || '')}) – uložil(a) ${esc(h.by || '')} ${new Date(h.at).toLocaleDateString('cs-CZ')}. Nový webhook zadáte níže.</p>` : '<p class="small">V aplikaci Grok Bot na počítači otevřete rutinu → <b>Webhook</b> a zkopírujte <b>POST to</b> (adresu) a <b>key</b> (klíč). Klíč se uloží zašifrovaný.</p>'}
+      <label class="small mut">Adresa (POST to)<input class="inp" id="pbU" type="url" inputmode="url" autocomplete="off" placeholder="https://api2.cursor.sh/automations/webhook/…"></label>
+      <label class="small mut">Klíč (key)<input class="inp" id="pbK" type="password" autocomplete="new-password" placeholder="crsr_…"></label>
+      <p class="prerr" id="pbE" hidden></p>
+      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button>${h ? '<button class="btn ghost" id="pbOff">Odpojit</button><button class="btn ghost" id="pbTry">Vyzkoušet povel</button>' : ''}<button class="btn" id="pbSave">Uložit webhook</button></div>`, dd => {
+      const er = m => { const e = $('#pbE', dd); e.textContent = m || ''; e.hidden = !m; };
+      const g = $('#pbG', dd); g.onchange = () => { const v = g.value.slice(0, 1500); if (v !== (fbD().grp || '')) { fbD().grp = v; fbD().grpAt = Date.now(); save(); } };
+      const text = async () => { g.onchange(); await fbBotKey(); return botText(); };
+      $('#pbCopy', dd).onclick = async () => { try { const t = await text(); toast((await copyText(t)) ? 'Pokyny pro Grok bota jsou zkopírované.' : 'Kopírování se nepovedlo – klepněte na Ukázat pokyny a zkopírujte je ručně.'); } catch (e) { er(e.message); } };
+      $('#pbShow', dd).onclick = async () => { try { const ta = $('#pbT', dd); ta.value = await text(); ta.hidden = false; ta.focus(); ta.select(); } catch (e) { er(e.message); } };
+      $('#pbSave', dd).onclick = async () => {
+        const url = $('#pbU', dd).value.trim(), key = $('#pbK', dd).value.trim();
+        if (!url || !key) { er('Vyplňte adresu i klíč webhooku z rutiny v Grok Botu.'); return; }
+        const b = $('#pbSave', dd); b.disabled = true; er('');
+        try {
+          const r = await fn('grokset', { url, key });
+          if (!r || !r.ok) { er((r && r.err) || 'Uložit se nepovedlo.'); return; }
+          fbD().hook = { blob: r.blob, host: r.host || '', at: Date.now(), by: meName() }; save();
+          closeDlg(); renderTab(); toast('Grok bot je propojený. Tlačítkem Načíst nové mu pošlete povel.');
+        } catch (e) { er(e.message); } finally { b.disabled = false; }
+      };
+      const off = $('#pbOff', dd); if (off) off.onclick = () => confirmDlg('Odpojit Grok bota?', 'Tlačítko Načíst nové přestane fungovat. Rutina v Grok Botu zůstane – můžete ji tam smazat.', 'Odpojit', () => { fbD().hook = { off: true, at: Date.now() }; save(); renderTab(); toast('Grok bot je odpojený.'); });
+      const tr = $('#pbTry', dd); if (tr) tr.onclick = () => { closeDlg(); grokRun(false); };
+    }, 'Grok bot');
+  }
   function fbView() {
     const flt = V.prFbF || 'open';
     const all = fbPosts().sort((a, b) => (fbIsOpen(b) - fbIsOpen(a)) || fbLast(b) - fbLast(a));
@@ -613,17 +732,19 @@ ${GROK_F}`;
     const nOpen = all.filter(fbIsOpen).length, nAsk = fbAsk();
     const sb = (v, l) => `<button data-act="prFbF" data-v="${v}" aria-pressed="${flt === v}">${l}</button>`;
     return `<div class="row" style="align-items:center;gap:8px"><button class="btn sm ghost" data-act="prBack" aria-label="Zpět na Práci">${ic('back')}</button><h1 class="grow">📣 Objednávky z Facebooku</h1></div>
-      <p class="small mut">Prodejní příspěvky ze skupin a komentáře pod nimi. Data dodá Grok (vložte jeho odpověď) nebo je zapíšete ručně. Odpovídá se na Facebooku – aplikace text zkopíruje a otevře originál.</p>
-      <div class="acts prwrap"><button class="btn sm" data-act="prFbImp">Vložit od Groka</button><button class="btn sm ghost" data-act="prFbPrompt">Prompt pro Groka</button><button class="btn sm ghost" data-act="prFbAdd">+ Příspěvek ručně</button>${typeof Ship !== 'undefined' ? Ship.fbTop() : ''}</div>
+      <p class="small mut">Prodejní příspěvky ze skupin a komentáře pod nimi. Data pošle Grok bot (Načíst nové), nebo vložíte odpověď Groka z chatu, případně je zapíšete ručně. Odpovídá se na Facebooku – aplikace text zkopíruje a otevře originál.</p>
+      <div class="acts prwrap"><button class="btn sm" data-act="prFbRun">🔄 Načíst nové z Facebooku</button><button class="btn sm ghost" data-act="prFbBot">⚙ Grok bot</button><button class="btn sm ghost" data-act="prFbImp">Vložit od Groka</button><button class="btn sm ghost" data-act="prFbPrompt">Prompt pro Groka</button><button class="btn sm ghost" data-act="prFbAdd">+ Příspěvek ručně</button>${typeof Ship !== 'undefined' ? Ship.fbTop() : ''}</div>
+      ${fbBotLine()}
       <div class="seg prfbseg">${sb('open', `Nevyřešené (${nOpen})`)}${sb('done', 'Vyřešené')}${sb('all', 'Vše')}</div>
       <input class="inp" id="prFbQ" type="search" placeholder="Hledat jméno, zboží, skupinu…" value="${esc(V.prFbQ || '')}" aria-label="Hledat v příspěvcích" style="margin-top:10px">
       ${nAsk ? `<p class="prwarn1">Čeká ${nAsk} ${nAsk === 1 ? 'objednávka nebo dotaz' : nAsk < 5 ? 'objednávky a dotazy' : 'objednávek a dotazů'} v ${nOpen} ${nOpen === 1 ? 'příspěvku' : 'příspěvcích'}.</p>` : ''}
-      <div class="prfbl">${L.length ? L.map(fbCard).join('') : (all.length ? '<p class="small mut">Tady nic není.</p>' : `<div class="card"><h3>Jak na to</h3>${FBHOW}</div>`)}</div>`;
+      <div class="prfbl">${L.length ? L.map(fbCard).join('') : (all.length ? '<p class="small mut">Tady nic není.</p>' : `<div class="card"><h3>Jak na to</h3><p class="small"><b>S Grok botem (samo):</b> jednou nastavte ⚙ Grok bot – pak stačí klepnout na <b>Načíst nové z Facebooku</b> a Grok projde Facebook sám, každé 3 dny i bez klepnutí.</p><p class="small" style="margin-top:8px"><b>Ručně přes chat s Grokem:</b></p>${FBHOW}</div>`)}</div>`;
   }
   function fbFilterQ(v) { const q = fold(v || ''); $$('.prfb').forEach(a => { a.hidden = !!q && !(a.dataset.q || '').includes(q); }); }
   function view() {
     if (!can()) return '<p>Práce je soukromá.</p>';
     svLoad(); if (!sv.busy && Date.now() - sv.at > 30000) setTimeout(syncNow, 50);
+    fbAuto();
     if (V.prShip && typeof Ship !== 'undefined') return Ship.view();
     if (V.prFb) return fbView();
     const f = V.prF ? firmOf(V.prF) : null;
@@ -637,6 +758,7 @@ ${GROK_F}`;
       const p = progress(f, m), open = p.list.filter(x => !x.done);
       n += p.late + p.soon;
       if (f.id === 'fa' && typeof Ship !== 'undefined') { const h = Ship.homeLine(); if (h) { n += h.n; lines.push({ t: `${f.name}: ${h.t}`, hot: h.hot }); } }
+      if (f.id === 'fa' && fbHook()) { const d = fbD(), lt = Math.max(d.last ? d.last.at : 0, d.run ? d.run.at : 0, d.hook.at || 0), k = Math.floor((Date.now() - lt) / 864e5); if (k >= 3) lines.push({ t: `${f.name}: Facebook se nekontroloval ${k} ${k < 5 ? 'dny' : 'dní'}`, hot: true }); }
       if (f.id === 'fa' && fbAsk()) { n += fbAsk(); lines.push({ t: `${f.name}: ${fbAsk()} z Facebooku čeká`, hot: true }); continue; }
       if (!open.length) { lines.push({ t: `${f.name}: ${mWord(m)} hotový ✓` }); continue; }
       const nx = open.filter(x => x.due).sort((a, b) => a.due.localeCompare(b.due))[0] || open[0];
@@ -1075,7 +1197,9 @@ ${GROK_F}`;
     prTick: el => { const f = F(el); if (!f) return; const m = M(el), s = steps(f).find(x => x.id === el.dataset.s); if (!s) return; setDone(f.id, m, s.id, !isDone(f.id, m, s)); renderTab(); },
     prMonth: el => { const f = F(el); if (!f) return; closeDlg(); V.prF = f.id; V.prM = M(el); renderTab(); window.scrollTo(0, 0); },
     prBack: () => { V.prF = ''; V.prM = ''; V.prFb = false; V.prShip = false; renderTab(); window.scrollTo(0, 0); },
-    prFb: () => { closeDlg(); V.prFb = true; V.prShip = false; V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); },
+    prFb: () => { closeDlg(); V.prFb = true; V.prShip = false; V.prF = ''; V.prM = ''; renderTab(); window.scrollTo(0, 0); fbPull({ force: Date.now() - fbPullAt > 15e3 }); },
+    prFbRun: () => grokRun(false),
+    prFbBot: () => dlgBot(),
     prFbF: el => { V.prFbF = el.dataset.v; renderTab(); },
     prFbImp: () => dlgFbImp(),
     prFbPrompt: () => dlgFbPrompt(),
@@ -1106,5 +1230,5 @@ ${GROK_F}`;
     addEventListener('online', () => { if (can()) syncNow(); });
     document.addEventListener('input', e => { if (e.target && e.target.id === 'prFbQ') { V.prFbQ = e.target.value; fbFilterQ(e.target.value); } });
   }
-  return { view, acts, init, can, homeInfo, closing, _: { s0, fold, kc, kc0, fD, fDY, rid, today, download, fn, fbD, fbUrl, meName, fileSafe, isAsk, bankCheck, bankLoad, merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
+  return { view, acts, init, can, homeInfo, closing, _: { s0, fold, kc, kc0, fD, fDY, rid, today, download, fn, fbD, fbUrl, meName, fileSafe, isAsk, bankCheck, bankLoad, merge, syncNow, sv, docBlob, upDocs, fbImport, fbParse, fbKey, fbPosts, fbIsOpen, fbAsk, fbPull, grokRun, botText, fbLink, fbHook, GROK, data, save, norm, steps, firms, info, isDone, setDone, dueOf, progress, mailBody, fakText, fakCsv, cashText, cashOne, cashSum, pdf, zip, crc32, page, blobGet, blobPut, packFiles, plan, team, mName, mAdd, STEPS0, FIRMS0, KEY } };
 })();

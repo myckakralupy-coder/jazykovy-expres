@@ -179,6 +179,12 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
   3. Jeho odpověď (blok JSON) zkopírujte a v aplikaci klepněte na **Vložit od Groka → Vložit ze schránky**. Opakované vložení doplní jen nové komentáře, vyřešené zůstanou vyřešené.
 
   Grok sám do aplikace nic nepošle. Když vloží jen vzor formátu nebo napíše, že nemá podklady, aplikace to pozná a řekne, co chybí.
+- **Grok bot – Facebook samo:** Grok Bot má vlastní počítač s prohlížečem, takže Facebook projde sám. Nastavení jednou: Facebook → **⚙ Grok bot**:
+  1. Skupiny a stránky, kde prodáváte (odkaz nebo název, každý na řádek).
+  2. **Zkopírovat pokyny** a v Grok Botu napsat: „Vytvoř rutinu s těmito pokyny. Spouštěj ji každé 3 dny v 9:00 a přidej k ní webhook trigger.“ – a pokyny vložit. Grok Bot musí být na svém počítači přihlášený na Facebooku. V pokynech je klíč, se kterým Grok bot posílá příspěvky do aplikace (jen do schránky Facebooku, nic jiného s ním nejde).
+  3. V aplikaci Grok Bot na počítači otevřít rutinu → **Webhook** a zkopírovat **POST to** (adresu) a **key** (klíč) do aplikace → **Uložit webhook**. Klíč se ukládá jen zašifrovaný.
+
+  Pak tlačítko **🔄 Načíst nové z Facebooku** (v přehledu Facebooku i na kartě Fashion Avenue, Zuzana i vy) pošle Grok botovi povel. Grok projde Facebook, pošle příspěvky a aplikace si je vyzvedne sama – do pár minut se objeví v přehledu. Rutina se spouští sama každé 3 dny; když se Facebook 3 dny nekontroloval, aplikace pošle povel při otevření Práce sama a na Domů to připomene. **Odpojit** jde v ⚙ Grok bot.
 
   Nevyřešené příspěvky jsou nahoře, vyřešené jdou zvlášť (filtr Nevyřešené / Vyřešené / Vše). U každého příspěvku je **Otevřít na FB**. **Odpovědět** zkopíruje text (šablony) a otevře originál, kam ho vložíte. Naše odpověď pod komentářem ho označí jako odpovězený. Příspěvek jde přidat i ručně.
 - **Soupis hotovosti:** počty bankovek a mincí, aplikace je sečte. Soupis patří k uzávěrce, ze které vznikl (hotovost za listopad se odváží v prosinci). Text pro banku jde zkopírovat.

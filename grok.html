@@ -42,12 +42,16 @@
 (() => {
   /* klíč pro import je v odkazu z aplikace: grok.html#k=… (patří jen k téhle rodině, jde s ním jen vkládat) */
   const pick = s => { const m = /(?:^|[#?&])k=([A-Za-z0-9_-]{40,600})/.exec(s || ''); return m ? m[1] : ''; };
-  const key = pick(location.hash) || pick(location.search);
+  let key = '';
   const cfg = (window.JX_CONFIG && window.JX_CONFIG.sync) || {};
   const $ = id => document.getElementById(id);
   const msg = (t, ok) => { const m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : t ? 'bad' : ''; };
-  if (!key) { $('keyInfo').textContent = 'V odkazu chybí klíč pro import. Zkopírujte odkaz z aplikace celý (Práce → Facebook → Grok bot).'; $('send').disabled = true; }
-  else $('keyInfo').textContent = 'Odkaz obsahuje klíč pro import – nikomu ho neposílejte.';
+  function readKey() {
+    key = pick(location.hash) || pick(location.search);
+    $('keyInfo').textContent = key ? 'Odkaz obsahuje klíč pro import – nikomu ho neposílejte.' : 'V odkazu chybí klíč pro import. Zkopírujte odkaz z aplikace celý (Práce → Facebook → Grok bot).';
+    $('send').disabled = !key;
+  }
+  readKey(); window.addEventListener('hashchange', readKey);
   /* stejná kontrola jako v aplikaci: blok ```json, první { až poslední }, seznam „prispevky“ bez vzoru z promptu */
   function check(t) {
     t = String(t || '').trim();
