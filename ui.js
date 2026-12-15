@@ -114,6 +114,7 @@ const Back = (() => {
   function arm() { if (armed) return; try { history.pushState({ jxBack: 1 }, ''); armed = true; } catch (e) { /* nic */ } }
   /* jeden krok zpět: dialog → lekce nebo cvičení → předchozí obrazovka → rozcestník */
   function step() {
+    if (typeof Duo !== 'undefined' && Duo.on()) { Duo.back(); return true; }
     if ($('#dlg').firstChild) { closeDlg(); return true; }
     if ($('#layer').firstChild) { const b = $('#layer .lx-top .icon-btn'); if (b) b.click(); else { closeOverlay(); render(); } return true; }
     if (!CUR()) return false;

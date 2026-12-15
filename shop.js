@@ -33,7 +33,7 @@ const Shop = (() => {
   STEMS.sort((a, b) => b.w.length - a.w.length);
   /* obchody: Billa a Lidl rovnou, další si rodina přidá. Tvary pro „jde do …“ a „je v …“ u známých řetězců */
   const SHOPS0 = [['billa', 'Billa', 1], ['lidl', 'Lidl', 2]];
-  const DECL = { billa: ['Billy', 'v Bille'], lidl: ['Lidlu', 'v Lidlu'], albert: ['Alberta', 'v Albertu'], kaufland: ['Kauflandu', 'v Kauflandu'], tesco: ['Tesca', 'v Tescu'],
+  const DECL = { planeo: ['Planea', 'v Planeu'], billa: ['Billy', 'v Bille'], lidl: ['Lidlu', 'v Lidlu'], albert: ['Alberta', 'v Albertu'], kaufland: ['Kauflandu', 'v Kauflandu'], tesco: ['Tesca', 'v Tescu'],
     penny: ['Penny', 'v Penny'], globus: ['Globusu', 'v Globusu'], makro: ['Makra', 'v Makru'], dm: ['dm', 'v dm'], rossmann: ['Rossmannu', 'v Rossmannu'], teta: ['Tety', 'v Tetě'],
     coop: ['Coopu', 'v Coopu'], hruska: ['Hrušky', 'v Hrušce'], zabka: ['Žabky', 'v Žabce'], flop: ['Flopu', 've Flopu'], norma: ['Normy', 'v Normě'], lekarna: ['lékárny', 'v lékárně'],
     drogerie: ['drogerie', 'v drogerii'], pekarna: ['pekárny', 'v pekárně'], reznictvi: ['řeznictví', 'v řeznictví'], ikea: ['IKEA', 'v IKEA'], obi: ['OBI', 'v OBI'] };
@@ -109,13 +109,13 @@ const Shop = (() => {
     return 'jin';
   }
   /* „mléko 2 l“, „2 l mléko“, „3x jogurt“, „rohlíky 10“ → název a množství */
-  const UNIT = '(ks|kus[ůuy]?|kg|g|dkg|dag|l|ml|dl|bal(?:en[ií])?|x|×)';
+  const UNIT = '(ks|kus[ůuy]?|kg|kil[oay]?|g|dkg|dag|dek[ay]?|l|litr[yůu]?|ml|dl|bal(?:en[ií])?|x|×)';
   const RQ1 = new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*' + UNIT + '?\\.?\\s+(.+)$', 'i'), RQ2 = new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*' + UNIT + '?\\.?$', 'i');
   function fmtQ(n, u) {
     n = n.replace('.', ','); if (!u) return /^\d+$/.test(n) ? n + ' ks' : n;
     u = u.toLowerCase();
     if (u === 'x' || u === '×') return n + '×';
-    if (/^kus/.test(u)) u = 'ks'; else if (/^bal/.test(u)) u = 'bal.'; else if (u === 'dag') u = 'dkg';
+    if (/^kus/.test(u)) u = 'ks'; else if (/^bal/.test(u)) u = 'bal.'; else if (u === 'dag' || /^dek/.test(u)) u = 'dkg'; else if (/^kil/.test(u)) u = 'kg'; else if (/^litr/.test(u)) u = 'l';
     return n + ' ' + u;
   }
   function parseQty(s) {
@@ -130,14 +130,23 @@ const Shop = (() => {
   const RQ = new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*' + UNIT + '?\\.?$', 'i');
   const normQ = v => { const s = String(v || '').replace(/\s+/g, ' ').trim(), m = s.match(RQ); return m ? (+m[1].replace(',', '.') ? fmtQ(m[1], m[2]).slice(0, 24) : '') : s.slice(0, 24); };
   const showQ = q => (/^\d+$/.test(q || '') ? q + ' ks' : q || '');
-  /* plus a mínus: kusy po jednom, litry a kila po 1 (půlky po 0,5), gramy a mililitry po 100. Nezadané množství začne na 1 ks,
-     pod nejmenším zmizí; slovní množství („malé balení“) se nekrokuje = null */
+  /* jednotky: [zkratka, název na tlačítku, čísla v nabídce po přidání, čísla v okně, první plus] */
+  const UNITS = [['ks', 'kusy', [1, 2, 3, 4, 5, 6, 8, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30], '1'],
+    ['kg', 'kila', ['0,5', 1, '1,5', 2, 3, 5], ['0,5', 1, '1,5', 2, '2,5', 3, 4, 5, 8, 10], '1'],
+    ['dkg', 'deka', [5, 10, 15, 20, 25, 30, 50], [5, 10, 15, 20, 25, 30, 40, 50, 60, 80], '10'],
+    ['l', 'litry', ['0,5', 1, '1,5', 2, 3, 4, 6], ['0,5', 1, '1,5', 2, 3, 4, 5, 6, 8, 10], '1']];
+  const UN = u => UNITS.find(x => x[0] === u) || UNITS[0];
   const RSTEP = /^(\d+(?:[.,]\d+)?)\s*(ks|kg|g|dkg|l|ml|dl|bal\.?|×|x)$/i;
-  function stepQ(q, d) {
-    const s = showQ(q).trim(); if (!s) return d > 0 ? '1 ks' : '';
-    const m = s.match(RSTEP); if (!m) return null;
-    const n = +m[1].replace(',', '.'), u = m[2].toLowerCase(), up = d > 0;
-    const k = u === 'g' || u === 'ml' ? (n > 100 || (up && n === 100) ? 100 : 50) : u === 'dkg' ? 10 : n % 1 || (!up && n === 1 && (u === 'l' || u === 'kg')) ? 0.5 : 1;
+  const qSplit = q => { const m = showQ(q).trim().match(RSTEP); return m ? { n: m[1].replace('.', ','), u: m[2].toLowerCase() } : null; };
+  /* co se u nás obvykle váží a co nalévá – jen návrh, dokud si aplikace nezapamatuje, jak to kupujete vy */
+  const BYU = [['dkg', /(^| )(sunk|salam|slanin|uzen|polican|vysocin|herkules|tlacenk|prosciut|mortadel)/], ['kg', /(^| )(brambor|cibul|mrkv|mrkev|jablk|jablek|hrusk|mandarin|pomeranc|mouk|cukr( |$)|mlet)/], ['l', /(^| )(mleko|mleka|dzus|olej( |$)|most( |$))/]];
+  const unitOf = (k, it) => { const a = qSplit(it.q), h = D(k).hist[norm(it.n)], b = h && qSplit(h.q), ok = x => x && UNITS.some(y => y[0] === x.u); if (a) return a.u; if (ok(b)) return b.u; const g = BYU.find(x => x[1].test(norm(it.n))); return g ? g[0] : 'ks'; };
+  /* plus a mínus: kusy a litry po jednom (od litru dolů půlka), kila po půl, od tří po jednom, deka po pěti, gramy a mililitry po 100.
+     Nezadané množství začne podle jednotky (1 ks, 1 kg, 10 dkg, 1 l), pod nejmenším zmizí; slovní („malé balení“) se nekrokuje = null */
+  function stepQ(q, d, unit) {
+    const s = showQ(q).trim(), x = qSplit(q); if (!s) return d > 0 ? fmtQ(UN(unit)[4], UN(unit)[0]) : ''; if (!x) return null;
+    const n = +x.n.replace(',', '.'), u = x.u, up = d > 0;
+    const k = u === 'g' || u === 'ml' ? (n > 100 || (up && n === 100) ? 100 : 50) : u === 'dkg' ? (n > 50 || (up && n === 50) ? 10 : 5) : u === 'kg' ? (n > 3 || (up && n === 3) ? 1 : 0.5) : n % 1 || (!up && n === 1 && u === 'l') ? 0.5 : 1;
     const r = Math.min(9999, Math.round((n + d * k) * 100) / 100);
     return r > 0 ? fmtQ(String(r), u) : '';
   }
@@ -154,8 +163,9 @@ const Shop = (() => {
   const L = k => st.lists[k] || null;
   const empty = () => ({ app: 'jx-shop', v: 1, items: {}, hist: {}, stores: {}, favs: {}, go: null, u: 0 });
   /* výchozí obchody mají pevný čas 1 – když je dva telefony založí zároveň, sloučí se beze změny */
+  const STORE_NEW = ['planeo', 'Planeo Elektro', 50];
   const stores0 = () => Object.fromEntries(SHOPS0.map(([id, n, o]) => [id, { id, n, o, u: 1, x: 0 }]));
-  const D = k => { const l = L(k); if (!l) return empty(); if (!l.data) l.data = empty(); if (k === 's' && (!l.data.stores || !Object.keys(l.data.stores).length)) l.data.stores = stores0(); if (!l.data.favs) l.data.favs = k === 's' ? favs0() : {}; if (k === 's' && FAV_NEW.some(id => !l.data.favs[id]) && !ownMode()) { const F = favs0(); for (const id of FAV_NEW) if (!l.data.favs[id]) l.data.favs[id] = F[id]; } return l.data; };
+  const D = k => { const l = L(k); if (!l) return empty(); if (!l.data) l.data = empty(); if (k === 's' && (!l.data.stores || !Object.keys(l.data.stores).length)) l.data.stores = stores0(); if (k === 's' && !l.data.stores[STORE_NEW[0]] && !ownMode() && !Object.values(l.data.stores).some(x => !x.x && norm(x.n).startsWith('planeo'))) l.data.stores.planeo = { id: 'planeo', n: STORE_NEW[1], o: STORE_NEW[2], u: 1, x: 0 }; if (!l.data.favs) l.data.favs = k === 's' ? favs0() : {}; if (k === 's' && FAV_NEW.some(id => !l.data.favs[id]) && !ownMode()) { const F = favs0(); for (const id of FAV_NEW) if (!l.data.favs[id]) l.data.favs[id] = F[id]; } return l.data; };
   const joined = () => !!(L('s') && L('s').code);
   const prof = () => CUR();
   /* soukromá sekce: dospělí, nebo komu ji správce povolí */
@@ -190,7 +200,7 @@ const Shop = (() => {
       if (it.x && t - it.x > 30 * 864e5) delete o.items[id];
       else if (!it.x && it.d && t - it.d > 24 * 36e5) { it.x = t; it.u = t; } /* koupené se samo uklidí po dni */
     }
-    for (const [id, f] of Object.entries(o.favs || {})) if (f.x && t - f.x > 30 * 864e5 && !FAV_NEW.includes(id)) delete o.favs[id];
+    for (const [id, f] of Object.entries(o.favs || {})) if (f.x && t - f.x > 30 * 864e5 && !FAV_NEW.includes(id) && !id.startsWith('a-')) delete o.favs[id]; /* samo přidaná a smazaná oblíbená se nevrátí */
     const hk = Object.keys(o.hist);
     if (hk.length > 400) hk.sort((p, q) => (o.hist[q].t || 0) - (o.hist[p].t || 0) || (p < q ? -1 : 1)).slice(400).forEach(k => delete o.hist[k]);
     return o;
@@ -348,7 +358,7 @@ const Shop = (() => {
     const it = { id: uid(), n: name, q: q || (opt && opt.q) || '', note: '', c, s: sh, by: m.name, bc: m.color, at: t, u: t, d: 0, db: '', du: 0, x: 0 };
     if (h && h.p) { it.p = h.p; it.pu = t; } /* fotka z minula: stejná věc, stejný obal */
     d.items[it.id] = it;
-    if (!(opt && opt.nh)) d.hist[key] = Object.assign({ n: h && h.n ? h.n : name, c, k: ((h && h.k) || 0) + 1, t }, h && h.s != null ? { s: h.s } : sh ? { s: sh } : {}, h && h.p ? { p: h.p } : {});
+    if (!(opt && opt.nh)) d.hist[key] = Object.assign({ n: h && h.n ? h.n : name, c, k: ((h && h.k) || 0) + 1, t }, h && h.s != null ? { s: h.s } : sh ? { s: sh } : {}, h && h.p ? { p: h.p } : {}, it.q || (h && h.q) ? { q: it.q || h.q } : {});
     pendAdd(k, name); changedLocal(k);
     return { it };
   }
@@ -369,10 +379,10 @@ const Shop = (() => {
     Object.assign(it, { n: name, q: normQ(f.q), note: String(f.note || '').trim().slice(0, 120), c: CAT[f.c] ? f.c : it.c, s: s2, u: now() });
     const d = D(k), key = norm(name), h = d.hist[key];
     if (ren && !it.p && h && h.p) { it.p = h.p; it.pu = now(); }
-    d.hist[key] = Object.assign({ n: name, c: it.c, s: s2, k: (h && h.k) || 1, t: now() }, it.p || (h && h.p) ? { p: it.p || h.p } : {}); /* oddělení, obchod a fotku si zapamatuje pro příště */
+    d.hist[key] = Object.assign({ n: name, c: it.c, s: s2, k: (h && h.k) || 1, t: now() }, it.p || (h && h.p) ? { p: it.p || h.p } : {}, it.q || (h && h.q) ? { q: it.q || h.q } : {}); /* oddělení, obchod, fotku a množství si zapamatuje pro příště */
     changedLocal(k);
   }
-  function setQ(k, id, q) { const it = D(k).items[id]; if (!live(it)) return; q = normQ(q); if (q === showQ(it.q)) return; it.q = q; it.u = now(); changedLocal(k); }
+  function setQ(k, id, q) { const it = D(k).items[id]; if (!live(it)) return; q = normQ(q); if (q === showQ(it.q)) return; const t = now(), h = D(k).hist[norm(it.n)]; it.q = q; it.u = t; if (q && h && h.q !== q) { h.q = q; h.t = t; } changedLocal(k); }
   async function move(k, id, to) {
     const pid = (D(k).items[id] || {}).p || '', data = pid ? await picData(pid) : '';
     const it = D(k).items[id]; if (!live(it) || !L(to)) return;
@@ -408,7 +418,7 @@ const Shop = (() => {
   function storeAdd(name) {
     name = cap(String(name || '').trim()).slice(0, 24); if (!name || !L('s')) return '';
     const d = D('s'), ex = storesOf().find(x => norm(x.n) === norm(name)); if (ex) return ex.id;
-    if (storesOf().length >= 8) { toast('Obchodů může být nejvýš osm.'); return ''; }
+    if (storesOf().length >= 20) { toast('Míst může být nejvýš dvacet.'); return ''; }
     let id = norm(name).replace(/ /g, '-').slice(0, 20) || 'obchod';
     if (d.stores[id] && !d.stores[id].x) id += '-' + uid().slice(-4);
     d.stores[id] = { id, n: name, o: Math.max(0, ...storesOf().map(x => x.o || 0)) + 1, u: now(), x: 0 };
@@ -556,6 +566,26 @@ const Shop = (() => {
   }
   const favList = k => Object.values(D(k).favs || {}).filter(f => f && !f.x).sort((a, b) => (a.o || 0) - (b.o || 0) || String(a.n).localeCompare(String(b.n), 'cs'));
   const favOf = (k, name) => favList(k).find(f => norm(f.n) === norm(name));
+  /* co se na seznam přidává pořád dokola (potřetí a víc), dostane samo dlaždici mezi oblíbenými. Pevné id a čas 1: na všech telefonech
+     vznikne stejná a vaše úprava nebo smazání má vždycky přednost */
+  const FAV_AT = 3, FAV_AUTO = 16;
+  function favAuto(k) {
+    if (k !== 's' || !L(k)) return [];
+    const d = D(k), favs = d.favs, have = new Set(favList(k).map(f => norm(f.n))), n0 = Object.values(favs).filter(f => f.a && !f.x).length, out = [];
+    for (const [key, h] of Object.entries(d.hist).sort((a, b) => (b[1].k || 0) - (a[1].k || 0) || (a[0] < b[0] ? -1 : 1))) {
+      const id = 'a-' + key.replace(/ /g, '-').slice(0, 40);
+      if ((h.k || 0) < FAV_AT || n0 + out.length >= FAV_AUTO) break;
+      if (!h.n || favs[id] || have.has(key) || have.has(norm(h.n))) continue;
+      const c = CAT[h.c] ? h.c : guessCat(h.n); favs[id] = { id, n: h.n, e: bare(emojiOf(h.n, c)), p: h.p || '', c, s: h.s || '', q: '', o: 100, u: 1, x: 0, a: 1 }; have.add(key); out.push(h.n);
+    }
+    return out;
+  }
+  /* pás oblíbených: vpředu, co se kupuje nejčastěji (starší nákupy váží míň). Pořadí se spočítá při otevření Nákupu a pak se nehýbe */
+  function favBand(k) {
+    const fs = favList(k), o = V.shopFo && V.shopFo.k === k ? V.shopFo.o : null;
+    if (!o) { const t = now(), w = f => { const h = D(k).hist[norm(f.n)]; return h && h.k ? h.k / (1 + Math.max(0, t - (h.t || 0)) / (30 * 864e5)) : 0; }, v = new Map(fs.map(f => [f.id, w(f)])); fs.sort((a, b) => v.get(b.id) - v.get(a.id)); V.shopFo = { k, o: fs.map(f => f.id) }; return fs; }
+    const i = f => { const x = o.indexOf(f.id); return x < 0 ? 1e4 : x; }; return fs.sort((a, b) => i(a) - i(b));
+  }
   function favSave(k, f) {
     const d = D(k); d.favs = d.favs || {};
     const id = f.id || uid(), old = d.favs[id], t = now(), n = cap(String(f.n || '').trim()).slice(0, 60) || (old && old.n) || '';
@@ -751,15 +781,15 @@ const Shop = (() => {
   }
   const catHead = c => { const x = CAT[c] || CAT.jin; return `<span class="ce" aria-hidden="true">${x[2]}</span><span class="grow">${esc(x[1])}</span>`; };
   const thumb = (k, it) => { const p = picOf(k, it), u = p && PICS[p]; return p ? `<button class="shopph${u ? '' : ' wait'}" data-act="shopPic" data-id="${esc(it.id)}" aria-label="Ukázat fotku: ${esc(it.n)}">${u ? `<img src="${esc(u)}" alt="" decoding="sync">` : ic('cam')}</button>` : ''; };
-  function stepHTML(it) {
+  function stepHTML(k, it) {
     const q = showQ(it.q), go = stepQ(it.q, 1) != null, b = (d, t, l, off) => `<button class="stp" data-act="shopStep" data-d="${d}" data-id="${esc(it.id)}" aria-label="${l}: ${esc(it.n)}"${off ? ' disabled' : ''}>${t}</button>`;
-    return `<span class="shopqs${q ? '' : ' nil'}">${go ? b(-1, '−', 'Méně', !q) : ''}<button class="shopqb" data-act="shopQty" data-id="${esc(it.id)}" aria-label="Kolik kusů: ${esc(it.n)}${q ? ', teď ' + esc(q) : ''}">${q ? esc(q) : 'ks'}</button>${go ? b(1, '+', 'Víc', false) : ''}</span>`;
+    return `<span class="shopqs${q ? '' : ' nil'}">${go ? b(-1, '−', 'Méně', !q) : ''}<button class="shopqb" data-act="shopQty" data-id="${esc(it.id)}" aria-label="Kolik: ${esc(it.n)}${q ? ', teď ' + esc(q) : ''}">${q ? esc(q) : UN(unitOf(k, it))[0]}</button>${go ? b(1, '+', 'Víc', false) : ''}</span>`;
   }
   function rowHTML(k, it, hi) {
     const mine = it.by === me().name, fresh = !it.d && !mine && it.at > hi, ph = thumb(k, it);
     return `<div class="shopit${it.d ? ' got' : ''}${fresh ? ' new' : ''}${ph && !it.d ? ' ph' : ''}" data-id="${esc(it.id)}">
       <button class="shopck" data-act="shopTog" data-id="${esc(it.id)}" aria-pressed="${!!it.d}" aria-label="${it.d ? 'Vrátit do seznamu' : 'Mám v košíku'}: ${esc(it.n)}">${ic('check')}</button>${ph}
-      <div class="shopmn"><button class="shopnm" data-act="shopTog" data-id="${esc(it.id)}" tabindex="-1"><b>${esc(it.n)}</b>${it.d && it.q ? `<span class="shopq">${esc(showQ(it.q))}</span>` : ''}${!curStore() && storeName(it.s) ? `<span class="shoptag">${esc(storeName(it.s))}</span>` : ''}${mine ? '' : `<span class="shopby" title="Přidal(a) ${esc(it.by || '')}">${avatar({ name: it.by || '?', color: it.bc || '#6b7280' })}</span>`}${it.note ? `<span class="shopnote">${esc(it.note)}</span>` : ''}</button>${it.d ? '' : stepHTML(it)}</div>
+      <div class="shopmn"><button class="shopnm" data-act="shopTog" data-id="${esc(it.id)}" tabindex="-1"><b>${esc(it.n)}</b>${it.d && it.q ? `<span class="shopq">${esc(showQ(it.q))}</span>` : ''}${!curStore() && storeName(it.s) ? `<span class="shoptag">${esc(storeName(it.s))}</span>` : ''}${mine ? '' : `<span class="shopby" title="Přidal(a) ${esc(it.by || '')}">${avatar({ name: it.by || '?', color: it.bc || '#6b7280' })}</span>`}${it.note ? `<span class="shopnote">${esc(it.note)}</span>` : ''}</button>${it.d ? '' : stepHTML(k, it)}</div>
       ${it.d || ph ? '' : `<button class="icon-btn shoped" data-act="shopPic" data-id="${esc(it.id)}" aria-label="Přidat fotku: ${esc(it.n)}">${ic('cam')}</button>`}<button class="icon-btn shoped" data-act="shopEdit" data-id="${esc(it.id)}" aria-label="Upravit: ${esc(it.n)}">${ic('edit')}</button></div>`;
   }
   function listHTML(k) {
@@ -794,17 +824,17 @@ const Shop = (() => {
     return h;
   }
   function favHTML(k) {
-    const cs = curStore(), fs = favList(k).filter(f => !cs || !f.s || f.s === cs || !storeName(f.s));
+    const cs = curStore(), fs = favBand(k).filter(f => !cs || !f.s || f.s === cs || !storeName(f.s));
     const on = new Map(openItems(k).map(it => [norm(it.n), it]));
     picNeed(k);
     return `<div class="shopfavs" role="group" aria-label="Oblíbené – klepnutím přidat nebo odebrat">${fs.map(f => { const it = on.get(norm(f.n)), o = !!it, n = it && ksOf(it.q); return `<button class="shopfav${o ? ' on' : ''}" data-act="shopFav" data-f="${esc(f.id)}" aria-pressed="${o}" aria-label="${esc(f.n)}${o ? ` (na seznamu${it.q ? ' ' + esc(showQ(it.q)) : ''} – klepnutím odebrat)` : ''}"><span class="fp">${f.p && PICS[f.p] ? `<img src="${esc(PICS[f.p])}" alt="">` : `<span class="fe" aria-hidden="true">${picE(favE(f))}</span>`}</span><span class="fn">${esc(f.n)}</span>${o ? `<span class="fck${n ? ' n' : ''}">${n || ic('check')}</span>` : ''}</button>`; }).join('')}<button class="shopfav add" data-act="shopFavs" aria-label="Upravit oblíbené"><span class="fp">${ic(fs.length ? 'edit' : 'plus')}</span><span class="fn">${fs.length ? 'Upravit' : 'Oblíbené'}</span></button></div>`;
   }
   function kupiSlug(id) { const n = norm(storeName(id)); return n ? KUPI[n.replace(/ /g, '')] || KUPI[n.split(' ')[0]] || '' : ''; }
-  function flyHTML() { const cs = curStore(), sl = kupiSlug(cs); return sl ? `<a class="pill shopfly" href="https://www.kupi.cz/letaky/${sl}" target="_blank" rel="noopener">📰 Leták ${esc(storeName(cs))}</a>` : ''; }
+  function flyHTML() { const cs = curStore(), sl = kupiSlug(cs), u = sl ? 'https://www.kupi.cz/letaky/' + sl : cs && norm(storeName(cs)).startsWith('planeo') ? 'https://www.planeo.cz/letaky' : ''; return u ? `<a class="pill shopfly" href="${u}" target="_blank" rel="noopener">📰 Leták ${esc(storeName(cs))}</a>` : ''; }
   function whereHTML(k) {
-    const ss = storesOf(); if (!ss.length) return '';
+    const ss = storesOf();
     const cs = curStore(), open = openItems(k), cnt = s => open.filter(it => inStore(it, s)).length;
-    return `<div class="shopwhere" role="group" aria-label="Obchod"><button data-act="shopWhere" data-s="" aria-pressed="${!cs}">Všude${open.length ? ` (${open.length})` : ''}</button>${ss.map(x => { const n = cnt(x.id); return `<button data-act="shopWhere" data-s="${esc(x.id)}" aria-pressed="${cs === x.id}">${esc(x.n)}${n ? ` (${n})` : ''}</button>`; }).join('')}</div>${flyHTML()}`;
+    return `<div class="shopwhere" role="group" aria-label="Obchod"><button data-act="shopWhere" data-s="" aria-pressed="${!cs}">Všude${open.length ? ` (${open.length})` : ''}</button>${ss.map(x => { const n = cnt(x.id); return `<button data-act="shopWhere" data-s="${esc(x.id)}" aria-pressed="${cs === x.id}">${esc(x.n)}${n ? ` (${n})` : ''}</button>`; }).join('')}<button class="add" data-act="shopPlace">${ic('plus')} Místo</button></div>${flyHTML()}`;
   }
   function sugHTML(k) {
     const q = parseQty(V.shopQ || '').n, nq = norm(q), d = D(k);
@@ -826,12 +856,17 @@ const Shop = (() => {
     return `${nq ? '' : '<span class="small mut">Často kupujete:</span>'}${top.map(x => `<button type="button" class="pill" data-act="shopAddS" data-n="${esc(x.n)}">${ic('plus')}${esc(x.n)}</button>`).join('')}`;
   }
   /* „Kolik kusů?“ hned po přidání – zůstane pod oblíbenými, dokud nepřidáte další věc nebo ho nezavřete */
-  const QK = [1, 2, 3, 4, 5, 6, 8, 10], QG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30];
-  function askQ(k, id) { V.shopQk = { k, id }; refresh(); }
+  function askQ(k, id) {
+    const it = D(k).items[id], h = it && D(k).hist[norm(it.n)]; V.shopQk = { k, id, was: it && !it.q && h && h.q ? showQ(h.q) : '' };
+    const f = favAuto(k); if (f.length) { changedLocal(k); toast(`${f.slice(0, 3).join(', ')}: ${f.length > 1 ? 'kupujete často, jsou teď' : 'kupujete často, najdete'} mezi oblíbenými.`); }
+    refresh();
+  }
+  const unitHTML = (u, act) => `<div class="qun" role="group" aria-label="Jednotka">${UNITS.map(x => `<button type="button" ${act}="${x[0]}" aria-pressed="${x[0] === u}">${x[1]}</button>`).join('')}</div>`;
   function qkHTML(k) {
     const o = V.shopQk, it = o && o.k === k && L(k) ? D(k).items[o.id] : null; if (!live(it) || it.d) return '';
-    const n = ksOf(it.q);
-    return `<div class="qkh"><span class="grow"><b>${esc(it.n)}</b> – kolik kusů?${it.q && !QK.includes(n) ? ` <b>${esc(showQ(it.q))}</b>` : ''}</span>${thumb(k, it) || `<button class="btn sm ghost qkc" data-act="shopPic" data-cam="1" data-id="${esc(it.id)}" aria-label="Přidat fotku: ${esc(it.n)}">${ic('cam')} Fotka</button>`}<button class="icon-btn" data-act="shopQkX" aria-label="Zavřít">${ic('x')}</button></div><div class="qkn">${QK.map(x => `<button data-act="shopQkN" data-n="${x}" aria-pressed="${x === n}">${x}</button>`).join('')}<button data-act="shopQty" data-id="${esc(it.id)}" aria-label="Jiné množství">…</button></div>`;
+    const a = qSplit(it.q), u = o.u || unitOf(k, it), U = UN(u), on = x => !!a && a.u === U[0] && a.n === String(x), out = it.q && !(a && a.u === U[0] && U[2].some(on));
+    return `<div class="qkh"><span class="grow"><b>${esc(it.n)}</b> – kolik?${out ? ` <b>${esc(showQ(it.q))}</b>` : ''}</span>${thumb(k, it) || `<button class="btn sm ghost qkc" data-act="shopPic" data-cam="1" data-id="${esc(it.id)}" aria-label="Přidat fotku: ${esc(it.n)}">${ic('cam')} Fotka</button>`}<button class="icon-btn" data-act="shopQkX" aria-label="Zavřít">${ic('x')}</button></div>
+      ${unitHTML(U[0], 'data-act="shopQkU" data-u')}<div class="qkn">${o.was && !it.q ? `<button class="was" data-act="shopQkN" data-q="${esc(o.was)}">Jako minule: ${esc(o.was)}</button>` : ''}${U[2].map(x => `<button data-act="shopQkN" data-q="${x} ${U[0]}" aria-pressed="${on(x)}" aria-label="${x} ${U[0]}">${x}</button>`).join('')}<button data-act="shopQty" data-id="${esc(it.id)}" aria-label="Jiné množství">…</button></div>`;
   }
   function segHTML(k) {
     if (!adult()) return '';
@@ -955,12 +990,11 @@ const Shop = (() => {
   function dlgEdit(k, id) {
     const it = D(k).items[id]; if (!live(it)) return;
     let cat = CAT[it.c] ? it.c : 'jin', shp = storeName(it.s) ? it.s : '';
-    const ss = storesOf();
     const other = k === 's' ? 'p' : 's', canMove = adult() && L('p') && L('s');
     openDlg(`<h2>Upravit položku</h2>
       <label class="small mut" for="seN" style="display:block;margin-top:12px">Co</label><input class="inp" id="seN" maxlength="80" value="${esc(it.n)}">
-      <div class="row" style="gap:10px;margin-top:10px;align-items:flex-start"><div style="flex:1"><label class="small mut" for="seQ">Kolik</label><input class="inp" id="seQ" maxlength="24" placeholder="10 ks, 2 l…" value="${esc(showQ(it.q))}"></div><div style="flex:2"><label class="small mut" for="seT">Poznámka</label><input class="inp" id="seT" maxlength="120" placeholder="polotučné, ta levnější…" value="${esc(it.note || '')}"></div></div>
-      ${ss.length ? `<p class="small mut" style="margin:14px 0 6px">Kde koupit</p><div class="seg shopcats" id="seW"><button type="button" data-w="" aria-pressed="${!shp}">Kdekoli</button>${ss.map(x => `<button type="button" data-w="${esc(x.id)}" aria-pressed="${shp === x.id}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+      <div class="row" style="gap:10px;margin-top:10px;align-items:flex-start"><div style="flex:1"><label class="small mut" for="seQ">Kolik</label><input class="inp" id="seQ" maxlength="24" placeholder="10 ks, 20 dkg, 2 l…" value="${esc(showQ(it.q))}"></div><div style="flex:2"><label class="small mut" for="seT">Poznámka</label><input class="inp" id="seT" maxlength="120" placeholder="polotučné, ta levnější…" value="${esc(it.note || '')}"></div></div>
+      ${placeHTML('seW', shp)}
       <p class="small mut" style="margin:14px 0 6px">Oddělení v obchodě</p>
       <div class="seg shopcats" id="seC">${CATS.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[2]}</span> ${esc(c[1])}</button>`).join('')}</div>
       <p class="small mut" style="margin-top:12px">Přidal(a) ${esc(it.by || '?')} ${esc(ago(it.at))}${it.d ? ` · v košíku${it.db ? ' (' + esc(it.db) + ')' : ''}` : ''}</p>
@@ -968,8 +1002,8 @@ const Shop = (() => {
       <div class="row wrap" style="gap:16px;margin-top:6px"><button class="link" id="seP" type="button">${ic('cam')} ${it.p ? 'Fotka' : 'Přidat fotku'}</button><a class="link" href="${esc(kupiFind(it.n))}" target="_blank" rel="noopener">🏷️ Je někde v akci?</a>${k === 's' && watchOk() ? `<button class="link" id="seWa" type="button">${watched(it.n) ? '🏷️ Hlídáte akce ✓' : '🏷️ Hlídat akce'}</button>` : ''}</div>
       <div class="acts">${canMove ? `<button class="btn ghost" id="seM">${k === 's' ? ic('lock') + ' Do soukromé sekce' : 'Do společného seznamu'}</button>` : ''}<button class="btn ghost" id="seD">${ic('trash')} Smazat</button><button class="btn" id="seS" autofocus>${ic('check')} Uložit</button></div>`, d => {
       $$('#seC [data-c]', d).forEach(b => { b.onclick = () => { cat = b.dataset.c; $$('#seC [data-c]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
-      $$('#seW [data-w]', d).forEach(b => { b.onclick = () => { shp = b.dataset.w; $$('#seW [data-w]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
-      const save = () => { edit(k, id, { n: $('#seN', d).value, q: $('#seQ', d).value, note: $('#seT', d).value, c: cat, s: ss.length ? shp : null }); closeDlg(); };
+      placeBind(d, 'seW', () => shp, v => { shp = v; });
+      const save = () => { edit(k, id, { n: $('#seN', d).value, q: $('#seQ', d).value, note: $('#seT', d).value, c: cat, s: storesOf().length ? shp : null }); closeDlg(); };
       $('#seS', d).onclick = save;
       $('#seP', d).onclick = () => { save(); dlgPic(k, id); };
       $$('input', d).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }));
@@ -1034,18 +1068,48 @@ const Shop = (() => {
       if (touch()) photoPick(true, on);
     }, 'Přidat podle fotky');
   }
+  /* nové místo, kde se nakupuje: napsat, nebo vybrat známé */
+  const PLACES = ['Albert', 'Kaufland', 'Penny', 'Tesco', 'Globus', 'dm', 'Rossmann', 'Teta', 'Lékárna', 'Řezník', 'Pekárna', 'Trh', 'Planeo Elektro', 'Datart', 'IKEA', 'OBI', 'Hornbach', 'Pepco', 'Action', 'E-shop'];
+  function dlgPlace() {
+    const have = new Set(storesOf().map(x => norm(x.n))), tips = PLACES.filter(x => !have.has(norm(x)));
+    openDlg(`<h2>Nové místo</h2><p class="small mut" style="margin-top:4px">Kde ještě nakupujete? Místo pak půjde vybrat u každé věci a uvidí ho všichni na seznamu.</p>
+      <form id="plF" class="row" style="gap:8px;margin-top:12px"><input class="inp grow" id="plN" maxlength="24" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Název místa" aria-label="Název místa"><button class="btn" type="submit">Přidat</button></form>
+      <div class="shopsug" style="margin-top:12px">${tips.map(x => `<button type="button" data-pl="${esc(x)}">${ic('plus')} ${esc(x)}</button>`).join('')}</div>
+      <div class="acts">${storesOf().length ? '<button class="btn ghost" id="plE" type="button">Přejmenovat nebo odebrat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+      const add = n => { const id = storeAdd(n); if (!id) return; closeDlg(); toast(`${storeName(id)}: přidáno mezi místa.`); refresh(); setTimeout(() => { const b = $(`.shopwhere [data-s="${id}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, 80); };
+      $('#plF', d).onsubmit = e => { e.preventDefault(); const v = $('#plN', d).value.trim(); if (v) add(v); else $('#plN', d).focus(); };
+      $$('[data-pl]', d).forEach(b => { b.onclick = () => add(b.dataset.pl); });
+      const e = $('#plE', d); if (e) e.onclick = () => { closeDlg(); acts.shopSet(); };
+    }, 'Nové místo');
+  }
+  /* „Kde koupit“ u věci a u oblíbené: i nové místo, rozepsané okno zůstane */
+  const placeHTML = (id, shp) => `<p class="small mut" style="margin:14px 0 6px">Kde koupit</p><div class="seg shopcats" id="${id}"><button type="button" data-w="" aria-pressed="${!shp}">Kdekoli</button>${storesOf().map(x => `<button type="button" data-w="${esc(x.id)}" aria-pressed="${shp === x.id}">${esc(x.n)}</button>`).join('')}<button type="button" class="add" data-wn="1">${ic('plus')} Jiné</button></div><div class="row plnew" hidden style="gap:8px;margin-top:8px"><input class="inp grow" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Název místa" aria-label="Název nového místa"><button class="btn sm" type="button">Přidat</button></div>`;
+  function placeBind(d, id, get, set) {
+    const box = $('#' + id, d), row = $('.plnew', d), i = $('input', row); if (!box) return;
+    const mark = () => $$('[data-w]', box).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.w === get())));
+    const add = () => { const v = i.value.trim(), n = v ? storeAdd(v) : ''; if (!n) { i.focus(); return; } if (!$(`[data-w="${n}"]`, box)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.w = n; b.textContent = storeName(n); box.insertBefore(b, $('[data-wn]', box)); } set(n); mark(); i.value = ''; row.hidden = true; };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.wn) { row.hidden = !row.hidden; if (!row.hidden) i.focus(); return; } set(b.dataset.w); mark(); };
+    $('button', row).onclick = add; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); add(); } }; /* Enter jinak ukládá celé okno */
+  }
   function dlgQty(k, id) {
     const it = D(k).items[id]; if (!live(it)) return;
-    const n = ksOf(it.q), g = QG.includes(n);
-    openDlg(`<h2>${esc(it.n)}</h2><p class="small mut" style="margin-top:4px">Kolik kusů?</p>
-      <div class="qgr">${QG.map((x, i) => `<button type="button" data-n="${x}" aria-pressed="${x === n}"${x === n || (!g && !i) ? ' autofocus' : ''}>${x}</button>`).join('')}</div>
-      <form id="qyF" class="row" style="gap:8px;margin-top:14px"><input class="inp grow" id="qyI" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Jinak: 2 l, 500 g, 40 ks" aria-label="Jiné množství" value="${esc(g ? '' : showQ(it.q))}"><button class="btn" type="submit">Uložit</button></form>
+    const a = qSplit(it.q); let u = UN(unitOf(k, it))[0]; if (a && !UNITS.some(x => x[0] === a.u)) u = '';
+    openDlg(`<h2>${esc(it.n)}</h2><p class="small mut" style="margin-top:4px">Kolik?</p><div id="qyU"></div>
+      <form id="qyF" class="row" style="gap:8px;margin-top:14px"><input class="inp grow" id="qyI" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Jinak: 500 g, 2 balení" aria-label="Jiné množství"><button class="btn" type="submit">Uložit</button></form>
       <div class="acts">${it.q ? '<button class="btn ghost" id="qyX" type="button">Bez množství</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
       const done = q => { closeDlg(); setQ(k, id, q); flashRow(id); };
-      $$('.qgr [data-n]', d).forEach(b => { b.onclick = () => done(b.dataset.n); });
-      $('#qyF', d).onsubmit = e => { e.preventDefault(); const v = $('#qyI', d).value.trim(); if (v) done(v); else closeDlg(); };
+      const draw = () => {
+        const U = UN(u), on = x => !!a && a.u === u && a.n === String(x);
+        $('#qyU', d).innerHTML = unitHTML(u, 'data-u') + `<div class="qgr">${U[3].map((x, i) => `<button type="button" data-q="${x} ${U[0]}" aria-label="${x} ${U[0]}" aria-pressed="${on(x)}"${on(x) || (!i && !(a && U[3].some(on))) ? ' autofocus' : ''}>${x}</button>`).join('')}</div>`;
+        $$('[data-u]', d).forEach(b => { b.onclick = () => { u = b.dataset.u; draw(); const f = $(`[data-u="${u}"]`, d); if (f) f.focus({ preventScroll: true }); }; });
+        $$('.qgr [data-q]', d).forEach(b => { b.onclick = () => done(b.dataset.q); });
+        return !!(a && U[3].some(on));
+      };
+      if (!draw() && it.q) $('#qyI', d).value = showQ(it.q);
+      /* samotné číslo do políčka = vybraná jednotka */
+      $('#qyF', d).onsubmit = e => { e.preventDefault(); const v = $('#qyI', d).value.trim(); if (v) done(/^\d+([.,]\d+)?$/.test(v) ? `${v} ${u || 'ks'}` : v); else closeDlg(); };
       const x = $('#qyX', d); if (x) x.onclick = () => done('');
-    }, 'Kolik kusů');
+    }, 'Kolik');
   }
   function dlgFavs(k) {
     const fs = favList(k);
@@ -1059,13 +1123,12 @@ const Shop = (() => {
   function dlgFav(k, id, pre) {
     const f0 = id ? (D(k).favs || {})[id] : null, f = f0 || Object.assign({ n: '', e: '', p: '', c: '', s: '', q: '' }, pre || {});
     let e = f.e || '', eAuto = favE(f) === emojiOf(f.n, f.c), photo = f.p && PICS[f.p] ? PICS[f.p] : '', photoNew = false, photoNo = false, cat = CAT[f.c] ? f.c : '', shp = storeName(f.s) ? f.s : '';
-    const ss = storesOf();
     const picIn = () => (photo ? `<img src="${esc(photo)}" alt="">` : picE((!eAuto && e) || emojiOf($('#fvN') ? $('#fvN').value : f.n, cat) || '🛒'));
     openDlg(`<h2>${id ? 'Oblíbená věc' : 'Nová oblíbená věc'}</h2>
       <div class="row favtop"><span class="favpic" id="fvPic" aria-hidden="true"></span><div class="grow row wrap phb" id="fvPh"></div></div>
       <label class="small mut" for="fvN" style="display:block;margin-top:12px">Název</label><input class="inp" id="fvN" maxlength="60" value="${esc(f.n)}" placeholder="třeba Jogurt bílý Olma">
-      <div class="row" style="gap:10px;margin-top:10px;align-items:flex-start"><div style="flex:1"><label class="small mut" for="fvQ">Kolik obvykle</label><input class="inp" id="fvQ" maxlength="24" value="${esc(f.q || '')}" placeholder="10 ks, 2 l…"></div></div>
-      ${ss.length ? `<p class="small mut" style="margin:14px 0 6px">Kde koupit</p><div class="seg shopcats" id="fvW"><button type="button" data-w="" aria-pressed="${!shp}">Kdekoli</button>${ss.map(x => `<button type="button" data-w="${esc(x.id)}" aria-pressed="${shp === x.id}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+      <div class="row" style="gap:10px;margin-top:10px;align-items:flex-start"><div style="flex:1"><label class="small mut" for="fvQ">Kolik obvykle</label><input class="inp" id="fvQ" maxlength="24" value="${esc(f.q || '')}" placeholder="10 ks, 20 dkg, 2 l…"></div></div>
+      ${placeHTML('fvW', shp)}
       <p class="small mut" style="margin:14px 0 6px">Oddělení</p>
       <div class="seg shopcats" id="fvC">${CATS.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[2]}</span> ${esc(c[1])}</button>`).join('')}</div>
       <p class="small mut" style="margin:14px 0 6px">Obrázek (když není fotka)</p>
@@ -1080,7 +1143,7 @@ const Shop = (() => {
       $('#fvN', d).addEventListener('input', () => { if (eAuto) { e = ''; if (!cat) { /* oddělení se dopočítá při uložení */ } } pic(); });
       $$('#fvE [data-e]', d).forEach(b => { b.onclick = () => { e = b.dataset.e; eAuto = false; $$('#fvE [data-e]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); pic(); }; });
       $$('#fvC [data-c]', d).forEach(b => { b.onclick = () => { cat = b.dataset.c; $$('#fvC [data-c]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); pic(); }; });
-      $$('#fvW [data-w]', d).forEach(b => { b.onclick = () => { shp = b.dataset.w; $$('#fvW [data-w]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
+      placeBind(d, 'fvW', () => shp, v => { shp = v; });
       $('#fvB', d).onclick = () => dlgFavs(k);
       const del = $('#fvD', d); if (del) del.onclick = () => { favDel(k, id); toast(`${f.n}: odebráno z oblíbených.`); dlgFavs(k); };
       $('#fvS', d).onclick = async () => {
@@ -1202,9 +1265,11 @@ const Shop = (() => {
     shopFavs: () => dlgFavs(V.shopL || 's'),
     shopPic(el) { dlgPic(V.shopL || 's', el.dataset.id, !!el.dataset.cam); },
     shopCam() { const i = $('#shopIn'); dlgShot(V.shopL || 's', (i ? i.value : V.shopQ || '').trim()); },
-    shopStep(el) { const k = V.shopL || 's', it = D(k).items[el.dataset.id], q = live(it) ? stepQ(it.q, +el.dataset.d) : null; if (q != null) setQ(k, it.id, q); },
+    shopPlace() { dlgPlace(); },
+    shopStep(el) { const k = V.shopL || 's', it = D(k).items[el.dataset.id], q = live(it) ? stepQ(it.q, +el.dataset.d, unitOf(k, it)) : null; if (q != null) setQ(k, it.id, q); },
     shopQty(el) { dlgQty(V.shopL || 's', el.dataset.id); },
-    shopQkN(el) { const o = V.shopQk; if (o) { setQ(o.k, o.id, el.dataset.n); flashRow(o.id); } },
+    shopQkN(el) { const o = V.shopQk; if (o) { setQ(o.k, o.id, el.dataset.q); flashRow(o.id); } },
+    shopQkU(el) { if (V.shopQk) { V.shopQk.u = el.dataset.u; refresh(); } },
     shopQkX() { V.shopQk = null; refresh(); },
     shopWhere(el) { st.store = el.dataset.s || ''; persist(); refresh(); },
     shopStoreAdd() { const i = $('#ssNew'); if (!i || !i.value.trim()) { if (i) i.focus(); return; } storeAdd(i.value); const b = $('#shopStores'); if (b) b.innerHTML = storesHTML(); },
@@ -1272,7 +1337,7 @@ const Shop = (() => {
     else go();
   }
   function mounted() {
-    if (V.tab !== 'shop') { V.shopHi = null; V.shopQk = null; V.shopX = null; }
+    if (V.tab !== 'shop') { V.shopHi = null; V.shopQk = null; V.shopX = null; V.shopFo = null; }
     else { const x = V.shopX || {}; for (const c in x) { const el = $('.' + c); if (el && x[c]) el.scrollLeft = x[c]; } wake(); flyPlan(); } /* po překreslení celé obrazovky vrátit pásy, kde byly */
     updBadge();
   }
@@ -1297,6 +1362,7 @@ const Shop = (() => {
       if (V.tab === 'shop' || !RT.on) syncAll();
     }, 30000);
     picInit(); setTimeout(() => picSweep(), 25000);
+    setTimeout(() => { if (joined() && !L('s').err && favAuto('s').length) changedLocal('s'); }, 6000);
     if (joined()) {
       RT.start(); syncAll(); setTimeout(picPush, 4000);
       setTimeout(() => { flushGo(); for (const k of KS) { const p = st.pend[k]; if (p && p.n && p.n.length && now() - (p.at || 0) > NEWS_WAIT) flush(k); else if (p && p.n && p.n.length) { tm['n' + k] = setTimeout(() => flush(k), NEWS_WAIT); } } }, 3000);
@@ -1307,7 +1373,7 @@ const Shop = (() => {
     get joined() { return joined(); },
     codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),
-    _: { parseQty, normQ, setQ, stepQ, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, picSet, picDel, picSweep, picNeed, move, remove, edit, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
+    _: { parseQty, normQ, setQ, stepQ, unitOf, favAuto, favBand, favTap, favDel, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, picSet, picDel, picSweep, picNeed, move, remove, edit, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
       items: k => (L(k) ? Object.values(D(k).items).filter(live) : []) }
   };
 })();
