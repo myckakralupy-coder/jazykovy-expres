@@ -114,17 +114,19 @@ const Duo = (() => {
     try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* nic */ }
     if (r.err === 'locked') padOpen(errTxt(r)); else if (r.st === 'new') formNew(); else padOpen();
   }
+  /* u „ne“ se nikdo neptá: přišel s tím ten, kdo to zapsal (jde opravit v záznamu) */
+  const fix = r => { if (r && r.marks) r.marks.forEach(x => { if (!x.y && !x.i) x.i = x.b; }); return r; };
   function enterIn(r) {
-    P = null; S = r; U = { tab: 'cal', d: tonight(), m: '', mode: '', per: 'r', msg: '' }; U.m = U.d.slice(0, 7); U.q = pick(T().ask);
+    P = null; S = fix(r); U = { tab: 'cal', d: tonight(), m: '', mode: '', per: 'r', msg: '' }; U.m = U.d.slice(0, 7); U.q = pick(T().ask);
     clearInterval(pollT); pollT = setInterval(poll, POLL); draw();
   }
   /* druhý telefon mezitím něco zapsal */
-  async function poll() { if (!S || !S.me.joined || sending || document.visibilityState !== 'visible') return; let r; try { r = await rpc('open'); } catch (e) { return; } if (S && !sending) take(r); }
+  async function poll() { if (!S || !S.me.joined || sending || U.set === 'why' || document.visibilityState !== 'visible') return; let r; try { r = await rpc('open'); } catch (e) { return; } if (S && !sending) take(r); }
   function take(r) {
     if (!r) { close(); return false; } if (!box) return false;
     if (r.err === 'bad' || r.err === 'locked') { pin = ''; S = null; U = null; clearInterval(pollT); padOpen(errTxt(r)); return false; }
     if (r.err) { U.msg = r.err === 'full' ? 'Na jeden den už je toho zapsáno dost.' : r.err === 'future' ? 'Budoucnost se zapisovat nedá.' : errTxt(r); draw(); return false; }
-    const same = JSON.stringify([S.marks, S.me, S.other]) === JSON.stringify([r.marks, r.me, r.other]); S = r; if (!same) draw(); return true;
+    fix(r); const same = JSON.stringify([S.marks, S.me, S.other, S.txt.why]) === JSON.stringify([r.marks, r.me, r.other, r.txt.why]); S = r; if (!same) draw(); return true;
   }
   async function send(act, x, undo) {
     sending++; U.msg = ''; let r;
@@ -134,7 +136,7 @@ const Duo = (() => {
   }
 
   /* ---------- obrazovka ---------- */
-  const T = () => S.txt, WHY = k => T().why.find(x => x.k === k) || T().why[T().why.length - 1];
+  const T = () => S.txt, whyOn = () => T().why.filter(w => !w.h), WHY = k => T().why.find(x => x.k === k) || T().why[T().why.length - 1];
   const of = d => S.marks.filter(x => x.d === d);
   const face = x => x.f || (x.y ? T().y.faces[0] : WHY(x.w).e);
   const name = l => (l === 'oba' ? T().ini.both : Acct.showL(l));
@@ -145,7 +147,7 @@ const Duo = (() => {
     if (!box || !S) return;
     if (!$('.duosc', box)) layer('in', `<div class="duob"><h1 class="duovh">${esc(T().title)}</h1><div class="duosc" data-s="idle" data-r="1">${svg(T().art, T().title) || `<div class="duoalt" aria-hidden="true"><b>${esc(T().title)}</b><span class="duohs">${heads('oba')}</span></div>`}</div><div class="duotop"><button class="duoi" data-d="set" data-k="set" aria-label="Nastavení">${ic('cog')}</button><button class="duolock" data-d="close" aria-label="Zamknout">${ic('lock')}<span>Zamknout</span></button></div><div class="duow" id="duoW"></div></div>`);
     const W = $('#duoW', box), a = document.activeElement, k = a && box.contains(a) && a.dataset ? a.dataset.k : '';
-    W.innerHTML = !S.me.joined ? invHTML() : U.set ? setHTML() : `<div class="duotabs" role="tablist">${T().tabs.map((t, i) => `<button role="tab" data-d="tab" data-v="${i ? 'st' : 'cal'}" data-k="t${i}" aria-selected="${(U.tab === 'st') === !!i}">${esc(t)}</button>`).join('')}</div>${U.tab === 'st' ? statHTML() : calHTML()}`;
+    W.innerHTML = !S.me.joined ? invHTML() : U.set === 'why' ? whyHTML() : U.set ? setHTML() : `<div class="duotabs" role="tablist">${T().tabs.map((t, i) => `<button role="tab" data-d="tab" data-v="${i ? 'st' : 'cal'}" data-k="t${i}" aria-selected="${(U.tab === 'st') === !!i}">${esc(t)}</button>`).join('')}</div>${U.tab === 'st' ? statHTML() : calHTML()}`;
     scene();
     if (k) { const f = $(`[data-k="${k}"]`, box); if (f) f.focus({ preventScroll: true }); }
     if (U.tab === 'st' && !U.set) requestAnimationFrame(() => { const n = box && $('.duoneed', box); if (n) n.style.transform = `rotate(${n.dataset.r}deg)`; });
@@ -157,15 +159,20 @@ const Duo = (() => {
     else if (U.set || (U.many && U.tab !== 'st' && U.mode !== 'why')) v = U.many && U.many.ok ? 'yes' : 'idle';
     else if (U.tab === 'st') { const o = calc(U.per); v = !o.n ? 'idle' : o.rate >= 60 ? 'yes' : o.rate < 20 ? 'no' : 'idle'; }
     else if (U.mode === 'why') v = 'no';
-    else { const ms = of(U.d), x = ms.find(m => m.id === U.last) || ms[ms.length - 1]; if (x) { v = x.y ? 'yes' : WHY(x.w).k; r = 1 + [...x.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 2; } }
+    else { const ms = of(U.d), x = ms.find(m => m.id === U.last) || ms[ms.length - 1]; if (x) { v = x.y ? 'yes' : WHY(x.w).s || WHY(x.w).k; r = 1 + [...x.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 2; } }
     const key = v + r + (U.hop || 0); if (c.dataset.key === key) return;
     c.dataset.s = ''; void c.offsetWidth; c.dataset.r = r; c.dataset.s = v; c.dataset.key = key;
   }
   const invHTML = () => `<section class="duoc duoinv"><h2 class="duofun">${esc(name(S.other ? S.other.login : ''))} ${esc(T().inv.ask)}</h2><p>${esc(T().inv.what)}</p>${U.msg ? `<p class="duowarn" role="alert">${esc(U.msg)}</p>` : ''}<div class="duoacts"><button class="duobtn y" data-d="join">${esc(T().inv.yes)}</button><button class="duobtn" data-d="close">${esc(T().inv.no)}</button></div></section>`;
   function setHTML() {
     return `<section class="duoc"><h2 class="duofun">Nastavení</h2>${U.ok ? `<p class="duook">${ic('check')} ${esc(U.ok)}</p>` : ''}<p class="duom">Po zavření, přepnutí do jiné aplikace nebo třech minutách klidu se sekce sama zamkne. V telefonu z ní nic nezůstává.</p>
-      <div class="duoset"><button class="duobtn" data-d="chpin">Změnit PIN</button>${S.other ? `<button class="duobtn" data-d="leave">${U.sure ? 'Opravdu odpojit?' : 'Odpojit společný kalendář'}</button>` : ''}<button class="duobtn g" data-d="set">Zpět</button></div>${U.sure ? '<p class="duom">Každý pak uvidí jen to, co zapsal sám. Propojit se jde kdykoli znovu.</p>' : ''}</section>`;
+      <div class="duoset"><button class="duobtn" data-d="wEd">Upravit důvody</button><button class="duobtn" data-d="chpin">Změnit PIN</button>${S.other ? `<button class="duobtn" data-d="leave">${U.sure ? 'Opravdu odpojit?' : 'Odpojit společný kalendář'}</button>` : ''}<button class="duobtn g" data-d="set">Zpět</button></div>${U.sure ? '<p class="duom">Každý pak uvidí jen to, co zapsal sám. Propojit se jde kdykoli znovu.</p>' : ''}</section>`;
   }
+
+  /* vlastní důvody: rozepsaný seznam je v U.wl */
+  const whyHTML = () => `<section class="duoc"><h2 class="duofun">Důvody</h2><p class="duom">Smajlík i text jde přepsat. U starších záznamů se změní taky, smazaný důvod u nich zůstane.</p>${U.msg ? `<p class="duowarn" role="alert">${esc(U.msg)}</p>` : ''}
+      <div class="duowl2">${U.wl.map((w, i) => `<div class="row"><input class="inp duoem" data-w="${i}" data-f="e" data-k="we${i}" maxlength="12" value="${esc(w.e)}" aria-label="Smajlík"><input class="inp grow" data-w="${i}" data-f="t" data-k="wt${i}" maxlength="40" value="${esc(w.t)}" placeholder="Nový důvod" aria-label="Důvod"><button class="duoi" data-d="wRm" data-v="${i}" aria-label="Smazat důvod ${esc(w.t)}">${ic('trash')}</button></div>`).join('')}</div>
+      ${U.wl.length < 20 ? `<button class="link" data-d="wAdd">${ic('plus')} Přidat důvod</button>` : ''}<div class="duoacts"><button class="duobtn" data-d="wX">Zrušit</button><button class="duobtn y" data-d="wOk">Uložit</button></div></section>`;
 
   /* ---------- kalendář ---------- */
   const badge = i => (i ? `<span class="duodi ${i === 'oba' ? 'o' : esc(T().ini.who[i] || '')}">${i === 'oba' ? '♥' : esc(name(i).charAt(0))}</span>` : '');
@@ -188,12 +195,12 @@ const Duo = (() => {
   /* víc dní najednou: klepáním v kalendáři se vyberou dny a zapíšou se stejně */
   const nDays = n => `${n} ${plural(n, 'den', 'dny', 'dní')}`;
   function manyHTML() {
-    const t = T(), m = U.many, n = m.days.length, off = n && !m.busy ? '' : ' disabled', back = `<button class="link" data-d="${U.mode === 'why' ? 'cancel' : 'manyX'}"${m.busy ? ' disabled' : ''}>${U.mode === 'why' ? 'Zpět' : 'Hotovo'}</button>`;
+    const t = T(), m = U.many, n = m.days.length, off = n && !m.busy ? '' : ' disabled', back = `<button class="link" data-d="${U.mode ? 'cancel' : 'manyX'}"${m.busy ? ' disabled' : ''}>${U.mode ? 'Zpět' : 'Hotovo'}</button>`;
     const head = `<h2 class="duodh" aria-live="polite">${m.busy ? `Zapisuji ${m.done} z ${m.all}…` : n ? `Vybráno: ${nDays(n)}` : 'Klepněte v kalendáři na dny'}</h2>${U.msg ? `<p class="duowarn" role="alert">${esc(U.msg)}</p>` : ''}`;
     const ok = m.ok && !m.busy ? `<p class="duook duomid">${ic('check')} ${esc(m.ok)}</p>${m.ids.length ? '<button class="link" data-d="manyU">Vrátit</button>' : ''}` : '';
-    if (U.mode === 'why') return `<section class="duoc duoday">${head}<p class="duoq">${esc(t.n.why)}</p><div class="duowhy">${t.why.map(w => `<button data-d="why" data-v="${esc(w.k)}" data-k="w${esc(w.k)}"${off}><span aria-hidden="true">${esc(w.e)}</span>${esc(w.t)}</button>`).join('')}</div>${back}</section>`;
+    if (U.mode === 'why') return `<section class="duoc duoday">${head}<p class="duoq">${esc(t.n.why)}</p><div class="duowhy">${whyOn().map(w => `<button data-d="why" data-v="${esc(w.k)}" data-k="w${esc(w.k)}"${off}><span aria-hidden="true">${esc(w.e)}</span>${esc(w.t)}</button>`).join('')}</div><button class="link" data-d="wEd">Upravit důvody</button> ${back}</section>`;
+    if (U.mode === 'who') return `<section class="duoc duoday">${head}${whoHTML('')}<button class="link" data-d="ini" data-v="">Nevyplňovat</button> ${back}</section>`;
     return `<section class="duoc duoday">${head}${ok}${n ? '' : '<p class="duom">Měsíce jde přepínat, výběr zůstane.</p>'}
-      <p class="duoq">${esc(t.ini.q)}</p><div class="duoini" role="group" aria-label="${esc(t.ini.q)}">${Object.keys(t.ini.who).concat('oba').map(i => `<button data-d="ini" data-v="${esc(i)}" data-k="i${esc(i)}" aria-pressed="${m.i === i}"><span class="duohs">${heads(i)}</span>${esc(name(i))}</button>`).join('')}</div>
       <div class="duoacts"><button class="duobtn y" data-d="yes" data-k="yes"${off}><span aria-hidden="true">${esc(t.y.faces[0])}</span>${esc(t.y.btn)}</button><button class="duobtn n" data-d="no" data-k="no"${off}><span aria-hidden="true">${esc(t.n.faces[0])}</span>${esc(t.n.btn)}</button></div>${back}</section>`;
   }
   /* zapisuje se po jednom; co se nepovede, zůstane vybrané */
@@ -205,7 +212,7 @@ const Duo = (() => {
         if (!S || !U || U.many !== m) return;
         if (net) { left.push(x); continue; }
         if (!r || r.err === 'bad' || r.err === 'locked') { take(r); return; }
-        if (r.err) { if (r.err === 'full') full++; left.push(x); } else { S = r; done.push(x); }
+        if (r.err) { if (r.err === 'full') full++; left.push(x); } else { S = fix(r); done.push(x); }
         m.done++; const h = $('.duoday .duodh', box); if (h) h.textContent = `Zapisuji ${m.done} z ${m.all}…`;
       }
     } finally { sending--; m.busy = false; }
@@ -215,15 +222,16 @@ const Duo = (() => {
     if (act === 'put' && done.length && done[0].y) { U.hop = (U.hop || 0) + 1; burst(done[0].f); }
     draw();
   }
-  const many = o => { const t = Date.now(); runMany(U.many.days.slice().sort().map((d, n) => { const x = mk(Object.assign({ d, i: U.many.i }, o())); x.t = t + n; return x; }), 'put'); };
+  const many = o => { const t = Date.now(); runMany(U.many.days.slice().sort().map((d, n) => { const x = mk(Object.assign({ d }, o())); x.t = t + n; return x; }), 'put'); };
+  const whoHTML = sel => `<p class="duoq">${esc(T().ini.q)}</p><div class="duoini" role="group" aria-label="${esc(T().ini.q)}">${Object.keys(T().ini.who).concat('oba').map(i => `<button data-d="ini" data-v="${esc(i)}" data-k="i${esc(i)}" aria-pressed="${sel === i}"><span class="duohs">${heads(i)}</span>${esc(name(i))}</button>`).join('')}</div>`;
   function dayHTML() {
     const ms = of(U.d), t = T(), h = fmt(U.d, { weekday: 'long', day: 'numeric', month: 'long' }), head = `<h2 class="duodh">${esc(h.charAt(0).toUpperCase() + h.slice(1))}${U.d === today() ? ' <span>dnes</span>' : U.d === add(today(), -1) ? ' <span>včera</span>' : ''}</h2>`;
     const two = `<div class="duoacts"><button class="duobtn y" data-d="yes" data-k="yes"><span aria-hidden="true">${esc(t.y.faces[0])}</span>${esc(t.y.btn)}</button><button class="duobtn n" data-d="no" data-k="no"><span aria-hidden="true">${esc(t.n.faces[0])}</span>${esc(t.n.btn)}</button></div>`;
     const warn = U.msg ? `<p class="duowarn" role="alert">${esc(U.msg)}</p>` : '';
-    if (U.mode === 'why') return `<section class="duoc duoday" id="duoD">${head}<p class="duoline"><span aria-hidden="true">${esc(U.face)}</span> ${esc(nb(U.line))}</p><p class="duoq">${esc(t.n.why)}</p><div class="duowhy">${t.why.map(w => `<button data-d="why" data-v="${esc(w.k)}" data-k="w${esc(w.k)}"><span aria-hidden="true">${esc(w.e)}</span>${esc(w.t)}</button>`).join('')}</div><button class="link" data-d="cancel">Zpět</button></section>`;
+    if (U.mode === 'why') return `<section class="duoc duoday" id="duoD">${head}<p class="duoline"><span aria-hidden="true">${esc(U.face)}</span> ${esc(nb(U.line))}</p><p class="duoq">${esc(t.n.why)}</p><div class="duowhy">${whyOn().map(w => `<button data-d="why" data-v="${esc(w.k)}" data-k="w${esc(w.k)}"><span aria-hidden="true">${esc(w.e)}</span>${esc(w.t)}</button>`).join('')}</div><button class="link" data-d="wEd">Upravit důvody</button> <button class="link" data-d="cancel">Zpět</button></section>`;
     const show = U.mode === 'done' && ms.find(x => x.id === U.last);
-    const top = show ? `${U.line ? `<p class="duoline" aria-live="polite"><span aria-hidden="true">${esc(face(show))}</span> ${esc(nb(U.line))}</p>` : ''}<p class="duoq">${esc(t.ini.q)}</p><div class="duoini" role="group" aria-label="${esc(t.ini.q)}">${Object.keys(t.ini.who).concat('oba').map(i => `<button data-d="ini" data-v="${esc(i)}" data-k="i${esc(i)}" aria-pressed="${show.i === i}"><span class="duohs">${heads(i)}</span>${esc(name(i))}</button>`).join('')}</div>${show.y ? `<div class="duofaces" role="group" aria-label="Smajlík">${t.y.faces.map(f => `<button data-d="face" data-v="${esc(f)}" data-k="f${esc(f)}" aria-pressed="${f === face(show)}" aria-label="Smajlík ${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}` : '';
-    const rows = ms.map(x => `<li${show && show.id === x.id ? ' class="on"' : ''}><button class="duorw" data-d="edit" data-v="${esc(x.id)}" data-k="r${esc(x.id)}" aria-label="Upravit záznam"><span class="duore" aria-hidden="true">${esc(face(x))}</span><span class="grow"><b>${esc(x.y ? t.y.lab : t.n.lab)}</b>${x.y ? '' : `, ${esc(low1(WHY(x.w).t))}`}<small>${x.i ? `${esc(t.ini.by)}: ${esc(name(x.i))}, ` : ''}zapsáno ${new Date(x.t).toLocaleString('cs-CZ', iso(new Date(x.t)) === x.d ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></span></button><button class="duoi" data-d="rm" data-v="${esc(x.id)}" aria-label="Smazat záznam">${ic('trash')}</button></li>`).join('');
+    const top = show ? `${U.line ? `<p class="duoline" aria-live="polite"><span aria-hidden="true">${esc(face(show))}</span> ${esc(nb(U.line))}</p>` : ''}${show.y || U.edit ? whoHTML(show.i) : ''}${show.y ? `<div class="duofaces" role="group" aria-label="Smajlík">${t.y.faces.map(f => `<button data-d="face" data-v="${esc(f)}" data-k="f${esc(f)}" aria-pressed="${f === face(show)}" aria-label="Smajlík ${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}` : '';
+    const rows = ms.map(x => `<li${show && show.id === x.id ? ' class="on"' : ''}><button class="duorw" data-d="edit" data-v="${esc(x.id)}" data-k="r${esc(x.id)}" aria-label="Upravit záznam"><span class="duore" aria-hidden="true">${esc(face(x))}</span><span class="grow"><b>${esc(x.y ? t.y.lab : t.n.lab)}</b>${x.y ? '' : `, ${esc(low1(WHY(x.w).t))}`}<small>${x.i ? `${esc(t.ini.by)}: ${esc(name(x.i))}<br>` : ''}zapsáno: ${esc(name(x.b))}, ${new Date(x.t).toLocaleString('cs-CZ', iso(new Date(x.t)) === x.d ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></span></button><button class="duoi" data-d="rm" data-v="${esc(x.id)}" aria-label="Smazat záznam">${ic('trash')}</button></li>`).join('');
     return `<section class="duoc duoday" id="duoD">${head}${warn}${top}${rows ? `<ul class="duorows">${rows}</ul>` : ''}${ms.length ? (U.more ? two : `<button class="link" data-d="more" data-k="more">${ic('plus')} Přidat další záznam</button>`) : `<p class="duoline">${esc(nb(U.q))}</p>${two}`}${U.undo ? '<p class="duom">Záznam je smazaný. <button class="link" data-d="undo">Vrátit</button></p>' : ''}</section>`;
   }
   const low1 = x => x.charAt(0).toLowerCase() + x.slice(1);
@@ -246,7 +254,7 @@ const Duo = (() => {
     const wk = [...new Set(yd.map(monday))]; let r = 0; wk.forEach((w, i) => { r = i && diff(wk[i - 1], w) === 7 ? r + 1 : 1; o.run = Math.max(o.run, r); });
     const top = (list, key) => { const c = {}; list.forEach(x => { const k = key(x); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1))[0] || null; };
     o.wd = top(ys, x => (day(x.d).getDay() + 6) % 7); o.mon = top(ys, x => x.d.slice(0, 7));
-    o.why = T().why.map(w => ({ w, n: ms.filter(x => !x.y && WHY(x.w).k === w.k).length })).sort((p, q) => q.n - p.n);
+    o.why = T().why.map(w => ({ w, n: ms.filter(x => !x.y && WHY(x.w).k === w.k).length })).filter(x => x.n || !x.w.h).sort((p, q) => q.n - p.n);
     /* kdo s tím přišel a jak to dopadlo */
     o.ini = Object.keys(T().ini.who).concat('oba').map(i => { const q = ms.filter(x => x.i === i), y = q.filter(x => x.y).length; return { i, y, n: q.length - y, s: q.length, r: q.length ? Math.round(y / q.length * 100) : 0 }; });
     o.b = buckets(per, ms); return o;
@@ -301,34 +309,46 @@ const Duo = (() => {
 
   /* ---------- akce ---------- */
   const up = () => { const b = box && $('.duob', box); if (b && b.scrollTop > 40) b.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const reset = () => { U.mode = ''; U.more = false; U.undo = null; U.msg = ''; U.last = ''; U.q = pick(T().ask, U.q); };
+  const reset = () => { U.mode = ''; U.edit = false; U.more = false; U.undo = null; U.msg = ''; U.last = ''; U.q = pick(T().ask, U.q); };
   const local = (x, del) => { S.marks = S.marks.filter(m => m.id !== x.id).concat(del ? [] : [x]).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.t - b.t)); };
   function save(x) {
     const prev = S.marks; local(x); U.last = x.id; U.mode = 'done'; U.more = false; U.undo = null; draw();
     send('put', { id: x.id, d: x.d, y: x.y, w: x.w || null, f: x.f, i: x.i || null }, () => { if (S) { S.marks = prev; U.mode = ''; U.last = ''; } });
   }
-  const mk = o => Object.assign({ id: uid(), d: U.d, b: acc().l, t: Date.now() }, o);
+  const mk = o => Object.assign({ id: uid(), d: U.d, b: acc().l, t: Date.now() }, o.y ? {} : { i: acc().l }, o);
   const ACTS = {
     close, forgot: formNew, ok: padOk,
     key(b) { if (P && !P.busy && P.v.length < 8) { P.v += b.dataset.v; P.msg = ''; dots(); } },
     del() { if (P && !P.busy) { P.v = P.v.slice(0, -1); dots(); } },
-    set() { if (U.many && U.many.busy) return; U.many = null; U.mode = ''; U.set = !U.set; U.sure = false; U.ok = ''; up(); draw(); },
+    set() { if (U.many && U.many.busy) return; U.many = null; U.mode = ''; U.msg = ''; U.set = !U.set; U.sure = false; U.ok = ''; up(); draw(); },
     chpin() { const old = pin; padNew(old, () => { U.set = true; U.ok = 'PIN je změněný.'; draw(); }); },
     leave() { if (!U.sure) { U.sure = true; draw(); return; } U.sure = false; U.set = false; send('leave'); },
     join() { send('join'); },
-    many() { reset(); U.many = { days: [], i: null, ids: [], ok: '' }; draw(); },
+    wEd() { if (U.many && U.many.busy) return; U.wl = whyOn().map(w => ({ k: w.k, e: w.e, t: w.t })); U.msg = ''; U.ok = ''; U.back = U.set; U.set = 'why'; draw(); $('.duob', box).scrollTo({ top: 0 }); },
+    wX() { U.set = U.back; U.msg = ''; draw(); },
+    wAdd() { let k = 'v'; while (k.length < 9) k += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]; U.wl.push({ k, e: '💬', t: '' }); draw(); const f = $(`[data-k="wt${U.wl.length - 1}"]`, box); if (f) f.focus(); },
+    wRm(b) { U.wl.splice(+b.dataset.v, 1); draw(); },
+    async wOk(b) {
+      const l = U.wl.map(w => ({ k: w.k, e: w.e.trim() || '💬', t: w.t.trim() })).filter(w => w.t), bad = t => { U.msg = t; draw(); };
+      if (!l.length) { bad('Aspoň jeden důvod tu musí zůstat.'); return; }
+      b.disabled = true; const m = acc(); let r; sending++;
+      try { r = await Sync.rpc('expres_duo_why', { p_login: m.l, p_tok: m.t, p_pin: pin, p_list: l }); } catch (e) { r = { err: 'net' }; } finally { sending--; }
+      if (!S || !U) return; if (r && (r.err === 'net' || r.err === 'data')) { bad(r.err === 'net' ? 'Neuložilo se. Zkontrolujte připojení a zkuste to znovu.' : 'Tohle uložit nejde. Zkuste kratší text a jeden smajlík.'); return; }
+      U.set = U.back; U.msg = ''; if (U.set) U.ok = 'Důvody jsou uložené.'; if (take(r)) draw();
+    },
+    many() { reset(); U.many = { days: [], ids: [], ok: '' }; draw(); },
     manyX() { U.many = null; reset(); draw(); up(); },
     manyU() { const l = U.many.ids; if (l.length) runMany(l, 'del'); },
     tab(b) { if (U.many && U.many.busy) return; U.many = null; U.tab = b.dataset.v; reset(); draw(); },
     per(b) { U.per = b.dataset.v; draw(); },
     mon(b) { const d = day(U.m + '-15'); d.setMonth(d.getMonth() + +b.dataset.v); const m = iso(d).slice(0, 7), t = tonight(); if (m > today().slice(0, 7)) return; U.m = m; if (U.many) { draw(); return; } U.d = m === t.slice(0, 7) ? t : iso(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12)); reset(); draw(); },
     day(b) { const m = U.many; if (m) { if (m.busy) return; const d = b.dataset.v; m.days = m.days.includes(d) ? m.days.filter(x => x !== d) : m.days.concat(d); m.ok = ''; U.msg = ''; draw(); return; } U.d = b.dataset.v; reset(); draw(); up(); },
-    edit(b) { const on = U.mode === 'done' && U.last === b.dataset.v; reset(); if (!on) { U.last = b.dataset.v; U.mode = 'done'; U.line = ''; } draw(); },
-    ini(b) { if (U.many) { U.many.i = U.many.i === b.dataset.v ? null : b.dataset.v; draw(); return; } const x = S.marks.find(m => m.id === U.last); if (x) save(Object.assign({}, x, { i: x.i === b.dataset.v ? null : b.dataset.v })); },
-    yes() { if (U.many) { many(() => ({ y: true, f: pick(T().y.faces) })); return; } const n = of(U.d).filter(x => x.y).length; U.line = pick(n ? T().y.more : T().y.lines, U.line); const x = mk({ y: true, f: pick(T().y.faces, U.face) }); U.face = x.f; U.hop = (U.hop || 0) + 1; save(x); up(); burst(x.f); },
+    edit(b) { const on = U.mode === 'done' && U.edit && U.last === b.dataset.v; reset(); if (!on) { U.last = b.dataset.v; U.mode = 'done'; U.edit = true; U.line = ''; } draw(); },
+    ini(b) { if (U.many) { many(() => ({ y: true, f: pick(T().y.faces), i: b.dataset.v || null })); return; } const x = S.marks.find(m => m.id === U.last); if (x) save(Object.assign({}, x, { i: x.i !== b.dataset.v ? b.dataset.v : x.y ? null : x.b })); },
+    yes() { if (U.many) { U.mode = 'who'; U.many.ok = ''; draw(); return; } const n = of(U.d).filter(x => x.y).length; U.line = pick(n ? T().y.more : T().y.lines, U.line); const x = mk({ y: true, f: pick(T().y.faces, U.face) }); U.face = x.f; U.hop = (U.hop || 0) + 1; save(x); up(); burst(x.f); },
     no() { if (U.many) { U.mode = 'why'; U.many.ok = ''; draw(); return; } U.mode = 'why'; U.msg = ''; U.undo = null; U.face = pick(T().n.faces, U.face); U.line = pick(T().n.lines, U.line); draw(); up(); },
     cancel() { U.mode = ''; draw(); },
-    why(b) { const w = WHY(b.dataset.v); if (U.many) { many(() => ({ y: false, w: w.k, f: w.e })); return; } U.line = pick(w.tips, U.line); save(mk({ y: false, w: w.k, f: w.e })); },
+    why(b) { const w = WHY(b.dataset.v); if (U.many) { many(() => ({ y: false, w: w.k, f: w.e })); return; } U.line = pick(w.tips && w.tips.length ? w.tips : T().n.lines, U.line); save(mk({ y: false, w: w.k, f: w.e })); },
     face(b) { const x = S.marks.find(m => m.id === U.last); if (x && x.f !== b.dataset.v) save(Object.assign({}, x, { f: b.dataset.v })); },
     more() { U.more = true; U.mode = ''; U.undo = null; draw(); },
     rm(b) { const x = S.marks.find(m => m.id === b.dataset.v), prev = S.marks; if (!x) return; local(x, true); U.mode = ''; U.more = false; U.undo = x; draw(); send('del', { id: x.id }, () => { if (S) { S.marks = prev; U.undo = null; } }); },
@@ -350,6 +370,7 @@ const Duo = (() => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); back(); return; }
       if (P && $('.duokeys', box)) { if (/^\d$/.test(e.key)) ACTS.key({ dataset: { v: e.key } }); else if (e.key === 'Backspace') ACTS.del(); else if (e.key === 'Enter') padOk(); else return; e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+    document.addEventListener('input', e => { const i = e.target, w = box && U && U.wl && i.dataset && i.dataset.w; if (w) U.wl[+w][i.dataset.f] = i.value; });
     document.addEventListener('pointerover', e => { if (!box) return; const b = e.target.closest && e.target.closest('.duocc'); if (b && e.pointerType === 'mouse') tip(b); else if (!b && e.pointerType === 'mouse') tipOff(); });
     document.addEventListener('focusin', e => { if (box && e.target.classList && e.target.classList.contains('duocc')) tip(e.target); });
     /* odchod z aplikace = zamknout; přepnutí okna obsah aspoň zakryje */
