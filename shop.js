@@ -3,7 +3,8 @@
    Každý seznam má vlastní tajný kód a telefon ho dostane jen odkazem: kdo odkaz nemá (babička), nic nevidí,
    a do telefonu dítěte se soukromá sekce vůbec nestáhne – ani když si v aplikaci přepne profil.
    Seznam je uložený i v telefonu, takže v obchodě funguje bez signálu; změny se pošlou, jakmile je internet,
-   a ostatní telefony je díky Supabase Realtime uvidí během vteřiny. Data nejsou v rodinné synchronizaci ani v zálohách. */
+   a ostatní telefony je díky Supabase Realtime uvidí během vteřiny. Data nejsou v rodinné synchronizaci ani v zálohách.
+   Fotky věcí jsou na serveru zvlášť (tabulka shop_pics) a v telefonu v mezipaměti, v seznamu je jen odkaz. */
 'use strict';
 const Shop = (() => {
   const LS = 'jx1:shop', KS = ['s', 'p'];
@@ -129,6 +130,17 @@ const Shop = (() => {
   const RQ = new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*' + UNIT + '?\\.?$', 'i');
   const normQ = v => { const s = String(v || '').replace(/\s+/g, ' ').trim(), m = s.match(RQ); return m ? (+m[1].replace(',', '.') ? fmtQ(m[1], m[2]).slice(0, 24) : '') : s.slice(0, 24); };
   const showQ = q => (/^\d+$/.test(q || '') ? q + ' ks' : q || '');
+  /* plus a mínus: kusy po jednom, litry a kila po 1 (půlky po 0,5), gramy a mililitry po 100. Nezadané množství začne na 1 ks,
+     pod nejmenším zmizí; slovní množství („malé balení“) se nekrokuje = null */
+  const RSTEP = /^(\d+(?:[.,]\d+)?)\s*(ks|kg|g|dkg|l|ml|dl|bal\.?|×|x)$/i;
+  function stepQ(q, d) {
+    const s = showQ(q).trim(); if (!s) return d > 0 ? '1 ks' : '';
+    const m = s.match(RSTEP); if (!m) return null;
+    const n = +m[1].replace(',', '.'), u = m[2].toLowerCase(), up = d > 0;
+    const k = u === 'g' || u === 'ml' ? (n > 100 || (up && n === 100) ? 100 : 50) : u === 'dkg' ? 10 : n % 1 || (!up && n === 1 && (u === 'l' || u === 'kg')) ? 0.5 : 1;
+    const r = Math.min(9999, Math.round((n + d * k) * 100) / 100);
+    return r > 0 ? fmtQ(String(r), u) : '';
+  }
 
   /* ---------- místní stav (jen tohle zařízení) ---------- */
   function load() {
@@ -162,14 +174,14 @@ const Shop = (() => {
   function decl(id) { const n = storeName(id), w = norm(n), d = n ? DECL[w.replace(/ /g, '')] || DECL[w.split(' ')[0]] : null; return { n, to: d ? 'do ' + d[0] : '', at: d ? d[1] : '' }; }
 
   /* ---------- sloučení dvou verzí seznamu (telefon × server) ---------- */
-  /* obsah položky (název, množství, oddělení, smazání) a zaškrtnutí mají každé vlastní čas – v obchodě se tak
-     nepřepíše zaškrtnutí, když druhý mezitím opraví množství */
+  /* obsah položky (název, množství, oddělení, smazání), zaškrtnutí a fotka mají každé vlastní čas – v obchodě se tak
+     nepřepíše zaškrtnutí, když druhý mezitím opraví množství, a focení (chvíli trvá) nepřepíše počet, který mezitím někdo zadal */
   function mergeItem(a, b) {
     if (!a) return b; if (!b) return a;
-    const ca = canon(a), cb = canon(b);
-    const c = (a.u || 0) > (b.u || 0) || ((a.u || 0) === (b.u || 0) && ca >= cb) ? a : b;
-    const d = (a.du || 0) > (b.du || 0) || ((a.du || 0) === (b.du || 0) && ca >= cb) ? a : b;
-    return Object.assign({}, c, { d: d.d || 0, db: d.db || '', du: d.du || 0 });
+    const ca = canon(a), cb = canon(b), win = x => ((a[x] || 0) > (b[x] || 0) || ((a[x] || 0) === (b[x] || 0) && ca >= cb) ? a : b);
+    const c = win('u'), d = win('du'), f = win('pu'), o = Object.assign({}, c, { d: d.d || 0, db: d.db || '', du: d.du || 0 });
+    if ((f.pu || 0) > (c.pu || 0)) { o.p = f.p || ''; o.pu = f.pu; o.u = (c.u || 0) + 1; } /* +1: převezmou to i starší verze aplikace, které čas fotky neznají */
+    return o;
   }
   const newer = (a, b, f) => (!a ? b || null : !b ? a : (a[f] || 0) > (b[f] || 0) || ((a[f] || 0) === (b[f] || 0) && canon(a) >= canon(b)) ? a : b);
   function tidy(o) {
@@ -221,6 +233,7 @@ const Shop = (() => {
       busy[k] = false; persist();
       if (changed) refresh(); else status();
       if (again[k]) { again[k] = false; soon(k, 150); }
+      picAfter(k);
     }
     return changed;
   }
@@ -333,37 +346,43 @@ const Shop = (() => {
     const h = d.hist[key], c = (opt && opt.c) || (h && h.c) || guessCat(name);
     const sh = opt && opt.s != null ? opt.s : h && h.s != null && (h.s === '' || storeName(h.s)) ? h.s : curStore();
     const it = { id: uid(), n: name, q: q || (opt && opt.q) || '', note: '', c, s: sh, by: m.name, bc: m.color, at: t, u: t, d: 0, db: '', du: 0, x: 0 };
+    if (h && h.p) { it.p = h.p; it.pu = t; } /* fotka z minula: stejná věc, stejný obal */
     d.items[it.id] = it;
-    d.hist[key] = Object.assign({ n: h && h.n ? h.n : name, c, k: ((h && h.k) || 0) + 1, t }, h && h.s != null ? { s: h.s } : sh ? { s: sh } : {});
+    if (!(opt && opt.nh)) d.hist[key] = Object.assign({ n: h && h.n ? h.n : name, c, k: ((h && h.k) || 0) + 1, t }, h && h.s != null ? { s: h.s } : sh ? { s: sh } : {}, h && h.p ? { p: h.p } : {});
     pendAdd(k, name); changedLocal(k);
     return { it };
   }
   function toggle(k, id) {
     const it = D(k).items[id]; if (!live(it)) return;
-    const t = now(); it.d = it.d ? 0 : t; it.db = it.d ? me().name : ''; it.du = t;
+    const t = now(), h = D(k).hist[norm(it.n)]; it.d = it.d ? 0 : t; it.db = it.d ? me().name : ''; it.du = t;
+    if (it.d && it.p && h && !h.p) { h.p = it.p; h.t = t; } /* koupeno podle fotky: příště se nabídne sama */
     changedLocal(k);
     /* koupené (mimo drogerii) si zapamatuje spíž „Doma máme“ – recepty pak vědí, co chybí */
     try { if (k === 's' && it.d && it.c !== 'dro' && !ownMode() && typeof Rec !== 'undefined' && Rec.pantryAdd && Acct.can('recepty')) Rec.pantryAdd(it.n); } catch (e) { /* nic */ }
     try { if (it.d && navigator.vibrate) navigator.vibrate(25); } catch (e) { /* nic */ }
   }
-  function remove(k, id) { const it = D(k).items[id]; if (!live(it)) return null; const t = now(); it.x = t; it.u = t; pendDel(k, it.n); changedLocal(k); return it; }
+  function remove(k, id) { const it = D(k).items[id]; if (!live(it)) return null; const t = now(); it.x = t; it.u = t; pendDel(k, it.n); picFree(k, it.p); changedLocal(k); return it; }
   function edit(k, id, f) {
     const it = D(k).items[id]; if (!live(it)) return;
-    const name = cap(String(f.n || '').trim()).slice(0, 80) || it.n;
+    const name = cap(String(f.n || '').trim()).slice(0, 80) || it.n, ren = norm(name) !== norm(it.n);
     const s2 = f.s != null ? (f.s === '' || storeName(f.s) ? f.s : '') : it.s || '';
     Object.assign(it, { n: name, q: normQ(f.q), note: String(f.note || '').trim().slice(0, 120), c: CAT[f.c] ? f.c : it.c, s: s2, u: now() });
     const d = D(k), key = norm(name), h = d.hist[key];
-    d.hist[key] = { n: name, c: it.c, s: s2, k: (h && h.k) || 1, t: now() }; /* oddělení a obchod si zapamatuje pro příště */
+    if (ren && !it.p && h && h.p) { it.p = h.p; it.pu = now(); }
+    d.hist[key] = Object.assign({ n: name, c: it.c, s: s2, k: (h && h.k) || 1, t: now() }, it.p || (h && h.p) ? { p: it.p || h.p } : {}); /* oddělení, obchod a fotku si zapamatuje pro příště */
     changedLocal(k);
   }
   function setQ(k, id, q) { const it = D(k).items[id]; if (!live(it)) return; q = normQ(q); if (q === showQ(it.q)) return; it.q = q; it.u = now(); changedLocal(k); }
-  function move(k, id, to) {
+  async function move(k, id, to) {
+    const pid = (D(k).items[id] || {}).p || '', data = pid ? await picData(pid) : '';
     const it = D(k).items[id]; if (!live(it) || !L(to)) return;
-    const r = addItem(to, it.n, { c: it.c, q: it.q, s: it.s || '' });
+    const key = norm(it.n), h = D(k).hist[key], r = addItem(to, it.n, { c: it.c, q: it.q, s: it.s || '', nh: h ? 0 : 1 });
     if (r && r.it && it.note && !r.dup) { r.it.note = it.note; changedLocal(to); }
+    if (r && r.it && data) picSet(to, r.it.id, data);
+    if (h && to === 'p') D(k).hist[key] = { n: '', c: '', k: 1, t: now() }; /* ve společném seznamu nezůstane fotka ani název v „Často kupujete“ */
     remove(k, id);
   }
-  function clearDone(k) { const t = now(); let n = 0; for (const it of Object.values(D(k).items)) if (live(it) && it.d) { it.x = t; it.u = t; n++; } if (n) changedLocal(k); return n; }
+  function clearDone(k) { const t = now(); let n = 0; for (const it of Object.values(D(k).items)) if (live(it) && it.d) { it.x = t; it.u = t; n++; picFree(k, it.p); } if (n) changedLocal(k); return n; }
   function goStart(sid) {
     const m = me(), t = now(), s = storeName(sid) ? sid : '', n = openItems('s').filter(it => inStore(it, s)).length, w = decl(s);
     D('s').go = { by: m.name, bc: m.color, dev: devId(), at: t, u: t, end: 0, s };
@@ -407,45 +426,133 @@ const Shop = (() => {
     } catch (e) { lock = null; }
   }
 
-  /* ---------- fotky oblíbených: v telefonu v mezipaměti, na serveru zvlášť (seznam tak zůstane malý a rychlý) ---------- */
-  const PICS = {}, picAsked = new Set(), PIC_CACHE = 'jx-keep-pics';
+  /* ---------- fotky: v telefonu v mezipaměti, na serveru zvlášť (seznam tak zůstane malý a rychlý) ---------- */
+  /* odkaz na fotku má věc v seznamu (it.p), oblíbená (f.p) a paměť názvů (hist.p – příště se k věci přidá sama) */
+  const PICS = {}, PIC_CACHE = 'jx-keep-pics', PIC_MAX = 79000, PIC_KEEP = 120; /* server bere nejvýš 80 000 znaků a 300 fotek na seznam */
+  const PIC_OK = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;
+  const picRaw = {}, picTry = {}, picBusy = new Set(); let picHave = null, picT = 0, picJob = null, picDraw = null;
   const picReq = id => new Request(location.origin + '/jx-pic/' + id);
-  async function picLoadAll() {
-    try {
-      const c = await caches.open(PIC_CACHE);
-      for (const r of await c.keys()) { const id = r.url.split('/').pop(), m = await c.match(r); if (m && !PICS[id]) PICS[id] = await m.text(); }
-      if (Object.keys(PICS).length) refresh();
-    } catch (e) { /* bez mezipaměti – fotky se stáhnou znovu */ }
+  function picShow(id, data) {
+    if (PICS[id]) return;
+    const i = data.indexOf(','), b = atob(data.slice(i + 1)), a = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) a[j] = b.charCodeAt(j);
+    PICS[id] = URL.createObjectURL(new Blob([a], { type: data.slice(5, data.indexOf(';')) }));
   }
-  async function picKeep(id, data) { PICS[id] = data; try { const c = await caches.open(PIC_CACHE); await c.put(picReq(id), new Response(data)); } catch (e) { /* nic */ } }
-  async function picDrop(id) { delete PICS[id]; try { const c = await caches.open(PIC_CACHE); await c.delete(picReq(id)); } catch (e) { /* nic */ } }
-  async function picPush() {
-    if (!st.picq || navigator.onLine === false || !Sync.ready) return;
-    for (const [id, k] of Object.entries(st.picq)) {
-      const l = L(k), data = PICS[id];
-      if (!l || !data) { delete st.picq[id]; continue; }
-      try { if (await Sync.rpc('expres_shop_pic_put', { p_code: l.code, p_id: id, p_data: data })) delete st.picq[id]; } catch (e) { break; }
+  async function picInit() {
+    try { const c = await caches.open(PIC_CACHE); picHave = new Set((await c.keys()).map(r => r.url.split('/').pop())); } catch (e) { picHave = new Set(); } /* bez mezipaměti se stáhnou znovu */
+    keys().forEach(picNeed);
+  }
+  async function picKeep(id, data) { picShow(id, data); picRaw[id] = data; try { const c = await caches.open(PIC_CACHE); await c.put(picReq(id), new Response(data)); if (picHave) picHave.add(id); if (!(st.picq || {})[id]) delete picRaw[id]; } catch (e) { /* zůstane v paměti */ } }
+  async function picDrop(id) { if (PICS[id]) { const u = PICS[id]; delete PICS[id]; setTimeout(() => URL.revokeObjectURL(u), 5000); } delete picRaw[id]; if (picHave) picHave.delete(id); try { const c = await caches.open(PIC_CACHE); await c.delete(picReq(id)); } catch (e) { /* nic */ } }
+  async function picData(id) { if (picRaw[id]) return picRaw[id]; try { const m = await (await caches.open(PIC_CACHE)).match(picReq(id)), t = m ? await m.text() : ''; return PIC_OK.test(t) ? t : ''; } catch (e) { return ''; } }
+  /* fotky, které jsou teď vidět (seznam a oblíbené), a fotky, které ještě někdo potřebuje (i paměť názvů) */
+  const picRefs = k => { const d = D(k), o = new Set(); for (const x of Object.values(d.items).concat(Object.values(d.favs || {}))) if (live(x) && x.p) o.add(x.p); return o; };
+  const picUsed = (k, id) => picRefs(k).has(id) || Object.values(D(k).hist).some(h => h.p === id);
+  /* poslat nové a smazat nepotřebné; co se nepovede bez signálu, zkusí se příště */
+  function picPush() { return picJob || (picJob = picSend().finally(() => { picJob = null; })); }
+  async function picSend() {
+    if (navigator.onLine === false || !Sync.ready) return;
+    const bad = e => /chybou (400|413)\./.test(e && e.message); /* server ji odmítl – znovu to zkoušet nemá smysl */
+    for (const [id, k] of Object.entries(st.picq || {})) {
+      const l = L(k), data = l && picUsed(k, id) ? await picData(id) : '';
+      let ok = !data;
+      if (data) try { ok = !!(await Sync.rpc('expres_shop_pic_put', { p_code: l.code, p_id: id, p_data: data })); } catch (e) { if (!bad(e)) break; ok = true; }
+      if (ok) { delete st.picq[id]; if (picHave && picHave.has(id)) delete picRaw[id]; persist(); }
     }
-    persist();
+    for (const [id, k] of Object.entries(st.picx || {})) {
+      const l = L(k);
+      if (l) try { await Sync.rpc('expres_shop_pic_del', { p_code: l.code, p_id: id }); } catch (e) { if (!bad(e)) break; }
+      delete st.picx[id]; persist();
+    }
   }
-  async function picPull(k, ids) {
-    const l = L(k); if (!l || !ids.length || navigator.onLine === false || !Sync.ready) return;
-    ids.forEach(id => picAsked.add(id));
+  /* fotka, kterou už nic nepoužívá: pryč z telefonu i ze serveru */
+  function picFree(k, id) {
+    if (!id || !L(k) || picUsed(k, id)) return;
+    if (st.picq) delete st.picq[id];
+    (st.picx = st.picx || {})[id] = k; persist(); picDrop(id); picPush();
+  }
+  /* co je vidět a v telefonu není, načíst z mezipaměti nebo stáhnout; fotka, která je teprve na cestě, se zkusí znovu */
+  function picNeed(k) { if (!L(k) || !picHave) return; const w = [...picRefs(k)].filter(id => !PICS[id] && !picBusy.has(id)); if (w.length) picLoad(k, w); }
+  async function picLoad(k, ids) {
+    ids.forEach(id => picBusy.add(id));
+    const miss = []; let n = 0;
     try {
-      const r = await Sync.rpc('expres_shop_pic_get', { p_code: l.code, p_ids: ids.slice(0, 60) });
-      let n = 0; if (r && typeof r === 'object') for (const [id, d] of Object.entries(r)) if (typeof d === 'string' && /^data:image\/(jpeg|webp|png);base64,/.test(d)) { await picKeep(id, d); n++; }
+      for (const id of ids) { const t = await picData(id); if (t) { picShow(id, t); n++; } else miss.push(id); }
       if (n) refresh();
-    } catch (e) { ids.forEach(id => picAsked.delete(id)); }
+      const l = L(k), ask = navigator.onLine === false || !Sync.ready || !l ? [] : miss.filter(id => !picTry[id] || now() >= picTry[id].at);
+      for (let i = 0; i < ask.length; i += 8) {
+        const part = ask.slice(i, i + 8); let m = 0;
+        for (const id of part) { const x = picTry[id] = picTry[id] || { n: 0, at: 0 }; x.at = now() + [3e3, 8e3, 2e4, 6e4, 3e5][Math.min(x.n++, 4)]; }
+        const r = await Sync.rpc('expres_shop_pic_get', { p_code: l.code, p_ids: part });
+        for (const [id, d] of Object.entries(r && typeof r === 'object' ? r : {})) if (part.includes(id) && PIC_OK.test(d)) { await picKeep(id, d); delete picTry[id]; m++; }
+        if (m) refresh();
+      }
+    } catch (e) { /* zkusí se znovu */ }
+    ids.forEach(id => picBusy.delete(id));
+    const at = miss.filter(id => !PICS[id] && picTry[id]).map(id => picTry[id].at - now());
+    if (at.length) { clearTimeout(picT); picT = setTimeout(() => { if (document.visibilityState === 'visible') keys().forEach(picNeed); }, Math.max(500, Math.min(...at) + 50)); }
   }
-  function picNeed(k) { const want = Object.values(D(k).favs || {}).filter(f => f && !f.x && f.p && !PICS[f.p] && !picAsked.has(f.p) && !(st.picq || {})[f.p]).map(f => f.p); if (want.length) setTimeout(() => picPull(k, want), 0); }
-  /* fotka z telefonu → čtverec 192 px (JPEG kolem 10 kB) */
+  function picAfter(k) { if (keys().includes(k)) picNeed(k); if (Object.keys(st.picq || {}).length || Object.keys(st.picx || {}).length) picPush(); }
+  /* úklid v telefonu: fotky, na které už nic neukazuje (a fotky smazaných věcí bez názvu i na serveru) */
+  function picSweep(local) {
+    const ks = KS.filter(L); if (!picHave || (!local && (!ks.length || ks.some(k => L(k).err || now() - (L(k).at || 0) > 12e4)))) return;
+    for (const id of [...picHave]) {
+      if ((st.picq || {})[id] || ks.some(k => picUsed(k, id))) continue;
+      const k = !local && ks.find(q => Object.values(D(q).items).some(it => it.p === id)); if (k) picFree(k, id); else picDrop(id);
+    }
+  }
+  /* fotka z telefonu → nejvýš 960 bodů a 60 kB: obal i nápisy jsou vidět a odešle se hned (poloha ani jiné údaje v ní nezůstanou) */
   async function photoFrom(file) {
-    const bmp = await createImageBitmap(file), S = 192, side = Math.min(bmp.width, bmp.height), cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
-    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, S, S);
-    if (bmp.close) bmp.close();
-    return cv.toDataURL('image/jpeg', 0.72);
+    let b = null, u = '';
+    try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) { u = URL.createObjectURL(file); b = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Fotku se nepodařilo otevřít. Zkuste jinou.')); i.src = u; }).catch(x => { URL.revokeObjectURL(u); throw x; }); }
+    try {
+      const W = b.width, H = b.height, cv = document.createElement('canvas'), g = cv.getContext('2d');
+      for (const m of [960, 800, 660, 520, 400]) {
+        const z = Math.min(1, m / Math.max(W, H)); cv.width = Math.max(1, Math.round(W * z)); cv.height = Math.max(1, Math.round(H * z));
+        g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, cv.width, cv.height);
+        for (const q of [0.74, 0.62, 0.5]) { const d = cv.toDataURL('image/jpeg', q); if (d.length <= PIC_MAX && PIC_OK.test(d)) return d; }
+      }
+      throw new Error('Fotku se nepodařilo zmenšit. Zkuste jinou.');
+    } finally { if (b.close) b.close(); if (u) URL.revokeObjectURL(u); }
+  }
+  /* uložit fotku k věci: hned je vidět tady, nejdřív se pošle fotka a pak seznam (ostatním tak přijde celé) */
+  async function picSet(k, id, data) {
+    const pid = uid(); await picKeep(pid, data);
+    if (!L(k) || !live(D(k).items[id])) { picDrop(pid); return false; }
+    picRaw[pid] = data; (st.picq = st.picq || {})[pid] = k;
+    picTo(k, D(k).items[id], pid); D(k).u = now(); L(k).dirty = true; persist(); refresh();
+    Promise.race([picPush(), new Promise(r => setTimeout(r, 8000))]).then(() => soon(k, 0));
+    return true;
+  }
+  function picTo(k, it, pid) {
+    const d = D(k), old = it.p || '', t = now(), h = d.hist[norm(it.n)], was = h && h.p;
+    it.p = pid; it.pu = t; it.u = (it.u || 0) + 1;
+    if (h) { if (pid) h.p = pid; else delete h.p; h.t = t; }
+    for (const x of new Set([old, was])) if (x && x !== pid) picFree(k, x);
+    /* pamatovat si jen posledních pár fotek, ať se vejdou na server */
+    const all = Object.values(d.hist).filter(x => x.p).sort((a, b) => (a.t || 0) - (b.t || 0));
+    for (const x of all.slice(0, Math.max(0, all.length - PIC_KEEP))) { const q = x.p; delete x.p; picFree(k, q); }
+  }
+  function picDel(k, id) { const it = D(k).items[id]; if (!live(it) || !it.p) return; picTo(k, it, ''); changedLocal(k); }
+  /* fotka věci: vlastní, jinak fotka stejnojmenné oblíbené */
+  const picOf = (k, it) => it.p || (favOf(k, it.n) || {}).p || '';
+  /* na telefonu jde fotit rovnou, na počítači se vybírá soubor (nebo vloží obrázek zkopírovaný z webu) */
+  const touch = () => matchMedia('(pointer:coarse)').matches;
+  const phBtns = (has, kind, at = '') => {
+    const L1 = kind === 'link', sm = kind === 'sm' || has ? ' sm' : '', a = L1 ? 'link' : `btn${sm}${has ? ' ghost' : ''}`, b = L1 ? 'link' : `btn ghost${sm}`, i = L1 ? '' : ic('cam') + ' ';
+    return touch() ? `<button class="${a}" type="button" data-ph="cam"${at}>${i}${has ? 'Vyfotit znovu' : 'Vyfotit'}</button><button class="${b}" type="button" data-ph="lib">Z galerie</button>` : `<button class="${a}" type="button" data-ph="lib"${at}>${i}${has ? 'Jiná fotka' : 'Vybrat fotku'}</button>`;
+  };
+  /* on('', true) = zmenšuje se, on(data) = hotovo, on('') = nepovedlo se */
+  async function photoGo(file, on) { on('', true); try { on(await photoFrom(file)); } catch (e) { on(''); toast(e.message || 'Fotku se nepodařilo načíst.'); } }
+  function photoPick(cam, on) {
+    let i = $('#shopFile'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'shopFile'; i.hidden = true; document.body.appendChild(i); }
+    if (cam) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture');
+    i.value = ''; i.onchange = () => { const f = i.files && i.files[0]; if (f) photoGo(f, on); };
+    i.click();
+  }
+  function photoPaste(d, on) {
+    const h = e => { if (!d.isConnected) { document.removeEventListener('paste', h); return; } const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); photoGo(f, on); } };
+    document.addEventListener('paste', h);
   }
   const favList = k => Object.values(D(k).favs || {}).filter(f => f && !f.x).sort((a, b) => (a.o || 0) - (b.o || 0) || String(a.n).localeCompare(String(b.n), 'cs'));
   const favOf = (k, name) => favList(k).find(f => norm(f.n) === norm(name));
@@ -455,11 +562,10 @@ const Shop = (() => {
     if (!n) return '';
     const c = CAT[f.c] ? f.c : guessCat(n);
     d.favs[id] = { id, n, e: f.e || emojiOf(n, c), p: f.p || '', c, s: storeName(f.s) ? f.s : '', q: normQ(f.q), o: old && !old.x ? old.o : Math.max(0, ...favList(k).map(x => x.o || 0)) + 1, u: t, x: 0 };
-    if (old && old.p && old.p !== d.favs[id].p) picGone(k, old.p);
+    if (old && old.p && old.p !== d.favs[id].p) picFree(k, old.p);
     changedLocal(k); return id;
   }
-  function picGone(k, pid) { const l = L(k); if (st.picq) delete st.picq[pid]; picDrop(pid); if (l && Sync.ready && navigator.onLine !== false) Sync.rpc('expres_shop_pic_del', { p_code: l.code, p_id: pid }).catch(() => {}); }
-  function favDel(k, id) { const f = (D(k).favs || {})[id]; if (!f || f.x) return; f.x = now(); f.u = now(); if (f.p) picGone(k, f.p); changedLocal(k); }
+  function favDel(k, id) { const f = (D(k).favs || {})[id]; if (!f || f.x) return; f.x = now(); f.u = now(); picFree(k, f.p); changedLocal(k); }
   /* klepnutí na oblíbenou: přidat na seznam, další klepnutí ji zase odebere */
   function favTap(k, id) {
     const f = (D(k).favs || {})[id]; if (!f || f.x) return;
@@ -496,7 +602,7 @@ const Shop = (() => {
       const old = L(k); if (old && old.code === code) return;
       const l = { code, ver: r.version, data: merge(null, r.data) };
       if (old) { carry(old, l.data); if (old.code) unsubOne(old.code); }
-      st.lists[k] = l; if (old && old.data && canon(old.data.items) !== canon(l.data.items)) { l.dirty = true; }
+      st.lists[k] = l; if (old && old.data && canon(old.data.items) !== canon(l.data.items)) { l.dirty = true; for (const it of Object.values(l.data.items)) if (live(it) && it.p && !(r.data.items || {})[it.id]) (st.picq = st.picq || {})[it.p] = k; }
     };
     set('s', a, ra); if (rb) set('p', b, rb);
     persist(); RT.restart(); syncAll(); resub();
@@ -529,7 +635,7 @@ const Shop = (() => {
     const ks = k ? [k] : KS;
     for (const x of ks) { const l = L(x); if (!l) continue; unsubOne(l.code); delete st.lists[x]; delete st.pend[x]; delete st.seen[x]; }
     if (!joined()) { delete st.lists.p; delete st.pend.go; delete st.tip; if (st.notif.on) { st.notif.on = false; Remind.release().catch(() => {}); } }
-    persist(); RT.restart();
+    persist(); RT.restart(); picSweep(true);
   }
   function link(withP) {
     const base = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -644,14 +750,17 @@ const Shop = (() => {
     return `<span class="${RT.on ? 'okc' : ''}">${RT.on ? '● Živě propojeno' : 'Synchronizováno'}</span>${l.at ? ' · ' + esc(ago(l.at)) : ''}`;
   }
   const catHead = c => { const x = CAT[c] || CAT.jin; return `<span class="ce" aria-hidden="true">${x[2]}</span><span class="grow">${esc(x[1])}</span>`; };
+  const thumb = (k, it) => { const p = picOf(k, it), u = p && PICS[p]; return p ? `<button class="shopph${u ? '' : ' wait'}" data-act="shopPic" data-id="${esc(it.id)}" aria-label="Ukázat fotku: ${esc(it.n)}">${u ? `<img src="${esc(u)}" alt="" decoding="sync">` : ic('cam')}</button>` : ''; };
+  function stepHTML(it) {
+    const q = showQ(it.q), go = stepQ(it.q, 1) != null, b = (d, t, l, off) => `<button class="stp" data-act="shopStep" data-d="${d}" data-id="${esc(it.id)}" aria-label="${l}: ${esc(it.n)}"${off ? ' disabled' : ''}>${t}</button>`;
+    return `<span class="shopqs${q ? '' : ' nil'}">${go ? b(-1, '−', 'Méně', !q) : ''}<button class="shopqb" data-act="shopQty" data-id="${esc(it.id)}" aria-label="Kolik kusů: ${esc(it.n)}${q ? ', teď ' + esc(q) : ''}">${q ? esc(q) : 'ks'}</button>${go ? b(1, '+', 'Víc', false) : ''}</span>`;
+  }
   function rowHTML(k, it, hi) {
-    const mine = it.by === me().name, fresh = !it.d && !mine && it.at > hi;
-    return `<div class="shopit${it.d ? ' got' : ''}${fresh ? ' new' : ''}" data-id="${esc(it.id)}">
-      <button class="shopck" data-act="shopTog" data-id="${esc(it.id)}" aria-pressed="${!!it.d}" aria-label="${it.d ? 'Vrátit do seznamu' : 'Mám v košíku'}: ${esc(it.n)}">${ic('check')}</button>
-      <button class="shopnm" data-act="shopTog" data-id="${esc(it.id)}" tabindex="-1"><b>${esc(it.n)}</b>${it.d && it.q ? `<span class="shopq">${esc(showQ(it.q))}</span>` : ''}${!curStore() && storeName(it.s) ? `<span class="shoptag">${esc(storeName(it.s))}</span>` : ''}${it.note ? `<span class="shopnote">${esc(it.note)}</span>` : ''}</button>
-      ${it.d ? '' : `<button class="shopqb${it.q ? '' : ' nil'}" data-act="shopQty" data-id="${esc(it.id)}" aria-label="Kolik kusů: ${esc(it.n)}${it.q ? ', teď ' + esc(showQ(it.q)) : ''}">${it.q ? esc(showQ(it.q)) : 'ks'}</button>`}
-      ${mine ? '' : `<span class="shopby" title="Přidal(a) ${esc(it.by || '')}">${avatar({ name: it.by || '?', color: it.bc || '#6b7280' })}</span>`}
-      <button class="icon-btn shoped" data-act="shopEdit" data-id="${esc(it.id)}" aria-label="Upravit: ${esc(it.n)}">${ic('edit')}</button></div>`;
+    const mine = it.by === me().name, fresh = !it.d && !mine && it.at > hi, ph = thumb(k, it);
+    return `<div class="shopit${it.d ? ' got' : ''}${fresh ? ' new' : ''}${ph && !it.d ? ' ph' : ''}" data-id="${esc(it.id)}">
+      <button class="shopck" data-act="shopTog" data-id="${esc(it.id)}" aria-pressed="${!!it.d}" aria-label="${it.d ? 'Vrátit do seznamu' : 'Mám v košíku'}: ${esc(it.n)}">${ic('check')}</button>${ph}
+      <div class="shopmn"><button class="shopnm" data-act="shopTog" data-id="${esc(it.id)}" tabindex="-1"><b>${esc(it.n)}</b>${it.d && it.q ? `<span class="shopq">${esc(showQ(it.q))}</span>` : ''}${!curStore() && storeName(it.s) ? `<span class="shoptag">${esc(storeName(it.s))}</span>` : ''}${mine ? '' : `<span class="shopby" title="Přidal(a) ${esc(it.by || '')}">${avatar({ name: it.by || '?', color: it.bc || '#6b7280' })}</span>`}${it.note ? `<span class="shopnote">${esc(it.note)}</span>` : ''}</button>${it.d ? '' : stepHTML(it)}</div>
+      ${it.d || ph ? '' : `<button class="icon-btn shoped" data-act="shopPic" data-id="${esc(it.id)}" aria-label="Přidat fotku: ${esc(it.n)}">${ic('cam')}</button>`}<button class="icon-btn shoped" data-act="shopEdit" data-id="${esc(it.id)}" aria-label="Upravit: ${esc(it.n)}">${ic('edit')}</button></div>`;
   }
   function listHTML(k) {
     const cs = curStore(), every = Object.values(D(k).items).filter(live), all = every.filter(it => inStore(it, cs));
@@ -702,7 +811,7 @@ const Shop = (() => {
     const active = new Set(openItems(k).map(it => norm(it.n)));
     const pool = new Map();
     const cs = curStore();
-    for (const [key, h] of Object.entries(d.hist)) if (!cs || !h.s || h.s === cs || !storeName(h.s)) pool.set(key, { n: h.n, s: 1000 + (h.k || 0) * 10 + (h.t || 0) / 1e13 });
+    for (const [key, h] of Object.entries(d.hist)) if (h.n && (!cs || !h.s || h.s === cs || !storeName(h.s))) pool.set(key, { n: h.n, s: 1000 + (h.k || 0) * 10 + (h.t || 0) / 1e13 });
     for (const n of START) { const key = norm(n); if (!pool.has(key)) pool.set(key, { n, s: 0 }); }
     const out = [];
     for (const [key, x] of pool) {
@@ -722,7 +831,7 @@ const Shop = (() => {
   function qkHTML(k) {
     const o = V.shopQk, it = o && o.k === k && L(k) ? D(k).items[o.id] : null; if (!live(it) || it.d) return '';
     const n = ksOf(it.q);
-    return `<div class="qkh"><span class="grow"><b>${esc(it.n)}</b> – kolik kusů?${it.q && !QK.includes(n) ? ` <b>${esc(showQ(it.q))}</b>` : ''}</span><button class="icon-btn" data-act="shopQkX" aria-label="Zavřít">${ic('x')}</button></div><div class="qkn">${QK.map(x => `<button data-act="shopQkN" data-n="${x}" aria-pressed="${x === n}">${x}</button>`).join('')}<button data-act="shopQty" data-id="${esc(it.id)}" aria-label="Jiné množství">…</button></div>`;
+    return `<div class="qkh"><span class="grow"><b>${esc(it.n)}</b> – kolik kusů?${it.q && !QK.includes(n) ? ` <b>${esc(showQ(it.q))}</b>` : ''}</span>${thumb(k, it) || `<button class="btn sm ghost qkc" data-act="shopPic" data-cam="1" data-id="${esc(it.id)}" aria-label="Přidat fotku: ${esc(it.n)}">${ic('cam')} Fotka</button>`}<button class="icon-btn" data-act="shopQkX" aria-label="Zavřít">${ic('x')}</button></div><div class="qkn">${QK.map(x => `<button data-act="shopQkN" data-n="${x}" aria-pressed="${x === n}">${x}</button>`).join('')}<button data-act="shopQty" data-id="${esc(it.id)}" aria-label="Jiné množství">…</button></div>`;
   }
   function segHTML(k) {
     if (!adult()) return '';
@@ -751,7 +860,7 @@ const Shop = (() => {
       <div id="shopSeg">${segHTML(k)}</div>
       ${L(k) ? `<div id="shopTop">${topHTML(k)}</div>
       <div id="shopWh">${whereHTML(k)}</div>
-      <form class="shopadd" id="shopForm" autocomplete="off"><input id="shopIn" class="inp" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" maxlength="90" placeholder="${esc(phText(k))}" aria-label="Přidat položku" value="${esc(V.shopQ || '')}"><button class="btn" type="submit" aria-label="Přidat na seznam">${ic('plus')}</button></form>
+      <form class="shopadd" id="shopForm" autocomplete="off"><span class="shopinw"><input id="shopIn" class="inp" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" maxlength="90" placeholder="${esc(phText(k))}" aria-label="Přidat položku" value="${esc(V.shopQ || '')}"><button class="icon-btn" type="button" data-act="shopCam" aria-label="Přidat podle fotky">${ic('cam')}</button></span><button class="btn" type="submit" aria-label="Přidat na seznam">${ic('plus')}</button></form>
       <div id="shopFav">${favHTML(k)}</div>
       <div id="shopSug" class="shopsug">${sugHTML(k)}</div>
       <div id="shopQk" class="shopqk" role="group" aria-label="Kolik kusů">${qkHTML(k)}</div>
@@ -779,15 +888,38 @@ const Shop = (() => {
     A.slice(B.length).forEach(x => x.remove());
     for (let i = 1; i < el.children.length; i++) if (el.children[i].outerHTML !== t.content.children[i].outerHTML) el.children[i].outerHTML = t.content.children[i].outerHTML;
   }
+  /* seznam: překreslí se jen to, co se změnilo, a řádek zůstává u své věci – rychlé ťukání na + se neztratí, netrefí
+     cizí věc, když druhý mezitím něco přidá, a fotky neproblikávají */
+  function morph(a, b) {
+    if (a.nodeType === 3 && b.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+    if (a.nodeType !== 1 || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    for (const x of [...a.attributes]) if (!b.hasAttribute(x.name)) a.removeAttribute(x.name);
+    for (const x of [...b.attributes]) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+    morphIn(a, b);
+  }
+  function morphIn(a, b) {
+    const key = x => (x.nodeType === 1 && x.classList.contains('shopit') ? x.dataset.id : ''), K = {};
+    for (const x of a.childNodes) if (key(x)) K[key(x)] = x;
+    let at = a.firstChild;
+    for (const n of [...b.childNodes]) {
+      let o = key(n) ? K[key(n)] : at; if (!key(n)) while (o && key(o)) o = o.nextSibling;
+      if (!o) { a.insertBefore(n, at); continue; }
+      if (o === at) at = at.nextSibling; else a.insertBefore(o, at);
+      morph(o, n);
+    }
+    while (at) { const x = at.nextSibling; at.remove(); at = x; }
+  }
+  function listSet(html) { const el = $('#shopList'); if (!el || el._h === html) return; const t = document.createElement('template'); t.innerHTML = html; morphIn(el, t.content); el._h = html; }
   function doRefresh() {
     updBadge();
+    if (picDraw) { if ($('#spX')) picDraw(); else picDraw = null; }
     if (!CUR() || V.lang !== 'hub' || $('#layer').firstChild) return;
     if (V.tab === 'shop') {
       const k = V.shopL || 's';
       if (!$('#shopList') && L(k)) { renderTab(); return; }
       if (L(k)) { st.seen[k] = now(); persist(); }
       const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
-      set('#shopSeg', segHTML(k)); set('#shopTop', topHTML(k)); strip('#shopWh', whereHTML(k)); strip('#shopFav', favHTML(k)); set('#shopQk', qkHTML(k)); set('#shopList', listHTML(k)); set('#shopSug', sugHTML(k)); set('#shopWa', k === 's' ? watchHTML() : ''); status();
+      set('#shopSeg', segHTML(k)); set('#shopTop', topHTML(k)); strip('#shopWh', whereHTML(k)); strip('#shopFav', favHTML(k)); set('#shopQk', qkHTML(k)); listSet(listHTML(k)); set('#shopSug', sugHTML(k)); set('#shopWa', k === 's' ? watchHTML() : ''); status();
       const inp = $('#shopIn'); if (inp && inp.placeholder !== phText(k)) inp.placeholder = phText(k);
       wake();
     } else if (V.tab === 'home' && typeof homeTileHTML === 'function') { const t = $('#home-shop'); if (t) { const h = homeTileHTML('shop'); if (h && t.outerHTML !== h) t.outerHTML = h; } }
@@ -833,18 +965,74 @@ const Shop = (() => {
       <div class="seg shopcats" id="seC">${CATS.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === cat}"><span aria-hidden="true">${c[2]}</span> ${esc(c[1])}</button>`).join('')}</div>
       <p class="small mut" style="margin-top:12px">Přidal(a) ${esc(it.by || '?')} ${esc(ago(it.at))}${it.d ? ` · v košíku${it.db ? ' (' + esc(it.db) + ')' : ''}` : ''}</p>
       <button class="link" id="seF" type="button">${favOf(k, it.n) ? ic('star') + ' Je v oblíbených' : ic('star') + ' Přidat do oblíbených'}</button>
-      <div class="row wrap" style="gap:16px;margin-top:6px"><a class="link" href="${esc(kupiFind(it.n))}" target="_blank" rel="noopener">🏷️ Je někde v akci?</a>${k === 's' && watchOk() ? `<button class="link" id="seWa" type="button">${watched(it.n) ? '🏷️ Hlídáte akce ✓' : '🏷️ Hlídat akce'}</button>` : ''}</div>
+      <div class="row wrap" style="gap:16px;margin-top:6px"><button class="link" id="seP" type="button">${ic('cam')} ${it.p ? 'Fotka' : 'Přidat fotku'}</button><a class="link" href="${esc(kupiFind(it.n))}" target="_blank" rel="noopener">🏷️ Je někde v akci?</a>${k === 's' && watchOk() ? `<button class="link" id="seWa" type="button">${watched(it.n) ? '🏷️ Hlídáte akce ✓' : '🏷️ Hlídat akce'}</button>` : ''}</div>
       <div class="acts">${canMove ? `<button class="btn ghost" id="seM">${k === 's' ? ic('lock') + ' Do soukromé sekce' : 'Do společného seznamu'}</button>` : ''}<button class="btn ghost" id="seD">${ic('trash')} Smazat</button><button class="btn" id="seS" autofocus>${ic('check')} Uložit</button></div>`, d => {
       $$('#seC [data-c]', d).forEach(b => { b.onclick = () => { cat = b.dataset.c; $$('#seC [data-c]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
       $$('#seW [data-w]', d).forEach(b => { b.onclick = () => { shp = b.dataset.w; $$('#seW [data-w]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
       const save = () => { edit(k, id, { n: $('#seN', d).value, q: $('#seQ', d).value, note: $('#seT', d).value, c: cat, s: ss.length ? shp : null }); closeDlg(); };
       $('#seS', d).onclick = save;
+      $('#seP', d).onclick = () => { save(); dlgPic(k, id); };
       $$('input', d).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }));
       $('#seD', d).onclick = () => { const r = remove(k, id); closeDlg(); if (r) toast(`${r.n}: smazáno ze seznamu.`); };
       const m = $('#seM', d); if (m) m.onclick = () => { move(k, id, other); closeDlg(); toast(other === 'p' ? 'Přesunuto do soukromé sekce.' : 'Přesunuto do společného seznamu.'); };
       const wa = $('#seWa', d); if (wa) wa.onclick = () => { const on = !watched(it.n); watchSet(it.n, on); closeDlg(); toast(on ? `${it.n}: hlídáte akce – najdete je dole pod seznamem.` : `${it.n}: už nehlídáte.`); refresh(); };
-      $('#seF', d).onclick = () => { const ex = favOf(k, it.n); closeDlg(); if (ex) dlgFav(k, ex.id); else { favSave(k, { n: it.n, c: it.c, s: it.s, q: it.q }); toast(`${it.n}: přidáno do oblíbených.`); } };
+      $('#seF', d).onclick = () => { const ex = favOf(k, it.n); closeDlg(); if (ex) dlgFav(k, ex.id); else { favSave(k, { n: it.n, c: it.c, s: it.s, q: it.q, p: it.p }); toast(`${it.n}: přidáno do oblíbených.`); } };
     }, 'Upravit položku');
+  }
+  /* fotka věci: velká na celé okno, v obchodě rovnou „Mám v košíku“; bez fotky nabídne vyfocení */
+  function dlgPic(k, id, cam) {
+    const it0 = D(k).items[id]; if (!live(it0)) return;
+    openDlg(`<h2>${esc(it0.n)}</h2><div id="spX"></div>`, d => {
+      let wait = false, was = '', saved = false; const who = k === 'p' ? 'Uvidíte ji jen vy rodiče.' : 'Uvidí ji každý, kdo má tenhle seznam.';
+      const on = (data, w) => {
+        wait = !!w || !!data; draw(); if (!data) return;
+        picSet(k, id, data).then(ok => { wait = false; saved = ok; draw(); if (ok && !d.isConnected) toast(`${it0.n}: fotka je uložená.`); });
+      };
+      const draw = () => {
+        if (!d.isConnected && was) return;
+        const it = D(k).items[id], X = $('#spX', d); if (!live(it)) { if (d.isConnected) closeDlg(); return; }
+        const pid = picOf(k, it), u = pid && PICS[pid], go = u && !it.d, sub = [showQ(it.q), storeName(it.s), it.note].filter(Boolean).join(' · ');
+        const h = `${sub ? `<p class="shopbs">${esc(sub)}</p>` : ''}<div class="shopbig${u && !wait ? '' : ' nil'}">${wait ? '<p>Ukládám fotku…</p>' : u ? `<img src="${esc(u)}" alt="Fotka: ${esc(it.n)}">` : pid ? `<p>${navigator.onLine === false ? 'Fotka se ukáže, až bude signál.' : 'Stahuji fotku… ukáže se sama.'}</p>` : `${ic('cam')}<p>${touch() ? 'Vyfoťte obal nebo značku, ať je jasné, co přesně koupit.' : 'Vyberte fotku z počítače, nebo sem vložte zkopírovaný obrázek (Ctrl+V). Vyfotit jde na telefonu.'}</p><p class="small mut">${who} Když věc přidáte příště, fotka u ní bude zas.</p>`}</div>
+          ${saved && u ? `<p class="small shopsv">${ic('check')} Uloženo. ${who}</p>` : pid && !it.p ? '<p class="small mut shopsv">Fotka je z oblíbených.</p>' : ''}
+          <div class="row wrap phb${pid ? ' lk' : ''}">${phBtns(!!pid, pid ? 'link' : '', pid ? '' : ' autofocus')}${it.p ? '<button class="link" type="button" data-ph="no" aria-label="Smazat fotku">Smazat</button>' : ''}</div>
+          <div class="acts">${saved && u ? '<button class="btn" data-act="dlgClose" autofocus>Hotovo</button>' : `<button class="btn ghost" data-act="dlgClose"${pid && !go ? ' autofocus' : ''}>Zavřít</button>${go ? `<button class="btn shopok" type="button" id="spG" autofocus>${ic('check')} Mám v košíku</button>` : ''}`}</div>`;
+        if (h === was) return;
+        const re = !!was; was = h; X.innerHTML = h;
+        $$('[data-ph]', X).forEach(b => { b.disabled = wait; b.onclick = () => { const w = b.dataset.ph; if (w === 'no') { saved = false; picDel(k, id); draw(); } else photoPick(w === 'cam', on); }; });
+        const g = $('#spG', X); if (g) g.onclick = () => { closeDlg(); toggle(k, id); };
+        const f = $('[autofocus]', X); if (re && f && !d.contains(document.activeElement)) f.focus({ preventScroll: true });
+      };
+      draw(); picDraw = draw; photoPaste(d, on);
+      if (cam && touch() && !picOf(k, it0)) photoPick(true, on);
+    }, 'Fotka: ' + it0.n);
+  }
+  /* nejdřív fotka, pak název („dochází tohle“) */
+  function dlgShot(k, v) {
+    openDlg(`<h2>Přidat podle fotky</h2><div class="shopbig nil" id="snB"></div><div class="row wrap phb" id="snP"></div>
+      <form id="snF"><label class="small mut" for="snN" style="display:block;margin-top:12px">Co to je</label><input class="inp" id="snN" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Třeba „jogurt 2 ks“" value="${esc(v)}"></form>
+      <p class="small mut" style="margin-top:6px">Když název nevyplníte, bude na seznamu „Podle fotky“.</p>
+      <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="snS" type="button" autofocus>${ic('check')} Přidat na seznam</button></div>`, d => {
+      let data = '', wait = false;
+      const draw = () => {
+        const B = $('#snB', d); B.className = 'shopbig sm' + (data ? '' : ' nil');
+        B.innerHTML = data ? `<img src="${esc(data)}" alt="Nová fotka">` : wait ? '<p>Připravuji fotku…</p>' : `${ic('cam')}<p>${touch() ? 'Vyfoťte, co má být na seznamu – třeba prázdný obal.' : 'Vyberte fotku z počítače, nebo sem vložte zkopírovaný obrázek (Ctrl+V).'}</p>`;
+        $('#snP', d).innerHTML = phBtns(!!data); $$('[data-ph]', d).forEach(b => { b.onclick = () => photoPick(b.dataset.ph === 'cam', on); });
+        $('#snS', d).disabled = wait;
+      };
+      const on = (x, w) => { if (!d.isConnected) return; wait = !!w; if (x) data = x; draw(); if (x && !$('#snN', d).value.trim()) $('#snN', d).focus(); };
+      const add = () => {
+        const n = $('#snN', d).value.trim(); if (wait) return; if (!data && !n) { toast('Vyfoťte to, nebo napište název.'); $('#snN', d).focus(); return; }
+        let nm = n; if (!n) { const has = new Set(openItems(k).map(it => norm(it.n))); nm = 'Podle fotky'; for (let i = 2; has.has(norm(nm)); i++) nm = `Podle fotky (${i})`; }
+        const r = addItem(k, nm, n ? null : { nh: 1 }); if (!r) return;
+        if (data) picSet(k, r.it.id, data);
+        closeDlg(); V.shopQ = ''; const i = $('#shopIn'); if (i) i.value = '';
+        if (r.dup) toast(data ? `${r.it.n} už na seznamu je – přidal jsem k tomu fotku.` : `${r.it.n} už na seznamu je.`);
+        if (!r.dup) askQ(k, r.it.id); else refresh(); flashRow(r.it.id);
+      };
+      draw(); photoPaste(d, on);
+      $('#snS', d).onclick = add; $('#snF', d).onsubmit = e => { e.preventDefault(); add(); };
+      if (touch()) photoPick(true, on);
+    }, 'Přidat podle fotky');
   }
   function dlgQty(k, id) {
     const it = D(k).items[id]; if (!live(it)) return;
@@ -870,12 +1058,11 @@ const Shop = (() => {
   }
   function dlgFav(k, id, pre) {
     const f0 = id ? (D(k).favs || {})[id] : null, f = f0 || Object.assign({ n: '', e: '', p: '', c: '', s: '', q: '' }, pre || {});
-    let e = f.e || '', eAuto = favE(f) === emojiOf(f.n, f.c), photo = f.p && PICS[f.p] ? PICS[f.p] : '', photoNew = false, cat = CAT[f.c] ? f.c : '', shp = storeName(f.s) ? f.s : '';
+    let e = f.e || '', eAuto = favE(f) === emojiOf(f.n, f.c), photo = f.p && PICS[f.p] ? PICS[f.p] : '', photoNew = false, photoNo = false, cat = CAT[f.c] ? f.c : '', shp = storeName(f.s) ? f.s : '';
     const ss = storesOf();
     const picIn = () => (photo ? `<img src="${esc(photo)}" alt="">` : picE((!eAuto && e) || emojiOf($('#fvN') ? $('#fvN').value : f.n, cat) || '🛒'));
     openDlg(`<h2>${id ? 'Oblíbená věc' : 'Nová oblíbená věc'}</h2>
-      <div class="row favtop"><span class="favpic" id="fvPic" aria-hidden="true"></span><div class="grow"><button class="btn sm" id="fvCam" type="button">${ic('device')} Vyfotit nebo vybrat fotku</button><button class="btn sm ghost" id="fvNoPh" type="button" style="margin-top:8px"${photo ? '' : ' hidden'}>Bez fotky</button></div></div>
-      <input type="file" accept="image/*" id="fvFile" hidden>
+      <div class="row favtop"><span class="favpic" id="fvPic" aria-hidden="true"></span><div class="grow row wrap phb" id="fvPh"></div></div>
       <label class="small mut" for="fvN" style="display:block;margin-top:12px">Název</label><input class="inp" id="fvN" maxlength="60" value="${esc(f.n)}" placeholder="třeba Jogurt bílý Olma">
       <div class="row" style="gap:10px;margin-top:10px;align-items:flex-start"><div style="flex:1"><label class="small mut" for="fvQ">Kolik obvykle</label><input class="inp" id="fvQ" maxlength="24" value="${esc(f.q || '')}" placeholder="10 ks, 2 l…"></div></div>
       ${ss.length ? `<p class="small mut" style="margin:14px 0 6px">Kde koupit</p><div class="seg shopcats" id="fvW"><button type="button" data-w="" aria-pressed="${!shp}">Kdekoli</button>${ss.map(x => `<button type="button" data-w="${esc(x.id)}" aria-pressed="${shp === x.id}">${esc(x.n)}</button>`).join('')}</div>` : ''}
@@ -884,26 +1071,25 @@ const Shop = (() => {
       <p class="small mut" style="margin:14px 0 6px">Obrázek (když není fotka)</p>
       <div class="favemo" id="fvE">${[A_CHL, A_ROH, A_CEL].concat(EMO_PICK).map(x => `<button type="button" data-e="${x}" aria-pressed="${x === favE(f) && !photo}">${picE(x)}</button>`).join('')}</div>
       <div class="acts">${id ? `<button class="btn ghost" id="fvD" type="button">${ic('trash')} Smazat</button>` : ''}<button class="btn ghost" id="fvB" type="button">Zpět</button><button class="btn" id="fvS" type="button" autofocus>${ic('check')} Uložit</button></div>`, d => {
-      const pic = () => { $('#fvPic', d).innerHTML = picIn(); $('#fvNoPh', d).hidden = !photo; };
-      pic();
+      const on = (x, w) => { if (!d.isConnected) return; if (x) { photo = x; photoNew = true; } $('#fvS', d).disabled = !!w; pic(); };
+      const pic = () => {
+        $('#fvPic', d).innerHTML = picIn(); $('#fvPh', d).innerHTML = phBtns(!!photo, 'sm') + (photo ? '<button class="btn sm ghost" type="button" data-ph="no">Bez fotky</button>' : '');
+        $$('#fvPh [data-ph]', d).forEach(b => { b.onclick = () => { const x = b.dataset.ph; if (x === 'no') { photo = ''; photoNew = false; photoNo = true; pic(); } else photoPick(x === 'cam', on); }; });
+      };
+      pic(); photoPaste(d, on);
       $('#fvN', d).addEventListener('input', () => { if (eAuto) { e = ''; if (!cat) { /* oddělení se dopočítá při uložení */ } } pic(); });
       $$('#fvE [data-e]', d).forEach(b => { b.onclick = () => { e = b.dataset.e; eAuto = false; $$('#fvE [data-e]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); pic(); }; });
       $$('#fvC [data-c]', d).forEach(b => { b.onclick = () => { cat = b.dataset.c; $$('#fvC [data-c]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); pic(); }; });
       $$('#fvW [data-w]', d).forEach(b => { b.onclick = () => { shp = b.dataset.w; $$('#fvW [data-w]', d).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
-      $('#fvCam', d).onclick = () => $('#fvFile', d).click();
-      $('#fvFile', d).addEventListener('change', async ev => {
-        const file = ev.target.files && ev.target.files[0]; if (!file) return;
-        try { photo = await photoFrom(file); photoNew = true; pic(); } catch (x) { toast('Fotku se nepodařilo načíst.'); }
-      });
-      $('#fvNoPh', d).onclick = () => { photo = ''; photoNew = false; pic(); };
       $('#fvB', d).onclick = () => dlgFavs(k);
       const del = $('#fvD', d); if (del) del.onclick = () => { favDel(k, id); toast(`${f.n}: odebráno z oblíbených.`); dlgFavs(k); };
       $('#fvS', d).onclick = async () => {
         const n = $('#fvN', d).value.trim(); if (!n) { toast('Napište název.'); $('#fvN', d).focus(); return; }
-        let p = photo ? f.p || '' : '';
-        if (photo && (photoNew || !p)) { p = uid(); await picKeep(p, photo); st.picq = st.picq || {}; st.picq[p] = k; persist(); }
+        const p = photoNew ? uid() : photoNo ? '' : f.p || '';
+        if (photoNew) await picKeep(p, photo);
         const nid = favSave(k, { id: id || '', n, e: eAuto && !e ? '' : e, p, c: cat || guessCat(n), s: shp, q: $('#fvQ', d).value });
         if (!nid) return;
+        if (photoNew) { picRaw[p] = photo; (st.picq = st.picq || {})[p] = k; persist(); }
         picPush(); dlgFavs(k);
       };
     }, 'Oblíbená věc');
@@ -1014,6 +1200,9 @@ const Shop = (() => {
     shopGo: () => dlgGo(),
     shopFav(el) { favTap(V.shopL || 's', el.dataset.f); },
     shopFavs: () => dlgFavs(V.shopL || 's'),
+    shopPic(el) { dlgPic(V.shopL || 's', el.dataset.id, !!el.dataset.cam); },
+    shopCam() { const i = $('#shopIn'); dlgShot(V.shopL || 's', (i ? i.value : V.shopQ || '').trim()); },
+    shopStep(el) { const k = V.shopL || 's', it = D(k).items[el.dataset.id], q = live(it) ? stepQ(it.q, +el.dataset.d) : null; if (q != null) setQ(k, it.id, q); },
     shopQty(el) { dlgQty(V.shopL || 's', el.dataset.id); },
     shopQkN(el) { const o = V.shopQk; if (o) { setQ(o.k, o.id, el.dataset.n); flashRow(o.id); } },
     shopQkX() { V.shopQk = null; refresh(); },
@@ -1107,7 +1296,7 @@ const Shop = (() => {
       if (!joined() || document.visibilityState !== 'visible') return;
       if (V.tab === 'shop' || !RT.on) syncAll();
     }, 30000);
-    picLoadAll();
+    picInit(); setTimeout(() => picSweep(), 25000);
     if (joined()) {
       RT.start(); syncAll(); setTimeout(picPush, 4000);
       setTimeout(() => { flushGo(); for (const k of KS) { const p = st.pend[k]; if (p && p.n && p.n.length && now() - (p.at || 0) > NEWS_WAIT) flush(k); else if (p && p.n && p.n.length) { tm['n' + k] = setTimeout(() => flush(k), NEWS_WAIT); } } }, 3000);
@@ -1118,7 +1307,7 @@ const Shop = (() => {
     get joined() { return joined(); },
     codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),
-    _: { parseQty, normQ, setQ, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
+    _: { parseQty, normQ, setQ, stepQ, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, picSet, picDel, picSweep, picNeed, move, remove, edit, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
       items: k => (L(k) ? Object.values(D(k).items).filter(live) : []) }
   };
 })();
