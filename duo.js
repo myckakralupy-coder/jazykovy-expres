@@ -145,7 +145,9 @@ const Duo = (() => {
   const heads = l => (l === 'oba' ? Object.keys(T().ini.who) : [l]).map(x => svg((T().heads || {})[T().ini.who[x]])).join('');
   function draw() {
     if (!box || !S) return;
-    if (!$('.duosc', box)) layer('in', `<div class="duob"><h1 class="duovh">${esc(T().title)}</h1><div class="duosc" data-s="idle" data-r="1">${svg(T().art, T().title) || `<div class="duoalt" aria-hidden="true"><b>${esc(T().title)}</b><span class="duohs">${heads('oba')}</span></div>`}</div><div class="duotop"><button class="duoi" data-d="set" data-k="set" aria-label="Nastavení">${ic('cog')}</button><button class="duolock" data-d="close" aria-label="Zamknout">${ic('lock')}<span>Zamknout</span></button></div><div class="duow" id="duoW"></div></div>`);
+    const isNew = !$('.duosc', box);
+    if (isNew) layer('in', `<div class="duob"><h1 class="duovh">${esc(T().title)}</h1><div class="duosc" data-s="idle" data-r="1">${svg(T().art, T().title) || `<div class="duoalt" aria-hidden="true"><b>${esc(T().title)}</b><span class="duohs">${heads('oba')}</span></div>`}</div><div class="duotop"><button class="duoi" data-d="set" data-k="set" aria-label="Nastavení">${ic('cog')}</button><button class="duolock" data-d="close" aria-label="Zamknout">${ic('lock')}<span>Zamknout</span></button></div><div class="duow" id="duoW"></div></div>`);
+    if (isNew && svg(T().bg)) $('.duob', box).style.setProperty('--duobg', `url("data:image/svg+xml,${encodeURIComponent(svg(T().bg))}")`);
     const W = $('#duoW', box), a = document.activeElement, k = a && box.contains(a) && a.dataset ? a.dataset.k : '';
     W.innerHTML = !S.me.joined ? invHTML() : U.set === 'why' ? whyHTML() : U.set ? setHTML() : `<div class="duotabs" role="tablist">${T().tabs.map((t, i) => `<button role="tab" data-d="tab" data-v="${i ? 'st' : 'cal'}" data-k="t${i}" aria-selected="${(U.tab === 'st') === !!i}">${esc(t)}</button>`).join('')}</div>${U.tab === 'st' ? statHTML() : calHTML()}`;
     scene();
