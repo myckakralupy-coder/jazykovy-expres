@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodinný expres – televize</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Figtree';font-weight:400;src:url(fonts/figtree-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:'Figtree';font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Figtree';font-weight:800;src:url(fonts/figtree-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:'Figtree';font-weight:800;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{background:#fdfaf5;color:#2a211b;font:400 2.2vw/1.35 Figtree,system-ui,sans-serif;display:grid;grid-template-columns:58vw 42vw;cursor:none}
+.st{position:relative;background:radial-gradient(ellipse 75% 62% at 50% 42%,#ead5b8,#dcc09a);overflow:hidden}.st canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:3vw;bottom:4vh;font-weight:800;font-size:2.8vw;color:#2a2018}
+.tip{position:absolute;left:3vw;top:4vh;max-width:40vw;padding:1vh 1.6vw;border-radius:1.4vw;background:#fffaf1;font-weight:800;font-size:2vw}
+.tip:empty,.cap:empty{display:none}.tip.big{font-size:6vw;line-height:1;padding:2vh 2.4vw;color:#cc2235}
+.in{position:relative;padding:5vh 3.4vw 4vh;display:flex;flex-direction:column;min-width:0}
+#k{margin:0;color:#6b5e54;font-size:2vw}#n{margin:.6vh 0 0;font:800 4.4vw/1.02 Figtree,sans-serif;letter-spacing:-.02em}#g{margin:1.4vh 0 0;font-size:2.8vw}
+.rg{position:relative;width:26vw;height:26vw;max-width:52vh;max-height:52vh;margin:auto}.rg svg{width:100%;height:100%;transform:rotate(-90deg)}.rg circle{fill:none;stroke:#ebe1d3;stroke-width:6}.rg #ring{stroke:#cc2235;stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+body[data-m=rest] #ring,body[data-m=prep] #ring{stroke:#d99a1e}
+.rg div{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-content:center;text-align:center}#b{font:800 8.4vw/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#s{font-size:1.8vw;color:#6b5e54}
+.bar{height:1.4vh;border-radius:1vh;background:#ebe1d3;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#cc2235;transition:width .4s}
+#hr{position:absolute;right:3vw;top:4vh;color:#c2255c;font-weight:800;font-size:2.4vw}
+.home{display:none}body[data-m=idle] .home{display:flex;flex-direction:column;justify-content:center;height:100%}body[data-m=idle] .run{display:none}.run{display:flex;flex-direction:column;height:100%}
+.home h1{margin:0;font:800 5vw/1 Figtree,sans-serif;letter-spacing:-.02em}.home p{margin:2.4vh 0 0}#code{margin-top:3vh;font:800 7vw/1 Figtree,sans-serif;color:#cc2235;letter-spacing:.02em;white-space:nowrap}
+.ok{display:none;color:#2f7d4f;font-weight:800}body[data-on="1"] .ok{display:block}body[data-on="1"] .how{display:none}
+.old{display:none}body[data-m=old] .old{display:block}body[data-m=old] .home,body[data-m=old] .run{display:none}
+@media (orientation:portrait){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}}
+</style>
+</head>
+<body data-m="idle" data-on="0">
+<div class="st"><canvas id="cv"></canvas><div class="tip" id="tip"></div><div class="cap" id="cap"></div></div>
+<div class="in">
+  <div class="home"><h1>Cvičíme na televizi</h1><p class="how">V telefonu otevři Rodinný expres, potom Fitness a Televize. Zadej tenhle kód:</p><div id="code" class="how"></div><p class="ok">Telefon je spojený. Spusť v něm trénink.</p></div>
+  <div class="run"><p id="k"></p><h1 id="n"></h1><p id="g"></p><span id="hr" hidden></span><div class="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" id="ring" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div><span id="b"></span><span id="s"></span></div></div><div class="bar"><i id="pr"></i></div></div>
+  <div class="old"><h1>Tahle televize je na 3D figurku moc stará</h1><p>Použij zrcadlení telefonu (Smart View) a trénink spusť tlačítkem Na televizi.</p></div>
+</div>
+<script>
+window.onerror=function(){if(!window.FitTvBox)document.body.setAttribute('data-m','old')};
+if(!Object.fromEntries)Object.fromEntries=function(a){var o={};a.forEach(function(p){o[p[0]]=p[1]});return o};
+if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=function(){addEventListener('resize',f)};this.disconnect=function(){}};
+</script>
+<script src="config.js"></script>
+<script src="fit3d.js"></script>
+<script src="fitanim.js"></script>
+<script src="fitdata.js"></script>
+<script src="fittv.js"></script>
+<script>var c=(window.JX_CONFIG&&window.JX_CONFIG.sync)||{};window.FitTvBox=FitTvBox;FitTvBox.start({url:String(c.url||'').replace(/\/+$/,''),key:String(c.key||'')});</script>
+</body>
+</html>

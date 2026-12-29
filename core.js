@@ -340,6 +340,10 @@ function mergeEntry(kind, cur, inc) {
     /* spíž „Doma máme“ a hlídané akce: každá věc (a připomínka každého člena) podle vlastního času */
     const byU = (a, b) => { const o = {}; for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) { const x = (a || {})[k], y = (b || {})[k]; o[k] = !x ? y : !y ? x : ((y.u || 0) > (x.u || 0) ? y : x); } return o; };
     base.it = byU(base.it, other.it); if (base.rem || other.rem) base.rem = byU(base.rem, other.rem);
+  } else if (kind === 'custom' && (/^fit(gym)?$/.test(base.t || '') || /^fit(gym)?$/.test(other.t || ''))) {
+    /* fitness: nastavení člena podle pAt, váhy, tréninky, hodnoty z hodinek i vybavení posilovny po položkách podle vlastního času */
+    if ((other.pAt || 0) > (base.pAt || 0)) { base.p = JSON.parse(JSON.stringify(other.p || {})); base.pAt = other.pAt; }
+    for (const f of ['w', 'log', 'rm', 'hs', 'pr', 'dech', 'sw', 'jd', 'eq', 'menu', 'eat']) if (base[f] || other[f]) { const o = Object.assign({}, other[f]); for (const [k, v] of Object.entries(base[f] || {})) if (!o[k] || ((v && v.u) || 0) >= (o[k].u || 0)) o[k] = v; base[f] = o; }
   }
   base.updatedAt = Math.max(cur.updatedAt || 0, inc.updatedAt || 0);
   return base;

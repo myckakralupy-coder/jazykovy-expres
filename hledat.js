@@ -5,7 +5,7 @@
 const Hledat = (() => {
   let res = [], timer = 0;
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
+  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
   const MAX = { Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
   const goTab = tab => () => { V.lang = 'hub'; V.tab = tab; render(); window.scrollTo(0, 0); };
   const act = (name, data) => () => { const el = document.createElement('button'); Object.assign(el.dataset, data || {}); if (ACT[name]) ACT[name](el); };
@@ -23,6 +23,15 @@ const Hledat = (() => {
     if (Acct.can('kalendar')) add('Aplikace', 'Kalendář', 'svátky, prázdniny, narozeniny', 'cal', goTab('kal'), 'odpočet události prázdniny');
     if (Acct.can('leky')) add('Aplikace', 'Léky a vitamíny', 'rozvrh, připomínky, co s čím', 'pill', goTab('leky'), 'prášky tablety doplňky');
     if (Acct.can('recepty')) add('Aplikace', 'Receptář', 'jídla, smoothie, stacky', 'pot', goTab('recepty'), 'recepty vaření jídlo');
+    if (typeof Fit !== 'undefined' && Acct.can('fitness')) {
+      const f = (tab, a) => then(goTab('fitness'), act('ftTab', { k: tab }), a), A0 = 'fitness cvičení posilovna trénink ';
+      add('Aplikace', 'Fitness', 'trénink, svaly, jóga, dech a jídlo', 'dumb', goTab('fitness'), A0 + 'hubnutí svaly kalorie hodinky samsung health televize');
+      add('Fitness', 'Vybrat sval k tréninku', 'cviky do naší posilovny', 'dumb', f('svaly'), A0 + 'biceps triceps břicho prsa záda nohy hýždě');
+      add('Fitness', 'Dechová cvičení a Wim Hof', 'hlas tě provede', 'dumb', f('dech'), A0 + 'dýchání wimhof otužování box 478 klid');
+      add('Fitness', 'Jídelníček a kalorie', 'porce pro každého', 'dumb', f('jidlo'), A0 + 'bílkoviny dieta strava jídlo');
+      for (const [id, x] of Object.entries(Fit.PRG)) add('Fitness', x.n, x.t, 'dumb', then(goTab('fitness'), act('ftProgOpen', { id })), A0 + 'jóga tibeťané tai chi kalanetika výzva');
+      for (const e of Object.values(FitData.X)) add('Fitness', e.n, e.m.map(m => FitData.SV[m][0].toLowerCase()).join(', '), 'dumb', then(goTab('fitness'), act('ftEx', { x: e.id })), 'cvik posilování ' + (e.yt || ''));
+    }
     add('Aplikace', 'Rodina', 'členové, přihlášení, výzva', 'people', goTab('family'), 'členové žebříček');
     add('Aplikace', 'Já', 'můj profil a nastavení', 'user', goTab('me'), 'profil');
     for (const s of SUBJECTS) add('Aplikace', s.name, s.kind === 'lang' ? 'jazyk' : 'předmět', s.kind === 'lang' ? 'chat' : 'book', act('subj', { id: s.id }), s.kind);

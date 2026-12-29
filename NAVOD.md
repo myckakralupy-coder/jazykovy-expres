@@ -24,6 +24,11 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `kal.js` | rodinný kalendář a odpočet (svátky, prázdniny, narozeniny, Kalendář Google) |
 | `lek.js` | léky a vitamíny: rozvrh pro každého, připomínky, hlídání, co se s čím bere, denní součty a limity |
 | `rec.js` | receptář: jídla, smoothie, dezerty a stacky, sbírka receptů, skryté i sdílené recepty |
+| `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
+| `fitdata.js`, `fitanim.js`, `fit3d.js` | 208 cviků s popisem, jejich pohyby a 3D trenér, který je předvádí |
+| `fitplay.js`, `fittv.js`, `tv.html` | přehrávač tréninku s hlasem, cvičení na televizi (telefon jako ovladač) |
+| `fitdech.js`, `fitjidlo.js`, `fithod.js` | dechová cvičení, jídelníček s kaloriemi, hodinky a Samsung Health |
+| `three.min.js` | knihovna three.js pro 3D (licence MIT, `three.LICENSE.txt`) |
 | `priv.js` | soukromé úložiště účtu (skryté recepty, soukromé léky – vidí jen ten, kdo je zadal) |
 | `tema.js` | sváteční vzhled podle data (Vánoce, Velikonoce, Halloween…) |
 | `souhrn.js` | souhrn mého nastavení a přehled nastavení rodiny pro správce |
@@ -63,6 +68,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
   - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
   - **Dárky** – soukromý Dárkovník každého přihlášeného; děti jde mít společné s druhým rodičem.
+  - **Fitness** – tréninky podle věku a domácí posilovny, jóga, dech a jídelníček.
   - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 - **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
 
@@ -152,6 +158,24 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Vlastní recept pro hrnec:** v úpravě receptu je pole **Postup pro Monsieur Cuisine smart** – každý krok na řádek, název kroku před dvojtečkou, nastavení oddělené svislou čarou: `Nasekat: Cibuli nasekej | 5 s | stupeň 5`, `Uvařit: Zalij vývarem | REVERSE | 20 min | 100 °C | stupeň 1`, `Těsto: Vypracuj | Měkké těsto | 2 min`. Co přístroj neumí (třeba stupeň 5 s teplotou), aplikace hned ukáže.
 - **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
 - **Stack** jde jedním klepnutím přidat do rozvrhu léků vybraného člena (stacky jsou příklady pro dospělé, u dětí jen po poradě s lékařem).
+
+## Fitness
+
+- **Nejdřív údaje:** Fitness → ozubené kolo. Každý si zadá váhu, výšku, narozeniny, cíl, dny a čas na cvičení a na co brát ohled (kolena, záda, tlak…). Podle toho se počítají série, váhy i jídlo. Kdo nechce, aby ostatní viděli jeho váhu, zaškrtne to dole.
+- **Naše posilovna:** co doma máte. Předvyplněné jsou nastavitelné jednoručky, kettlebelly, lavice, žebřiny s hrazdou, bradly a opěrkou, závěsné popruhy, gumy, velký míč a boxovací pytel. Vybavení je společné pro rodinu, plány i cviky na svaly se podle něj hned přeskládají. Do políčka s čísly z činky opište, co na ní jde nastavit, a váhy budou vycházet přesně na ně. Když je nejlehčí činka na někoho moc těžká, nabídne se guma nebo popruhy. Fotku posilovny jde přidat, zůstane jen v tom telefonu.
+- **Dnes:** trénink na dnešek, týden s fajfkami, Pět Tibeťanů, rozcvička, dech, údaje z hodinek a jídlo.
+- **Roste s věkem:** etapy od 6 do 70+ let. Mění počet sérií, opakování, tempo přidávání i to, co je zamčené (třeba bulharský dřep až od 15). Posouvají se samy podle narozenin. Tři týdny se přidává, čtvrtý je lehčí.
+- **Svaly:** klepnete na sval na postavě (jde otáčet prstem) a uvidíte cviky, které na něj jdou ve vaší posilovně. **Trénink na…** z nich hned sestaví cvičení.
+- **Videoprůvodce:** u každého cviku ho předvádí 3D trenér v barvě člena. Jde zpomalit, otočit, přepnout na druhou stranu a nechat si kroky přečíst. Pod ním jsou chyby, lehčí a těžší varianta, hledání videa na YouTube a vlastní natočené video (zůstane v zařízení).
+- **Trénink:** hlas počítá opakování a hlídá pauzy. V pauze se plus a minus opraví, kolik to bylo a s jakou váhou. Když vyjdou všechna opakování, příště se váha zvedne na další číslo na čince. Je-li ten skok velký, přidávají se nejdřív opakování.
+- **Programy v naší posilovně:** box na pytli (hlas volá kombinace, 1 levá přímá, 2 pravá přímá, 3 levý hák, 4 pravý hák), celé tělo na popruzích, gumy, velký míč, kettlebell a ninja okruh. Počet kol se řídí tím, jak na tom kdo je.
+- **Další programy:** Pět Tibeťanů (od 3 opakování, každý týden +2, do 21), jóga pro začátečníky, pozdrav slunci, kalanetika, tai chi, 7minutový trénink, Tabata, od gauče k 5 km, zdravá záda, cvičení na židli, jistá chůze a výzvy.
+- **Dech:** Wim Hof (kola, počet nádechů, tempo a zadržení si nastavíte), krabicové dýchání, 4-7-8 a další. Hlas, zvuk dechu a pozadí (moře, déšť, mísy, vlak). Originální nahrávka Wima Hofa hraje z jeho YouTube. Do 16 let jen s rodičem, nikdy ve vodě ani za volantem.
+- **Jídlo:** kolik kalorií, bílkovin, sacharidů a tuků (rovnice EFSA). Oběd a večeře jsou pro všechny stejné, každý má svou porci. Jídlo jde vyměnit, nákup na týden se jedním klepnutím přidá do Nákupu. Děti nemají žádné hubnutí, vidí potřebu pro růst.
+- **Televize:** starší televize bez internetu potřebuje do HDMI malý přehrávač (Chromecast, Fire TV Stick) nebo kabel z USB-C. Nejrychlejší je zrcadlení (Samsung: Smart View) a trénink spustit tlačítkem **Na televizi**. Nebo v prohlížeči televize otevřete `tv.html` u adresy aplikace, opíšete kód do telefonu a telefon je ovladač.
+- **Hodinky:** Samsung Health → Nastavení → Stáhnout osobní data, potom ve Fitness vyberete soubory CSV. Načtou se kroky, spánek, váha, klidový tep a cvičení (jen denní souhrny). Živý tep jde přes Bluetooth, v hodinkách musí běžet aplikace Heart for Bluetooth a v telefonu Chrome.
+- Kdo Fitness vidí, nastaví správce (Rodina → práva). Data člena se synchronizují s rodinou jako ostatní věci.
+- Doporučení vycházejí z ACSM 2026, Americké pediatrické akademie, WHO a EFSA. Nenahrazují lékaře.
 
 ## Práce (soukromé)
 
