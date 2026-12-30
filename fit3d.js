@@ -52,7 +52,7 @@ const Fit3D = (() => {
   }
   function norm(o) {
     if (o._n) return o._n;
-    const r = o.r || Z3, n = { p: o.p || [0, STANDY, 0], r: [r[0] || 0, r[1] || 0, r[2] || 0, r[3] || 0], s: o.s || Z3, l: o.l || Z3, t: o.t || Z3, n: o.n || Z3, b: o.b || 0, sd: {} };
+    const r = o.r || Z3, n = { p: o.p || [0, STANDY, 0], r: [r[0] || 0, r[1] || 0, r[2] || 0, r[3] || 0], s: o.s || Z3, l: o.l || Z3, t: o.t || Z3, n: o.n || Z3, b: o.b || 0, rd: o.rd || 0, sd: {} };
     for (const s of [1, -1]) {
       const K = s > 0 ? 'L' : 'R', a = {}, g = {};
       if (o['h' + K] != null) a.h = o['h' + K]; else if (o['arm' + K]) a.fk = o['arm' + K]; else if (o.h != null) a.h = side(o, s, 'h', 'hL', 'hR'); else a.fk = o.arm || [4, 7, 12, 0];
@@ -95,7 +95,7 @@ const Fit3D = (() => {
     const a = norm(A), b = norm(Bp), J = {};
     const p = mixA(a.p, b.p, w), r = mixA(a.r, b.r, w), s = mixA(a.s, b.s, w), l = mixA(a.l, b.l, w), t = mixA(a.t, b.t, w), n = mixA(a.n, b.n, w);
     const pel = va(p), qP = eul(r[0], r[1], r[2]).multiply(eul(0, r[3], 0));
-    J.pel = pel; J.qP = qP; J.b = mix(a.b, b.b, w);
+    J.pel = pel; J.qP = qP; J.b = mix(a.b, b.b, w); const rd = 1 - mix(a.rd, b.rd, w);   /* rd 1 = ramena stažená dolů i s rukama nahoře */
     /* páteř: plynulý oblouk od pánve ke krku */
     const qv = v => { const e = ss(-.02, .42, v), f = ss(-.03, .2, v), g = ss(.16, .43, v); return qP.clone().multiply(eul(s[0] * e + l[0] * f + t[0] * g, s[2] * e + l[2] * f + t[2] * g, s[1] * e + l[1] * f + t[1] * g)); };
     const N = 21, dv = B.neckV / (N - 1), C = [pel.clone()], Q = [qv(0)], up = v3(0, 1, 0);
@@ -162,7 +162,7 @@ const Fit3D = (() => {
       const X = J.sd[sd], ha = a.sd[sd].a, hb = b.sd[sd].a;
       const fk = q => { const f = q[0] * D, ab = q[1] * D, dir = v3(sd * Math.sin(ab), -Math.cos(f) * Math.cos(ab), Math.sin(f) * Math.cos(ab)).normalize(); let ref = safeN(ortho(v3(0, Math.sin(f), Math.cos(f)), dir), v3(0, 0, 1)); ref.applyAxisAngle(dir, -(q[3] || 0) * D * sd); return { dir: dir.applyQuaternion(qT), ref: ref.applyQuaternion(qT), el: q[2] * D }; };
       /* rameno se při vzpažení zvedá */
-      const shAt = dirUp => shM.clone().add(v3((B.shX - .014 * dirUp) * sd, -.004 + .05 * dirUp, -.006).applyQuaternion(qT));
+      const shAt = dirUp => shM.clone().add(v3((B.shX - .014 * dirUp) * sd, -.004 + .05 * dirUp * rd, -.006).applyQuaternion(qT));
       const upT = v3(0, 1, 0).applyQuaternion(qT);
       const fkEnd = q => { const z = fk(q), S = shAt(ss(-.1, 1, z.dir.dot(upT))), el = S.clone().addScaledVector(z.dir, B.ua), fd = z.dir.clone().multiplyScalar(Math.cos(z.el)).addScaledVector(z.ref, Math.sin(z.el)); return { S, el, wr: el.clone().addScaledVector(fd, B.fa), pole: z.ref.clone().negate() }; };
       if (ha.fk && hb.fk) { const e = fkEnd(mixA(ha.fk.length < 4 ? [...ha.fk, 0] : ha.fk, hb.fk.length < 4 ? [...hb.fk, 0] : hb.fk, w)); X.sh = e.S; X.el = e.el; X.wr = e.wr; X.az = e.pole.negate(); }

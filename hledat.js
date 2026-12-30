@@ -29,7 +29,7 @@ const Hledat = (() => {
       add('Fitness', 'Vybrat sval k tréninku', 'cviky do naší posilovny', 'dumb', f('svaly'), A0 + 'biceps triceps břicho prsa záda nohy hýždě');
       add('Fitness', 'Dechová cvičení a Wim Hof', 'hlas tě provede', 'dumb', f('dech'), A0 + 'dýchání wimhof otužování box 478 klid');
       add('Fitness', 'Jídelníček a kalorie', 'porce pro každého', 'dumb', f('jidlo'), A0 + 'bílkoviny dieta strava jídlo');
-      for (const [id, x] of Object.entries(Fit.PRG)) add('Fitness', x.n, x.t, 'dumb', then(goTab('fitness'), act('ftProgOpen', { id })), A0 + 'jóga tibeťané tai chi kalanetika výzva');
+      for (const [id, x] of Object.entries(Fit.PRG)) add('Fitness', x.n, x.t, 'dumb', then(goTab('fitness'), act('ftProgOpen', { id })), A0 + (x.g === 'vojna' ? 'vojenská kalistenika armáda vojna army' : 'jóga tibeťané tai chi kalanetika výzva'));
       for (const e of Object.values(FitData.X)) add('Fitness', e.n, e.m.map(m => FitData.SV[m][0].toLowerCase()).join(', '), 'dumb', then(goTab('fitness'), act('ftEx', { x: e.id })), 'cvik posilování ' + (e.yt || ''));
     }
     add('Aplikace', 'Rodina', 'členové, přihlášení, výzva', 'people', goTab('family'), 'členové žebříček');

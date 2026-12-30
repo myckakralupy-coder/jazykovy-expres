@@ -118,7 +118,7 @@ const Fit = (() => {
     if (adult) { if (q.goal === 'sila') { if (big && q.lv > 1) { se = 4; re = [4, 6]; pa = 150; } else re = [6, 10]; } else if (q.goal === 'svaly') { se = q.lv > 1 ? 4 : 3; re = [8, 12]; pa = 90; } else if (q.goal === 'zhubnout') { re = [10, 15]; pa = 60; } else if (q.goal === 'kondice') { re = [12, 15]; pa = 45; } else re = [8, 12]; }
     if (q.lv === 1) se = Math.max(2, se - (adult && q.goal !== 'svaly' ? 0 : 0)); if (q.min <= 30) se = Math.max(2, se - 1);
     if (W.k === 3 && !o.once) se += q.age < 16 || q.old ? 0 : 1; if (W.k === 4 && !o.once) se = Math.max(1, se - 1);
-    if (e.u === 'rs' && se > 3) se = 3;                                                     /* každá strana zvlášť trvá dvakrát tak dlouho */
+    if (e.u === 'rs' && se > 3) se = 3; if (e.vo) se = Math.min(se, 2);                                                     /* každá strana zvlášť trvá dvakrát tak dlouho */
     const D = { se, pa, wave: W.k };
     const ti = [0, 20, 35, 50][q.lv] * (q.age < 12 ? .7 : q.age >= 70 ? .6 : q.age >= 60 ? .75 : 1) + (W.k - 1) * 5;
     if (e.u === 't' && e.str) { D.sec = 30; D.se = 1; } else if (e.u === 't') D.sec = e.met >= 5.5 ? Math.round([0, 30, 40, 50][q.lv] * (q.age >= 60 ? .8 : 1) / 5) * 5 : Math.max(15, Math.round(ti / 5) * 5);
@@ -305,7 +305,7 @@ const Fit = (() => {
   const SKUP = [['c', 'Činky', e => gear(e).length], ['t', 'Popruhy', e => e.eq.includes('trx')], ['g', 'Gumy', e => e.eq.some(z => /guma|smycka/.test(z)) && e.id !== 'shybGuma'], ['h', 'Hrazda a žebřiny', e => e.eq.some(z => /zebriny|hrazda|bradla|opora/.test(z))], ['m', 'Velký míč', e => e.eq.includes('gymball')], ['p', 'Pytel', e => e.eq.includes('pytel')], ['v', 'Bez nářadí', () => 1]], skup = e => SKUP.find(z => z[2](e))[0];
   function vSvaly(pid) {
     const m = V.ftM && SV[V.ftM] ? V.ftM : 'prsa', all = V.ftAll, q = P(pid), vw = vol(pid, 7)[m] || 0, L = Object.values(X).filter(e => (e.m.includes(m) || (e.m2.includes(m) && e.m2.indexOf(m) < 2)) && !e.jo && !e.tc && !/^tib/.test(e.id) && e.id !== 'savasana');
-    const sc = e => svSc(e, m, pid, q) + (e.str ? 20 : 0) + (e.ka ? 8 : 0);
+    const sc = e => svSc(e, m, pid, q) + (e.str ? 20 : 0) + (e.ka ? 8 : 0) + (e.vo ? 6 : 0);
     const ok = L.filter(e => !fits(e, pid, { noLv: true })).map(e => [e, sc(e)]).sort((a, b) => a[1] - b[1]).map(z => z[0]), rest = L.filter(e => fits(e, pid, { noLv: true })).map(e => [e, sc(e)]).sort((a, b) => a[1] - b[1]).map(z => z[0]);
     let h = `<section class="ftbm"><div class="ft3 ftmap" id="ftMain"></div><div class="ftbmx"><p class="ftk">Klepni na sval</p><h2 id="ftMn">${esc(SV[m][0])}</h2><p class="ftsvx">${SVX[m]}</p><div class="ftwk"><span>Tento týden <b>${cz(vw, 1)}</b> z 10 sérií</span><i><b style="width:${Math.min(100, vw * 10)}%"></b></i></div><div class="seg ftturn"><button data-act="ftTurn" data-y="0" aria-pressed="${SV[m][2] === 'f'}">Zepředu</button><button data-act="ftTurn" data-y="180" aria-pressed="${SV[m][2] === 'b'}">Zezadu</button></div><button class="btn" data-act="ftMusGo">${ic('play')} Trénink ${esc(SV[m][1])}</button></div></section>
       <div class="ftchips" role="group" aria-label="Svaly">${Object.entries(SV).map(([k, v]) => `<button class="pill" data-act="ftMus" data-m="${k}" aria-pressed="${k === m}">${v[0]}</button>`).join('')}</div>`;
@@ -333,7 +333,7 @@ const Fit = (() => {
   }
   /* trénink na jeden sval: nejdřív těžší cviky, pak pestře z ostatního nářadí */
   function musWork(pid, m) {
-    const q = P(pid), n = q.old ? 3 : q.age < 16 ? 4 : cl(Math.round((q.min - 8) / 8), 3, 6), L = [], cand = k => Object.values(X).filter(e => (e.m.includes(m) || k === 1 && e.m2.includes(m)) && !e.str && !e.jo && !e.tc && (!e.ka || k && e.m.includes(m)) && !/^tib/.test(e.id) && !fits(e, pid, { noLv: k > 1 })).map(e => [e, svSc(e, m, pid, q)]);
+    const q = P(pid), n = q.old ? 3 : q.age < 16 ? 4 : cl(Math.round((q.min - 8) / 8), 3, 6), L = [], cand = k => Object.values(X).filter(e => (e.m.includes(m) || k === 1 && e.m2.includes(m)) && !e.str && !e.jo && !e.tc && !e.vo && (!e.ka || k && e.m.includes(m)) && !/^tib/.test(e.id) && !fits(e, pid, { noLv: k > 1 })).map(e => [e, svSc(e, m, pid, q)]);
     for (const k of [0, 1, 2]) { const C = cand(k), N = k > 1 ? 2 : k ? Math.min(n, 3) : n; while (L.length < N) { let best = null, bv = 1e9; for (const [e, v0] of C) { if (L.includes(e) || (!k && v0 > 3.5)) continue; const v = v0 + L.filter(z => druh(z) === druh(e)).length * .6 + L.filter(z => z.easy === e.id || e.easy === z.id).length * 1.2; if (v < bv) { bv = v; best = e; } } if (!best) break; L.push(best); } }
     /* od těžších závaží k lehčím a na konec to, co zadýchá */
     L.sort((x, y) => (x.met >= 5.5 && x.u !== 'r') - (y.met >= 5.5 && y.u !== 'r') || (y.kg && gear(y).length ? y.kg[0] : 0) - (x.kg && gear(x).length ? x.kg[0] : 0) || y.lv - x.lv);
@@ -366,14 +366,33 @@ const Fit = (() => {
     prkno: { n: 'Výzva: prkno 30 dní', x: 'plank', p: 'Každý den o kousek déle, každý čtvrtý den volno.', t: '1–3 min', g: 'vyzva', auto: 1, do: 74, vyzva: 30 },
     drepy: { n: 'Výzva: 100 dřepů', x: 'squat', p: 'Za 30 dní ke stovce dřepů, rozdělené do čtyř sérií.', t: '3–8 min', g: 'vyzva', auto: 1, do: 69, vyzva: 30 },
     kliky: { n: 'Výzva: 100 kliků', x: 'klik', p: 'Třikrát týdně pět sérií podle tvého maxima. Za osm týdnů uvidíš, kam se dostaneš.', t: '6–10 min', g: 'vyzva', auto: 0, od: 13, do: 64, vyzva: 24 },
+    voj: { n: 'Vojenský trénink', x: 'vojOtocka', p: 'Sestavy, kterými cvičí americká armáda. Stačí podložka a jednou za tři tréninky hrazda. Cvič třikrát týdně, mezi tréninky dej den volna. Opakování a kola přibývají sama.', t: '15–40 min', g: 'vojna', auto: 1, od: 10, do: 64, poz: 'Nejdřív čistě, potom rychle. Bolí tě kolena, záda nebo ramena? Zaškrtni to v Údajích pro trénink a nevhodné cviky se vymění za šetrnější.' },
+    vojRoz: { n: 'Vojenská rozcvička', x: 'vojMlyn', p: 'Deset cviků, kterými armáda začíná každý trénink. Hodí se i samotná, třeba ráno. Začíná se zlehka a opakování pomalu přibývají.', t: '5–12 min', g: 'vojna', auto: 1, od: 10, do: 64 },
+    vojTest: { n: 'Zkouška jako u armády', x: 'lehsed', p: 'Krátké zahřátí, minuta sedů-lehů a půl minuty kliků. Čas hlídá hlas, opakování si počítej.', t: '6 min', g: 'vojna', auto: 1, od: 10, do: 64, a: 'jackLow:40 armcircles:30 trunkrot:30 krouzkyboky:30', l: 'lehsed:60 klik:30', z: 'kobra:20 child:30', pa: 90, cas: 1 },
     shyb1: { n: 'Výzva: první shyb', x: 'shybGuma', p: 'Vis, pomalé spouštění, smyčka a nakonec shyb bez pomoci.', t: '10 min', g: 'vyzva', auto: 0, od: 12, do: 64, vyzva: 24, eq: 'hrazda' }
   };
   PRG.rovnovaha.poz = 'Židli opři o zeď, vezmi si pevné boty a při nejistotě ať je někdo nablízku.';
-  const PG = [['nase', 'V naší posilovně'], ['klid', 'Klid a pružnost'], ['pot', 'Zapotit se'], ['telo', 'Pro každý den'], ['babi', 'Vsedě a u židle'], ['vyzva', 'Výzvy']];
+  const PG = [['nase', 'V naší posilovně'], ['vojna', 'Vojenská kalistenika'], ['klid', 'Klid a pružnost'], ['pot', 'Zapotit se'], ['telo', 'Pro každý den'], ['babi', 'Vsedě a u židle'], ['vyzva', 'Výzvy']];
   const prgSt = (pid, id) => { const r = rec(pid), z = r && r.pr && r.pr[id]; return z && z.st ? z : null; };
   function prgStart(pid, id) { const r = ens(pid); if (!r.pr[id] || !r.pr[id].st) r.pr[id] = { st: today(), n: 0, u: now() }; keep(r); return r.pr[id]; }
   /* Tibeťani: týden podle začátku, +2 týdně do 21; starší a děti opatrněji; opakování jde ručně posunout */
   function tibDose(pid) { const q = P(pid), s = prgSt(pid, 'tibet'), wk = s ? Math.floor(diffD(s.st, today()) / 7) : 0, max = q.age >= 70 ? 11 : q.age >= 60 ? 15 : q.age < 13 ? 11 : 21, st = q.age >= 65 ? 1 : 2, n = cl(3 + wk * st + ((s && s.adj) || 0), 1, 21); return { n: Math.min(n, max + Math.max(0, (s && s.adj) || 0)), wk: wk + 1, max }; }
+  /* vojenský trénink: kolikátý je, kolik armádních opakování (v předpisu 5–10) a kolik kol. Přidává se po třech trénincích, děti a od 55 let opatrněji */
+  const VOJ = {                                                                            /* číslo = kolik pohybů (nebo vteřin) má jedno armádní opakování na čtyři doby, ! = podle síly */
+    roz: 'vojPredklon:2 lunge:2 vojSkokan:1 vojVeslar:2 vojDrep:1 vojMlyn:2 vojVypad:2 vojVeslo:2 vojKolena:2 klik:2',
+    k1: ['Kondice 1', 'vojVyskok:1 vojVecko:2 climber:3 vojTuck:2 vojKlik1:2'], k2: ['Kondice 2', 'vojOtocka:2 bicycle:2 vojPanak:2 vojPlavec:2 vojOsmicka:1'],
+    hr: 'vojLopatky:1 hangknee:1 shyb:! vojLegTuck:!', st: 'deadbug:2 sideplank:4 bridge:2 birddog:2', pr: 'hipflex:20 kobra:3 quadstretch:20 rotacevleze:3 hamstretch:20'
+  };
+  function vojSt(pid, id) {
+    const q = P(pid), s = prgSt(pid, id), n = (s && s.n) || 0, t = Math.floor(n / 3), op = q.age < 14 || q.age >= 55, k = n % 3 === 1 ? 'hr' : n % 3 === 2 && t ? 'k2' : 'k1';
+    return { n, t: t + 1, den: n % 3 + 1, k, nm: k === 'hr' ? (has('hrazda') ? 'Hrazda a střed těla' : 'Střed těla') : VOJ[k][0], N: cl((op ? 3 : 4) + q.lv + t, 4, op ? 8 : 10), K: q.min <= 20 ? 1 : cl((q.lv > 1 ? 2 : 1) + (t > 2 ? 1 : 0), 1, op ? 2 : 3) };
+  }
+  /* výroční přezkoušení vojáků Armády ČR, hranice „vyhovující“ (NV MO č. 12/2011): do věku, sedy-lehy za minutu, kliky za 30 s, metry za 12 minut */
+  const ACR = { m: [[30, 42, 22, 2600], [35, 39, 22, 2500], [40, 34, 19, 2400], [45, 32, 16, 2200], [50, 29, 13, 2000], [99, 0, 0, 1800]], f: [[25, 35, 0, 2100], [30, 28, 0, 2000], [35, 26, 0, 1900], [40, 23, 0, 1800], [45, 20, 0, 1600], [99, 0, 0, 1500]] };
+  function acrTxt(pid) {
+    const q = P(pid), [, sl, kl, m] = ACR[q.f ? 'f' : 'm'].find(z => Math.max(18, q.age) <= z[0]), kdo = q.f ? 'vojákyně' : 'voják', C = [sl && `<b>${sl} sedů-lehů</b> za minutu`, kl && `<b>${kl} kliků</b> za půl minuty`, `<b>${cz(m)} metrů</b> za 12 minut`].filter(Boolean), t = C.length > 1 ? C.slice(0, -1).join(', ') + ' a běh ' + C[C.length - 1] : 'běh ' + C[0];
+    return `${q.age < 18 ? `Až ti bude osmnáct: ${kdo} Armády ČR musí zvládnout aspoň` : `${kdo[0].toUpperCase() + kdo.slice(1)} Armády ČR ve tvém věku musí zvládnout aspoň`} ${t}.${!sl ? ' Sedy-lehy a kliky už v tomhle věku povinné nejsou.' : q.f ? ' Kliky ženy v normě nemají.' : ''}`;
+  }
   /* běh: [běh s, chůze s] × kolikrát, podle týdne a kolikátý běh v týdnu */
   const C25 = [[[[60, 90, 8]]], [[[90, 120, 6]]], [[[90, 90, 1], [180, 180, 1], [90, 90, 1], [180, 180, 1]]], [[[180, 90, 1], [300, 150, 1], [180, 90, 1], [300, 0, 1]]], [[[300, 180, 3]], [[480, 300, 1], [480, 0, 1]], [[1200, 0, 1]]], [[[300, 180, 1], [480, 180, 1], [300, 0, 1]], [[600, 180, 1], [600, 0, 1]], [[1500, 0, 1]]], [[[1500, 0, 1]]], [[[1680, 0, 1]]], [[[1800, 0, 1]]]];
   function prgWork(id, pid) {
@@ -383,6 +402,30 @@ const Fit = (() => {
       const R = q.age < 13 ? 40 : q.age < 16 || q.age >= 60 ? 60 : [0, 60, 90, 120][q.lv], pa = q.age < 16 || q.lv > 2 ? 45 : 60, NM = { a: 'přímé údery', b: 'rychlé kombinace', c: 'háky', d: 'všechno dohromady' }; let kolo = 0; const K = (x, cb, sec) => { const z = sub(x, pid) || 'boxjab', nm = cb && /^box(jab|hook)$/.test(z) ? NM[z === 'boxjab' && cb === 'c' ? 'b' : cb] : X[z].n.toLowerCase(); items.push(Object.assign(itemOf(z, pid, { once: 1 }), { se: 1, sec: sec || R, pa, nm: `${++kolo}. kolo: ${nm}` }, /^box(jab|hook)$/.test(z) ? { cb: z === 'boxjab' && cb === 'c' ? 'b' : cb } : {})); };
       push('jackLow', 40, { warm: 1 }); push('armcircles', 30, { warm: 1 }); push('trunkrot', 30, { warm: 1 }); if (fits(X.boxjab, pid, { noLv: true })) return { id, n: p.n, k: 'prog', id2: id, auto: 1, items: [], main: [], sec: 0 };
       K('boxjab', 'a'); K('boxjab', 'b'); K('boxhook', 'c'); K('boxkol', ''); if (!fits(X.boxkick, pid)) K('boxkick', '', Math.round(R / 20) * 10); K('boxjab', 'd'); items[items.length - 1].pa = 0; push(has('zebriny') ? 'zebhrud' : 'cheststretch', 30, { cool: 1 }); push('neck', 4, { cool: 1 }); push('child', 40, { cool: 1 });
+    }
+    else if (id === 'voj' || id === 'vojRoz') {
+      const v = vojSt(pid, id), C = items.casti = [], op = q.age < 14 || q.age >= 55, hr = has('hrazda');
+      /* jedna část tréninku: K kol cviků ze seznamu t po N armádních opakováních; stejný náhradní cvik v jednom kole jen jednou */
+      const cast = (nm, t, N, o, K) => {
+        const i0 = items.length; let i1 = i0;
+        for (let k = 0; k < (K || 1); k++) {
+          const byl = new Set();
+          for (const z of t.split(' ')) {
+            let [x, m] = z.split(':'); if (sub(x, pid) === 'klik' && q.lv < 2) x = 'klikKol'; const y = sub(x, pid); if (!y || byl.has(y)) continue; byl.add(y);
+            push(x, !m ? null : m === '!' ? (op ? 3 : [0, 3, 5, 7][q.lv]) : /^ts?$/.test(X[x].u) ? Math.max(15, Math.round(N * m / 5) * 5) : m * N * (y !== x && m === '1' ? 2 : 1), o);                                              /* náhrada bývá jednodušší: dva dřepy místo jednoho výskoku */
+            if (y !== x && items.length && items[items.length - 1].sec > 40) items[items.length - 1].sec = 40;
+          }
+          if (!k) i1 = items.length; if (K > 1 && items.length > i0) items[items.length - 1].pa = 60;
+        }
+        if (i1 > i0) C.push([K > 1 ? `${nm}, ${K} kola dokola` : nm, i0, i1]);
+      };
+      if (id === 'vojRoz') cast('Deset cviků', VOJ.roz, v.N, { pa: 0 });
+      else {
+        cast('Rozcvička', VOJ.roz, op ? 4 : 5, { warm: 1, pa: 0 }); if (items.length) items[items.length - 1].pa = 20;
+        if (v.k === 'hr') { if (hr) { cast('Hrazda', VOJ.hr + (fits(X.shyb, pid) ? ' negat:!' : ' shybNeut:!'), v.N, { pa: 40 }, v.K); items[items.length - 1].pa = 30; } cast('Střed těla', VOJ.st, v.N, { pa: 0 }, hr ? 1 : v.K); }
+        else cast(VOJ[v.k][0], VOJ[v.k][1], v.N, { pa: 10 }, v.K);
+        if (items.length) items[items.length - 1].pa = 0; cast('Protažení', VOJ.pr, 1, { cool: 1, pa: 0 });
+      }
     }
     else if (id === 'tibet') { const n = tibDose(pid).n; ['tib1', 'tib2', 'tib3', 'tib4', 'tib5'].forEach(x => push(x, n)); push('savasana', 45); }
     else if (id === 'beh') { const s = prgSt(pid, id), k = Math.min(26, (s && s.n) || 0), w = Math.floor(k / 3), t = C25[w][Math.min(k % 3, C25[w].length - 1)], R = (x, sec) => items.push(Object.assign(itemOf(x, pid, { once: 1 }), { se: 1, sec, pa: 0 })); R('chuze', 300); for (const [a, b, n] of t) for (let i = 0; i < n; i++) { R('run', a); if (b) R('chuze', b); } R('chuze', 300); items.tyden = w + 1; items.beh = k % 3 + 1; }
@@ -397,22 +440,22 @@ const Fit = (() => {
       const K = p.kol ? Math.min(3, q.old || q.min <= 20 ? 1 : q.lv + 1) : 1, kus = (t, o) => { for (const z of (t || '').split(' ').filter(Boolean)) { const [x, v] = z.split(':'); push(x, v == null ? null : v === '@' ? (q.age >= 65 ? 2 : [0, 3, 5, 8][q.lv]) : +v, o); } };
       kus(p.a, { warm: 1, pa: 0 }); const i0 = items.length; for (let k = 0; k < K; k++) { kus(p.l); if (!k) items.kolo = [i0, items.length]; } if (p.z) items[items.length - 1].pa = 0; kus(p.z, { cool: 1, pa: 0 }); items.kol = K;
     }
-    return { id, n: p.n, k: 'prog', id2: id, auto: p.auto, kol: items.kol || 1, kolo: items.kolo || null, items, main: items, sec: items.reduce((a, i) => a + itemSec(i), 0) };
+    return { id, n: p.n, k: 'prog', id2: id, auto: p.auto, kol: items.kol || 1, kolo: items.kolo || null, casti: items.casti || null, items, main: items, sec: items.reduce((a, i) => a + itemSec(i), 0) };
   }
   function vProg(pid) {
     const q = P(pid); let h = '';
     for (const [g, t] of q.old ? ['babi', 'klid', 'telo', 'nase', 'pot', 'vyzva'].map(k => PG.find(z => z[0] === k)) : PG) {
       const L = Object.entries(PRG).filter(([id, p]) => p.g === g && (!p.od || q.age >= p.od) && (!p.do || q.age <= p.do) && (!p.eq || has(p.eq)) && !(id === 'beh' && fits(X.run, pid, { noEq: true, noLv: true }))); if (!L.length) continue;
-      h += h2(t) + `<div class="ftgrid">${L.map(([id, p]) => { const s = prgSt(pid, id), st = s && p.vyzva ? `${Math.min(s.n || 0, p.vyzva)} z ${p.vyzva} dní` : id === 'tibet' ? `teď ${tibDose(pid).n}×` : `${Math.max(1, Math.round(prgWork(id, pid).sec / 60))} min`; return `<button class="ftcard big" data-act="ftProgOpen" data-id="${id}">${th(p.o || sub(p.x, pid) || p.x, pid)}<b>${esc(p.n)}</b><span class="small mut">${esc(st)}</span></button>`; }).join('')}</div>`;
+      h += h2(t) + `<div class="ftgrid">${L.map(([id, p]) => { const s = prgSt(pid, id), st = s && p.vyzva ? `${Math.min(s.n || 0, p.vyzva)} z ${p.vyzva} dní` : id === 'tibet' ? `teď ${tibDose(pid).n}×` : id === 'voj' ? `${vojSt(pid, id).nm}, ${Math.max(1, Math.round(prgWork(id, pid).sec / 60))} min` : `${Math.max(1, Math.round(prgWork(id, pid).sec / 60))} min`; return `<button class="ftcard big" data-act="ftProgOpen" data-id="${id}">${th(p.o || sub(p.x, pid) || p.x, pid)}<b>${esc(p.n)}</b><span class="small mut">${esc(st)}</span></button>`; }).join('')}</div>`;
     }
     return h;
   }
   /* stránka programu */
   function dlgProg(id) {
     const pid = who(), p = PRG[id]; if (!p) return; const w = prgWork(id, pid), q = P(pid), s = prgSt(pid, id), tb = id === 'tibet' ? tibDose(pid) : null, hero = sub(p.x, pid) || p.x;
-    const LI = w.kolo ? [...w.items.filter(i => i.warm), ...w.items.slice(...w.kolo), ...w.items.filter(i => i.cool)] : w.items, ls = L => `<div class="ftls">${L.map(i => row(X[i.x], pid, { D: i })).join('')}</div>`;
-    const head = id === 'box' ? `<p class="ftadj"><span><b>1</b> levá přímá · <b>2</b> pravá přímá · <b>3</b> levý hák · <b>4</b> pravý hák</span></p>` : id === 'tibet' ? `<div class="ftadj"><span>${tb.wk}. týden: <b>${tb.n} opakování</b></span><button class="icon-btn" data-act="ftTib" data-d="-2" aria-label="Míň">−</button><button class="icon-btn" data-act="ftTib" data-d="2" aria-label="Víc">+</button></div>` : id === 'beh' ? `<p class="ftadj"><span>${w.items.tyden}. týden, <b>${w.items.beh}. běh</b></span></p>` : p.vyzva ? `<p class="ftadj"><span>Den <b>${Math.min(((s && s.n) || 0) + 1, p.vyzva)}</b> z ${p.vyzva}</span></p>` : '';
-    layer(p.n, `<div class="ftpg"><div class="ft3 ftpg3" id="ftOv"></div><h1>${esc(p.n)}</h1><p class="ftlead">${esc(p.p)}</p>${head}<p class="small mut">Pro ${esc(sklon((prof(pid) || {}).name || '', 4))} · ${LI.length} ${plural(LI.length, 'část', 'části', 'částí')} · asi ${mins(w.sec)}</p>${p.poz ? `<p class="note-box ftwarn">${ic('shield')} ${esc(p.poz)}</p>` : ''}${w.kolo && (p.a || p.z) ? `<h2>Zahřátí</h2>${ls(w.items.filter(i => i.warm))}<h2>${w.kol > 1 ? `${w.kol} kola dokola` : 'Jedno kolo'}</h2>${ls(w.items.slice(...w.kolo))}<h2>Protažení</h2>${ls(w.items.filter(i => i.cool))}` : ls(LI)}</div>`,
+    const LI = w.casti ? w.casti.flatMap(([, a, b]) => w.items.slice(a, b)) : w.kolo ? [...w.items.filter(i => i.warm), ...w.items.slice(...w.kolo), ...w.items.filter(i => i.cool)] : w.items, ls = L => `<div class="ftls">${L.map(i => row(X[i.x], pid, { D: i })).join('')}</div>`;
+    const head = id === 'box' ? `<p class="ftadj"><span><b>1</b> levá přímá · <b>2</b> pravá přímá · <b>3</b> levý hák · <b>4</b> pravý hák</span></p>` : id === 'tibet' ? `<div class="ftadj"><span>${tb.wk}. týden: <b>${tb.n} opakování</b></span><button class="icon-btn" data-act="ftTib" data-d="-2" aria-label="Míň">−</button><button class="icon-btn" data-act="ftTib" data-d="2" aria-label="Víc">+</button></div>` : id === 'beh' ? `<p class="ftadj"><span>${w.items.tyden}. týden, <b>${w.items.beh}. běh</b></span></p>` : id === 'voj' ? (v => `<p class="ftadj"><span>${v.t}. týden, ${v.den}. trénink: <b>${esc(v.nm)}</b></span></p>`)(vojSt(pid, id)) : p.vyzva ? `<p class="ftadj"><span>Den <b>${Math.min(((s && s.n) || 0) + 1, p.vyzva)}</b> z ${p.vyzva}</span></p>` : '';
+    layer(p.n, `<div class="ftpg"><div class="ft3 ftpg3" id="ftOv"></div><h1>${esc(p.n)}</h1><p class="ftlead">${esc(p.p)}</p>${head}<p class="small mut">Pro ${esc(sklon((prof(pid) || {}).name || '', 4))} · ${LI.length} ${plural(LI.length, 'část', 'části', 'částí')} · asi ${mins(w.sec)}</p>${p.poz ? `<p class="note-box ftwarn">${ic('shield')} ${esc(p.poz)}</p>` : ''}${/^voj(Test)?$/.test(id) ? `<p class="note-box ftacr">${acrTxt(pid)}</p>` : ''}${w.casti ? w.casti.map(([t, a, b]) => `<h2>${esc(t)}</h2>${ls(w.items.slice(a, b))}`).join('') : w.kolo && (p.a || p.z) ? `<h2>Zahřátí</h2>${ls(w.items.filter(i => i.warm))}<h2>${w.kol > 1 ? `${w.kol} kola dokola` : 'Jedno kolo'}</h2>${ls(w.items.slice(...w.kolo))}<h2>Protažení</h2>${ls(w.items.filter(i => i.cool))}` : ls(LI)}</div>`,
       `<button class="btn ghost" data-act="ftPlay" data-k="${id}" data-tv="1">${ic('tv')} Na televizi</button><button class="btn" data-act="ftPlay" data-k="${id}">${ic('play')} Začít</button>`);
     mount('#ftOv', 'ov', st => { st.pad = 1.05; st.auto = true; st.setLook(lookFor(pid)); st.play(A[hero], { hot: hotOf(X[hero]) }); st.playing = true; }); thumbs($('#layer'));
   }
@@ -451,7 +494,7 @@ const Fit = (() => {
   /* ---------- detail cviku: videoprůvodce ---------- */
   function openEx(id, back) {
     const e = X[id]; if (!e) return; const pid = who(), q = P(pid), D = dose(e, pid), no = fits(e, pid, { noLv: true }), sideable = !!A[id].mir; if (!$('#layer').firstChild) V.ftY = window.scrollY;
-    const lnk = `https://www.youtube.com/results?search_query=${encodeURIComponent((e.yt || e.n.replace(/\s*[–(].*$/, '') + ' cvik') + ' správná technika')}`;
+    const lnk = `https://www.youtube.com/results?search_query=${encodeURIComponent(/^Army|^scap/.test(e.yt) ? e.yt : (e.yt || e.n.replace(/\s*[–(].*$/, '') + ' cvik') + ' správná technika')}`;
     layer('Videoprůvodce', `<div class="ftex"><div class="ftvid"><div class="ft3" id="ftOv"></div><div class="ftcap" id="ftCap" aria-live="off"></div><div class="ftlab" id="ftLab" hidden></div>
         <div class="ftvc"><button class="icon-btn" data-act="ftPp" aria-label="Pozastavit">${ic('pause')}</button><button class="pill" data-act="ftSp" aria-label="Rychlost">1×</button><span class="ftcam" role="group" aria-label="Pohled">${[['a', 'Auto'], ['0', 'Zepředu'], ['90', 'Z boku'], ['180', 'Zezadu']].map(([k, l]) => `<button class="pill" data-act="ftCam" data-y="${k}" aria-pressed="${k === 'a'}">${l}</button>`).join('')}</span>${sideable ? `<button class="pill" data-act="ftMir">Druhá strana</button>` : ''}</div></div>
       <div class="ftexx"><h1>${esc(e.n)}</h1><p class="ftmus big">${e.m.map(m => `<i>${esc(SV[m][0])}</i>`).join('')}${e.m2.map(m => `<i class="eq">${esc(SV[m][0])}</i>`).join('')}</p>
@@ -493,7 +536,7 @@ const Fit = (() => {
     thumbs($('#layer'));
   }
   function dlgSwap(key, x) {
-    const pid = who(), s = key.split('|')[1], e = X[x], L = [...new Set([...(SL[s] || []), ...Object.values(X).filter(z => z.m[0] === e.m[0] && !z.str && !z.jo && !z.tc && !z.ka && !/^tib/.test(z.id)).map(z => z.id)])].filter(id => id !== x && !fits(X[id], pid, { noLv: true })).slice(0, 8);
+    const pid = who(), s = key.split('|')[1], e = X[x], L = [...new Set([...(SL[s] || []), ...Object.values(X).filter(z => z.m[0] === e.m[0] && !z.str && !z.jo && !z.tc && !z.vo && !z.ka && !/^tib/.test(z.id)).map(z => z.id)])].filter(id => id !== x && !fits(X[id], pid, { noLv: true })).slice(0, 8);
     openDlg(`<h2>Vyměnit: ${esc(e.n)}</h2><p class="small mut">Cviky na stejné svaly, které jdou ve tvé posilovně.</p><div class="ftls" style="margin-top:12px">${L.map(id => `<button class="ftrow" data-sw="${id}">${th(id, pid)}<span class="grow"><b>${esc(X[id].n)}</b><span class="small mut">${esc(eqTxt(X[id]))}</span></span></button>`).join('') || '<p class="mut">Jiný vhodný cvik tu není.</p>'}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Nechat</button></div>`, d => { d.addEventListener('click', z => { const b = z.target.closest('[data-sw]'); if (!b) return; const r = ens(pid); r.sw = Object.assign({}, r.sw, { [key]: { id: b.dataset.sw, u: now() } }); keep(r); closeDlg(); dlgPlan(); toast('Vyměněno.'); }); thumbs(d); }, 'Vyměnit cvik');
   }
 

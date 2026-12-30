@@ -1,8 +1,10 @@
 /* Rodinný expres – Fitness: hodinky a Samsung Health.
-   Webová aplikace nesmí číst Samsung Health přímo, proto dvě cesty, které fungují hned:
-   1. Import z exportu Samsung Health (Nastavení → Stáhnout osobní data): soubory CSV se přečtou v telefonu, nic se nikam neposílá.
+   Webová aplikace nesmí číst Samsung Health přímo, proto tři cesty:
+   1. Samo: Samsung Health → Health Connect (součást Androidu) → aplikace Life Dashboard → náš server (funkce expres-zdravi) → sem.
+      Jednou se spáruje, pak chodí denní souhrny samy. Server je vydá jen přihlášení toho, komu patří.
    2. Živý tep přes Bluetooth: hodinky Galaxy s aplikací „Heart for Bluetooth“ se tváří jako hrudní pás (standardní služba heart_rate).
-   Ukládají se jen denní souhrny (kroky, spánek, klidový tep, energie) a váha. */
+   3. Ručně z exportu Samsung Health (Stáhnout osobní data): soubory CSV se přečtou v telefonu.
+   Ukládají se jen denní souhrny (kroky, spánek, klidový tep, energie), váha a cvičení. */
 'use strict';
 const FitHod = (() => {
   let dev = null, cur = 0, at = 0, bat = 0;
@@ -37,35 +39,132 @@ const FitHod = (() => {
     }
     return R;
   }
+  /* trénink odcvičený v aplikaci a zároveň změřený hodinkami je jeden: časy se (s desetiminutovou rezervou) překrývají */
+  const twin = (r, e) => Object.values(r.log).find(l => l && !l.x && l.k !== 'sh' && l.k !== 'dech' && l.at && l.at >= e.t - 6e5 && l.at - (l.s || 0) * 1000 <= e.t + e.s * 1000 + 6e5) || null;
+  /* uloží jen to, co se opravdu změnilo (aby se rodina zbytečně nesynchronizovala). Vrací počet změn */
   function store(pid, R) {
-    const r = Fit.ens(pid), t = Date.now(), lim = Fit.addD(Fit.today(), -400); let n = 0;
-    for (const [d, v] of Object.entries(R.w)) if (d >= lim && !(r.w[d] && !r.w[d].src)) { r.w[d] = { kg: v.kg, bf: v.bf, src: 'sh', u: t }; n++; }
-    for (const [d, v] of Object.entries(R.hs)) if (d >= lim) { r.hs[d] = Object.assign({}, r.hs[d], v, { u: t }); n++; }
-    for (const e of R.ex) if (e.d >= lim) { const id = 'sh' + e.t; if (!r.log[id]) { r.log[id] = { d: e.d, at: e.t, u: t, n: e.n, k: 'sh', s: e.s, kc: e.kc, hr: e.hr || undefined }; n++; } }
-    Fit.keep(r); return n;
+    const r = Fit.ens(pid), t = Date.now(), lim = Fit.addD(Fit.today(), -400), same = (a, b) => Object.keys(b).every(k => b[k] === undefined || (a && a[k] === b[k])); let n = 0;
+    for (const [d, v] of Object.entries(R.w)) if (d >= lim && !(r.w[d] && !r.w[d].src)) { const o = { kg: v.kg, bf: v.bf }; if (!same(r.w[d], o)) { r.w[d] = Object.assign(o, { src: 'sh', u: t }); n++; } }
+    for (const [d, v] of Object.entries(R.hs)) if (d >= lim && !same(r.hs[d], v)) { r.hs[d] = Object.assign({}, r.hs[d], v, { u: t }); n++; }
+    for (const e of R.ex) if (e.d >= lim) {
+      const id = 'sh' + e.t, old = r.log[id], tw = twin(r, e);
+      if (tw) { if (e.kc && tw.kc !== e.kc) { tw.kc = e.kc; tw.u = t; n++; } if (old && !old.x) { r.log[id] = { x: 1, u: t, at: 0 }; n++; } continue; }
+      if (old && (old.x || same(old, { s: e.s, n: e.n }))) continue;
+      r.log[id] = { d: e.d, at: e.t, u: t, n: e.n, k: 'sh', s: e.s, kc: e.kc, hr: e.hr || undefined }; n++;
+    }
+    if (n) Fit.keep(r); return n;
   }
   async function take(list) { const F = [...list].filter(f => /\.csv$/i.test(f.name)); if (!F.length) return null; const T = []; for (const f of F) if (/weight|step|pedometer|heart_rate|sleep|exercise/i.test(f.name) && f.size < 60e6) T.push({ name: f.name, text: await f.text() }); return parse(T); }
+
+  /* ---------- samo: souhrny ze serveru, kam je posílá telefon ---------- */
+  const APP = { play: 'https://play.google.com/store/apps/details?id=com.owen282000.lifedashboard', free: 'https://f-droid.org/packages/com.owen282000.lifedashboard/' };
+  /* názvy cvičení z Health Connect */
+  const HCN = { walking: 'Chůze', running: 'Běh', running_treadmill: 'Běžecký pás', biking: 'Kolo', biking_stationary: 'Rotoped', hiking: 'Turistika', swimming_pool: 'Plavání', swimming_open_water: 'Plavání venku', strength_training: 'Posilování', weightlifting: 'Posilování', calisthenics: 'Cvičení s vlastní vahou', high_intensity_interval_training: 'Intervalový trénink', yoga: 'Jóga', pilates: 'Pilates', stretching: 'Protahování', elliptical: 'Eliptický trenažér', rowing_machine: 'Veslovací trenažér', stair_climbing: 'Chůze do schodů', stair_climbing_machine: 'Schody na stroji', boxing: 'Box', martial_arts: 'Bojové sporty', dancing: 'Tanec', soccer: 'Fotbal', football_american: 'Americký fotbal', basketball: 'Basketbal', volleyball: 'Volejbal', tennis: 'Tenis', badminton: 'Badminton', table_tennis: 'Stolní tenis', squash: 'Squash', ice_hockey: 'Hokej', ice_skating: 'Bruslení', skating: 'Bruslení', skiing: 'Lyžování', snowboarding: 'Snowboard', snowshoeing: 'Sněžnice', rock_climbing: 'Lezení', golf: 'Golf', gymnastics: 'Gymnastika', exercise_class: 'Skupinová lekce' };
+  const own = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return m && m.t && m.p === CURPID && Sync.linked ? m : null; };
+  const autoSt = () => { const m = own(); if (!m) return null; try { return JSON.parse(lsGet('jx1:hod:' + m.l) || 'null') || {}; } catch (e) { return {}; } };
+  const autoPut = (m, o) => lsSet('jx1:hod:' + m.l, JSON.stringify(o));
+  /* souhrn dne ze serveru → stejný tvar jako z CSV */
+  function fromDays(days) {
+    const R = { w: {}, hs: {}, ex: [], used: [] };
+    for (const [d, v] of Object.entries(days || {})) {
+      if (v.kg) R.w[d] = { kg: v.kg, bf: v.bf || undefined };
+      const h = {}; for (const k of ['st', 'sl', 'rh', 'kc']) if (v[k]) h[k] = v[k]; if (Object.keys(h).length) R.hs[d] = h;
+      for (const e of v.ex || []) R.ex.push({ t: e.t, d, s: e.s, kc: e.k || 0, n: HCN[e.n] || 'Cvičení s hodinkami' });
+    }
+    return R;
+  }
+  let job = null;
+  /* stáhnout, co přibylo: nejvýš jednou za 4 minuty (force = hned). Vrací stav, nebo null, když to teď nejde */
+  function pull(force) {
+    const m = own(), st = autoSt(); if (!m || navigator.onLine === false) return Promise.resolve(null);
+    if (job) return job;
+    if (!force && (Date.now() - (st.at || 0) < 24e4 || (!st.on && st.chk && Date.now() - st.chk < 36e5))) return Promise.resolve(st);
+    return (job = pullNow(m, st).finally(() => { job = null; }));
+  }
+  async function pullNow(m, st) {
+    try {
+      const r = await Sync.rpc('expres_health_get', { p_login: m.l, p_tok: m.t, p_since: st.since || null }); if (!r || !r.ok) return null;
+      const o = { on: !!r.on, paired: r.paired || '', last: r.last || '', since: r.on ? r.now : '', at: Date.now(), chk: Date.now() }; autoPut(m, o);
+      const n = r.on && r.days ? store(m.p, fromDays(r.days)) : 0;
+      if (n && V.lang === 'hub' && V.tab === 'fitness' && !$('#layer').firstChild && !$('#dlg').firstChild) { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
+      return o;
+    } catch (e) { return /404|nastaven/.test(String(e && e.message)) ? { none: true } : null; }   /* server to ještě neumí */
+  }
+  const auto = () => { const st = autoSt(); return !!(st && st.on && st.last); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && typeof V !== 'undefined' && V.tab === 'fitness') { const st = autoSt(); if (st && st.on) pull(); } });
+  /* odkaz, který v telefonu otevře Life Dashboard a sám v něm vyplní adresu i klíč (docs/pairing.md) */
+  const pairLink = k => 'lifedashboard://pair#' + [['v', '1'], ['url', `${Sync.cfg().url}/functions/v1/expres-zdravi/${k.id}`], ['secret', k.secret], ['name', APP_NAME], ['sources', 'health_connect']].map(([a, v]) => a + '=' + encodeURIComponent(v)).join('&');
+  const whenTxt = t => { const d = new Date(t), k = d.toLocaleDateString('sv-SE'), h = d.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }); return k === Fit.today() ? `dnes v ${h}` : k === Fit.addD(Fit.today(), -1) ? `včera v ${h}` : Kal.showDay(k); };
 
   /* ---------- přehledy ---------- */
   const days = (pid, n) => { const h = ((Fit.rec(pid) || {}).hs) || {}, o = []; for (let i = 0; i < n; i++) { const d = Fit.addD(Fit.today(), -i); if (h[d]) o.push(Object.assign({ d }, h[d])); } return o; };
   const avg = (L, k) => { const v = L.map(z => z[k]).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   const hm = m => `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
   function miniHTML(pid) {
-    const L = days(pid, 14); if (!L.length) return pid === CURPID ? `<button class="notice ftwatch" data-act="ftHod">${ic('watch')}<span class="grow"><b>Připoj hodinky</b><span class="small mut">Kroky, spánek, váha a tep ze Samsung Health</span></span>${ic('next')}</button>` : '';
-    const z = L[0], s = avg(L, 'st'), last = z.d === Fit.today() ? 'dnes' : z.d === Fit.addD(Fit.today(), -1) ? 'včera' : Kal.showDay(z.d);
-    return Fit.h2('Z hodinek', `<button class="link" data-act="ftHod">Aktualizovat</button>`) + `<div class="ftkpi">${z.st ? `<div><b>${Fit.cz(z.st)}</b><span>kroků ${last}${s ? `, průměr ${Fit.cz(Math.round(s / 100) * 100)}` : ''}</span></div>` : ''}${avg(L, 'sl') ? `<div><b>${(avg(L, 'sl') / 60).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} h</b><span>spánku v průměru</span></div>` : ''}${avg(L, 'rh') ? `<div><b>${Math.round(avg(L, 'rh'))}</b><span>klidový tep</span></div>` : ''}</div>`;
+    const st = autoSt(); if (st && (st.on || !st.chk)) setTimeout(() => pull(), 0);
+    const L = days(pid, 14); if (!L.length) return `<button class="notice ftwatch" data-act="ftHod">${ic('watch')}<span class="grow"><b>Připoj hodinky</b><span class="small mut">Kroky, spánek, váha a tep ze Samsung Health</span></span>${ic('next')}</button>`;
+    const z = L[0], full = L.filter(x => x.d !== Fit.today()), s = avg(full.length ? full : L, 'st'), last = z.d === Fit.today() ? 'dnes' : z.d === Fit.addD(Fit.today(), -1) ? 'včera' : Kal.showDay(z.d);
+    return Fit.h2('Z hodinek', `<button class="link" data-act="ftHod">${auto() ? whenTxt(autoSt().last) : 'Aktualizovat'}</button>`) + `<div class="ftkpi">${z.st ? `<div><b>${Fit.cz(z.st)}</b><span>kroků ${last}${s ? `, průměr ${Fit.cz(Math.round(s / 100) * 100)}` : ''}</span></div>` : ''}${avg(L, 'sl') ? `<div><b>${(avg(L, 'sl') / 60).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} h</b><span>spánku v průměru</span></div>` : ''}${avg(L, 'rh') ? `<div><b>${Math.round(avg(L, 'rh'))}</b><span>klidový tep</span></div>` : ''}</div>`;
   }
+  /* ---------- nastavení hodinek ---------- */
+  /* první část dialogu: automatika. K = adresa a klíč ze serveru (jen po zapnutí) */
+  function autoHTML(st, K) {
+    if (!own()) return `<section class="fttvw"><h3>Samo, bez souborů</h3><p>Kroky, spánek, tep, váha a cvičení můžou chodit samy. Je k tomu potřeba být v aplikaci přihlášený (Rodina → Přihlášení).</p></section>`;
+    if (!st) return `<section class="fttvw"><h3>Samo, bez souborů</h3><p class="mut" role="status">Zjišťuji stav…</p></section>`;
+    if (st.none || st.err) return st.none ? '' : `<section class="fttvw"><h3>Samo, bez souborů</h3><p class="mut">Server teď neodpovídá. Zkus to za chvíli.</p></section>`;
+    if (st.on && st.last) {
+      const pid = CURPID, L = days(pid, 3), old = Date.now() - Date.parse(st.last) > 30 * 36e5;
+      return `<section class="fttvw"><h3><span class="ftok">${ic('check')}</span> Chodí samo</h3><p>Naposledy <b>${esc(whenTxt(st.last))}</b>. Dál se nemusíš o nic starat.</p>
+        ${L.length ? `<ul class="fthd">${L.map(z => `<li><b>${z.d === Fit.today() ? 'Dnes' : z.d === Fit.addD(Fit.today(), -1) ? 'Včera' : Kal.showDay(z.d)}</b><span>${[z.st ? `${Fit.cz(z.st)} kroků` : '', z.sl ? `spánek ${hm(z.sl)}` : '', z.rh ? `klidový tep ${z.rh}` : ''].filter(Boolean).join(' · ')}</span></li>`).join('')}</ul>` : ''}
+        ${old ? `<p class="note-box">Dlouho nic nepřišlo. Otevři v telefonu Samsung Health, tím se hodinky spojí, a v Life Dashboard klepni na <b>Sync Now</b>. Když se to opakuje, telefon aplikaci uspává: Nastavení → Aplikace → Life Dashboard → Baterie → <b>Bez omezení</b>.</p>` : ''}
+        <p class="small" id="hoR2" role="status">${hint(pid).replace(/^<br>/, '')}</p>
+        <div class="row wrap" style="gap:14px"><button class="link" id="hoNew">Spárovat jiný telefon</button><button class="link" id="hoOff">Vypnout</button></div></section>`;
+    }
+    if (!st.on || !K) return `<section class="fttvw"><h3>Samo, bez souborů</h3><p>Nastavíš to jednou, asi za pět minut. Kroky, spánek, tep, váha a cvičení pak chodí samy, i když je aplikace zavřená.</p><button class="btn" id="hoOn">Nastavit</button><p class="small" id="hoA" role="alert" style="color:var(--bad)"></p></section>`;
+    return `<section class="fttvw"><h3>Samo, bez souborů</h3><ol class="fthow">
+      <li>V telefonu otevři <b>Samsung Health</b> → tři tečky → <b>Nastavení</b> → <b>Health Connect</b> a povol všechno.</li>
+      <li>Nainstaluj malou aplikaci <b>Life Dashboard</b>: <a href="${APP.play}" target="_blank" rel="noopener">Google Play</a> (jednou 4,99 €) nebo <a href="${APP.free}" target="_blank" rel="noopener">F-Droid</a> (zdarma). Je anglicky, má otevřený kód a data posílá jen sem. Po spuštění vyber <b>Health Connect</b>, potom <b>I will set this up later</b> a <b>The essentials</b>. Nakonec povol přístup k údajům, i na pozadí.</li>
+      <li>Klepni sem a v Life Dashboard potvrď <b>Pair</b>:<br><a class="btn" id="hoPair" href="${esc(pairLink(K))}" style="margin-top:8px">${ic('device')} Spárovat</a><br><span class="small mut" id="hoPh">${st.paired ? 'Spárováno. Čekám na první data.' : ''}</span></li>
+      <li>V Life Dashboard otevři <b>What to send</b>, zapni ještě <b>Exercise Sessions</b> a <b>Body Fat</b> a klepni na <b>Sync Now</b>. V <b>When to send</b> nastav 15 minut, častěji to nejde.</li>
+      <li>Aby ho telefon neuspal: Nastavení → Aplikace → <b>Life Dashboard</b> → Baterie → <b>Bez omezení</b>.</li></ol>
+      <div class="row wrap" style="gap:14px"><button class="btn ghost sm" id="hoChk">Zkontrolovat</button><button class="link" id="hoOff">Zrušit</button></div><p class="small" id="hoA" role="status"></p></section>`;
+  }
+  let Kl = null;   /* adresa a klíč pro spárování, jen v paměti */
   function open() {
-    const pid = Fit.who(), bt = canBt();
-    openDlg(`<h2>Hodinky a Samsung Health</h2>
-      <section class="fttvw"><h3>Kroky, spánek, váha a cvičení</h3><ol class="fthow"><li>V telefonu otevři <b>Samsung Health</b>, tři tečky, <b>Nastavení</b>.</li><li>Úplně dole klepni na <b>Stáhnout osobní data</b> a potvrď.</li><li>Tady klepni na <b>Vybrat soubory</b>, najdi složku Stažené → Samsung Health a označ všechny soubory CSV.</li></ol><button class="btn" id="hoI">${ic('device')} Vybrat soubory</button><p class="small" id="hoR" role="status" style="margin-top:8px"></p><p class="small mut">Soubory se čtou jen v telefonu. Uloží se denní souhrny pro: ${esc((Fit.prof(pid) || {}).name || '')}.</p></section>
+    const pid = Fit.who(), bt = canBt(), st0 = autoSt();
+    openDlg(`<h2 tabindex="-1" autofocus style="outline:none">Hodinky a Samsung Health</h2>
+      <div id="hoAuto">${autoHTML(st0 && st0.at && !(st0.on && !st0.last) ? st0 : own() ? null : st0, Kl)}</div>
       <section class="fttvw"><h3>Živý tep při cvičení</h3><p>Do hodinek Galaxy Watch nainstaluj z Obchodu Play aplikaci <b>Heart for Bluetooth</b> (zdarma) a spusť ji. Hodinky se pak chovají jako hrudní pás a tep uvidíš v tréninku i na televizi.</p>${bt ? `<button class="btn${dev ? ' ghost' : ''}" id="hoB">${ic('heart')} ${dev ? 'Odpojit hodinky' : 'Připojit hodinky'}</button> <span class="fthrb"><b id="hoLive">${bpm() || ''}</b></span>` : `<p class="small mut">${PWA.embedded ? 'V téhle ukázce Bluetooth nejde. V aplikaci na telefonu s Androidem ano.' : 'Tenhle prohlížeč Bluetooth neumí. Na Androidu použij Chrome.'}</p>`}<p class="small" id="hoE" role="alert" style="color:var(--bad)"></p></section>
+      <details class="lkmore fttvw"><summary>Jednorázově ze souborů</summary><ol class="fthow" style="margin-top:10px"><li>V telefonu otevři <b>Samsung Health</b>, tři tečky, <b>Nastavení</b>.</li><li>Úplně dole klepni na <b>Stáhnout osobní data</b> a potvrď.</li><li>Tady klepni na <b>Vybrat soubory</b>, najdi složku Stažené → Samsung Health a označ všechny soubory CSV.</li></ol><button class="btn ghost" id="hoI">${ic('device')} Vybrat soubory</button><p class="small" id="hoR" role="status" style="margin-top:8px"></p><p class="small mut">Hodí se na načtení starších dat. Soubory se čtou jen v telefonu.</p></details>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Hotovo</button></div>`, d => {
-      $('#hoI', d).onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.csv,text/csv,text/comma-separated-values,application/csv'; i.style.display = 'none'; document.body.appendChild(i); i.onchange = async () => { const el = $('#hoR', d); el.textContent = 'Čtu soubory…'; el.style.color = ''; try { const R = await take(i.files); i.remove(); if (!R || !R.used.length) { el.style.color = 'var(--bad)'; el.textContent = 'V těchhle souborech jsem kroky, váhu ani spánek nenašel. Označ všechny soubory CSV ze složky Samsung Health.'; return; } const n = store(pid, R); el.innerHTML = `<b>Hotovo.</b> Načteno: ${esc([...new Set(R.used)].join(', '))} (${n} ${plural(n, 'záznam', 'záznamy', 'záznamů')}).${hint(pid)}`; const b = $('#hoP', d); if (b) b.onclick = () => { Fit._.saveP(pid, { act: +b.dataset.v }); b.replaceWith('Nastaveno.'); }; } catch (e) { el.style.color = 'var(--bad)'; el.textContent = 'Soubory se nepodařilo přečíst.'; } }; i.click(); };
+      bindAuto(d);
+      const act = root => { const b = $('#hoP', root); if (b) b.onclick = () => { Fit._.saveP(pid, { act: +b.dataset.v }); b.replaceWith('Nastaveno.'); }; };
+      $('#hoI', d).onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.csv,text/csv,text/comma-separated-values,application/csv'; i.style.display = 'none'; document.body.appendChild(i); i.onchange = async () => { const el = $('#hoR', d); el.textContent = 'Čtu soubory…'; el.style.color = ''; try { const R = await take(i.files); i.remove(); if (!R || !R.used.length) { el.style.color = 'var(--bad)'; el.textContent = 'V těchhle souborech jsem kroky, váhu ani spánek nenašel. Označ všechny soubory CSV ze složky Samsung Health.'; return; } const n = store(pid, R); el.innerHTML = `<b>Hotovo.</b> Načteno: ${esc([...new Set(R.used)].join(', '))} (${n} ${plural(n, 'změna', 'změny', 'změn')}).${hint(pid)}`; act(el); } catch (e) { el.style.color = 'var(--bad)'; el.textContent = 'Soubory se nepodařilo přečíst.'; } }; i.click(); };
       const b = $('#hoB', d); if (b) b.onclick = async () => { const er = $('#hoE', d); er.textContent = ''; if (dev) { hrOff(); closeDlg(); toast('Hodinky jsou odpojené.'); return; } b.disabled = true; try { await hrOn(); closeDlg(); toast('Tep z hodinek je připojený.'); open(); } catch (e) { b.disabled = false; if (e && e.name !== 'NotFoundError') er.textContent = 'Připojení se nepovedlo. Zkontroluj, že aplikace na hodinkách běží.'; } };
     }, 'Hodinky a Samsung Health');
   }
+  /* oživí automatickou část dialogu a drží ji aktuální, dokud je otevřená */
+  function bindAuto(d) {
+    const box = $('#hoAuto', d); if (!box || !own()) return;
+    const live = () => box.isConnected, say = (t, bad) => { const e = $('#hoA', box); if (e) { e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; } };
+    const link = async fresh => { const m = own(), r = await Sync.rpc('expres_health_link', { p_login: m.l, p_tok: m.t, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || null, p_new: !!fresh }); if (!r || !r.ok) throw new Error('x'); Kl = { id: r.id, secret: r.secret }; };
+    const show = st => {
+      if (!live()) return; box.innerHTML = autoHTML(st, Kl);
+      const on = $('#hoOn', box), off = $('#hoOff', box), pr = $('#hoPair', box), ck = $('#hoChk', box), nw = $('#hoNew', box), hp = $('#hoP', box);
+      if (on) on.onclick = async () => { on.disabled = true; say(''); try { await link(false); await look(true); } catch (e) { on.disabled = false; say('Teď se to nepovedlo zapnout. Zkus to za chvíli.', true); } };
+      if (nw) nw.onclick = async () => { nw.disabled = true; try { await link(true); const s = Object.assign({}, autoSt(), { last: '', paired: '' }); autoPut(own(), s); was = ''; show(s); toast('Starý telefon už sem posílat nebude.'); } catch (e) { nw.disabled = false; toast('Nepovedlo se. Zkus to za chvíli.'); } };
+      if (off) off.onclick = async () => { off.disabled = true; const m = own(); try { await Sync.rpc('expres_health_off', { p_login: m.l, p_tok: m.t }); autoPut(m, { chk: Date.now(), at: Date.now() }); Kl = null; show(autoSt()); toast('Vypnuto. Co už je ve Fitness, tam zůstává.'); } catch (e) { off.disabled = false; toast('Nepovedlo se. Zkus to za chvíli.'); } };
+      if (pr) pr.onclick = () => { setTimeout(() => { const h = $('#hoPh', box); if (h && live() && document.visibilityState === 'visible') h.textContent = 'Nic se neotevřelo? Nejdřív nainstaluj Life Dashboard (krok 2).'; }, 1800); };
+      if (ck) ck.onclick = async () => { ck.disabled = true; say('Dívám se…'); const r = await look(true); const c = $('#hoChk', box); if (c) c.disabled = false; if (live() && r && !r.last) say(r.paired ? 'Spárováno je, data ještě nepřišla. Klepni v Life Dashboard na Sync Now.' : 'Zatím nic nepřišlo.'); };
+      if (hp) hp.onclick = () => { Fit._.saveP(CURPID, { act: +hp.dataset.v }); hp.replaceWith('Nastaveno.'); };
+    };
+    let was = '';
+    const look = async force => { const st = await pull(force) || { err: 1 }; if (st.on && !st.last && !Kl) { try { await link(false); } catch (e) { /* zkusí se příště */ } } const k = JSON.stringify([st.on, st.paired, st.last, st.none, st.err, !!Kl]); if (live() && k !== was) { was = k; show(st); } return st; };
+    look(true);
+    const iv = setInterval(() => { if (!live()) { clearInterval(iv); return; } const st = autoSt(); if (document.visibilityState === 'visible' && st && st.on && !st.last) look(true); }, 6000);
+    const vis = () => { if (!live()) { document.removeEventListener('visibilitychange', vis); return; } if (document.visibilityState === 'visible') look(true); }; document.addEventListener('visibilitychange', vis);
+  }
   /* podle kroků navrhne úroveň denního pohybu */
   function hint(pid) { const s = avg(days(pid, 28), 'st'); if (!s) return ''; const v = s < 5000 ? 1 : s < 9500 ? 2 : s < 14000 ? 3 : 4, q = Fit.P(pid); return `<br>Průměr ${Fit.cz(Math.round(s / 100) * 100)} kroků denně.${v !== q.act ? ` <button class="link" id="hoP" data-v="${v}">Upravit podle toho denní pohyb</button>` : ''}`; }
-  return { bpm, zone, maxHr, open, miniHTML, days, avg, hm, get on() { return !!dev; }, _: { parse, table, store, ts } };
+  return { bpm, zone, maxHr, open, miniHTML, days, avg, hm, pull, auto, get on() { return !!dev; }, _: { parse, table, store, ts, fromDays, pairLink, twin, autoSt } };
 })();
