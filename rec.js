@@ -229,7 +229,9 @@ const Rec = (() => {
   const now = () => Date.now();
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const shared = () => Object.values(S.custom).filter(c => c && c.t === 'rc' && !c.deleted);
-  const privs = () => (typeof Priv !== 'undefined' ? Priv.list('recepty').map(r => Object.assign({}, r, { priv: true })) : []);
+  /* skryté recepty patří účtu: ukážou se, jen když je na zařízení otevřený jeho profil */
+  const pvOk = () => typeof Priv !== 'undefined' && Priv.ready() && !Acct.foreign();
+  const privs = () => (pvOk() ? Priv.list('recepty').map(r => Object.assign({}, r, { priv: true })) : []);
   const all = () => [...privs(), ...shared(), ...SB];
   const byId = id => all().find(r => r.id === id) || null;
   const isFav = (r, pid) => { const f = (r.fav || {})[pid] || 0, u = (r.unfav || {})[pid] || 0; return f > u; };
@@ -423,7 +425,7 @@ const Rec = (() => {
     if (typeof Priv !== 'undefined') Priv.fresh('recepty');
     if (V.rcId) { const r = byId(V.rcId); if (r) return detailHTML(r); V.rcId = ''; }
     const f = V.rcF || 'vse', q = V.rcQ || '', tm = typeof Tema !== 'undefined' ? Tema.key(p) : '';
-    const chips = [['vse', 'Vše'], ...CATS.filter(c => c[0] !== 'jine').map(c => [c[0], c[1]]), ['mc', '🤖 Monsieur Cuisine'], ['fav', '❤️ Oblíbené'], ...(Priv.ready() ? [['moje', '🔒 Skryté']] : []), ...(tm && TEMA[tm] && SB.some(r => r.tema === tm) ? [['tema:' + tm, TEMA[tm]]] : [])];
+    const chips = [['vse', 'Vše'], ...CATS.filter(c => c[0] !== 'jine').map(c => [c[0], c[1]]), ['mc', '🤖 Monsieur Cuisine'], ['fav', '❤️ Oblíbené'], ...(pvOk() ? [['moje', '🔒 Skryté']] : []), ...(tm && TEMA[tm] && SB.some(r => r.tema === tm) ? [['tema:' + tm, TEMA[tm]]] : [])];
     return `<section class="lkhead"><h1 class="grow">Receptář</h1><button class="btn sm" data-act="rcAdd">${ic('plus')} Přidat recept</button></section>
       <div class="rcsearch">${ic('search')}<input class="inp" id="rcQ" type="search" placeholder="Hledat recept nebo surovinu…" value="${esc(q)}" autocomplete="off" aria-label="Hledat v receptáři"></div>
       <div class="seg rcfl" role="group" aria-label="Druh">${chips.map(([k, l]) => `<button data-act="rcF" data-v="${esc(k)}" aria-pressed="${k === f}">${esc(l)}</button>`).join('')}</div>
@@ -502,7 +504,7 @@ const Rec = (() => {
       <label class="field"><span>Štítky <span class="small mut" style="font-weight:400">– oddělené čárkou</span></span><input class="inp" id="rcG" maxlength="120" value="${esc((x.tags || []).join(', '))}" placeholder="rychlé, pro děti"></label>
       <label class="field"><span>Poznámka</span><textarea class="inp" id="rcN" rows="2" maxlength="600">${esc(x.note || '')}</textarea></label>
       <label class="field"><span>Zdroj nebo odkaz</span><input class="inp" id="rcU" maxlength="300" value="${esc(x.src || '')}" placeholder="https://… nebo Babička"></label>
-      ${Priv.ready() ? `<div class="field"><span>Kdo ho uvidí</span><div class="seg" id="rcV"><button type="button" data-v="0" aria-pressed="${!st.priv}">${ic('people')} Celá rodina</button><button type="button" data-v="1" aria-pressed="${st.priv}">${ic('lock')} Jen já (skrytý)</button></div></div>` : `<p class="small mut" style="margin-top:12px">${Acct.mine() ? 'Skryté recepty (jen pro mě) zapne správce aktualizací serveru – zatím se recept uloží pro celou rodinu.' : 'Skryté recepty (jen pro mě) jdou po přihlášení (Rodina → Přihlášení).'}</p>`}
+      ${pvOk() ? `<div class="field"><span>Kdo ho uvidí</span><div class="seg" id="rcV"><button type="button" data-v="0" aria-pressed="${!st.priv}">${ic('people')} Celá rodina</button><button type="button" data-v="1" aria-pressed="${st.priv}">${ic('lock')} Jen já (skrytý)</button></div></div>` : `<p class="small mut" style="margin-top:12px">${Acct.mine() ? 'Skryté recepty (jen pro mě) zapne správce aktualizací serveru – zatím se recept uloží pro celou rodinu.' : 'Skryté recepty (jen pro mě) jdou po přihlášení (Rodina → Přihlášení).'}</p>`}
       <p class="small" id="rcErr" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts">${ed ? '<button class="btn ghost" id="rcDel" style="margin-right:auto">Smazat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="rcSave">${ed ? 'Uložit' : 'Přidat'}</button></div>`, d => {
       const $d = s => $(s, d);
@@ -523,7 +525,7 @@ const Rec = (() => {
           time: st.cat === 'stack' ? 0 : Math.max(0, Math.min(2000, parseInt($d('#rcM').value, 10) || 0)), tags: $d('#rcG').value.split(',').map(z => z.trim()).filter(Boolean).slice(0, 8).map(z => z.slice(0, 30)),
           ing: st.cat === 'stack' ? [] : lines($d('#rcI').value), steps: st.cat === 'stack' ? [] : lines($d('#rcP').value), stack: st.cat === 'stack' ? st.stack.slice(0, 12) : [],
           mc: st.cat === 'stack' ? [] : String($d('#rcMC').value || '').split('\n').map(z => z.trim()).filter(Boolean).slice(0, 40).map(parseMC).filter(Boolean),
-          note: $d('#rcN').value.trim().slice(0, 600), src: $d('#rcU').value.trim().slice(0, 300), tema: x.tema || '', by: ed ? (r.by || CURPID) : CURPID, createdAt: ed ? (r.createdAt || now()) : now(), priv: Priv.ready() && st.priv, fav: ed ? r.fav || {} : {}, unfav: ed ? r.unfav || {} : {} };
+          note: $d('#rcN').value.trim().slice(0, 600), src: $d('#rcU').value.trim().slice(0, 300), tema: x.tema || '', by: ed ? (r.by || CURPID) : CURPID, createdAt: ed ? (r.createdAt || now()) : now(), priv: pvOk() && st.priv, fav: ed ? r.fav || {} : {}, unfav: ed ? r.unfav || {} : {} };
         if (o.unit === undefined) delete o.unit;
         save(o, ed && r.priv);
         V.rcId = o.id; V.rcServ = null;

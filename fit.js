@@ -26,7 +26,8 @@ const Fit = (() => {
   function ens(pid) { const id = rid(pid); let r = S.custom[id]; if (!r || r.deleted) r = S.custom[id] = { id, t: 'fit', lang: 'fit', for: pid, p: {}, pAt: 0, createdAt: now() }; for (const k of ['w', 'log', 'rm', 'hs', 'pr', 'dech']) if (!r[k]) r[k] = {}; return r; }
   const keep = r => touch(r);
   const logged = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return !!(m && m.t); };
-  function canSee(pid) { const me = CUR(), x = prof(pid); if (!me || !x) return false; if (pid === me.id) return true; if (!logged() || Acct.isAdmin()) return true; return x.age !== 'adult' && me.age === 'adult'; }
+  /* svoje každý, správce všechny, dospělý děti; na zařízení bez přihlášení jen ty, jejichž profil tu jde otevřít */
+  function canSee(pid) { const me = CUR(), x = prof(pid); if (!me || !x) return false; if (pid === me.id) return true; if (!logged()) return typeof Acct === 'undefined' || Acct.mayOpen(pid); if (Acct.isAdmin()) return true; return x.age !== 'adult' && me.age === 'adult'; }
   const people = () => profilesList().filter(x => canSee(x.id)).sort((a, b) => (b.id === CURPID) - (a.id === CURPID));
   const who = () => (V.ftWho && canSee(V.ftWho) ? V.ftWho : CURPID);
   const FEM = /(a|e|ie|y)$/i, isF = n => { const w = String(n || '').trim().split(/\s+/)[0].toLowerCase(); return SKL_ZEN.has(w) || /^(mami|babi|teta|ségra)$/.test(w) || (FEM.test(w) && !/^(táta|děda|honza|péťa|míša|jirka|kuba|míra|jarda|láďa|tonda|franta|standa|pepa|luboš|luca|sáša)$/.test(w)); };

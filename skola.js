@@ -111,7 +111,7 @@ const Skola = (() => {
   async function unnote(id) { if (!Sync.linked || navigator.onLine === false || srv === 'off') return; try { await Sync.rpc('expres_fam_note_del', { p_code: Sync.code, p_id: String(id).toLowerCase().replace(/[^a-z0-9:_-]/g, '').slice(0, 80) }); } catch (e) { /* nic */ } }
   let regFor = '';
   async function registerDev(force) {
-    const p = CUR(); if (!p || !Sync.linked || typeof Remind === 'undefined' || srv === 'off') return false;
+    const p = CUR(); if (!p || !Sync.linked || typeof Remind === 'undefined' || srv === 'off' || (typeof Acct !== 'undefined' && Acct.peeking())) return false; /* kdo se na cizí profil jen dívá, tomu dál chodí jeho upozornění */
     const id = Remind.ident(); if (!id || (!wantsPush() && !force)) return false;
     if (!force && regFor === p.id + id.dev + Sync.code) return true;
     try { const ok = await Sync.rpc('expres_fam_dev', { p_dev: id.dev, p_secret: id.secret, p_code: Sync.code, p_pid: p.id }); if (ok) regFor = p.id + id.dev + Sync.code; return !!ok; } catch (e) { return false; }

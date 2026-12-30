@@ -91,8 +91,12 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (body a dny se sečtou, nic se nezdvojí). Když na zařízení byl někdo s jiným jménem, aplikace se zeptá „Je to váš dosavadní postup?“.
 - **Někdo je v rodině dvakrát:** správce → Rodina → **Sloučit dva členy**.
 - **Odhlásit se:** Rodina → **Odhlásit se**. Data rodiny zůstanou na serveru, ze zařízení zmizí.
-- **Jeden tablet pro více lidí:** po přihlášení si každý vybere svůj profil (Rodina → Přepnout).
-- Starší odkazy „#rodina=…“ pořád fungují, ale už nejsou potřeba.
+- **Každý jen ve svém profilu:** na zařízení, kde je někdo přihlášený, se otevírá jen jeho profil. Do profilu někoho jiného se tam nikdo nedostane – otevře ho jen heslo toho člověka nebo jeho přihlašovací odkaz. Výjimka: dítě, které ještě nemá vlastní přihlášení, jde otevřít i na telefonu ostatních.
+- **Správce může na svém zařízení otevřít kohokoli** (Rodina → **Přepnout**) a vybere si jak:
+  - **Jen se podívat** – nahoře svítí žlutý pruh s tlačítkem zpátky; po zavření aplikace je tu zase správce.
+  - **Půjčit zařízení** – zůstane tu ten druhý. Zpátky na správce se jde jen heslem nebo přihlašovacím odkazem z e-mailu; do té doby tu nejde spravovat rodina ani se odhlásit.
+- **Jeden tablet pro více lidí:** přihlaste ho jako správce a **půjčte** ho (viz výš). Děti se na něm přepínají volně, dospělí mají u jména zámek. Používá-li ho hlavně jeden člověk, přihlaste ho rovnou na něj (Rodina → **Přihlásit ho natrvalo**).
+- Starší odkazy „#rodina=…“ pořád fungují, ale už nejsou potřeba. Profil toho, kdo má vlastní přihlášení, neotevřou.
 - **Rodinná výzva:** společný týdenní cíl v XP. Cíl změníte v **Rodina → Cíl**.
 
 ## Úkolovník
@@ -273,7 +277,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 
 ## Dárkovník
 
-- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Když si někdo na vašem zařízení přepne na svůj profil, Dárky se mu neukážou. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
+- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Když na vašem zařízení otevřete profil někoho jiného, Dárky se tam neukážou. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
 - **Společné děti (nebo kdokoli další):** Dárky → Pro koho → **Sdílet** → koho a s kým. Druhý rodič pak u nich vidí totéž co vy a může to měnit: tipy, ceny, stav nákupů, rozpočet i poznámky. Ostatní lidé z vašeho Dárkovníku zůstanou jen vám.
   - **Druhý rodič už má svoje tipy:** v Dárkách mu aplikace nabídne **Propojit** – jeho tipy se přidají ke společným. **Nechat zvlášť** je nechá jen jemu; propojit je jde kdykoli později v kartě člověka.
   - **Kdo co koupil:** u společných tipů je vidět, kdo tip přidal a kdo ho koupil nebo objednal („Koupeno – Zuzana“), ať totéž nekoupí oba.

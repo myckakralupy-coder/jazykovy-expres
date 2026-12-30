@@ -6,7 +6,7 @@
 const Duo = (() => {
   const HOLD = 900, IDLE = 18e4, POLL = 2e4;
   let box = null, pin = '', S = null, U = null, idleT = 0, pollT = 0, sending = 0;
-  const acc = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return m && m.t && Sync.ready ? m : null; };
+  const acc = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return m && m.t && Sync.ready && !(Acct.foreign() && CUR().age !== 'adult') ? m : null; };
   const rpc = (act, x, p) => { const m = acc(); return m ? Sync.rpc('expres_duo', { p_login: m.l, p_tok: m.t, p_pin: p === undefined ? pin || null : p, p_do: act, p_x: x || null }) : Promise.resolve(null); };
   const pick = (a, not) => { const b = (a || []).filter(x => x !== not); return b.length ? b[Math.floor(Math.random() * b.length)] : (a || [])[0] || ''; };
   /* krátká slova nezůstanou viset na konci řádku */

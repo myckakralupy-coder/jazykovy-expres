@@ -1373,7 +1373,7 @@ const Shop = (() => {
     get joined() { return joined(); },
     codes: withP => (joined() ? L('s').code + (withP && L('p') ? '.' + L('p').code : '') : ''),
     wantsPush: () => !!(st.notif.on && joined()),
-    _: { parseQty, normQ, setQ, stepQ, unitOf, favAuto, favBand, favTap, favDel, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, picSet, picDel, picSweep, picNeed, move, remove, edit, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
+    _: { parseQty, normQ, setQ, stepQ, unitOf, favAuto, favBand, favTap, favDel, guessCat, merge, norm, st: () => st, run, RT, flush, keys, sugHTML, addItem, toggle, goStart, goEnd, link, join, own, leave, CATS, storesOf, storeAdd, decl, curStore, emojiOf, favList, favSave, PICS, picPush, picSet, picDel, picSweep, picNeed, move, remove, edit, kupiFind, kupiSlug, watchList, watchSet, remSet, remOn, flyPlan, notifSet, notifOff, notifState: () => Object.assign({}, st.notif),
       items: k => (L(k) ? Object.values(D(k).items).filter(live) : []) }
   };
 })();
