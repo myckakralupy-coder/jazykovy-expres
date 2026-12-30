@@ -1,5 +1,5 @@
 /* Rodinný expres – rodinný kalendář s odpočtem.
-   Co v něm je: narozeniny a svátky rodiny (narozeniny se zadávají u člena v Rodině, svátky podle kalendáře jmen),
+   Co v něm je: narozeniny a svátky rodiny (narozeniny si každý zadá sám v profilu, svátky podle kalendáře jmen),
    Vánoce, Velikonoce, státní svátky, školní rok a prázdniny (ZŠ Dobříš, okres Příbram – jarní prázdniny podle okresu),
    vlastní události rodiny (sdílí se s rodinou jako ostatní data) a rodinný kalendář Google
    (adresu iCal vloží správce, stahuje ji server expres-cal; tady se jen ukáže).
@@ -228,8 +228,8 @@ const Kal = (() => {
     openDlg(`<h2>${esc(e.t)}</h2>
       <p style="margin-top:6px"><b>${esc(dateTxt(e))}</b> · ${esc(w.txt)}</p>
       ${e.loc ? `<p class="small mut" style="margin-top:4px">${ic('globe')} ${esc(e.loc)}</p>` : ''}
-      <p class="small mut" style="margin-top:6px">${esc(KIND[e.k] || '')}${e.k === 'nar' || e.k === 'sv' ? ' · narozeniny a jméno se mění v Rodině u člena' : e.k === 'g' ? ' · z kalendáře Google' : e.k === 'pr' || e.k === 'sk' ? ' · podle MŠMT pro ZŠ Dobříš (okres Příbram)' : ''}</p>
-      <div class="acts">${e.k === 'g' ? `<a class="btn ghost" href="https://calendar.google.com/calendar/r/day/${e.d.replace(/-/g, '/')}" target="_blank" rel="noopener">Otevřít v Googlu</a>` : (e.k === 'nar' || e.k === 'sv') && Acct.can('rodina') ? `<button class="btn ghost" data-act="kalProf" data-id="${esc((e.who || [])[0] || '')}">Upravit narozeniny</button>` : `<a class="btn ghost" href="${esc(gLink({ title: e.t, d: e.d, d2: e.d2, tm: e.tm }))}" target="_blank" rel="noopener">Přidat do Googlu</a>`}<button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, 'Událost');
+      <p class="small mut" style="margin-top:6px">${esc(KIND[e.k] || '')}${e.k === 'nar' || e.k === 'sv' ? ' · narozeniny si každý mění sám: Já → Upravit' : e.k === 'g' ? ' · z kalendáře Google' : e.k === 'pr' || e.k === 'sk' ? ' · podle MŠMT pro ZŠ Dobříš (okres Příbram)' : ''}</p>
+      <div class="acts">${e.k === 'g' ? `<a class="btn ghost" href="https://calendar.google.com/calendar/r/day/${e.d.replace(/-/g, '/')}" target="_blank" rel="noopener">Otevřít v Googlu</a>` : (e.k === 'nar' || e.k === 'sv') && Acct.canEdit(S.profiles[(e.who || [])[0]]) ? `<button class="btn ghost" data-act="kalProf" data-id="${esc((e.who || [])[0] || '')}">Upravit narozeniny</button>` : `<a class="btn ghost" href="${esc(gLink({ title: e.t, d: e.d, d2: e.d2, tm: e.tm }))}" target="_blank" rel="noopener">Přidat do Googlu</a>`}<button class="btn" data-act="dlgClose">Zavřít</button></div>`, null, 'Událost');
   }
   function dlgGoogle() {
     const g = google(), m = Acct.mine();

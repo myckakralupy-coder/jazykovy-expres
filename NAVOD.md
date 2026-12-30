@@ -84,18 +84,17 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **E-mail u staršího účtu:** kdo má účet jen se jménem, tomu Domů nabídne **Doplňte e-mail** (nebo Rodina → u přihlášení **Doplnit e-mail**). Pak se přihlašuje e-mailem a přijde mu přihlašovací odkaz.
 - **Kdo co smí – rychle:** Já → **Kdo co smí – přístupy členů** (jen správce) ukáže tabulku; klepnutím na jméno v záhlaví upravíte, kam má člen přístup.
 - **Vlastní nákupní seznam** (třeba babička): v přístupech zaškrtněte „Vlastní nákupní seznam“. Člen pak na svém telefonu místo rodinného seznamu dostane vlastní – jen pro sebe; rodinný seznam ani soukromou sekci neuvidí.
-- **Co kdo smí:** správce u člena (Přístupy) zaškrtá oblasti – Úkoly, zadávat úkoly, Škola, Známky, Nákupní seznam, soukromá sekce nákupu, Dárkovník, „Kdo se učí“, upravovat rodinu. Může z člena udělat i dalšího správce. Na ostatních zařízeních se změna projeví do pár minut.
+- **Co kdo smí:** správce u člena (Přístupy) zaškrtá oblasti – Úkoly, zadávat úkoly, Škola, Známky, Nákupní seznam, soukromá sekce nákupu, Dárkovník, „Kdo se učí“, přidávat členy. Může z člena udělat i dalšího správce. Na ostatních zařízeních se změna projeví do pár minut.
 - **Zapomenuté heslo:** v přihlášení klepněte na **Poslat přihlašovací odkaz na e-mail**. Odkaz platí hodinu, jde použít jednou a otevřete ho na zařízení, kde se chcete přihlásit. Nové heslo si pak můžete nastavit v Rodině → **Změnit heslo** (staré k tomu není potřeba). Bez e-mailu: členům nastaví nové heslo správce (Přístupy → **Nové heslo**), případně pomůže záchranný kód, pokud jste si ho dřív vytvořili. Po 5 špatných pokusech se účet na chvíli zamkne (15 min, pak déle); přihlašovací odkaz zámek zruší.
 - **Posílání e-mailů:** aplikace posílá odkazy a pozvánky z Gmailu správce. V Supabase → Edge Functions → Secrets musí být **SMTP_USER** (ten Gmail) a **SMTP_PASS** (heslo pro aplikace z účtu Google, myaccount.google.com/apppasswords – vyžaduje zapnuté dvoufázové ověření).
 - **Ztracený telefon:** správce → Přístupy → **Odhlásit ze všech zařízení**. Na těch zařízeních se aplikace odhlásí a data rodiny z nich zmizí.
 - **Profily, které už v zařízení byly:** při přihlášení se spojí s rodinou. Stejné jméno = stejný člověk (body a dny se sečtou, nic se nezdvojí). Když na zařízení byl někdo s jiným jménem, aplikace se zeptá „Je to váš dosavadní postup?“.
-- **Někdo je v rodině dvakrát:** správce → Rodina → **Sloučit dva členy**.
+- **Někdo je v rodině dvakrát:** správce → Rodina → **Sloučit dva členy** (zmizet může jen ten, kdo nemá přihlášení).
 - **Odhlásit se:** Rodina → **Odhlásit se**. Data rodiny zůstanou na serveru, ze zařízení zmizí.
-- **Každý jen ve svém profilu:** na zařízení, kde je někdo přihlášený, se otevírá jen jeho profil. Do profilu někoho jiného se tam nikdo nedostane – otevře ho jen heslo toho člověka nebo jeho přihlašovací odkaz. Výjimka: dítě, které ještě nemá vlastní přihlášení, jde otevřít i na telefonu ostatních.
-- **Správce může na svém zařízení otevřít kohokoli** (Rodina → **Přepnout**) a vybere si jak:
-  - **Jen se podívat** – nahoře svítí žlutý pruh s tlačítkem zpátky; po zavření aplikace je tu zase správce.
-  - **Půjčit zařízení** – zůstane tu ten druhý. Zpátky na správce se jde jen heslem nebo přihlašovacím odkazem z e-mailu; do té doby tu nejde spravovat rodina ani se odhlásit.
-- **Jeden tablet pro více lidí:** přihlaste ho jako správce a **půjčte** ho (viz výš). Děti se na něm přepínají volně, dospělí mají u jména zámek. Používá-li ho hlavně jeden člověk, přihlaste ho rovnou na něj (Rodina → **Přihlásit ho natrvalo**).
+- **Každý jen ve svém profilu:** na zařízení, kde je někdo přihlášený, se otevírá jen jeho profil. Do cizího profilu se nejde podívat ani přepnout – nikomu, ani správci. Otevře ho jen heslo toho člověka nebo jeho přihlašovací odkaz.
+- **Nikdo nikoho nepřejmenuje ani nesmaže:** kdo má vlastní přihlášení, tomu se jméno nemění a z rodiny zmizet nemůže, ani správcem. Narozeniny, barvu, jazyky, denní cíl a režim soustředění si každý nastaví sám: Já → **Upravit**. Jen člena, který ještě nemá přihlášení (třeba omylem přidaného), může správce opravit, smazat nebo sloučit.
+- **Věk členů** (dítě, teenager, dospělý) nastavuje správce: Přístupy → Věk. Dítě se samo na dospělého nepřepne, protože podle věku se řídí, co vidí.
+- **Jeden tablet pro více lidí:** přihlaste ho na toho, kdo ho používá nejvíc. Když na zařízení správce zůstal otevřený někdo jiný, zůstane tam a zpátky na správce se jde jen heslem nebo přihlašovacím odkazem (Rodina → **Zpět na profil**), nebo ho tam můžete **přihlásit natrvalo**.
 - Starší odkazy „#rodina=…“ pořád fungují, ale už nejsou potřeba. Profil toho, kdo má vlastní přihlášení, neotevřou.
 - **Rodinná výzva:** společný týdenní cíl v XP. Cíl změníte v **Rodina → Cíl**.
 
@@ -132,7 +131,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 ## Režim soustředění (ADHD)
 
-- **Zapnutí:** každý sám v **Já → Režim soustředění**, nebo rodič u člena v Rodině (tužka u jména → Režim soustředění).
+- **Zapnutí:** každý sám v **Já → Režim soustředění**.
 - **Domů** ukáže jen jednu věc, kterou je teď potřeba udělat (úkol, krátké učení, nebo dnešní událost) s velkým tlačítkem **Začít**, pod ní nejvýš tři další. Zbytek je pod **Ukázat všechno**.
 - **Učení po malých dávkách:** lekce nejvýš 8 úkolů, matematika a předměty po 5 příkladech, v lekci odpočet **5 minut** soustředění a pak pochvala a nabídka pauzy. Tlačítko s reproduktorem přečte zadání nahlas česky.
 - **Bez rušení:** větší písmo, žádné poskakující animace, konfety ani počítadla v řadě.
@@ -165,7 +164,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 
 ## Fitness
 
-- **Nejdřív údaje:** Fitness → ozubené kolo. Každý si zadá váhu, výšku, narozeniny, cíl, dny a čas na cvičení a na co brát ohled (kolena, záda, tlak…). Podle toho se počítají série, váhy i jídlo. Kdo nechce, aby ostatní viděli jeho váhu, zaškrtne to dole.
+- **Nejdřív údaje:** Fitness → ozubené kolo. Každý si zadá váhu, výšku, narozeniny, cíl, dny a čas na cvičení a na co brát ohled (kolena, záda, tlak…). Podle toho se počítají série, váhy i jídlo. Každý vidí jen svoje – ani správce se do Fitness ostatních nepodívá.
 - **Naše posilovna:** co doma máte. Předvyplněné jsou nastavitelné jednoručky, kettlebelly, lavice, žebřiny s hrazdou, bradly a opěrkou, závěsné popruhy, gumy, velký míč a boxovací pytel. Vybavení je společné pro rodinu, plány i cviky na svaly se podle něj hned přeskládají. Do políčka s čísly z činky opište, co na ní jde nastavit, a váhy budou vycházet přesně na ně. Když je nejlehčí činka na někoho moc těžká, nabídne se guma nebo popruhy. Fotku posilovny jde přidat, zůstane jen v tom telefonu.
 - **Dnes:** trénink na dnešek, týden s fajfkami, Pět Tibeťanů, rozcvička, dech, údaje z hodinek a jídlo.
 - **Roste s věkem:** etapy od 6 do 70+ let. Mění počet sérií, opakování, tempo přidávání i to, co je zamčené (třeba bulharský dřep až od 15). Posouvají se samy podle narozenin. Tři týdny se přidává, čtvrtý je lehčí.
@@ -269,7 +268,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 
 - **Odpočet na Domů:** nejbližší důležité události jako lístky s počtem dní – narozeniny a svátky rodiny, Vánoce, Velikonoce, volné dny, školní prázdniny a vlastní události. Klepnutím otevřete Kalendář.
 - **Kalendář** (dlaždice na Domů, na počítači i v levém menu): všechno po měsících na rok dopředu, filtr Rodina / Škola a prázdniny / Svátky.
-- **Narozeniny** se zadávají u člena: Rodina → tužka u jména → Narozeniny (třeba 20. 4. 2012). Svátky aplikace bere z kalendáře jmen (Max slaví jako Maxmilián).
+- **Narozeniny** si každý zadá sám: Já → Upravit → Narozeniny (třeba 20. 4. 2012), nebo ve Fitness. Svátky aplikace bere z kalendáře jmen (Max slaví jako Maxmilián).
 - **Školní prázdniny** jsou podle MŠMT pro ZŠ Dobříš (okres Příbram): podzimní, vánoční, pololetní, jarní (2027: 8.–14. 2.), velikonoční, letní, začátek a konec školního roku. Jarní prázdniny 2028 se doplní, až je MŠMT zveřejní.
 - **Vlastní události:** Kalendář → Přidat událost (co, kdy, čas, do kdy, pro koho, každý rok). Vidí je celá rodina.
 - **Kalendář Google:** správce v Kalendáři klepne na Napojit a vloží adresu iCal rodinného kalendáře (Kalendář Google na počítači → Nastavení → kalendář → Integrace kalendáře). Pro neveřejný kalendář tajnou adresu ve formátu iCal. Události z Googlu se pak ukážou v aplikaci i v odpočtu (obnovují se zhruba každých 10 minut). Novou událost z aplikace jde jedním klepnutím přidat i do Googlu.
@@ -277,7 +276,7 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 
 ## Dárkovník
 
-- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Když na vašem zařízení otevřete profil někoho jiného, Dárky se tam neukážou. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
+- **Jen pro vás:** každý přihlášený má svoje lidi a tipy na dárky. Ostatní z rodiny je neuvidí – server je vydá jen vašemu přihlášení. Když na vašem zařízení zůstal otevřený někdo jiný, Dárky se tam neukážou. Správce může Dárkovník členovi vypnout (Nastavit → Dárkovník).
 - **Společné děti (nebo kdokoli další):** Dárky → Pro koho → **Sdílet** → koho a s kým. Druhý rodič pak u nich vidí totéž co vy a může to měnit: tipy, ceny, stav nákupů, rozpočet i poznámky. Ostatní lidé z vašeho Dárkovníku zůstanou jen vám.
   - **Druhý rodič už má svoje tipy:** v Dárkách mu aplikace nabídne **Propojit** – jeho tipy se přidají ke společným. **Nechat zvlášť** je nechá jen jemu; propojit je jde kdykoli později v kartě člověka.
   - **Kdo co koupil:** u společných tipů je vidět, kdo tip přidal a kdo ho koupil nebo objednal („Koupeno – Zuzana“), ať totéž nekoupí oba.

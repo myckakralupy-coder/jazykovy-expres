@@ -28,7 +28,7 @@ const Souhrn = (() => {
     const m = Acct.mine(), a = m ? acctOf(m.p) : null, s = p.set || {}, R = typeof Remind !== 'undefined' ? Remind.state() : null;
     let h = `<section class="lkhead"><button class="icon-btn" data-act="tab" data-tab="me" aria-label="Zpět">${ic('back')}</button><h1 class="grow">Souhrn mého nastavení</h1></section><p class="mut small" style="margin:4px 0 6px">${avatar(p)} ${esc(p.name)} · na tomhle zařízení</p>`;
     h += card('Profil', 'user', [
-      row('Jméno', txt(p.name), `data-act="editProfile" data-id="${esc(p.id)}"`),
+      row('Jméno', txt(p.name), Acct.canRename(p) ? `data-act="editProfile" data-id="${esc(p.id)}"` : ''),
       row('Věk', txt(AGES[p.age])),
       row('Narozeniny', p.bday ? esc(Kal.showDay(p.bday)) : '<span class="mut">nevyplněné</span>', `data-act="editProfile" data-id="${esc(p.id)}"`),
       row('Barva', `<span class="sn-sw" style="background:${esc(p.color || '#888')}"></span>`),
@@ -82,7 +82,7 @@ const Souhrn = (() => {
   async function fillVer() { const el = $('#sVer'); if (!el) return; try { const k = (await caches.keys()).find(x => /^expres-v\d+/.test(x)); el.textContent = k ? k.replace('expres-', '') : '–'; } catch (e) { el.textContent = '–'; } }
 
   /* ---------- přehled pro správce ---------- */
-  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', nakupVl: 'Vlastní nákup', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', fitness: 'Fitness', dohled: 'Kdo se učí', rodina: 'Upravovat rodinu', prace: 'Práce' };
+  const SHORT = { ukoly: 'Úkoly', ukolyZadat: 'Zadávat', skola: 'Škola', znamky: 'Známky', nakup: 'Nákup', nakupP: 'Nákup soukr.', nakupVl: 'Vlastní nákup', darky: 'Dárky', kalendar: 'Kalendář', leky: 'Léky', lekyDeti: 'Léky dětí', recepty: 'Recepty', fitness: 'Fitness', dohled: 'Kdo se učí', rodina: 'Přidávat členy', prace: 'Práce' };
   function adminView(p) {
     if (!Acct.isAdmin()) return `<h1>Přehled nastavení rodiny</h1><p class="mut" style="margin-top:8px">Přehled vidí jen správce rodiny.</p>`;
     const ps = profilesList(), g = kalG(), bk = typeof Baka !== 'undefined' ? Baka.st : null;
@@ -98,7 +98,7 @@ const Souhrn = (() => {
         ['Léky', L && L.n ? `${L.n} ${plural(L.n, 'položka', 'položky', 'položek')}${L.watch.length ? ` · hlídá ${esc(L.watch.join(', '))}` : ''}` : '<span class="mut">nic</span>'],
         ['Práva', a ? (a.role === 'admin' ? 'všechno' : `${Acct.AREAS.filter(([k]) => Acct.can(k, x)).length} z ${Acct.AREAS.length}`) : 'výchozí']
       ];
-      return `<div class="card sn-mc"><div class="row" style="gap:10px;align-items:center">${avatar(x)}<b class="grow" style="font-size:18px">${esc(x.name)}</b></div><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm ghost" data-act="editProfile" data-id="${esc(x.id)}">${ic('edit')} Profil</button>${Acct.memberBtn(x)}</div><dl class="sn-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
+      return `<div class="card sn-mc"><div class="row" style="gap:10px;align-items:center">${avatar(x)}<b class="grow" style="font-size:18px">${esc(x.name)}</b></div><div class="row wrap" style="gap:8px;margin-top:10px">${Acct.canEdit(x) ? `<button class="btn sm ghost" data-act="editProfile" data-id="${esc(x.id)}">${ic('edit')} Profil</button>` : ''}${Acct.memberBtn(x)}</div><dl class="sn-facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
     }).join('')}</div></section>`;
     h += `<section class="sec"><h2 class="lkh">Kdo co smí</h2><div class="sn-tblw"><table class="sn-tbl"><thead><tr><th>Oblast</th>${ps.map(x => `<th>${acctOf(x.id) && acctOf(x.id).role !== 'admin' ? `<button class="link sn-who" data-act="acctMember" data-id="${esc(x.id)}" title="Upravit, kam má ${esc(x.name)} přístup">${esc(x.name)} ${ic('edit')}</button>` : esc(x.name)}</th>`).join('')}</tr></thead><tbody>${Acct.AREAS.map(([k, l]) => `<tr><th scope="row">${esc(SHORT[k] || l)}</th>${ps.map(x => `<td class="${Acct.can(k, x) ? 'on' : 'off'}" aria-label="${Acct.can(k, x) ? 'smí' : 'nesmí'}">${Acct.can(k, x) ? ic('check') : ic('x')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mut" style="margin-top:6px">Přístupy změníte klepnutím na jméno v záhlaví tabulky (nebo u člena tlačítkem Přístupy). Správce smí všechno – vlastní nákupní seznam má jen ten, komu ho zapnete.</p></section>`;
     h += card('Služby a data', 'cloud', [

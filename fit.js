@@ -25,11 +25,8 @@ const Fit = (() => {
   const rec = pid => { const r = S.custom[rid(pid)]; return r && !r.deleted ? r : null; };
   function ens(pid) { const id = rid(pid); let r = S.custom[id]; if (!r || r.deleted) r = S.custom[id] = { id, t: 'fit', lang: 'fit', for: pid, p: {}, pAt: 0, createdAt: now() }; for (const k of ['w', 'log', 'rm', 'hs', 'pr', 'dech']) if (!r[k]) r[k] = {}; return r; }
   const keep = r => touch(r);
-  const logged = () => { const m = typeof Acct !== 'undefined' ? Acct.mine() : null; return !!(m && m.t); };
-  /* svoje každý, správce všechny, dospělý děti; na zařízení bez přihlášení jen ty, jejichž profil tu jde otevřít */
-  function canSee(pid) { const me = CUR(), x = prof(pid); if (!me || !x) return false; if (pid === me.id) return true; if (!logged()) return typeof Acct === 'undefined' || Acct.mayOpen(pid); if (Acct.isAdmin()) return true; return x.age !== 'adult' && me.age === 'adult'; }
-  const people = () => profilesList().filter(x => canSee(x.id)).sort((a, b) => (b.id === CURPID) - (a.id === CURPID));
-  const who = () => (V.ftWho && canSee(V.ftWho) ? V.ftWho : CURPID);
+  /* každý jen svoje: Fitness ukazuje vždycky toho, čí profil je otevřený – ani správce tu nevidí ostatní */
+  const who = () => CURPID;
   const FEM = /(a|e|ie|y)$/i, isF = n => { const w = String(n || '').trim().split(/\s+/)[0].toLowerCase(); return SKL_ZEN.has(w) || /^(mami|babi|teta|ségra)$/.test(w) || (FEM.test(w) && !/^(táta|děda|honza|péťa|míša|jirka|kuba|míra|jarda|láďa|tonda|franta|standa|pepa|luboš|luca|sáša)$/.test(w)); };
   function age(pid) {
     const p = prof(pid), r = rec(pid), b = (r && r.p.by) || (p && /^\d{4}-\d{2}-\d{2}$/.test(p.bday || '') ? p.bday : '');
@@ -262,13 +259,12 @@ const Fit = (() => {
 
   function view(me) {
     if (!Acct.can('fitness', me)) return '<h1>Fitness</h1><p class="mut" style="margin-top:8px">Fitness vám správce rodiny zatím nezpřístupnil.</p>';
-    const pid = who(), ps = people(), tab = V.ftTab || 'dnes';
+    const pid = who(), tab = V.ftTab || 'dnes';
     let h = `<section class="fthead"><h1 class="grow">Fitness</h1><button class="pill" data-act="ftTv">${ic('tv')} Televize</button><button class="icon-btn" data-act="ftProfil" aria-label="Moje údaje a nastavení">${ic('cog')}</button></section>`;
-    if (ps.length > 1) h += `<div class="ftwho" role="group" aria-label="Kdo cvičí">${ps.map(x => `<button data-act="ftWho" data-p="${esc(x.id)}" aria-pressed="${x.id === pid}">${avatar(x)}<span>${esc(x.id === me.id ? 'Já' : x.name)}</span></button>`).join('')}</div>`;
     h += `<div class="fttabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-act="ftTab" data-k="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>`;
     const f = { dnes: vDnes, svaly: vSvaly, prog: vProg, dech: pid2 => FitDech.view(pid2), jidlo: pid2 => FitJidlo.view(pid2), pokrok: vPokrok }[tab] || vDnes;
     h += `<div class="ftbody" data-tab="${tab}">${f(pid)}</div>`;
-    requestAnimationFrame(() => { thumbs(); for (const z of ['.ftwho [aria-pressed=true]', '.fttabs [aria-selected=true]']) { const s = $(z); if (!s) continue; const b = s.parentNode; b.scrollLeft = s.offsetLeft - b.clientWidth / 2 + s.offsetWidth / 2; } });
+    requestAnimationFrame(() => { thumbs(); const s = $('.fttabs [aria-selected=true]'); if (s) { const b = s.parentNode; b.scrollLeft = s.offsetLeft - b.clientWidth / 2 + s.offsetWidth / 2; } });
     return h;
   }
 
@@ -423,10 +419,10 @@ const Fit = (() => {
 
   /* ---------- Pokrok ---------- */
   function vPokrok(pid) {
-    const q = P(pid), me = pid === CURPID, L = logsOf(pid), W = weights(pid), hide = q.hide && !me, v = vol(pid, 7), sk = streak(pid), m30 = L.filter(l => l.d > addD(today(), -30));
+    const q = P(pid), L = logsOf(pid), W = weights(pid), v = vol(pid, 7), sk = streak(pid), m30 = L.filter(l => l.d > addD(today(), -30));
     let h = `<div class="ftkpi"><div><b>${sk}</b><span>${plural(sk, 'den', 'dny', 'dní')} v řadě</span></div><div><b>${m30.length}</b><span>${plural(m30.length, 'cvičení', 'cvičení', 'cvičení')} za 30 dní</span></div><div><b>${cz(m30.reduce((a, l) => a + (l.s || 0), 0) / 3600, 1)}</b><span>hodin pohybu</span></div></div>`;
     h += h2('Co jsi tento týden procvičil/a'.replace('jsi tento týden procvičil/a', 'dostalo tento týden zabrat')) + `<section class="ftbm small"><div class="ft3 ftmap" id="ftMain"></div><div class="ftbmx">${Object.keys(v).length ? `<p class="small mut">Čím sytější, tím víc sérií. Cíl je kolem 10 sérií na sval za týden.</p><ul class="ftvol">${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, n]) => `<li><span>${SV[m][0]}</span><em>${cz(n, 1)}</em><i><b style="width:${Math.min(100, n * 10)}%"></b></i></li>`).join('')}</ul>` : '<p class="mut">Zatím nic. Po prvním tréninku se tu svaly vybarví.</p>'}<div class="seg ftturn"><button data-act="ftTurn" data-y="0" aria-pressed="true">Zepředu</button><button data-act="ftTurn" data-y="180" aria-pressed="false">Zezadu</button></div></div></section>`;
-    h += h2('Váha', hide ? '' : `<button class="link" data-act="ftVaha">${ic('plus')} Zapsat</button>`) + (hide ? '<p class="mut">Tenhle člen rodiny váhu ostatním neukazuje.</p>' : chartW(pid, W, q));
+    h += h2('Váha', `<button class="link" data-act="ftVaha">${ic('plus')} Zapsat</button>`) + chartW(pid, W, q);
     const pr = Object.entries((rec(pid) || {}).rm || {}).filter(([x, z]) => X[x] && z.s && z.s.length).map(([x, z]) => ({ x, kg: Math.max(...z.s.map(s => s[1] || 0)), d: z.d })).filter(z => z.kg).sort((a, b) => b.kg - a.kg).slice(0, 6);
     if (pr.length) h += h2('Moje váhy na cvicích') + `<div class="ftprs">${pr.map(z => `<button class="ftpr" data-act="ftEx" data-x="${z.x}"><b>${cz(z.kg, 1)} kg</b><span>${esc(X[z.x].n)}</span></button>`).join('')}</div>`;
     h += h2('Deník') + (L.length ? `<div class="ftlog">${L.slice(0, 12).map(l => `<div class="ftlg"><span class="ftld"><b>${+l.d.slice(8)}.</b><small>${+l.d.slice(5, 7)}.</small></span><span class="grow"><b>${esc(l.n)}</b><span class="small mut">${[mins(l.s || 0), l.kc ? `${cz(l.kc)} kcal` : '', l.hr ? `tep ${l.hr}` : ''].filter(Boolean).join(' · ')}</span></span><button class="icon-btn" data-act="ftLogDel" data-id="${esc(l.id)}" aria-label="Smazat záznam">${ic('trash')}</button></div>`).join('')}</div>` : '<p class="mut">Tady se budou řadit hotové tréninky, jóga i dech.</p>');
@@ -503,7 +499,7 @@ const Fit = (() => {
 
   /* ---------- nastavení člena ---------- */
   function dlgProfil(tab) {
-    const pid = who(), p = prof(pid), q = P(pid), r = rec(pid), raw = (r && r.p) || {}, st = { sex: q.sex, act: q.act, goal: q.goal, lv: q.lv, dny: new Set(q.dny), min: q.min, lim: new Set(q.lim), jidlo: q.jidlo || '', look: Object.assign({}, q.look || {}), hide: !!q.hide }, kid = q.kid;
+    const pid = who(), p = prof(pid), q = P(pid), r = rec(pid), raw = (r && r.p) || {}, st = { sex: q.sex, act: q.act, goal: q.goal, lv: q.lv, dny: new Set(q.dny), min: q.min, lim: new Set(q.lim), jidlo: q.jidlo || '', look: Object.assign({}, q.look || {}) }, kid = q.kid;
     const sg = (id, L, cur) => `<div class="seg" id="${id}">${L.map(([v, l, s]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
     const lk = lookFor(pid), by = raw.by || (p.bday && p.bday.length === 10 ? p.bday : '');
     openDlg(`<h2>${esc(p.name)}: údaje pro trénink</h2>
@@ -517,7 +513,6 @@ const Fit = (() => {
       <div class="field"><span>Na co brát ohled</span><div class="lkchips" id="fpO">${Object.entries(LIMS).filter(([k]) => k !== 'tehu' || (st.sex === 'f' && q.age >= 15 && q.age < 56)).map(([k, l]) => `<button type="button" class="pill" data-l="${k}" aria-pressed="${st.lim.has(k)}">${l}</button>`).join('')}</div></div>
       <div class="field"><span>Jídlo</span>${sg('fpJ', [['', 'Všechno'], ['veg', 'Bez masa'], ['lak', 'Bez laktózy'], ['lep', 'Bez lepku']], st.jidlo)}</div>
       <details class="lkmore"><summary>Vzhled mojí figurky</summary><div class="ftlook"><div class="ft3" id="fpFig"></div><div><div class="field"><span>Účes</span>${sg('fpHr', [['kratke', 'Krátké'], ['dlouhe', 'Dlouhé'], ['culik', 'Culík'], ['drdol', 'Drdol'], ['kudrny', 'Kudrny'], ['ksiltovka', 'Kšiltovka'], ['zadne', 'Bez vlasů']], lk.hair)}</div><div class="field"><span>Barva vlasů</span><div class="swatches" id="fpHc">${Object.entries(Fit3D.HAIRC).map(([k, c]) => `<button type="button" data-v="${k}" style="background:${c}" aria-label="${k}" aria-pressed="${c === lk.hairc}"></button>`).join('')}</div></div><label class="pzchk"><input type="checkbox" id="fpGl"${lk.glasses ? ' checked' : ''}> Brýle</label></div></div></details>
-      <label class="pzchk" style="margin-top:10px"><input type="checkbox" id="fpHd"${st.hide ? ' checked' : ''}> Moji váhu ostatním v rodině neukazovat</label>
       <div class="row wrap" style="gap:8px;margin-top:14px"><button type="button" class="btn ghost sm" data-act="ftGym">Moje posilovna</button><button type="button" class="btn ghost sm" data-act="ftHod">Hodinky a Samsung Health</button></div>
       <p class="small" id="fpE" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="fpOk">Uložit</button></div>`, d => {
@@ -533,7 +528,7 @@ const Fit = (() => {
         if ($('#fpW', d).value.trim() && !(kg >= 15 && kg <= 250)) { er.textContent = 'Váhu napiš v kilech, třeba 82,5.'; $('#fpW', d).focus(); return; }
         if ($('#fpH', d).value.trim() && !(h >= 80 && h <= 230)) { er.textContent = 'Výšku napiš v centimetrech, třeba 178.'; $('#fpH', d).focus(); return; }
         if (b === null || (b && b.length !== 10)) { er.textContent = 'Narozeniny napiš i s rokem, třeba 20. 4. 2013.'; $('#fpB', d).focus(); return; }
-        const o = { sex: st.sex, act: st.act, goal: st.goal, lv: st.lv, dny: [...st.dny].sort(), min: st.min, lim: [...st.lim], jidlo: st.jidlo, look: st.look, hide: $('#fpHd', d).checked ? 1 : 0 }; if (h) o.h = Math.round(h); if (b) o.by = b;
+        const o = { sex: st.sex, act: st.act, goal: st.goal, lv: st.lv, dny: [...st.dny].sort(), min: st.min, lim: [...st.lim], jidlo: st.jidlo, look: st.look }; if (h) o.h = Math.round(h); if (b) o.by = b;
         saveP(pid, o); if (kg && (!weights(pid).length || Math.abs(kg - P(pid).kg) > .04 || !weights(pid).some(z => z.d === today()))) addW(pid, kg);
         if (b && p && !p.bday) { p.bday = b; touch(p); }
         closeDlg(); renderTab(); toast('Uloženo. Trénink i jídlo jsou přepočítané.');
@@ -576,7 +571,6 @@ const Fit = (() => {
   }
   const acts = {
     ftTab: el => { V.ftTab = el.dataset.k; if (V.tab !== 'fitness') { V.lang = 'hub'; V.tab = 'fitness'; render(); } else renderTab(); window.scrollTo(0, 0); },
-    ftWho: el => { V.ftWho = el.dataset.p; renderTab(); },
     ftMus: el => pickMus(el.dataset.m), ftSk: el => { V.ftSk = el.dataset.k; const y = window.scrollY; renderTab(); window.scrollTo(0, y); }, ftTurn: el => { const s = ST3.main; if (s) s.view(+el.dataset.y, 4); $$('.ftturn button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
     ftMusGo: () => startWork('sval-' + (V.ftM || 'prsa')), ftEx: el => openEx(el.dataset.x), ftPlan: () => dlgPlan(), ftSwap: el => dlgSwap(el.dataset.s, el.dataset.x),
     ftProgOpen: el => { if (!$('#layer').firstChild) V.ftY = window.scrollY; dlgProg(el.dataset.id); },
@@ -596,5 +590,5 @@ const Fit = (() => {
   /* po odchodu z Fitness figurku zastavit, ať nežere baterii */
   setInterval(() => { for (const k of ['main', 'ov']) { const s = ST3[k]; if (s && !s.cv.isConnected && s.an && s.cv.parentNode === null) s.an = null; } }, 4000);
 
-  return { view, acts, open, homeInfo, people, canSee, who, P, prof, rec, ens, keep, age, weights, addW, energy, etapa, ETAPY, build, split, dose, doseTxt, kgTxt, fits, sub, has, kgStep, prgWork, PRG, planState, logsOf, addLog, finish, vol, itemSec, setSec, kcalOf, lookFor, hotOf, stage, mount, thumbs, th, layer, closeLayer, dlgProg, startWork, h2, row, cz, mins, mss, today, addD, dk, wdOf, diffD, WD, WDL, COL, LIMS, ST3, tibDose, _: { ree, musWork, load, wave, SL, SLO, saveP, setEq, setG, C25, volOf, est, pickGear, steps, dial, kbells, gear, druh } };
+  return { view, acts, open, homeInfo, who, P, prof, rec, ens, keep, age, weights, addW, energy, etapa, ETAPY, build, split, dose, doseTxt, kgTxt, fits, sub, has, kgStep, prgWork, PRG, planState, logsOf, addLog, finish, vol, itemSec, setSec, kcalOf, lookFor, hotOf, stage, mount, thumbs, th, layer, closeLayer, dlgProg, startWork, h2, row, cz, mins, mss, today, addD, dk, wdOf, diffD, WD, WDL, COL, LIMS, ST3, tibDose, _: { ree, musWork, load, wave, SL, SLO, saveP, setEq, setG, C25, volOf, est, pickGear, steps, dial, kbells, gear, druh } };
 })();

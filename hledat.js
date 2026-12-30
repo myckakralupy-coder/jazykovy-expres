@@ -46,14 +46,14 @@ const Hledat = (() => {
     meSet('Zvuky a animace', 'Já → Nastavení', 'zvuk efekty animace poslech mluvení');
     add('Nastavení', 'Souhrn mého nastavení', 'všechno na jednom místě', 'cog', goTab('souhrn'), 'přehled souhrn');
     if (admin) add('Nastavení', 'Přehled nastavení rodiny', 'pro správce – všichni a jejich práva', 'people', goTab('prehled'), 'správce práva oprávnění admin');
-    add('Nastavení', 'Upravit můj profil', 'jméno, narozeniny, barva', 'edit', act('editProfile', { id: p.id }), 'jméno narozeniny barva věk');
+    add('Nastavení', 'Upravit můj profil', 'narozeniny, barva, denní cíl', 'edit', act('editProfile', { id: p.id }), 'jméno narozeniny barva věk');
     if (Sync.ready) add('Nastavení', 'Přihlášení a heslo', 'Rodina → Přihlášení', 'lock', goTab('family'), 'heslo účet email e-mail login přihlásit odhlásit');
     if (Acct.can('leky')) add('Nastavení', 'Hlídání léků', 'kdo dostane zprávu, když léky nejsou odškrtnuté', 'pill', then(goTab('leky'), act('lkWatch', { p: p.id })), 'hlídání upozornění léky');
     if (Acct.can('kalendar') && admin) add('Nastavení', 'Kalendář Google', 'napojit rodinný kalendář', 'cal', then(goTab('kal'), act('kalGoogle')), 'google ical');
     if (admin && Sync.linked) add('Nastavení', 'Zálohy na serveru', 'každou noc, 30 dní zpět', 'cloud', then(goTab('family'), act('srvBackups')), 'záloha obnovit');
     add('Nastavení', 'Záloha do souboru', 'uložit nebo obnovit data', 'cloud', act('backup'), 'záloha export soubor');
     if (Acct.can('rodina')) add('Nastavení', 'Přidat člena rodiny', 'nový profil', 'plus', then(goTab('family'), act('newProfile')), 'nový člen profil');
-    if (admin) add('Nastavení', 'Sloučit dva členy', 'když je někdo v rodině dvakrát', 'people', then(goTab('family'), act('acctMerge')), 'sloučit duplicita');
+    if (Acct.canMerge()) add('Nastavení', 'Sloučit dva členy', 'když je někdo v rodině dvakrát', 'people', then(goTab('family'), act('acctMerge')), 'sloučit duplicita');
     if (!PWA.standalone) add('Nastavení', 'Přidat aplikaci na plochu', 'instalace a offline', 'device', act('install'), 'instalovat plocha offline');
     /* recepty */
     if (typeof Rec !== 'undefined' && Acct.can('recepty')) for (const r of Rec.all()) add('Recepty', r.title, [(Rec.CATS.find(c => c[0] === r.cat) || [0, ''])[1], r.priv ? 'skrytý' : r.sb ? 'sbírka' : ''].filter(Boolean).join(' · '), 'pot', act('rcOpen', { id: r.id }), [(r.tags || []).join(' '), (r.ing || []).join(' '), (r.stack || []).map(x => x.name).join(' ')].join(' '));

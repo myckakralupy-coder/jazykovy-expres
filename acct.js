@@ -31,84 +31,53 @@ const Acct = (() => {
   const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
 
   /* ---------- čí je tohle zařízení ----------
-     Přihlášené zařízení patří svému účtu a otevřený je na něm jeho profil. Kdo má vlastní přihlášení, toho profil se jinde otevře
-     jen jeho heslem nebo přihlašovacím odkazem. Správce může na svém zařízení otevřít kohokoli z rodiny: jen se podívat
-     (po zavření aplikace je tu zase on), nebo zařízení půjčit – pak na něm zůstane ten druhý a zpátky na správce se jde jen heslem. */
-  const PEEK = 'jx1:peek', LEND = 'jx1:lend';
+     Přihlášené zařízení patří jednomu člověku a otevřený je na něm jen jeho profil. Do cizího profilu se nedá podívat ani přepnout –
+     nikomu, ani správci. Kdo má vlastní přihlášení, toho profil otevře jen jeho heslo nebo přihlašovací odkaz. */
   const alive = pid => { const x = pid ? S.profiles[pid] : null; return x && !x.deleted ? x : null; };
   const devPid = () => { const m = mine(); return m && alive(m.p) ? m.p : ''; };
-  const foreign = () => { const d = devPid(); return !!(d && CUR() && CURPID !== d); };
-  const peek = () => lsGet(PEEK) === '1', flag = (k, on) => { if (on) lsSet(k, '1'); else if (lsGet(k)) { try { localStorage.removeItem(k); } catch (e) { /* nic */ } } };
-  const home = () => { flag(PEEK, false); flag(LEND, false); };
-  const grown = x => x.age === 'adult' || (acctOf(x.id) || {}).role === 'admin';
+  const foreign = () => { const d = devPid(); return !!(d && CUR() && CURPID !== d); };   /* na zařízení zůstal otevřený někdo jiný, než komu patří */
   const known = () => !Sync.linked || !!(list && list.f === Sync.code);   /* víme, kdo má vlastní přihlášení? */
-  const noLogin = x => !acctOf(x.id) && !grown(x);   /* dítě bez vlastního přihlášení: půjčuje si zařízení rodičů */
-  /* jde na tomhle zařízení otevřít člena bez hesla? */
-  function mayOpen(pid) {
-    const x = alive(pid), m = mine(), d = devPid(); if (!x) return false;
-    if (pid === CURPID) return true;
-    if (!m || !d) return !grown(x) || (known() && !acctOf(pid));
-    if (m.r !== 'admin') return pid === d || noLogin(x);
-    if (CURPID === d || (foreign() && peek())) return true;
-    return pid !== d && !grown(x);
-  }
-  /* nabízet přepínání? U člena jen tehdy, když je v rodině dítě bez vlastního přihlášení */
-  const canSwitch = () => { const m = mine(); if (!m) return true; return m.r === 'admin' ? profilesList().length > 1 : profilesList().some(x => x.id !== CURPID && mayOpen(x.id)); };
-  const switchBtn = x => { const m = mine(), ok = mayOpen(x.id); return x.id === CURPID || (!ok && m && m.r !== 'admin') ? '' : `<button class="btn sm ghost" data-act="pick" data-id="${x.id}"${ok ? '' : ' title="Jen heslem"'}>${ok ? '' : ic('lock') + ' '}Přepnout</button>`; };
+  const hasLogin = pid => !!acctOf(pid) || devPid() === pid || !known();
+  const withAcc = () => !!(accts().length || mine());
+  /* bez hesla jde otevřít jen člen bez přihlášení, a to na zařízení, kde nikdo přihlášený není (rodina bez účtů) */
+  const mayOpen = pid => !!alive(pid) && (pid === CURPID || (!devPid() && !hasLogin(pid)));
+  const canSwitch = () => !devPid();
+  const switchBtn = x => (x.id !== CURPID && mayOpen(x.id) ? `<button class="btn sm ghost" data-act="pick" data-id="${x.id}">Přepnout</button>` : '');
   /* otevře profil, když se to smí; jinak si řekne o heslo. go = co udělat potom */
   function openAs(pid, go) {
-    const x = alive(pid), m = mine(), d = devPid(); if (!x) return;
-    if (!mayOpen(pid)) {
-      const a = acctOf(pid);
-      if (!known()) { refresh().then(() => { if (known()) openAs(pid, go); else toast('Teď nejde ověřit, kdo má vlastní přihlášení. Zkuste to za chvíli s internetem.'); }); return; }
-      if (m && m.r !== 'admin') { toast(`Tohle zařízení je přihlášené jako ${alive(d) ? alive(d).name : showL(m.l)}. Jiný profil se tu otevřít nedá.`); return; }
-      if (!a) { toast(`Profil ${x.name} jde otevřít až po návratu na profil ${alive(d) ? alive(d).name : 'správce'}.`); return; }
-      dlgLogin(a.email || showL(a.login), x); return;
-    }
-    if (m && m.r === 'admin' && CURPID === d && pid !== d) { dlgLend(x, alive(d), go); return; }
-    if (pid === d) home();
-    go();
+    const x = alive(pid), d = alive(devPid()), a = x ? acctOf(pid) : null; if (!x) return;
+    if (mayOpen(pid)) { go(); return; }
+    if (d && CURPID === d.id) { toast(`Tohle zařízení je přihlášené jako ${d.name}. Jiný profil se tu otevřít nedá.`); return; }
+    if (!known()) { refresh().then(() => { if (known()) openAs(pid, go); else toast('Teď nejde ověřit, kdo má vlastní přihlášení. Zkuste to za chvíli s internetem.'); }); return; }
+    if (!a) { toast(`${x.name} ještě nemá přihlášení. Odkaz pošle správce rodiny.`); return; }
+    dlgLogin(a.email || showL(a.login), x);
   }
-  function dlgLend(x, me, go) {
-    openDlg(`<h2>Otevřít profil: ${esc(x.name)}</h2>
-      <button type="button" class="lendb" id="leP"><b>Jen se podívat</b><span class="small mut">Zpátky se vrátíte jedním klepnutím. Po zavření aplikace je tu zase ${esc(me.name)}.</span></button>
-      <button type="button" class="lendb" id="leL"><b>${ic('lock')} Půjčit zařízení</b><span class="small mut">Zůstane tu ${esc(x.name)}. Zpátky na profil ${esc(me.name)} se jde jen vaším heslem a s internetem.</span></button>
-      <div class="acts"><button type="button" class="btn ghost" data-act="dlgClose">Zrušit</button></div>`, d => {
-      const run = (k, o) => { flag(k, true); flag(o, false); closeDlg(); go(); };
-      $('#leP', d).onclick = () => run(PEEK, LEND); $('#leL', d).onclick = () => run(LEND, PEEK);
-    }, 'Otevřít profil');
-  }
-  /* hlídá, aby na přihlášeném zařízení nezůstal otevřený někdo cizí. Vrací true, když profil vrátil zpátky.
-     boot = právě se spouští aplikace: správce, který se jen díval, je zase u sebe */
-  function guard(boot) {
+  /* profil si upravuje každý sám. Kdo má přihlášení, toho nikdo nepřejmenuje ani nesmaže (ani správce); člena bez přihlášení – třeba omylem
+     přidaného – opraví nebo smaže správce. V rodině bez účtů je všechno jako na jednom společném zařízení */
+  const canEdit = x => !!x && (x.id === CURPID || (!hasLogin(x.id) && (withAcc() ? isAdmin() : can('rodina'))));
+  const canRename = x => !!x && !hasLogin(x.id) && canEdit(x);
+  const canDelete = x => !!x && !hasLogin(x.id) && (!withAcc() || isAdmin()) && profilesList().length > 1;
+  const canMerge = () => isAdmin() && known() && profilesList().some(x => !hasLogin(x.id));
+  /* dítě se samo na dospělého nepřepne – podle věku se řídí, co vidí (soukromý nákup…). Věk mu změní správce v Přístupech */
+  const canAdult = x => !x || x.age === 'adult' || !hasLogin(x.id);
+  /* hlídá, aby na přihlášeném zařízení nezůstal otevřený někdo jiný. Vrací true, když se profil vrátil.
+     Na zařízení správce se k němu nevrací samo: mohl ho mít v ruce někdo jiný, proto tam zpátky jen heslem. */
+  function guard() {
     const m = mine(), d = devPid(); if (!m || !m.r || !d) return false;
-    if (CURPID === d) { if (boot) home(); return false; }
-    const x = CUR();
-    if (m.r === 'admin') {
-      if (peek() && (boot || !x)) { home(); setCur(d); return true; }
-      if (!peek()) flag(LEND, true);   /* otevřený je někdo jiný, nebo zůstal výběr „Kdo jste?“: na správce jen heslem */
-      return false;
-    }
-    if (x && noLogin(x)) return false;
+    const peek = lsGet('jx1:peek') === '1';   /* verze 78: správce se jen díval na někoho jiného – je zase u sebe */
+    for (const k of ['jx1:peek', 'jx1:lend']) if (lsGet(k)) { try { localStorage.removeItem(k); } catch (e) { /* nic */ } }
+    if (CURPID === d || (m.r === 'admin' && !peek)) return false;
     setCur(d); return true;
   }
-  const guardTxt = () => { const m = mine(), x = alive(devPid()); return m && x && m.r !== 'admin' ? `Tohle zařízení je přihlášené jako ${x.name}, otevřel se zase vlastní profil.` : ''; };
+  const guardTxt = () => { const m = mine(), x = alive(devPid()); return m && x ? `Tohle zařízení je přihlášené jako ${x.name}, otevřel se zase vlastní profil.` : ''; };
   const idle = () => !$('#layer').firstChild && !$('#dlg').firstChild;
-  function check() { if (!idle() || !guard()) return; V.pick = false; V.ftWho = ''; V.lkWho = ''; render(); const t = guardTxt(); if (t) toast(t); }
-  const peeking = () => foreign() && peek();
-  /* správce se jen dívá na cizí profil: nahoře pořád vidí, čí je, a jedním klepnutím je zpátky */
-  function peekHTML() {
-    if (!peeking()) return ''; const x = alive(devPid());
-    return `<div class="peekbar"><span class="grow">Díváte se na profil <b>${esc(CUR().name)}</b></span><button class="btn sm" data-act="pick" data-id="${esc(x.id)}">Zpět: ${esc(x.name)}</button></div>`;
-  }
-  /* aplikace otevřená dvakrát: jakmile se zařízení v jednom okně půjčí (nebo heslem vrátí), druhé okno to převezme */
-  addEventListener('storage', e => { if (e.key === LEND && (e.newValue === '1' ? CURPID && CURPID === devPid() : foreign() && !peek() && idle())) location.reload(); });
+  function check() { if (!idle() || !guard()) return; V.pick = false; V.lkWho = ''; render(); const t = guardTxt(); if (t) toast(t); }
 
   const waitTxt = s => (s >= 5400 ? Math.ceil(s / 3600) + ' h' : Math.max(1, Math.ceil(s / 60)) + ' min');
 
   /* ---------- práva: co kdo v aplikaci vidí a smí (správce smí všechno) ---------- */
   const AREAS = [['ukoly', 'Úkoly', 'vidí svoje úkoly'], ['ukolyZadat', 'Zadávat úkoly', 'ostatním, hlavně dětem'], ['skola', 'Škola', 'rozvrh, úkoly a plán učení'], ['znamky', 'Známky', 'z Bakalářů'],
-    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['nakupVl', 'Vlastní nákupní seznam', 'jen pro sebe místo rodinného – rodinný ani soukromou sekci pak neuvidí'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['fitness', 'Fitness', 'tréninky, jídelníček a dech'], ['prace', 'Práce', 'soukromé – Myčka, Fashion Avenue, uzávěrky pro účetní'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Upravovat rodinu', 'přidávat a měnit členy']];
+    ['nakup', 'Nákupní seznam', ''], ['nakupP', 'Soukromá sekce nákupu', 'dárky a překvapení'], ['nakupVl', 'Vlastní nákupní seznam', 'jen pro sebe místo rodinného – rodinný ani soukromou sekci pak neuvidí'], ['darky', 'Dárkovník', 'vlastní tipy na dárky'], ['kalendar', 'Rodinný kalendář', 'narozeniny, prázdniny, události'], ['leky', 'Léky a vitamíny', 'vlastní rozvrh a připomínky'], ['lekyDeti', 'Léky dětí', 'vidí a hlídá rozvrh dětí'], ['recepty', 'Receptář', 'jídla, smoothie a stacky'], ['fitness', 'Fitness', 'tréninky, jídelníček a dech'], ['prace', 'Práce', 'soukromé – Myčka, Fashion Avenue, uzávěrky pro účetní'], ['dohled', 'Kdo se učí', 'vidí, kdo se právě učí, a může radit'], ['rodina', 'Přidávat členy', 'nové lidi do rodiny']];
   const ADULT = new Set(['ukolyZadat', 'nakupP', 'lekyDeti']), OFF = new Set(['nakupVl']); /* OFF = jen když ho správce zapne */
   const PRIV = new Set(['prace']); /* soukromé: správce ano, ostatní jen když ho správce zapne – a jen dospělým */
   const defCan = (area, p) => (OFF.has(area) || PRIV.has(area) ? false : ADULT.has(area) ? !!p && p.age === 'adult' : true);
@@ -369,9 +338,8 @@ const Acct = (() => {
     let ask = null;
     if (!cur) { const ps = profilesList(); setCur(want || (ps.length === 1 ? ps[0].id : null)); }
     await refresh();
-    /* jen když zařízení dosud používal někdo bez vlastního přihlášení – jinak se rovnou přepne */
-    if (cur && want && cur.id !== want) { if (same || acctOf(cur.id)) setCur(want); else ask = { from: cur.id, to: want }; }
-    home(); if (ask) flag(PEEK, true);   /* kdo otázku na spojení jen zavře, vrátí se k sobě jedním klepnutím */
+    /* zeptat se na spojení jen když zařízení dosud používal někdo bez vlastního přihlášení */
+    if (cur && want && cur.id !== want) { if (!same && !acctOf(cur.id)) ask = { from: cur.id, to: want }; setCur(want); }
     V.pick = false;
     return { l, ask };
   }
@@ -379,7 +347,7 @@ const Acct = (() => {
     if (typeof Live !== 'undefined') Live.start();
     V.lang = 'hub'; V.tab = 'home'; V.after = '';
     closeDlg();
-    if (res && res.ask) { dlgMergeAsk(res.ask); return; }
+    if (res && res.ask) { render(); dlgMergeAsk(res.ask); return; }
     render(); window.scrollTo(0, 0);
     const p = CUR();
     toast(p ? `Přihlášeno. ${p.name}, všechno je tu stejné jako na vašich ostatních zařízeních.` : 'Přihlášeno – vyberte, kdo jste.');
@@ -392,8 +360,8 @@ const Acct = (() => {
       <p>Přihlásili jste se jako <b>${esc(t.name)}</b>. Na tomhle zařízení byl dosud vybraný člen <b>${esc(x.name)}</b> (${x.xp || 0} XP).</p>
       <p class="small mut">Většinou je to někdo jiný – pak se nic nemění. Jen když jste to vy pod jiným jménem, spojte to: profil „${esc(x.name)}“ zmizí a jeho body přejdou k vám.</p>
       <div class="acts"><button class="btn ghost" id="maYes">Jsem to já – spojit</button><button class="btn" id="maNo">Je to někdo jiný</button></div>`, d => {
-      $('#maYes', d).onclick = () => { absorb(a.from, a.to, {}, true); home(); setCur(a.to); touch(S.profiles[a.to]); closeDlg(); render(); toast(`Spojeno – ${t.name} má teď ${S.profiles[a.to].xp || 0} XP.`); shopFollow(); };
-      $('#maNo', d).onclick = () => { home(); setCur(a.to); closeDlg(); render(); toast(`Přihlášeno jako ${t.name}.`); shopFollow(); };
+      $('#maYes', d).onclick = () => { absorb(a.from, a.to, {}, true); setCur(a.to); touch(S.profiles[a.to]); closeDlg(); render(); toast(`Spojeno – ${t.name} má teď ${S.profiles[a.to].xp || 0} XP.`); shopFollow(); };
+      $('#maNo', d).onclick = () => { setCur(a.to); closeDlg(); render(); toast(`Přihlášeno jako ${t.name}.`); shopFollow(); };
     }, 'Spojit postup');
   }
 
@@ -480,7 +448,7 @@ const Acct = (() => {
     const x = S.profiles[pid || CURPID]; if (!x || x.deleted) return;
     const self = x.id === CURPID && !mine();
     if (!self && !isAdmin() && accts().length) { toast('Přihlášení ostatním nastavuje správce rodiny.'); return; }
-    if (self) { dlgFound(x); return; }
+    if (self) { if (accts().length) dlgLogin(); else dlgFound(x); return; }
     const sug = norm(x.name);
     openDlg(`<h2>Přihlášení pro: ${esc(x.name)}</h2>
       <p class="small mut" style="margin-top:4px">Pošlete odkaz – zprávou nebo e-mailem. ${esc(x.name)} na něj klepne na svém telefonu nebo tabletu a hned se přihlásí. Heslo znát nemusí.</p>
@@ -855,11 +823,14 @@ const Acct = (() => {
       ${shareOk ? `<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn sm" id="acSh">${selfA ? `${ic('device')} Přihlásit další zařízení` : `${ic('send')} Poslat odkaz zprávou`}</button><span class="small mut">${selfA ? 'odkaz do telefonu nebo tabletu' : 'WhatsApp, SMS… – přihlásí se bez hesla'}</span></div>` : ''}
       <h3 style="margin-top:16px">Co smí</h3>
       <label class="pzchk" style="margin-top:8px"><input type="checkbox" id="pmA"${adm ? ' checked' : ''}${a.login === me.l ? ' disabled' : ''}> <b>Správce rodiny</b> <span class="small mut">– smí všechno a nastavuje ostatní</span></label>
+      ${selfA ? '' : `<div class="field" id="pmVf"${adm ? ' hidden' : ''}><span>Věk <span class="small mut" style="font-weight:400">– podle něj je předvyplněné, co smí</span></span><div class="seg" id="pmV">${Object.entries(AGES).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === x.age}">${l}</button>`).join('')}</div></div>`}
       <div class="pmlist" id="pmL"${adm ? ' hidden' : ''}>${AREAS.filter(([k]) => !PRIV.has(k) || x.age === 'adult').map(([k, l, h]) => `<label class="pzchk"><input type="checkbox" data-k="${k}"${(perm[k] === true || perm[k] === false ? perm[k] : defCan(k, x)) ? ' checked' : ''}> ${esc(l)}${h ? ` <span class="small mut">– ${esc(h)}</span>` : ''}</label>`).join('')}</div>
       <p class="small" id="pmE" role="alert" style="color:var(--bad);margin-top:8px"></p>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button><button class="btn" id="pmS">Uložit</button></div>
       <div class="row wrap" style="gap:8px;margin-top:14px">${a.login === me.l ? `<button class="btn sm ghost" id="acEm">${a.email ? 'Změnit e-mail' : 'Doplnit e-mail'}</button>` : `<button class="btn sm ghost" id="acIv">${a.email ? 'Poslat přihlašovací odkaz' : 'Pozvat e-mailem'}</button>`}<button class="btn sm ghost" id="acPw">Nové heslo</button><button class="btn sm ghost" id="acKill">Odhlásit ze všech zařízení</button>${a.login === me.l ? '' : '<button class="btn sm ghost" id="acDel">Zrušit přihlášení</button>'}</div>`, d => {
-      $('#pmA', d).onchange = e => { $('#pmL', d).hidden = e.target.checked; };
+      let age = x.age; const av = $('#pmV', d), avf = $('#pmVf', d);
+      $('#pmA', d).onchange = e => { $('#pmL', d).hidden = e.target.checked; if (avf) avf.hidden = e.target.checked; };
+      if (av) av.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; age = b.dataset.v; $$('button', av).forEach(z => z.setAttribute('aria-pressed', String(z === b))); const y = Object.assign({}, x, { age }); $$('#pmL [data-k]', d).forEach(c => { const v = perm[c.dataset.k]; if (v !== true && v !== false) c.checked = defCan(c.dataset.k, y); }); };
       const pv = $('#pmL [data-k=nakupVl]', d), pk = k => $(`#pmL [data-k=${k}]`, d);
       if (pv) pv.onchange = () => { if (pv.checked) ['nakup', 'nakupP'].forEach(k => { const c = pk(k); if (c) c.checked = false; }); };
       ['nakup', 'nakupP'].forEach(k => { const c = pk(k); if (c && pv) c.addEventListener('change', () => { if (c.checked) pv.checked = false; }); });
@@ -868,9 +839,9 @@ const Acct = (() => {
       const em = $('#acEm', d); if (em) em.onclick = () => dlgEmail();
       const sh = $('#acSh', d); if (sh) sh.onclick = () => dlgShare(x);
       $('#pmS', d).onclick = async () => {
-        const p2 = {}; $$('#pmL [data-k]', d).forEach(c => { const k = c.dataset.k; if (c.checked !== defCan(k, x)) p2[k] = c.checked; });
+        const p2 = {}, y = Object.assign({}, x, { age }); $$('#pmL [data-k]', d).forEach(c => { const k = c.dataset.k; if (c.checked !== defCan(k, y)) p2[k] = c.checked; });
         const role = $('#pmA', d).checked ? 'admin' : 'member';
-        try { const r = await rpc('expres_acct_set', Object.assign({ p_login: a.login, p_role: role, p_perm: p2, p_pid: null }, by())); if (!r || !r.ok) throw new Error(errTxt(r && r.err, a.login)); await refresh(); closeDlg(); toast('Uloženo. Na ostatních zařízeních se to projeví do pár minut.'); render(); }
+        try { const r = await rpc('expres_acct_set', Object.assign({ p_login: a.login, p_role: role, p_perm: p2, p_pid: null }, by())); if (!r || !r.ok) throw new Error(errTxt(r && r.err, a.login)); if (age !== x.age) { x.age = age; touch(x); } await refresh(); closeDlg(); toast('Uloženo. Na ostatních zařízeních se to projeví do pár minut.'); render(); }
         catch (e) { $('#pmE', d).textContent = e.message; }
       };
       $('#acKill', d).onclick = () => confirmDlg(`Odhlásit ${a.login} ze všech zařízení?`, a.login === me.l ? 'Tohle zařízení zůstane přihlášené, ostatní se odhlásí.' : 'Na jeho zařízeních se aplikace odhlásí a data rodiny z nich zmizí. Znovu se přihlásí svým heslem.', 'Odhlásit', async () => {
@@ -887,20 +858,18 @@ const Acct = (() => {
 
   /* správce: sloučit dva členy, kteří jsou jeden člověk */
   function dlgMerge() {
-    const ps = profilesList(); if (ps.length < 2) { toast('V rodině je jen jeden člen.'); return; }
-    const opt = sel => ps.map(x => `<option value="${esc(x.id)}"${x.id === sel ? ' selected' : ''}>${esc(x.name)} (${x.xp || 0} XP)</option>`).join('');
-    openDlg(`<h2>Sloučit dva členy</h2><p class="small mut" style="margin-top:4px">Když je někdo v rodině dvakrát, spojte ho do jednoho. Body, dny učení, postup, úkoly i rozvrh přejdou k tomu, kdo zůstane.</p>
-      <label class="field"><span>Koho sloučit (zmizí)</span><select class="inp" id="mgA">${opt(ps[1].id)}</select></label>
-      <label class="field"><span>Do koho (zůstane)</span><select class="inp" id="mgB">${opt(ps[0].id)}</select></label>
+    const ps = profilesList(), dup = ps.filter(x => !hasLogin(x.id)); if (!canMerge() || ps.length < 2) { toast('Není koho sloučit – všichni členové mají vlastní přihlášení.'); return; }
+    const opt = (sel, L) => (L || ps).map(x => `<option value="${esc(x.id)}"${x.id === sel ? ' selected' : ''}>${esc(x.name)} (${x.xp || 0} XP)</option>`).join('');
+    openDlg(`<h2>Sloučit dva členy</h2><p class="small mut" style="margin-top:4px">Když je někdo v rodině dvakrát, spojte ho do jednoho. Body, dny učení, postup, úkoly i rozvrh přejdou k tomu, kdo zůstane. Zmizet může jen člen bez přihlášení.</p>
+      <label class="field"><span>Koho sloučit (zmizí)</span><select class="inp" id="mgA">${opt(dup[0].id, dup)}</select></label>
+      <label class="field"><span>Do koho (zůstane)</span><select class="inp" id="mgB">${opt((ps.find(x => x.id !== dup[0].id) || ps[0]).id)}</select></label>
       <div class="acts"><button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="mgGo">Sloučit</button></div>`, d => {
       $('#mgGo', d).onclick = () => {
         const A = $('#mgA', d).value, B = $('#mgB', d).value;
         if (A === B) { toast('Vyberte dva různé členy.'); return; }
         const a = S.profiles[A], b = S.profiles[B];
-        confirmDlg(`Sloučit ${a.name} do ${b.name}?`, `${a.name} zmizí a ${b.name} dostane jeho body i postup. Vrátit to nejde.`, 'Sloučit', async () => {
+        confirmDlg(`Sloučit ${a.name} do ${b.name}?`, `${a.name} zmizí a ${b.name} dostane jeho body i postup. Vrátit to nejde.`, 'Sloučit', () => {
           absorb(A, B, {}, true); touch(S.profiles[B]);
-          const acc = acctOf(A);
-          if (acc && isAdmin()) { try { await rpc('expres_acct_set', Object.assign({ p_login: acc.login, p_role: null, p_perm: null, p_pid: B }, by())); await refresh(); } catch (e) { /* účet zůstane u starého člena */ } }
           toast(`Hotovo – ${b.name} má ${S.profiles[B].xp || 0} XP.`); render();
         }, 'Nechat', true);
       };
@@ -927,12 +896,12 @@ const Acct = (() => {
     const m = mine(), st = Sync.busy ? 'Synchronizuji…' : Sync.err ? 'Poslední synchronizace se nepovedla: ' + esc(Sync.err) : Sync.last ? 'Synchronizováno ' + esc(ago(Sync.last)) + '.' : '';
     if (Sync.linked && stale() && navigator.onLine !== false) refresh().then(ch => { if (ch && V.tab === 'family' && calm()) renderTab(); });
     const oa = ownAcct();
-    if (m && foreign()) { const x = alive(devPid()); return `<section class="card sec synccard on"><h2>Zařízení patří účtu ${esc(showL(m.l))}</h2><p class="mut small" style="margin-top:4px">Teď je tu otevřený profil ${esc(CUR().name)}. Správa rodiny, heslo a odhlášení počkají, až se vrátí ${esc(x.name)}.</p><div class="row wrap" style="margin-top:12px"><button class="btn" data-act="pick" data-id="${esc(x.id)}">${mayOpen(x.id) ? '' : ic('lock') + ' '}Zpět na profil ${esc(x.name)}</button></div>${!peek() && acctOf(CURPID) ? `<p class="small mut" style="margin-top:12px">Používá tohle zařízení hlavně ${esc(CUR().name)}? <button class="link" data-act="acctTake">Přihlásit ho natrvalo: ${esc(CUR().name)}</button></p>` : ''}</section>`; }
+    if (m && foreign()) { const x = alive(devPid()); return `<section class="card sec synccard on"><h2>Zařízení patří účtu ${esc(showL(m.l))}</h2><p class="mut small" style="margin-top:4px">Teď je tu otevřený profil ${esc(CUR().name)}. Správa rodiny, heslo a odhlášení počkají, až se vrátí ${esc(x.name)}.</p><div class="row wrap" style="margin-top:12px"><button class="btn" data-act="pick" data-id="${esc(x.id)}">${ic('lock')} Zpět na profil ${esc(x.name)}</button></div>${acctOf(CURPID) ? `<p class="small mut" style="margin-top:12px">Používá tohle zařízení hlavně ${esc(CUR().name)}? <button class="link" data-act="acctTake">Přihlásit ho natrvalo: ${esc(CUR().name)}</button></p>` : ''}</section>`; }
     if (m) return `<section class="card sec synccard on"><div class="row" style="gap:10px"><span class="okdot">${ic('check')}</span><h2 class="grow">Přihlášeno: ${esc(showL(m.l))}${m.r === 'admin' ? ' · správce' : ''}</h2></div><p class="mut small" style="margin-top:4px">Na každém zařízení, kde se přihlásíte, je všechno stejné – členové, postup, Škola, úkoly i nákupní seznam. ${st}</p>
       ${m.t ? '' : `<p class="note-box" style="margin-top:10px">Pro správu rodiny se na tomhle zařízení přihlaste znovu. <button class="link" data-act="acctForgot">Zapomenuté heslo?</button></p>`}
       ${m.t ? (oa && oa.email ? `<p class="small" style="margin-top:10px">E-mail: <b>${esc(oa.email)}</b> – přihlašujete se jím a přijde na něj přihlašovací odkaz. <button class="link" data-act="acctEmail">Změnit</button></p>` : `<div class="notice" style="margin-top:10px">${ic('lock')}<div class="grow"><b>Doplňte e-mail</b><p class="small mut">Pak se jím budete přihlašovat a když se vám aplikace odhlásí, přijde vám přihlašovací odkaz.</p></div><button class="btn sm" data-act="acctEmail">Doplnit</button></div>`) : ''}
       <div class="row wrap" style="margin-top:12px">${m.t ? '' : `<button class="btn" data-act="acctLogin">Přihlásit znovu</button>`}<button class="btn ghost" data-act="syncNow">Synchronizovat teď</button>${m.t ? '<button class="btn ghost" data-act="acctPw">Změnit heslo</button>' : ''}${m.t && m.rec ? '<button class="btn ghost" data-act="acctRec">Nový záchranný kód</button>' : ''}<button class="btn ghost" data-act="acctOut">Odhlásit se</button></div>
-      ${isAdmin() ? `<p class="small mut" style="margin-top:12px">Jste správce: u každého člena nahoře je <b>Přístupy</b> – pozvánka e-mailem, přihlášení a co smí.</p><button class="link" data-act="acctMerge" style="margin-top:6px">Sloučit dva členy</button>` : ''}</section>`;
+      ${isAdmin() ? `<p class="small mut" style="margin-top:12px">Jste správce: u každého člena nahoře je <b>Přístupy</b> – pozvánka e-mailem, přihlášení a co smí.</p>${canMerge() ? '<button class="link" data-act="acctMerge" style="margin-top:6px">Sloučit dva členy</button>' : ''}` : ''}</section>`;
     const fam = Sync.linked && accts().length;
     return `<section class="card sec synccard"><h2>Přihlášení</h2><p class="mut small" style="margin-top:4px">${fam ? 'V rodině už účty jsou. Přihlaste se e-mailem nebo jménem – účet vám založí správce rodiny pozvánkou na e-mail.' : 'Přihlaste se, nebo založte novou rodinu (jméno, e-mail a heslo). Budete správce a ostatní pozvete e-mailem.'}</p><div class="row wrap" style="margin-top:12px"><button class="btn" data-act="acctLogin">Přihlásit se</button>${fam ? '' : '<button class="btn ghost" data-act="acctNew">Založit novou rodinu</button>'}${Sync.linked ? '<button class="btn ghost" data-act="syncNow">Synchronizovat teď</button>' : ''}</div>${Sync.linked && st ? `<p class="small mut" style="margin-top:8px">${st}</p>` : ''}</section>`;
   }
@@ -969,5 +938,5 @@ const Acct = (() => {
     noacct() { lsSet('jx1:noacct', '1'); render(); }
   };
   const canShop = p => can('nakup', p) || can('nakupVl', p);
-  return { acts, init, mine, can, canShop, ownProf, isAdmin, foreign, peeking, peekHTML, mayOpen, canSwitch, switchBtn, openAs, guard, guardTxt, loginOf, refresh, accounts: accts, acctOf, defCan, noticeHTML, cardHTML, memberBtn, shopFollow, norm, showL, openLink, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
+  return { acts, init, mine, can, canShop, ownProf, isAdmin, foreign, mayOpen, canSwitch, switchBtn, openAs, canEdit, canRename, canDelete, canMerge, canAdult, guard, guardTxt, loginOf, refresh, accounts: accts, acctOf, defCan, noticeHTML, cardHTML, memberBtn, shopFollow, norm, showL, openLink, AREAS, _: { keys, seal, unseal, passErr, absorb, combine, joinPrep, login, put, refreshMe, recover, fresh, recSave, freshable } };
 })();

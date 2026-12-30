@@ -79,7 +79,6 @@ function shellHTML(p) {
     <button class="avbtn" data-act="tab" data-tab="me" aria-label="Můj profil: ${esc(p.name)}">${avatar(p)}</button>
     ${hub && typeof Tema !== 'undefined' ? Tema.decoHTML(p) : ''}
   </header>
-  ${Acct.peekHTML()}
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
     ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' || k === 'fitness' || k === 'prace' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
@@ -186,7 +185,7 @@ function renderPicker(root) {
   const ps = profilesList();
   root.innerHTML = `<div class="welcome" style="display:block;max-width:900px"><div class="brand">${trainLogo()}<span>${APP_NAME}</span></div>${V.pickMsg ? `<p class="note-box" style="margin-top:14px">${esc(V.pickMsg)}</p>` : V.after === 'shop' ? '<p class="note-box" style="margin-top:14px">Vyberte, kdo jste – pak se otevře nákupní seznam.</p>' : ''}<div class="picker-head">${mascot('wink', 84, 'bob')}<h1>Kdo jste?</h1></div>
   <div class="pcards">${ps.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}">${avatar(p, 'lg')}<b>${esc(p.name)}</b>${Acct.mayOpen(p.id) ? '' : `<span class="meta pclock">${ic('lock')} zamčeno</span>`}<span class="meta"><span style="color:#e8590c">${ic('flame')}${liveStreak(p)}</span><span>${todayXP(p)} z ${p.goal} XP</span></span><span class="meta">${p.langs.map(flag).join(' ')}</span></button>`).join('')}
-  ${!Acct.mine() || (Acct.can('rodina') && !Acct.foreign()) ? `<button class="pcard add" data-act="newProfile">${ic('plus')}<b>Přidat člena</b></button>` : ''}</div>${V.pick && CUR() ? `<div style="margin-top:18px"><button class="btn ghost" data-act="unpick">${ic('back')} Zpět</button></div>` : ''}</div>`;
+  ${!Acct.mine() ? `<button class="pcard add" data-act="newProfile">${ic('plus')}<b>Přidat člena</b></button>` : ''}</div>${V.pick && CUR() ? `<div style="margin-top:18px"><button class="btn ghost" data-act="unpick">${ic('back')} Zpět</button></div>` : ''}</div>`;
 }
 
 /* ---------- Rozcestník předmětů (nový předmět = nová položka v SUBJECTS) ---------- */
@@ -659,7 +658,7 @@ function dlgPrompt(title, text, note) {
 /* ---------- Rodina ---------- */
 function vFamily(p) {
   const ws = weekStart(), left = 6 - (dayNum() - ws), goal = S.family.goal || 600, total = familyWeek(), won = S.family.won.includes(ws);
-  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.showL(Acct.loginOf(x.id))) : ''}</span></div>${Acct.can('rodina') ? `<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="Upravit ${esc(x.name)}">${ic('edit')}</button>` : ''}<div class="mbtns">${Acct.memberBtn(x)}${Acct.switchBtn(x)}</div></div>`;
+  const mem = x => `<div class="mrow${x.id === p.id ? ' me' : ''}">${avatar(x)}<div class="grow"><b>${esc(x.name)}</b><span class="small mut">${AGES[x.age]}${x.id === p.id ? ' · toto zařízení' : ''}${Acct.loginOf(x.id) ? ' · přihlašuje se jako ' + esc(Acct.showL(Acct.loginOf(x.id))) : ''}</span></div>${Acct.canEdit(x) ? `<button class="icon-btn" data-act="editProfile" data-id="${x.id}" aria-label="${x.id === p.id ? 'Upravit můj profil' : 'Upravit: ' + esc(x.name)}">${ic('edit')}</button>` : ''}<div class="mbtns">${Acct.memberBtn(x)}${Acct.switchBtn(x)}</div></div>`;
   return `<h1>Rodina</h1>
   <section class="sec" style="margin-top:14px"><div class="mlist">${profilesList().map(mem).join('')}</div>
   ${Sync.ready && Acct.mine() ? `<p class="small mut" style="margin-top:8px">${Acct.isAdmin() ? 'Každému nastavte přihlášení a co smí tlačítkem <b>Přístupy</b>.' : 'Přihlášení a práva členů nastavuje správce rodiny.'}</p>` : ''}
@@ -771,23 +770,26 @@ function vMe(p) {
     <div class="card stack"><h3>${ic('device')} Instalace a offline</h3>${inst}<p class="small mut">${PWA.persisted ? 'Úložiště je trvalé, prohlížeč data sám nesmaže.' : 'Postup se ukládá v tomto zařízení.'}${navigator.onLine === false ? ' Teď jste offline – funguje vše kromě AI.' : ''}</p></div>
     <div class="card stack"><h3>${ic('cloud')} Záloha postupu</h3><p class="small mut">${S.family.lastBackup ? 'Poslední záloha ' + esc(ago(S.family.lastBackup)) + '.' : 'Zatím žádná záloha.'} Záloha obsahuje všechny členy na tomto zařízení.</p><div class="row wrap"><button class="btn sm" data-act="backup">Zálohovat</button><button class="btn sm ghost" data-act="restore">Obnovit</button></div></div>
     ${driveHTML()}
-  </div><button class="link" data-act="wipe" style="margin-top:10px">Smazat všechna data v tomto zařízení</button></section>`;
+  </div>${Acct.mine() ? '' : '<button class="link" data-act="wipe" style="margin-top:10px">Smazat všechna data v tomto zařízení</button>'}</section>`;
 }
 
 /* ---------- dialogy ---------- */
+/* profil si upravuje každý sám; jméno člena s přihlášením se nemění a smazat ho nejde (acct.js: canEdit, canRename, canDelete) */
 function dlgProfile(p, pre) {
+  if (p && !Acct.canEdit(p)) { toast('Profil si každý upravuje sám, na svém zařízení.'); return; }
+  const ren = !p || Acct.canRename(p), ages = Object.entries(AGES).filter(([k]) => k !== 'adult' || Acct.canAdult(p));
   const edit = !!p, cur = p || Object.assign({ name: '', color: COLORS[profilesList().length % COLORS.length], age: profilesList().length ? 'kid' : 'adult', langs: ['de', 'en'], goal: 20 }, pre || {});
   const st = { color: cur.color, age: cur.age, langs: cur.langs.slice(), goal: cur.goal };
-  openDlg(`<h2>${edit ? 'Upravit profil' : 'Nový člen rodiny'}</h2>
-  <label class="field"><span>Jméno</span><input class="inp" id="pfName" maxlength="24" value="${esc(cur.name)}" placeholder="Třeba Ema" autocomplete="off" autofocus></label>
+  openDlg(`<h2${ren ? '' : ' tabindex="-1" autofocus style="outline:none"'}>${edit ? (ren ? 'Upravit profil' : `Upravit profil: ${esc(cur.name)}`) : 'Nový člen rodiny'}</h2>
+  ${ren ? `<label class="field"><span>Jméno</span><input class="inp" id="pfName" maxlength="24" value="${esc(cur.name)}" placeholder="Třeba Ema" autocomplete="off" autofocus></label>` : ''}
   <label class="field"><span>Narozeniny <span class="small mut" style="font-weight:400">– nepovinné, pro kalendář a odpočet</span></span><input class="inp" id="pfBday" maxlength="12" value="${esc(cur.bday ? Kal.showDay(cur.bday) : '')}" placeholder="20. 4. 2012" inputmode="numeric" autocomplete="off"></label>
   <div class="field"><span>Barva</span><div class="swatches" id="pfCol">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Barva ${c}" aria-pressed="${c === st.color}"></button>`).join('')}</div></div>
-  <div class="field"><span>Věk</span><div class="seg" id="pfAge">${Object.entries(AGES).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.age}">${l}</button>`).join('')}</div></div>
+  <div class="field"><span>Věk</span><div class="seg" id="pfAge">${ages.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.age}">${l}</button>`).join('')}</div></div>
   <div class="field"><span>Co se učí</span><div class="seg" id="pfLang">${['de', 'en'].map(l => `<button type="button" data-v="${l}" aria-pressed="${st.langs.includes(l)}">${flag(l)} ${LANGS[l].name}</button>`).join('')}</div></div>
   <div class="field"><span>Denní cíl</span><div class="seg" id="pfGoal">${[[10, 'Lehký · 5 min'], [20, 'Běžný · 10 min'], [30, 'Vážný · 15 min'], [50, 'Intenzivní · 25 min']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === st.goal}">${l}</button>`).join('')}</div></div>
   <label class="pzchk" style="margin-top:14px"><input type="checkbox" id="pfFocus"${focusOn(cur) ? ' checked' : ''}> <b>Režim soustředění (ADHD)</b> <span class="small mut">– méně věcí naráz, krátká kola, odpočet 5 minut</span></label>
   ${edit ? '' : `<div class="field"><span>Odkud začínáte?</span><div class="seg" id="pfStart"><button type="button" data-v="0" aria-pressed="true">Od nuly</button><button type="button" data-v="1" aria-pressed="false">Už něco umím (Duolingo, škola)</button></div></div>`}
-  <div class="acts">${edit && profilesList().length > 1 ? '<button class="btn ghost" id="pfDel" style="margin-right:auto">Smazat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfSave">${edit ? 'Uložit' : 'Vytvořit profil'}</button></div>`, d => {
+  <div class="acts">${edit && Acct.canDelete(p) ? '<button class="btn ghost" id="pfDel" style="margin-right:auto">Smazat</button>' : ''}<button class="btn ghost" data-act="dlgClose">Zrušit</button><button class="btn" id="pfSave">${edit ? 'Uložit' : 'Vytvořit profil'}</button></div>`, d => {
     const press = (box, fn) => box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b, box); });
     press($('#pfCol', d), (b, box) => { st.color = b.dataset.c; $$('button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     press($('#pfAge', d), (b, box) => { st.age = b.dataset.v; $$('button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
@@ -795,7 +797,7 @@ function dlgProfile(p, pre) {
     const pst = $('#pfStart', d); if (pst) press(pst, (b, box) => { st.start = b.dataset.v === '1'; $$('button', box).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     press($('#pfLang', d), b => { const l = b.dataset.v, on = st.langs.includes(l); if (on && st.langs.length === 1) { toast('Aspoň jeden jazyk musí zůstat.'); return; } st.langs = on ? st.langs.filter(x => x !== l) : st.langs.concat(l); b.setAttribute('aria-pressed', String(!on)); });
     $('#pfSave', d).onclick = () => {
-      const name = $('#pfName', d).value.trim();
+      const name = ren ? $('#pfName', d).value.trim() : p.name;
       if (!name) { toast('Napište jméno.'); $('#pfName', d).focus(); return; }
       const bday = Kal.parseDay($('#pfBday', d).value);
       if (bday === null) { toast('Narozeniny napište třeba jako 20. 4. 2012.'); $('#pfBday', d).focus(); return; }
@@ -1090,7 +1092,7 @@ const ACT = {
   dlgClose: () => closeDlg(),
   hiName() { const p = CUR(), i = $('#hiName'), v = i ? i.value.trim().slice(0, 30) : ''; if (!p || !v) { if (i) i.focus(); return; } p.name = v; delete p.auto; touch(p); render(); toast(`Ahoj, ${sklon(v, 5)}!`); },
   /* otevřít člena: kdo má vlastní přihlášení, jen jeho heslem (acct.js) */
-  pick(el) { const id = el.dataset.id; Acct.openAs(id, () => { if (id !== CURPID) { V.ftWho = ''; V.lkWho = ''; } setCur(id); V.pick = false; V.pickMsg = ''; V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); }); },
+  pick(el) { const id = el.dataset.id; Acct.openAs(id, () => { if (id !== CURPID) V.lkWho = ''; setCur(id); V.pick = false; V.pickMsg = ''; V.lang = 'hub'; V.tab = V.after || 'home'; V.after = ''; V.scrollCur = true; V.wq = ''; render(); window.scrollTo(0, 0); }); },
   switch() { if (!Acct.canSwitch()) return; V.pick = true; render(); window.scrollTo(0, 0); },
   unpick() { V.pick = false; render(); window.scrollTo(0, 0); },
   newProfile: () => dlgProfile(),
@@ -1248,7 +1250,7 @@ function openLinks() {
   const last = lsGet('jx1:last'), ps = profilesList();
   if (last && S.profiles[last] && !S.profiles[last].deleted) CURPID = last;
   else if (ps.length === 1) CURPID = ps[0].id;
-  const back = Acct.guard(true);
+  const back = Acct.guard();
   if (CUR()) { V.lang = 'hub'; V.tab = 'home'; }
   render();
   if (back && Acct.guardTxt()) toast(Acct.guardTxt());
