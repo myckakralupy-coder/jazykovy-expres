@@ -24,6 +24,9 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `kal.js` | rodinný kalendář a odpočet (svátky, prázdniny, narozeniny, Kalendář Google) |
 | `lek.js` | léky a vitamíny: rozvrh pro každého, připomínky, hlídání, co se s čím bere, denní součty a limity |
 | `rec.js` | receptář: jídla, smoothie, dezerty a stacky, sbírka receptů, skryté i sdílené recepty |
+| `mot.js`, `mot.css` | Motory: kapitoly krok za krokem, souboj motorů, mapa kolem motoru, dílna a napojení na otázky |
+| `mot3d.js` | 3D modely motorů, převodovky, spojky, diferenciálu a aut (staví se v prohlížeči, nic se nestahuje) |
+| `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
 | `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
 | `fitdata.js`, `fitanim.js`, `fit3d.js` | 208 cviků s popisem, jejich pohyby a 3D trenér, který je předvádí |
 | `fitplay.js`, `fittv.js`, `tv.html` | přehrávač tréninku s hlasem, cvičení na televizi (telefon jako ovladač) |
@@ -63,7 +66,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
 
 - **Přehledy dítěte** (u rodičů a babičky nahoře, Max je má pod dlaždicemi jako „Moje přehledy“): kde dnes je (ve škole, pauza, po škole), průměr známek, čas učení za týden, úkoly a nejbližší písemka. Tlačítka **Přehled**, **Známky**, **Učení** a **Rozvrh** otevřou rovnou danou záložku Školy. Dítě bez rozvrhu má tlačítko **Nastavit**. Dokud v rodině žádné dítě není, nabídne dlaždice Škola **Přidat dítě**.
 - **Dlaždice oblastí** – všechny vždycky, i ty, které ještě nejsou založené (pak ukážou, co je potřeba udělat):
-  - **Učení** – Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
+  - **Učení** – Motory (jak fungují motory a převodovka), Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
   - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou.
   - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
@@ -354,6 +357,18 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
   - *Kdo je ve funkci* (prezident, premiér, předsedové Sněmovny, guvernér ČNB, hlavy USA, Německa, Británie, Francie, Slovenska, papež, Evropská komise) a *kurz eura a dolaru* stahuje server dvakrát denně z veřejných dat (Wikidata, ČNB, záložně ECB) – funkce `expres-obraz` v Supabase, plán `expres-obraz` v pg_cron. Aplikace si je vezme při otevření Být v obraze a pamatuje si je i offline. Nový člověk ve funkci nahradí starou otázku, jen když funkce ujal až po datu posledního ručního ověření (chrání proti zpožděným údajům).
   - *Ostatní aktuality* (minimální mzda, zákony, ceny, sazba ČNB, nová témata) kontroluje a doplňuje jednou měsíčně naplánovaná úloha Clauda: upraví blok `AKT` a otázky `DNES` ve `vo.js`, zkontroluje vše skriptem `node tools/vocheck.js` a nasadí.
   - Ruční úprava: blok `AKT` na začátku `vo.js` (datum `overeno`, složení vlády, novinky) a otázky `DNES`. Po úpravě spusťte `node tools/vocheck.js` a zvyšte číslo `CACHE` v `sw.js`.
+
+## Motory (jak fungují motory a převodovka)
+
+- **Kde:** Učení → Jak věci fungují → **Motory**, nebo Domů → Aplikace. Hlavně pro Maxe, ale otevře to každý.
+- **Kapitoly:** Píst a klika, Čtyřtakt na benzin, Naftový motor, Dvoutakt, Elektromotor, Víc válců, Souboj motorů, Co je kolem motoru, Spojka, Převodovka a Cesta ke kolům. Každá má pár krátkých kroků: nahoře 3D model rozříznutý tak, aby bylo vidět dovnitř, pod ním dvě tři věty a jeden úkol.
+- **Ovládání modelu:** za oranžový čep se dá chytit klika a prstem točit. Tažením vedle se model otáčí, dvěma prsty přibližuje. **Popisky** ukážou názvy dílů, klepnutím na díl se vysvětlí. **Rentgen** zprůhlední blok motoru.
+- **Barvy:** modré kuličky jsou vzduch, zelené benzin, žluté nafta, oranžové hoří, šedé jsou spaliny.
+- **Jízda s řazením:** spojka, brzda, plyn a řadicí páka, osm úkolů od nastartování po rozjezd do kopce. Benzin, nafta, automat i elektro. Když se spojka pustí moc rychle, motor chcípne; když se řadí bez spojky, zaskřípe to. Krátké klepnutí na spojku ji nechá sešlápnutou. Na počítači fungují klávesy A, S, D, 1–5, R, N a Enter.
+- **Dílna:** 14 závad. Podle příznaků a modelu se hledá příčina, vždy s vysvětlením.
+- **Zkouška mechanika:** 111 otázek z deseti témat, test na známku a slovníček dílů.
+- **Zvuk** se vypíná nahoře v kapitole. Motory se počítají v telefonu, nejsou to nahrávky. Vše funguje i bez internetu.
+- Za každý úkol jsou body do denního cíle, čas v Motorech se počítá do času učení.
 
 ## Poznávačka ptáků (přírodopis)
 

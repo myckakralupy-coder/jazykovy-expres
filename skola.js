@@ -485,7 +485,7 @@ const Skola = (() => {
     return h;
   }
   /* záložka Učení: kolik a jak často (jen opravdové učení) + pokrok v aplikaci */
-  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé', vo: 'Být v obraze', pis: 'Test z poznámek' };
+  const SUBN = { de: 'Němčina', en: 'Angličtina', ma: 'Matematika', cz: 'Čeština', dj: 'Dějepis', pr: 'Přírodopis', cd: 'Čeština pro dospělé', vo: 'Být v obraze', mo: 'Motory', pis: 'Test z poznámek' };
   function chartHTML(days) {
     const W = 336, H = 150, pad = 22, bw = Math.floor((W - 8) / days.length) - 4, max = Math.max(15 * 60, ...days.map(x => x.sec)), goal = 15 * 60;
     const y = v => H - pad - Math.round((H - pad - 12) * v / max), DN = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];

@@ -819,7 +819,7 @@ const QUIZ = (() => {
       return `<h1 class="ph1">${esc(L.testH)}</h1><div class="card"><p>Otázky bez nápovědy, výsledek se ukáže až na konci – se známkou a vysvětlením u každé odpovědi. Během testu se můžeš vracet zpět.</p>${nSeg(p)}
         <div class="row wrap" style="margin-top:12px">${now ? `<button class="btn" data-act="${A}Test" data-id="${now}">${ic('check')} Test: ${esc(TOP[now].t)}</button>` : ''}<button class="btn${now ? ' ghost' : ''}" data-act="${A}Test">${ic('check')} Test ze všeho</button></div>
         <h3 style="margin-top:16px">Test z celé kapitoly</h3><div class="chips tchs" style="margin-top:8px">${CHS.map((c, i) => `<button class="pill" data-act="${A}TestCh" data-ch="${i}">${ic('check')} ${esc(c.t)}</button>`).join('')}</div>
-        <p class="small mut" style="margin-top:10px">Test z jednoho tématu spustíš i u tématu na stránce Témata.</p></div>
+        <p class="small mut" style="margin-top:10px">${L.testTip || 'Test z jednoho tématu spustíš i u tématu na stránce Témata.'}</p></div>
         <h2 style="margin-top:20px">Moje testy</h2>${ts.length ? `<div class="thist">${ts.map(t => `<div class="trow"><span class="grade sm g${t.grade}">${t.grade}</span><span class="grow"><b>${t.pts} z ${t.max} bodů${t.topic && TOP[t.topic] ? ' · ' + esc(TOP[t.topic].t) : t.ch != null && CHS[t.ch] ? ' · ' + esc(CHS[t.ch].t) : ''}</b><span class="mut small">${esc(ago(t.at))}</span></span></div>`).join('')}</div>` : '<p class="mut">Zatím žádný test.</p>'}`;
     }
     function vSheet() {
