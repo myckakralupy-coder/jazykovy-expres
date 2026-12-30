@@ -1,8 +1,9 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v81';
+const CACHE = 'expres-v82';
 const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'rz.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'fit.css', 'fit3d.js', 'fitanim.js', 'fitdata.js', 'fit.js', 'fitplay.js', 'fitdech.js', 'fitjidlo.js', 'fithod.js', 'fittv.js', 'mot.css', 'mot3d.js', 'motzvuk.js', 'motdata.js', 'motmapa.js', 'motjizda.js', 'mot.js', 'three.min.js', 'tema.js', 'souhrn.js', 'hledat.js', 'pocasi.js', 'upoz.js', 'pis.js', 'prace.js', 'odesilani.js', 'ui.js', 'duo.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
+  'mot/pist.webp', 'mot/ctyr.webp', 'mot/nafta.webp', 'mot/dva.webp', 'mot/elektro.webp', 'mot/souboj.webp', 'mot/valce.webp', 'mot/okoli.webp', 'mot/spojka.webp', 'mot/prevody.webp', 'mot/kola.webp', 'mot/jizda.webp',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-ext-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-ext-600-normal.woff2',
   'fonts/figtree-latin-700-normal.woff2', 'fonts/figtree-latin-ext-700-normal.woff2', 'fonts/figtree-latin-800-normal.woff2', 'fonts/figtree-latin-ext-800-normal.woff2',
   'fonts/caveat-latin-700-normal.woff2', 'fonts/caveat-latin-ext-700-normal.woff2'];

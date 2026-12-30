@@ -25,6 +25,7 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `lek.js` | léky a vitamíny: rozvrh pro každého, připomínky, hlídání, co se s čím bere, denní součty a limity |
 | `rec.js` | receptář: jídla, smoothie, dezerty a stacky, sbírka receptů, skryté i sdílené recepty |
 | `mot.js`, `mot.css` | Motory: kapitoly krok za krokem, souboj motorů, mapa kolem motoru, dílna a napojení na otázky |
+| `mot/` | obrázky kapitol Motorů (vykreslené z týchž 3D modelů) |
 | `mot3d.js` | 3D modely motorů, převodovky, spojky, diferenciálu a aut (staví se v prohlížeči, nic se nestahuje) |
 | `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
 | `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
