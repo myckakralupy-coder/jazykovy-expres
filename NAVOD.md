@@ -28,6 +28,8 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `mot/` | obrázky kapitol Motorů (vykreslené z týchž 3D modelů) |
 | `mot3d.js` | 3D modely motorů, převodovky, spojky, diferenciálu a aut (staví se v prohlížeči, nic se nestahuje) |
 | `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
+| `vyz.js`, `vyz.css` | Výživa: témata, pomůcky na vyzkoušení, doplňky, hra Pravda, nebo mýtus a seznam dílů |
+| `vyzdata.js`, `vyzobr.js` | obsah Výživy (témata, doplňky, otázky, díly podcastu) a její kresby |
 | `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
 | `fitdata.js`, `fitanim.js`, `fit3d.js` | 208 cviků s popisem, jejich pohyby a 3D trenér, který je předvádí |
 | `fitplay.js`, `fittv.js`, `tv.html` | přehrávač tréninku s hlasem, cvičení na televizi (telefon jako ovladač) |
@@ -73,6 +75,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
   - **Dárky** – soukromý Dárkovník každého přihlášeného; děti jde mít společné s druhým rodičem.
   - **Fitness** – tréninky podle věku a domácí posilovny, jóga, dech a jídelníček.
+  - **Výživa** – co jíst, co pít a které doplňky mají smysl, stručně a bez pověr.
   - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 - **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
 
@@ -370,6 +373,18 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Zkouška mechanika:** 111 otázek z deseti témat, test na známku a slovníček dílů.
 - **Zvuk** se vypíná nahoře v kapitole. Motory se počítají v telefonu, nejsou to nahrávky. Vše funguje i bez internetu.
 - Za každý úkol jsou body do denního cíle, čas v Motorech se počítá do času učení.
+
+## Výživa (jídlo, pití a doplňky)
+
+- **Kde:** Domů → **Výživa**, Učení → Jídlo a zdraví, nebo Fitness → Jídlo.
+- **Odkud to je:** vlastní stručné shrnutí podcastu Institutu moderní výživy (120 dílů od roku 2019). Obsah je ze 40 dílů, hlavně z posledních dvou let; u ostatních je zatím jen název a odkaz. Záložka **Díly** u každého říká, jestli je zpracovaný celý, z velké části, nebo jen výtah. Když si díly odporují, platí nejnovější, a kde se rada změnila, je to napsané („Dřív říkali / Teď platí“).
+- **Témata:** 20 témat, každé má hlavní sdělení, pár vět, pomůcku na vyzkoušení, jeden mýtus a malý úkol. Pod tématem jsou odkazy na díly, ze kterých je.
+- **Pomůcky:** slož si talíř, kolik bílkovin, vláknina za den, kostky cukru v pití, poslední káva podle spánku, tlak, prohlídky podle věku, test ze židle, svačina na tři, pět chyb v kuchyni a další.
+- **Doplňky:** Základ, Podle potřeby, Zbytečné a Pozor. U každého kolik, v jaké formě, kdy, co nekupovat a na co si dát pozor, s limity evropského úřadu EFSA. Tlačítko **Beru** přidá doplněk na vlastní polici; ta ukáže, co má smysl a co se dá přestat kupovat. Polici vidí jen ten, komu patří.
+- **Děti** mají vlastní verzi: žádné dávky doplňků, hubnutí ani alkohol, místo prášků normální jídlo.
+- **Pravda, nebo mýtus?** jsou kola po deseti tvrzeních (karta se dá přetáhnout prstem). Chyby se vrací, dokud je člověk neumí. K tomu otázky podle témat a test na známku.
+- Podcast sponzoruje výrobce doplňků, aplikace to u doplňků píše. Lékaře nenahrazuje.
+- **Doplnit nový díl:** témata `TEM`, doplňky `DOP`, otázky a seznam `DILY` jsou ve `vyzdata.js`. Po úpravě zvyšte číslo `CACHE` v `sw.js`.
 
 ## Poznávačka ptáků (přírodopis)
 

@@ -5,7 +5,7 @@
 const Hledat = (() => {
   let res = [], timer = 0;
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Motory', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
+  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Výživa', 'Motory', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
   const MAX = { Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
   const goTab = tab => () => { V.lang = 'hub'; V.tab = tab; render(); window.scrollTo(0, 0); };
   const act = (name, data) => () => { const el = document.createElement('button'); Object.assign(el.dataset, data || {}); if (ACT[name]) ACT[name](el); };
@@ -39,6 +39,12 @@ const Hledat = (() => {
       const K = { pist: 'setrvačník ojnice kliková hřídel válec', ctyr: 'benzinový motor čtyřdobý ventil vačka svíčka jiskra', nafta: 'diesel dieselový vznětový vstřikovač žhavicí', dva: 'dvoudobý motorová pila moped křovinořez olej', elektro: 'elektrický elektroauto magnet cívka rekuperace', souboj: 'porovnání účinnost zvuk', valce: 'čtyřválec šestiválec v8', okoli: 'olej chlazení turbo výfuk alternátor startér baterie rozvody katalyzátor', spojka: 'rozjezd pedál', prevody: 'řazení ozubená kola zpátečka automat', kola: 'diferenciál pohon poloosa 4x4' };
       const m = (t, s, a, d, kw) => add('Motory', t, s, 'motor', then(act('subj', { id: 'mo' }), act(a, d)), 'motor motory auto ' + kw);
       for (const k of MOTORY.KAP) m(k.n, k.d, 'moKap', { id: k.id }, K[k.id] || ''); m('Jízda s řazením', 'spojka, plyn a řadicí páka', 'moHra', { id: 'jizda' }, 'převodovka řidič simulátor hra'); m('Dílna', 'poznej, co se porouchalo', 'moHra', { id: 'dilna' }, 'závada oprava mechanik kontrolka');
+    }
+    if (typeof VYZIVA !== 'undefined') {
+      const w = VYZIVA.kdo(p), z = act('subj', { id: 'vy' }), v = (t, s, f, kw) => add('Výživa', t, s, 'plate', then(z, f), 'výživa jídlo zdraví podcast ' + kw);
+      for (const t of VYZIVA.temata(w)) { const x = VYZIVA.TX(t, w); v(x.n, x.k, act('vyTema', { id: t.id }), x.h); }
+      if (!w.kid) for (const x of VyzData.DOP) v(x.n, x.t === 'n' ? 'doplněk · zbytečné' : x.t === 'x' ? 'doplněk · pozor' : 'doplněk · ' + x.kolik, act('vyDopl', { id: x.id }), 'doplněk doplňky stravy ' + (x.s || '') + ' ' + (x.na || ''));
+      v('Pravda, nebo mýtus?', 'hra o jídle', act('vyHra'), 'kvíz pověry');
     }
     if (typeof Pz !== 'undefined') add('Aplikace', 'Poznávačka ptáků', 'přírodopis', 'eye', act('pzOpen', { m: 'home' }), 'ptáci');
     /* nastavení */

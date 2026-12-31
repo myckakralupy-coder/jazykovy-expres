@@ -1,7 +1,7 @@
 /* Rodinný expres – offline režim. Po prvním otevření má aplikace všechny soubory v telefonu.
    Při změně souborů zvyšte číslo verze, aby si telefony stáhly novou verzi. */
-const CACHE = 'expres-v82';
-const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'rz.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'fit.css', 'fit3d.js', 'fitanim.js', 'fitdata.js', 'fit.js', 'fitplay.js', 'fitdech.js', 'fitjidlo.js', 'fithod.js', 'fittv.js', 'mot.css', 'mot3d.js', 'motzvuk.js', 'motdata.js', 'motmapa.js', 'motjizda.js', 'mot.js', 'three.min.js', 'tema.js', 'souhrn.js', 'hledat.js', 'pocasi.js', 'upoz.js', 'pis.js', 'prace.js', 'odesilani.js', 'ui.js', 'duo.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
+const CACHE = 'expres-v83';
+const CORE = ['./', 'index.html', 'config.js', 'course.js', 'core.js', 'lesson.js', 'art.js', 'fun.js', 'math.js', 'quiz.js', 'cz.js', 'dj.js', 'pr.js', 'vo.js', 'pz.js', 'tm.js', 'shop.js', 'skola.js', 'baka.js', 'acct.js', 'uk.js', 'rz.js', 'dk.js', 'kal.js', 'priv.js', 'lek.js', 'rec.js', 'fit.css', 'fit3d.js', 'fitanim.js', 'fitdata.js', 'fit.js', 'fitplay.js', 'fitdech.js', 'fitjidlo.js', 'fithod.js', 'fittv.js', 'mot.css', 'mot3d.js', 'motzvuk.js', 'motdata.js', 'motmapa.js', 'motjizda.js', 'mot.js', 'vyz.css', 'vyzobr.js', 'vyzdata.js', 'vyz.js', 'three.min.js', 'tema.js', 'souhrn.js', 'hledat.js', 'pocasi.js', 'upoz.js', 'pis.js', 'prace.js', 'odesilani.js', 'ui.js', 'duo.js', 'live.js', 'foto.js', 'remind.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/nakup-96.png',
   'mot/pist.webp', 'mot/ctyr.webp', 'mot/nafta.webp', 'mot/dva.webp', 'mot/elektro.webp', 'mot/souboj.webp', 'mot/valce.webp', 'mot/okoli.webp', 'mot/spojka.webp', 'mot/prevody.webp', 'mot/kola.webp', 'mot/jizda.webp',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-ext-400-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-ext-600-normal.woff2',
@@ -53,7 +53,7 @@ self.addEventListener('push', e => {
     try { const c = await caches.open('jx-keep-notify'), r = await c.match('state'); if (r) st = await r.json(); } catch (x) { /* nic */ }
     const h = new Date().getHours(), today = new Date().toLocaleDateString('sv-SE'), done = st.day === today && st.xp >= st.goal;
     const nm = st.voc || st.name, hi = nm ? nm + ', ' : '';   /* oslovení v 5. pádě: Babičko, … */
-    const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', cd: 'třeba jedno téma z češtiny', dj: 'třeba jedno téma z dějepisu', pr: 'třeba jedno téma z přírodopisu', vo: 'třeba jedno téma z Být v obraze', mo: 'třeba jednu kapitolu z Motorů', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
+    const tips = { ma: 'třeba Učení na test z matiky', cz: 'třeba jedno téma z češtiny', cd: 'třeba jedno téma z češtiny', dj: 'třeba jedno téma z dějepisu', pr: 'třeba jedno téma z přírodopisu', vo: 'třeba jedno téma z Být v obraze', mo: 'třeba jednu kapitolu z Motorů', vy: 'třeba jedno téma z Výživy', de: 'třeba jednu lekci němčiny', en: 'třeba jednu lekci angličtiny' };
     let title, body;
     if (done) { title = 'Dnes máš splněno 🎉'; body = 'Denní cíl je hotový. Jestli chceš, můžeš si ještě něco zopakovat.'; }
     else if (st.day === today && st.xp > 0) { title = 'Ještě kousek 💪'; body = `${hi}dnes máš ${st.xp} z ${st.goal} XP. Ještě jedna lekce a cíl je splněný.`; }

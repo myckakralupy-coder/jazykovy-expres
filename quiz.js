@@ -850,7 +850,7 @@ const QUIZ = (() => {
     }
     return {
       tabs, badge, acts, summary, views: { [T3[0]]: vHome, [T3[1]]: vTest, [T3[2]]: vSheet }, isTab: t => T3.includes(t), id: C.id,
-      findTopics, scoreTopics, TOP, CHS, practice, practiceAll, ask, canAsk, howTo, learn, isOpen: () => !!SE, chapterOf: id => (CHS.find(c => c.topics.includes(id)) || {}).t || '', txt: L, info: C.info || {},
+      findTopics, scoreTopics, TOP, CHS, practice, practiceAll, mix, ask, canAsk, howTo, learn, isOpen: () => !!SE, chapterOf: id => (CHS.find(c => c.topics.includes(id)) || {}).t || '', txt: L, info: C.info || {},
       _: { TOP, itemsFor, findTopics, scoreTopics, whyNot, se: () => SE, all: C.all, gen: C.gen || {}, qk, poolOf, known, passLeft, allGo, asksOf, hitsOf, stemsOf, lStations, lGap, lEvents, lPairs, lQuestion, learnGo, planHTML }
     };
   }

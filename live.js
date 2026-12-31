@@ -46,7 +46,7 @@ const Live = (() => {
 
   /* ---------- kdo jsem a co dělám ---------- */
   function me() { const p = CUR(); return p ? { pid: p.id, name: p.name, color: p.color } : { pid: '', name: 'Rodina', color: '#6b7280' }; }
-  const SUBJ = { ma: 'Matematika', cz: 'Čeština', cd: 'Čeština pro dospělé', dj: 'Dějepis', pr: 'Přírodopis', de: 'Němčina', en: 'Angličtina', hub: 'Rozcestník' };
+  const SUBJ = { ma: 'Matematika', cz: 'Čeština', cd: 'Čeština pro dospělé', dj: 'Dějepis', pr: 'Přírodopis', de: 'Němčina', en: 'Angličtina', vo: 'Být v obraze', mo: 'Motory', vy: 'Výživa', hub: 'Rozcestník' };
   function activity() {
     const lx = $('#layer .lx:not(.livev)'), b = lx && lx.querySelector('.bar i');
     return { subj: V.lang, where: SUBJ[V.lang] || '', title: lx ? lx.getAttribute('aria-label') || '' : '', live: !!lx, bar: b ? Math.round(parseFloat(b.style.width) || 0) : 0 };
@@ -231,7 +231,7 @@ const Live = (() => {
   }
   function dlgCzTask(subj) {
     const sj = QMODS.includes(subj) ? subj : 'cz', M = MODS[sj];
-    openDlg(`<h2>Poslat téma k procvičení</h2><p class="small mut">Otevře se mu procvičování vybraného tématu s vysvětlením u každé otázky.</p><div class="chips" style="margin-top:10px">${QMODS.map(id => `<button type="button" class="pill${id === sj ? ' on' : ''}" data-sj="${id}" aria-pressed="${id === sj}">${MODS[id].badge()} ${esc(MODS[id].name)}</button>`).join('')}</div><div class="chips" style="margin-top:12px">${Object.entries(M.TOP).map(([id, T]) => `<button type="button" class="pill" data-t="${id}">${esc(T.t)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+    openDlg(`<h2>Poslat téma k procvičení</h2><p class="small mut">Otevře se mu procvičování vybraného tématu s vysvětlením u každé otázky.</p><div class="chips" style="margin-top:10px">${QMODS.map(id => `<button type="button" class="pill${id === sj ? ' on' : ''}" data-sj="${id}" aria-pressed="${id === sj}">${MODS[id].badge()} ${esc(MODS[id].name)}</button>`).join('')}</div><div class="chips" style="margin-top:12px">${Object.entries(M.TOP).filter(([, T]) => !T.ad).map(([id, T]) => `<button type="button" class="pill" data-t="${id}">${esc(T.t)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
       d.querySelectorAll('[data-sj]').forEach(b => { b.onclick = () => { closeDlg(); dlgCzTask(b.dataset.sj); }; });
       d.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { closeDlg(); sendTask({ subj: sj, topic: b.dataset.t }, `${M.name}: ${M.TOP[b.dataset.t].t}`); }; });
     }, 'Poslat téma');
