@@ -449,5 +449,8 @@ const Mot3D = (() => {
   }
   function uklid(G) { G.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
 
-  return { load, hasGL, Stage, STAV, PREV, pomer, PORADI, _: { pistY, mod } };
+  /* stavební díly pro další modely (Hodinky): volat až po load() */
+  const h = () => { if (!M) mats(); return { T, M, D, PI2, cl, mix, ss, mod, V3, sh, dira, kruh, ext, box, valec, osaZ, osaX, osy, at, soustr, trubka, ozub, part, cedule, nastav }; };
+
+  return { load, hasGL, Stage, STAV, PREV, pomer, PORADI, h, _: { pistY, mod } };
 })();

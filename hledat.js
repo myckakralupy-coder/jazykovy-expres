@@ -5,7 +5,7 @@
 const Hledat = (() => {
   let res = [], timer = 0;
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Výživa', 'Motory', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
+  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Výživa', 'Motory', 'Hodinky', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
   const MAX = { Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
   const goTab = tab => () => { V.lang = 'hub'; V.tab = tab; render(); window.scrollTo(0, 0); };
   const act = (name, data) => () => { const el = document.createElement('button'); Object.assign(el.dataset, data || {}); if (ACT[name]) ACT[name](el); };
@@ -39,6 +39,10 @@ const Hledat = (() => {
       const K = { pist: 'setrvačník ojnice kliková hřídel válec', ctyr: 'benzinový motor čtyřdobý ventil vačka svíčka jiskra', nafta: 'diesel dieselový vznětový vstřikovač žhavicí', dva: 'dvoudobý motorová pila moped křovinořez olej', elektro: 'elektrický elektroauto magnet cívka rekuperace', souboj: 'porovnání účinnost zvuk', valce: 'čtyřválec šestiválec v8', okoli: 'olej chlazení turbo výfuk alternátor startér baterie rozvody katalyzátor', spojka: 'rozjezd pedál', prevody: 'řazení ozubená kola zpátečka automat', kola: 'diferenciál pohon poloosa 4x4' };
       const m = (t, s, a, d, kw) => add('Motory', t, s, 'motor', then(act('subj', { id: 'mo' }), act(a, d)), 'motor motory auto ' + kw);
       for (const k of MOTORY.KAP) m(k.n, k.d, 'moKap', { id: k.id }, K[k.id] || ''); m('Jízda s řazením', 'spojka, plyn a řadicí páka', 'moHra', { id: 'jizda' }, 'převodovka řidič simulátor hra'); m('Dílna', 'poznej, co se porouchalo', 'moHra', { id: 'dilna' }, 'závada oprava mechanik kontrolka');
+    }
+    if (typeof HODINKY !== 'undefined') {
+      const h = (t, s, f, kw) => add('Hodinky', t, s, 'watch', then(act('subj', { id: 'ho' }), f), 'hodinky hodiny ručičky čas ' + kw);
+      for (const k of HODINKY.LEK) h(k.n, k.d, act('hoLek', { id: k.id }), 'kolik je hodin čtení hodin'); for (const k of HODINKY.STR) h(k.n, k.d, act('hoStr', { id: k.id }), 'strojek jak fungují uvnitř'); for (const u of HODINKY.URO) h('Trénink: ' + u.n.toLowerCase(), u.d, act('hoTre', { id: u.id }), 'procvičit'); h('Minutovka', 'kolik hodin přečteš za minutu', act('hoMin'), 'rekord hra'); h('Dílna hodinek', 'co je s nimi?', act('hoDil'), 'závada oprava hodinář');
     }
     if (typeof VYZIVA !== 'undefined') {
       const w = VYZIVA.kdo(p), z = act('subj', { id: 'vy' }), v = (t, s, f, kw) => add('Výživa', t, s, 'plate', then(z, f), 'výživa jídlo zdraví podcast ' + kw);

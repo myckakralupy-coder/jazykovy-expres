@@ -28,6 +28,8 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `mot/` | obrázky kapitol Motorů (vykreslené z týchž 3D modelů) |
 | `mot3d.js` | 3D modely motorů, převodovky, spojky, diferenciálu a aut (staví se v prohlížeči, nic se nestahuje) |
 | `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
+| `hod.js`, `hod.css` | Hodinky: lekce čtení ručiček, trénink, minutovka, strojek zevnitř a hodinářská dílna |
+| `hod3d.js`, `hodcif.js`, `hoddata.js`, `hod/` | 3D strojky (mechanický, automat, na baterku), ciferník s ručičkami, díly, závady, otázky a obrázky kapitol |
 | `vyz.js`, `vyz.css` | Výživa: témata, pomůcky na vyzkoušení, doplňky, hra Pravda, nebo mýtus a seznam dílů |
 | `vyzdata.js`, `vyzobr.js` | obsah Výživy (témata, doplňky, otázky, díly podcastu) a její kresby |
 | `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
@@ -69,7 +71,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
 
 - **Přehledy dítěte** (u rodičů a babičky nahoře, Max je má pod dlaždicemi jako „Moje přehledy“): kde dnes je (ve škole, pauza, po škole), průměr známek, čas učení za týden, úkoly a nejbližší písemka. Tlačítka **Přehled**, **Známky**, **Učení** a **Rozvrh** otevřou rovnou danou záložku Školy. Dítě bez rozvrhu má tlačítko **Nastavit**. Dokud v rodině žádné dítě není, nabídne dlaždice Škola **Přidat dítě**.
 - **Dlaždice oblastí** – všechny vždycky, i ty, které ještě nejsou založené (pak ukážou, co je potřeba udělat):
-  - **Učení** – Motory (jak fungují motory a převodovka), Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
+  - **Učení** – Motory (jak fungují motory a převodovka), Hodinky (jak se čtou ručičky a jak funguje strojek), Jazykový expres (němčina, angličtina), školní předměty pro 7. ročník, pro dospělé Čeština pro dospělé a Být v obraze, focení úloh ze sešitu.
   - **Škola** – rozvrh, úkoly a písemky, plánování učení s babičkou.
   - **Úkoly** – co mají děti udělat a jak pomoct doma; děti úkol potvrdí a odškrtnou.
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
@@ -373,6 +375,17 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Zkouška mechanika:** 111 otázek z deseti témat, test na známku a slovníček dílů.
 - **Zvuk** se vypíná nahoře v kapitole. Motory se počítají v telefonu, nejsou to nahrávky. Vše funguje i bez internetu.
 - Za každý úkol jsou body do denního cíle, čas v Motorech se počítá do času učení.
+
+## Hodinky (ručičkové hodiny a strojek)
+
+- **Kde:** Učení → Jak věci fungují → **Hodinky**, nebo Domů → Aplikace. Hlavně pro Maxe, ale otevře to každý.
+- **Kolik je hodin?** Devět lekcí po malých krocích: malá ručička, velká ručička, obě spolu, těsně před celou, půl, čtvrt a tři čtvrtě, jak se to řekne, odpoledne a kolik zbývá. Nejdřív příklad, pak se ručičky nastavují prstem. Při chybě se ukáže proč, ne jen že je to špatně.
+- **Ukázat čas:** ciferník na volné hraní. Ručičky jdou otáčet a pod nimi je čas napsaný číslem i slovy.
+- **Trénink:** sedm úrovní po deseti hodinách a minutovka na rychlost s vlastním rekordem.
+- **Strojek:** osm kapitol ve 3D: hodinky rozložené na díly, péro, kolečka, proč se hodinová ručička točí dvanáctkrát pomaleji, krok (odkud je tikání), setrvačka, automat a hodinky na baterku. Každá kapitola je na sáhnutí: natahuje se korunka, pouští kotva, točí se kolečky.
+- **Dílna:** osm porouchaných hodinek. Podle příznaku se hledá díl a model se opraví.
+- **Zkouška:** 68 otázek ze sedmi témat, test na známku a slovníček dílů.
+- Počty zubů a rychlosti kol odpovídají skutečným hodinkám. Vše funguje i bez internetu, zvuk jde vypnout.
 
 ## Výživa (jídlo, pití a doplňky)
 
