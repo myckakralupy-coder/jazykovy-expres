@@ -30,8 +30,10 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
 | `hod.js`, `hod.css` | Hodinky: lekce čtení ručiček, trénink, minutovka, strojek zevnitř a hodinářská dílna |
 | `hod3d.js`, `hodcif.js`, `hoddata.js`, `hod/` | 3D strojky (mechanický, automat, na baterku), ciferník s ručičkami, díly, závady, otázky a obrázky kapitol |
-| `dom.js`, `dom.css` | Domácí práce, část Prádlo: vyfotit a roztřídit, vyprat, usušit, visačka, okénko na chybové kódy, hra |
-| `domdata.js`, `domkody.js`, `domobr.js` | pravidla třídění, programy, skvrny a otázky, chybové kódy pračky a sušičky, kresby oblečení a symbolů |
+| `dom.js`, `dom.css` | Domácí práce: společný základ, část Prádlo (vyfotit a roztřídit, vyprat, usušit, visačka), okénko na chybové kódy a hry |
+| `domdata.js`, `domkody.js`, `domobr.js` | pravidla třídění, programy, skvrny a otázky, chybové kódy a jejich hledání, kresby oblečení a symbolů |
+| `kuch.js`, `kuch.css` | Domácí práce, část Kuchyň: trouba, myčka, varná deska a robot krok za krokem, cvičné panely, vaření receptů s robotem |
+| `kuchdata.js`, `kuchobr.js` | tabulky a návody pro stroje v kuchyni, jejich kódy a otázky, kresby strojů a nádobí |
 | `domfoto.js`, `domsit.bin` | rozpoznání prádla z fotky přímo v telefonu (barvy počítá program, druh malá neuronová síť) |
 | `vyz.js`, `vyz.css` | Výživa: témata, pomůcky na vyzkoušení, doplňky, hra Pravda, nebo mýtus a seznam dílů |
 | `vyzdata.js`, `vyzobr.js` | obsah Výživy (témata, doplňky, otázky, díly podcastu) a její kresby |
@@ -80,7 +82,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
   - **Dárky** – soukromý Dárkovník každého přihlášeného; děti jde mít společné s druhým rodičem.
   - **Fitness** – tréninky podle věku a domácí posilovny, jóga, dech a jídelníček.
-  - **Domácí práce** – prádlo: kam co patří, jak vyprat a usušit, co hlásí pračka a sušička.
+  - **Domácí práce** – prádlo a kuchyň: jak vyprat, usušit, upéct, uvařit a naplnit myčku, co stroje hlásí.
   - **Výživa** – co jíst, co pít a které doplňky mají smysl, stručně a bez pověr.
   - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 - **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
@@ -169,7 +171,7 @@ Na dlaždicích je vidět, co je nového: kolik je na nákupním seznamu, kdo je
 - **Co chybí:** u každé suroviny je vidět **✓ doma**, **🛒 v nákupu** nebo **chybí**. Klepnutím se stav přepne (doma ↔ došlo). **Chybí N – do nákupu** pošle na nákupní seznam jen to, co doma není – rovnou jako do obchodu: „2 lžíce oleje“ přijde jako „Olej“, „200 g munga“ jako „Mungo 200 g“. Základy (sůl, pepř, olej, cukr, mouka, ocet, kmín, majoránka, oregano, skořice) se berou jako doma, dokud u nich neklepnete „došlo“.
 - **🧺 Doma máme:** spíž, podle které recepty poznají, co chybí. Co v Nákupu odškrtnete jako koupené (kromě drogerie), přidá se samo; co se koupilo v posledních 14 dnech, bere se jako doma.
 - **🍽️ Co uvaříme?** (nahoře v Receptáři): **🙋 Přání** – kdo by si co dal (recept nebo vlastní text, třeba „sushi“); ostatní se přidají **👍**. Pod tím návrhy podle přání, oblíbených, toho, co je doma, a svátků – co se vařilo v posledních dnech, jde dozadu. U návrhu je rovnou **Chybí N – do nákupu**. **✓ Uvařeno** přání splní a zapíše, kdy se jídlo vařilo. Nejsilnější přání je vidět i na dlaždici na Domů.
-- **🤖 Monsieur Cuisine smart:** recepty se štítkem **MC** mají kroky pro hrnec s názvy (program, REVERSE, čas, teplota, stupeň) v mezích přístroje: s teplotou jen stupeň 1–3, Opékání nejvýš 500 g a 14 minut, hnětení nejvýš 2 minuty, plnit do 3 l. U receptu je hlídání počtu porcí (kolik se do nádoby vejde) a tipy pro úzkou vysokou nádobu. Filtr **Monsieur Cuisine**.
+- **🤖 Monsieur Cuisine smart:** recepty se štítkem **MC** mají kroky pro hrnec s názvy (program, REVERSE, čas, teplota, stupeň) v mezích přístroje: s teplotou jen stupeň 1–3, Opékání nejvýš 500 g a 14 minut, hnětení nejvýš 4 minuty (tekuté těsto 6), plnit do 3 l. Tlačítko **Vařit krok za krokem** ukáže u každého kroku, co na robotu zmáčknout. U receptu je hlídání počtu porcí (kolik se do nádoby vejde) a tipy pro úzkou vysokou nádobu. Filtr **Monsieur Cuisine**.
 - **Do Monsieur Cuisine** ukáže recept po polích jako na webu monsieur-cuisine.com (Vytvořit recept → MC smart): název, pokyn, obtížnost, porce, doba, suroviny, kroky s nastavením. Každé pole jde zkopírovat, je tam odkaz na tvorbu receptu a **titulní obrázek** (web chce u receptu fotku aspoň 1560 × 945). Recept nechte soukromý; hrnec si ho stáhne sám, když je zapnutý a připojený. Přímo do hrnce aplikace posílat neumí – Lidl nemá veřejné rozhraní.
 - **Vlastní recept pro hrnec:** v úpravě receptu je pole **Postup pro Monsieur Cuisine smart** – každý krok na řádek, název kroku před dvojtečkou, nastavení oddělené svislou čarou: `Nasekat: Cibuli nasekej | 5 s | stupeň 5`, `Uvařit: Zalij vývarem | REVERSE | 20 min | 100 °C | stupeň 1`, `Těsto: Vypracuj | Měkké těsto | 2 min`. Co přístroj neumí (třeba stupeň 5 s teplotou), aplikace hned ukáže.
 - **Nový recept:** Receptář → **Přidat recept**. **Celá rodina** = vidí všichni, **Jen já (skrytý)** = vidí jen autor (uloží se do soukromého úložiště účtu).
@@ -403,17 +405,30 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - Podcast sponzoruje výrobce doplňků, aplikace to u doplňků píše. Lékaře nenahrazuje.
 - **Doplnit nový díl:** témata `TEM`, doplňky `DOP`, otázky a seznam `DILY` jsou ve `vyzdata.js`. Po úpravě zvyšte číslo `CACHE` v `sw.js`.
 
-## Domácí práce (prádlo)
+## Domácí práce
 
-- **Kde:** Domů → **Domácí práce**, nebo Učení → Doma. V Úkolovníku je u úkolů s praním odkaz **Jak na to**.
+- **Kde:** Domů → **Domácí práce**, nebo Učení → Doma. Dole jsou záložky **Prádlo**, **Kuchyň**, **Kódy** a **Hra**. V Úkolovníku je u úkolů s praním a s myčkou odkaz **Jak na to**.
+
+### Prádlo
+
 - **Vyfotit prádlo:** jeden kus nebo celá hromádka. Ukáže se, na kterou hromádku patří, jaký program, teplota a prostředek a jestli smí do sušičky. Na fotce hromádky jsou vyznačené kusy, které k sobě nepatří. Druh i barva jdou opravit jedním ťuknutím.
 - **Fotka zůstává v telefonu.** Nikam se neposílá ani neukládá a nepoužívá se žádná placená AI. Barvy počítá program, druh oblečení malá neuronová síť v souboru `domsit.bin` (1,6 MB). Funguje i bez internetu.
 - **Co z fotky nepozná:** látku. Na tu se aplikace zeptá, nebo ji přečte z vyfocené visačky. Druh určí na zkušebních fotkách správně asi v 84 případech ze 100, správná možnost je mezi prvními třemi asi v 97.
 - **Krok za krokem:** Vyprat (6 kroků) a Usušit (5 kroků) pro všechny hromádky. Další pomůcky: Kolik se vejde, symboly na visačce, 12 skvrn, co nesmí do sušičky, péče o stroje a rady, když se něco pokazí.
-- **Co to hlásí?** Okénko na kódy z displeje. Pozná kód i napsaný jinak (SC místo 5C, 0C místo OC), hláskovaný („pět cé“) nebo popsaný slovy („neždímá“). Pod okénkem je celý seznam pro oba stroje.
-- **Odkud to je:** programy, náplně, údržba a kódy podle návodů Samsung řady WW80M6/WW90M6 a LG řady RC8, napsané vlastními slovy. U sušičky RC8TV9AV se může název programu o slovo lišit. Skvrny a třídění jsou běžné rady do domácnosti. Visačka má vždycky přednost.
-- **Doplnit kód:** řádek do `KODY` v `domkody.js` (stroj, kód, co to znamená, kroky, slova pro hledání). Po každé úpravě zvyšte číslo `CACHE` v `sw.js`.
+- **Odkud to je:** programy, náplně a údržba podle návodů Samsung řady WW80M6/WW90M6 a LG řady RC8, napsané vlastními slovy. U sušičky RC8TV9AV se může název programu o slovo lišit. Skvrny a třídění jsou běžné rady do domácnosti. Visačka má vždycky přednost.
 - **Licence:** síť MobileNetV3 small (projekt timm, Apache 2.0) s vlastní poslední vrstvou, naučenou na volně použitelné sbírce Clothing dataset Alexeje Grigoreva.
+
+### Kuchyň
+
+- **Stroje:** trouba Siemens HB635GNS1, myčka Bosch SMV46KX01E, varná deska Faber Galileo Smart (typ 4300) a robot Monsieur Cuisine smart SKMS 1200 C1. Na obrázku kuchyně stačí na stroj ťuknout.
+- **Trouba, Co pečeš?** 88 jídel z tabulek v návodu: výška, druh ohřevu, stupně, minuty, jestli předehřát a do čeho to dát. **Krok za krokem** provede i nastavením: cvičný panel ukazuje, které tlačítko zmáčknout, a dál pustí, až je to správně. Začíná se nižší teplotou z rozpětí, jak radí návod.
+- **Deska, Co vaříš?** 22 jídel s postupem a stupněm. Stupně jsou podle tabulky v návodu, časy v něm nejsou, proto jsou obvyklé a je to u nich napsané. U každého kroku je vidět, kde to na opravdovém panelu je.
+- **Myčka:** Pustit (naskládat, tableta, program), Vyklidit, co kam patří, šest programů, které myčka opravdu má, sůl, leštidlo, sítko, ramena a výška koše.
+- **Robot:** skládání po dílech, 16 programů s mezemi, tabulky na sekání, páru, smoothie a pomalé vaření. Recepty se štítkem MC jdou **vařit krok za krokem**: u každého kroku je, co na displeji nastavit a v jakém pořadí. Funguje i s vlastními recepty z Receptáře, které mají postup pro Monsieur Cuisine.
+- **Robot a děti:** návod k robotu jeho použití dětmi zakazuje. Dětem to aplikace píše na stránce robota i u receptů. Troubu smí děti od 8 let pod dohledem, čistit ji až od 15 let.
+- **Kódy (Co to hlásí?):** jedno okénko pro všech šest strojů. Pozná kód i napsaný jinak (SC místo 5C, e18 místo E:18), hláskovaný („pět cé“) nebo popsaný slovy („neždímá“, „koláč spadl“). Jde vybrat jen jeden stroj, pak se ukážou i potíže, které kód nemají.
+- **Odkud to je:** návody a listy výrobků od výrobců, napsané vlastními slovy. Telefony na servis Bosch a Siemens jsou z jejich českých stránek (prosinec 2026).
+- **Doplnit kód:** řádek do `KODY`, u pračky a sušičky v `domkody.js`, u kuchyně v `kuchdata.js` (stroj, kód, co to znamená, kroky, slova pro hledání). **Doplnit jídlo do trouby:** řádek do `PEC` v `kuchdata.js`. Po každé úpravě zvyšte číslo `CACHE` v `sw.js`.
 
 ## Poznávačka ptáků (přírodopis)
 

@@ -85,7 +85,7 @@ function shellHTML(p) {
   </header>
   <nav class="nav" aria-label="Hlavní menu">
     <div class="navtop" data-act="home" role="link" title="Domů" style="cursor:pointer">${trainLogo()}<span class="disp" style="font-size:24px">${hub || M ? APP_NAME : 'Jazykový expres'}</span></div>
-    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' || k === 'fitness' || k === 'prace' ? ' class="only-wide"' : ''}${V.tab === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
+    ${tabs.map(([k, i, l]) => `<button data-act="tab" data-tab="${k}"${k === 'me' || k === 'darky' || k === 'kal' || k === 'leky' || k === 'recepty' || k === 'fitness' || k === 'prace' ? ' class="only-wide"' : ''}${(M && M.pod && M.pod[V.tab] || V.tab) === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${bdg[k] ? `<span class="badge">${bdg[k] > 99 ? '99+' : bdg[k]}</span>` : ''}</button>`).join('')}
   </nav>
   <main class="wrap" id="main"></main>
   </div>`;
@@ -95,7 +95,7 @@ function renderTab() {
   const M = modOf(V.lang), hub = V.lang === 'hub';
   const views = hub ? Object.assign({ home: vHome, hub: vHub, family: vFamily, me: vMe }, Acct.can('ukoly') ? { ukoly: Uk.view } : {}, Acct.can('darky') && Sync.ready ? { darky: Dk.view } : {}, Acct.can('kalendar') ? { kal: Kal.view } : {}, Acct.can('leky') ? { leky: Lek.view } : {}, Acct.can('recepty') ? { recepty: Rec.view } : {}, typeof Fit !== 'undefined' && Acct.can('fitness') ? { fitness: Fit.view } : {}, typeof Prace !== 'undefined' && Prace.can() ? { prace: Prace.view } : {}, { souhrn: Souhrn.view }, Acct.isAdmin() ? { prehled: Souhrn.adminView } : {}, (Shop.joined || Sync.ready) && Acct.canShop() ? { shop: Shop.view } : {}, (Skola.visible() || p.age === 'adult') && Acct.can('skola') ? { skola: Skola.view } : {}) : M ? Object.assign({ family: vFamily, me: vMe }, M.views) : { route: vRoute, review: vReview, read: vRead, talk: vTalk, family: vFamily, me: vMe };
   if (!views[V.tab]) V.tab = hub ? 'home' : M ? M.home : 'route';
-  $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === V.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const svT = M && M.pod && M.pod[V.tab] || V.tab; $$('.nav [data-tab]').forEach(b => { if (b.dataset.tab === svT) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   main.innerHTML = views[V.tab](p);
   if (V.tab === 'route' && V.scrollCur) { V.scrollCur = false; requestAnimationFrame(() => { const n = $('.node.cur'); if (n && n.getBoundingClientRect().top > innerHeight * 1.6) n.scrollIntoView({ block: 'center' }); }); }
   if (V.tab === 'review') bindWordSearch(p);
@@ -125,6 +125,7 @@ const Back = (() => {
     if (!CUR()) return false;
     if (V.lang === 'hub' && V.tab === 'prace' && (V.prF || V.prFb || V.prShip)) { V.prF = ''; V.prM = ''; V.prFb = false; V.prShip = false; renderTab(); window.scrollTo(0, 0); return true; }
     if (V.lang === 'hub' && V.tab === 'recepty' && V.rcId) { V.rcId = ''; try { speechSynthesis.cancel(); } catch (e) { /* nic */ } renderTab(); window.scrollTo(0, 0); return true; }
+    if (V.lang === 'dp' && V.tab === 'kuhome' && V.kuS) { V.kuS = ''; renderTab(); window.scrollTo(0, 0); return true; }
     /* v předmětu nejdřív na jeho hlavní stránku, odtud tam, odkud člověk do předmětu přišel */
     const M = modOf(V.lang), home = M ? M.home : 'route';
     if (V.lang !== 'hub' && V.tab !== home) { navBack = true; V.tab = home; renderTab(); window.scrollTo(0, 0); return true; }
@@ -202,7 +203,7 @@ const SUBJECTS = [
   { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#5b7f1f', dark: '#34531a' },
   { id: 'mo', kind: 'motor', name: 'Motory', sub: 'Benzin, nafta, dvoutakt, elektro a převodovka ve 3D', color: '#3c5468', dark: '#22303c' },
   { id: 'ho', kind: 'hod', name: 'Hodinky', sub: 'Čtení ručiček a strojek ve 3D', color: '#14555c', dark: '#0c3338' },
-  { id: 'dp', kind: 'dom', name: 'Domácí práce', sub: 'Prádlo: kam s ním, praní a sušení', color: '#2a66a8', dark: '#1b4c80' },
+  { id: 'dp', kind: 'dom', name: 'Domácí práce', sub: 'Prádlo a kuchyň krok za krokem', color: '#2a66a8', dark: '#1b4c80' },
   { id: 'vy', kind: 'vyz', name: 'Výživa', sub: 'Jídlo, pití a doplňky bez pověr', color: '#8a6a00', dark: '#5c4700' },
   { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#2a6f85', dark: '#1d4a5a' },
   { id: 'vo', kind: 'quiz', grp: 'adult', name: 'Být v obraze', sub: 'Pro dospělé · moderní témata a všeobecný přehled', color: '#93325f', dark: '#5f2140' }
@@ -232,7 +233,7 @@ function subjInfo(p, s) {
   }
   if (s.kind === 'dom') {
     const c = DOMACI.summary(p);
-    return { on: !!c.started, pct: c.pct, line: 'Vyfoť prádlo a dozvíš se, kam patří', next: `Umíš ${c.done} z ${c.total} věcí`, go: c.started ? 'Pokračovat' : 'Začít' };
+    return { on: !!c.started, pct: c.pct, line: 'Prádlo, trouba, myčka, deska a robot', next: `Umíš ${c.done} z ${c.total} věcí`, go: c.started ? 'Pokračovat' : 'Začít' };
   }
   if (s.kind === 'vyz') {
     const c = VYZIVA.summary(p);
@@ -272,7 +273,7 @@ function homeTileHTML(id) {
   if (id === 'leky') { if (!Acct.can('leky')) return ''; const x = Lek.homeInfo(p); return areaTile({ id, tab: 'leky', ic: 'pill', name: 'Léky', col: '#2a6fdb', lines: x.lines, n: x.n }); }
   if (id === 'recepty') { if (!Acct.can('recepty')) return ''; const x = Rec.homeInfo(); return areaTile({ id, tab: 'recepty', ic: 'pot', name: 'Recepty', col: '#a8601e', lines: x.lines }); }
   if (id === 'fitness') { if (typeof Fit === 'undefined' || !Acct.can('fitness')) return ''; const x = Fit.homeInfo(p); return areaTile({ id, tab: 'fitness', ic: 'dumb', name: 'Fitness', col: Fit.COL, lines: x.lines, n: x.n }); }
-  if (id === 'domaci') { const h = DOMACI.hromady(), n = h.reduce((a, x) => a + x.n, 0); return areaTile({ id, subj: 'dp', ic: 'shirt', name: 'Domácí práce', col: '#2a66a8', lines: [{ t: n ? `Roztříděno ${n} ${plural(n, 'kus', 'kusy', 'kusů')}` : 'Vyfoť prádlo a poradím, kam s ním' }, { t: n ? h.map(x => DomData.KOSE[x.k].n).join(', ') : '' }] }); }
+  if (id === 'domaci') { const h = DOMACI.hromady(), n = h.reduce((a, x) => a + x.n, 0); return areaTile({ id, subj: 'dp', ic: 'shirt', name: 'Domácí práce', col: '#2a66a8', lines: [{ t: n ? `Roztříděno ${n} ${plural(n, 'kus', 'kusy', 'kusů')}` : 'Prádlo, trouba, myčka, deska a robot' }, { t: n ? h.map(x => DomData.KOSE[x.k].n).join(', ') : '' }] }); }
   if (id === 'vyziva') { const c = VYZIVA.summary(p); return areaTile({ id, subj: 'vy', ic: 'plate', name: 'Výživa', col: '#8a6a00', lines: [{ t: p.age === 'adult' ? 'Jídlo a doplňky bez pověr' : 'Co jíst, co pít a proč' }, { t: c.started ? `Přečteno ${c.done} z ${c.total} témat` : '' }] }); }
   if (id === 'prace') { if (typeof Prace === 'undefined' || !Prace.can()) return ''; const x = Prace.homeInfo(); return areaTile({ id, tab: 'prace', ic: 'brief', name: 'Práce', col: '#3b5b92', lines: x.lines, n: x.n }); }
   if (id === 'family') {

@@ -1,7 +1,8 @@
 /* Rodinný expres – Domácí práce. Prádelna: modrá obloha, šňůra s prádlem a koše v barvě hromádky. */
-body[data-lang=dp]{--c:#2a66a8;--cT:#1f558f;--cSoft:#e3eefa;--cDeep:#143a63;--mc:#4285c6;--mcd:#1d4c80}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body[data-lang=dp]{--cT:#93c1f0;--cSoft:#14273b;--cDeep:#cfe4fa}}
-:root[data-theme=dark] body[data-lang=dp]{--cT:#93c1f0;--cSoft:#14273b;--cDeep:#cfe4fa}
+body[data-lang=dp],.dpx{--c:#2a66a8;--cT:#1f558f;--cSoft:#e3eefa;--cDeep:#143a63;--mc:#4285c6;--mcd:#1d4c80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body[data-lang=dp],:root:not([data-theme=light]) .dpx{--cT:#93c1f0;--cSoft:#14273b;--cDeep:#cfe4fa}}
+:root[data-theme=dark] body[data-lang=dp],:root[data-theme=dark] .dpx{--cT:#93c1f0;--cSoft:#14273b;--cDeep:#cfe4fa}
+@media (max-width:400px){body[data-lang=dp] .langbtn{font-size:15.5px;white-space:nowrap}}
 .mbadge.dpb{background:#2a66a8}.stile .stop .mbadge.dpb{background:#fff;color:var(--sc)}
 .dpkus,.dpkos,.dpsy{display:block;width:100%;height:auto;overflow:visible}.dpks{flex:none;display:block;width:74px}
 .dph{margin:2px 0 6px;font:800 clamp(24px,6.6vw,32px)/1.12 var(--hd);letter-spacing:-.02em;text-wrap:balance}.dph2{margin:26px 0 10px;font:800 20px/1.2 var(--hd);letter-spacing:-.01em}.dpp{margin:0 0 14px;font-size:17px;line-height:1.45}

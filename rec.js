@@ -26,7 +26,7 @@ const Rec = (() => {
   const mcSay = m => [m.p ? pName(m.p) : '', m.r ? 'zpětný chod' : '', m.s ? (m.s < 60 ? `${m.s} vteřin` : `${Math.round(m.s / 60)} minut`) : '', m.t ? `${m.t} stupňů` : '', m.v ? `rychlost ${m.v.replace('–', ' až ')}` : ''].filter(Boolean).join(', ');
   const mcName = m => m.n || String(m.x || '').split(/[.,;–]/)[0].trim().slice(0, 80);
   const vmax = v => Math.max(0, ...String(v || '').split(/[–-]/).map(Number).filter(n => !isNaN(n)));
-  /* meze MC smart podle návodu: s teplotou jen stupeň 1–3, REVERSE jen 1–3, stupně 7–10 nejvýš 10 min, ruční vaření nejvýš 99 min, 130 °C… */
+  /* meze MC smart podle návodu k modelu SKMS 1200 C1: s teplotou jen stupeň 1–3, REVERSE jen 1–3, stupně 7–10 nejvýš 10 min, ruční vaření nejvýš 99 min, 130 °C… */
   function mcWarn(m) {
     const w = [], v = vmax(m.v), P = m.p || '';
     if (m.t > 130) w.push('nejvyšší teplota je 130 °C');
@@ -35,7 +35,8 @@ const Rec = (() => {
     if (v > 10) w.push('nejvyšší stupeň je 10');
     if (!P && v >= 7 && m.s > 600) w.push('stupně 7–10 jdou nejvýš 10 minut');
     if (!P && m.s > 99 * 60) w.push('ruční vaření jde nejvýš 99 minut');
-    if (/^(PEVNE|MEKKE|TEKUTE|KNEAD)$/.test(P) && m.s > 120) w.push('hnětení jde nejvýš 2 minuty v kuse');
+    if (/^(PEVNE|MEKKE|KNEAD)$/.test(P) && m.s > 240) w.push('pevné a měkké těsto jde hníst nejvýš 4 minuty v kuse');
+    if (P === 'TEKUTE' && m.s > 360) w.push('tekuté těsto jde hníst nejvýš 6 minut v kuse');
     if (P === 'STEAMER' && m.s > 3600) w.push('vaření v páře jde nejvýš 60 minut');
     if (P === 'ROAST' && m.s > 840) w.push('opékání jde nejvýš 14 minut (a nejvýš 500 g)');
     if (P === 'TURBO' && m.s > 20) w.push('turbo běží nejvýš 20 s v kuse');
@@ -49,11 +50,11 @@ const Rec = (() => {
     return w;
   }
   const MCTIPS = ['Plň nejvýš po značku 3 l; při mixování na stupni 10 nebo turbem nejvýš 2,5 l tekutin.',
-    'S nastavenou teplotou jde jen stupeň 1–3. Horkou polévku mixuj bez ohřevu a rychlost přidávej postupně; turbo u horkého nejde. Po mixování počkej 10 s, než otevřeš víko.',
+    'S nastavenou teplotou jde jen stupeň 1–3. Horkou polévku mixuj bez ohřevu, s odměrkou zacvaknutou ve víku, a rychlost přidávej postupně; turbo u horkého nejde. Odměrka smí být venku jen na stupni 1–3. Po mixování počkej 10 s, než otevřeš víko.',
     'Opékej po dávkách: program Opékání bere nejvýš 500 g (14 min), maso v úzké nádobě raději po 300 g a s trochou tuku.',
     'Krájej na stejně velké kousky (2–3 cm), ať se uvaří stejně; v úzké nádobě se neprohřívá do šířky jako v hrnci.',
     'Tekutina se v úzké nádobě odpařuje pomalu: omáčky zahušťuj bez odměrky s nástavcem na vaření položeným na víku proti stříkání. Při dušení a vaření nech odměrku nasazenou.',
-    'Hnětení nejvýš 2 minuty v kuse (pak 30 minut pauza) a nejvýš 1 kg mouky. S nástavcem na míchání jen stupeň 1–4.',
+    'Pevné a měkké těsto hněť nejvýš 4 minuty v kuse, tekuté 6 minut. Pak musí hnětení 30 minut odpočívat. Mouky nejvýš 1 kg. S nástavcem na míchání jen stupeň 1–4.',
     'V nástavci na vaření aspoň 500 ml vody, na vaření v páře 1 l; v parních nástavcích nech volné otvory, ať pára proudí.'];
   /* řádek z úprav receptu: „Nasekat: Cibuli nasekej | 5 s | stupeň 5“, „Uvař | REVERSE | 20 min | 100 °C | stupeň 1“, „Vypracuj těsto | Měkké těsto | 2 min“ */
   function parseMC(line) {
@@ -115,7 +116,7 @@ const Rec = (() => {
   ].map(r => Object.assign({ sb: true, serv: 0, time: 0, tags: [], ing: [], steps: [], note: '' }, r));
   /* ---------- recepty pro Monsieur Cuisine (napsané pro aplikaci; nastavení jako v kuchařce MC: REVERSE / čas / teplota / stupeň) ---------- */
   /* recepty pro Monsieur Cuisine smart (nádoba 4,5 l, plnit nejvýš do 3 l; s teplotou jen stupeň 1–3; Opékání nejvýš 500 g a 14 min;
-     hnětení nejvýš 2 min). N(název kroku, popis, sekundy, °C, stupeň, REVERSE, program). mcMax = kolik porcí se do nádoby vejde. */
+     hnětení podle návodu SKMS 1200 C1 nejvýš 4 min, tekuté těsto 6 min). N(název kroku, popis, sekundy, °C, stupeň, REVERSE, program). mcMax = kolik porcí se do nádoby vejde. */
   const N = (n, x, s, t, v, r, p) => Object.assign(M(x, s, t, v, r, p), { n });
   const MCR = [
     { id: 'sb-mc-dyne', cat: 'jidlo', emo: '🎃', title: 'Krémová dýňová polévka', serv: 4, time: 35, prep: 10, dif: 1, mcMax: 4, tags: ['polévka', 'vegetariánské', 'Monsieur Cuisine'],
@@ -219,7 +220,7 @@ const Rec = (() => {
       mcd: 'Celá večeře najednou: brambory v nádobě, zelenina a losos v parních nástavcích. Nic se nepřipálí a nic se nemusí hlídat.',
       ing: ['1 l vody', '500 g brambor', '2 mrkve', '1 brokolice', '500 g filetu z lososa', 'sůl', 'pepř', '1 citron', 'kopr'],
       mc: [N('Připravit brambory', 'Do nádoby nalij vodu. Brambory nakrájej na kostky asi 2 cm, dej je do nástavce na vaření, osol a vlož do nádoby.'),
-        N('Připravit zeleninu a lososa', 'Mrkev na kolečka 5 mm a brokolici na menší růžičky dej do hlubokého parního nástavce. Lososa osol, opepři a polož na plochý nástavec na navlhčený pečicí papír; nech volné otvory.'),
+        N('Připravit lososa a zeleninu', 'Lososa osol, opepři a polož do hlubokého parního nástavce na navlhčený pečicí papír. Mrkev na kolečka 5 mm a brokolici na menší růžičky dej na plochý nástavec. Všude nech volné otvory, ať pára proudí.'),
         N('Vařit v páře', 'Plochý nástavec vlož do hlubokého, obojí nasaď na nádobu, přiklop poklicí a vař v páře.', 1500, 0, '', 0, 'STEAMER'),
         N('Podávat', 'Lososa pokapej citronem a posyp koprem.')] }
   ];
@@ -462,9 +463,9 @@ const Rec = (() => {
       if ((r.mc || []).length) {
         const sv = r.serv ? (V.rcServ && V.rcServ.id === r.id ? V.rcServ.n : r.serv) : 0;
         h += `<section class="sec"><h2 class="lkh">🤖 V Monsieur Cuisine smart</h2>${r.mcMax && sv > r.mcMax ? `<p class="notice mcwarn">⚠️ Do nádoby MC smart se vejde nejvýš ${r.mcMax} ${esc(r.unit || plural(r.mcMax, 'porce', 'porce', 'porcí'))} (plnit do 3 l). Uvař na dvakrát.</p>` : ''}
-          <ol class="rcsteps mcsteps">${r.mc.map(m => { const w = mcWarn(m); return `<li><button type="button" class="rcstep">${m.n ? `<b class="mcn">${esc(m.n)}</b>` : ''}<span>${esc(m.x)}</span>${mcSet(m) ? `<span class="mcset">${mcChips(m)}</span>` : ''}${w.length ? `<span class="small mcw">⚠️ ${esc(w.join('; '))}</span>` : ''}</button></li>`; }).join('')}</ol>
+          ${typeof KUCH !== 'undefined' ? `<button class="btn wide rckrok" data-act="kuVarR" data-id="${esc(r.id)}">Vařit krok za krokem</button>` : ''}<ol class="rcsteps mcsteps">${r.mc.map(m => { const w = mcWarn(m); return `<li><button type="button" class="rcstep">${m.n ? `<b class="mcn">${esc(m.n)}</b>` : ''}<span>${esc(m.x)}</span>${mcSet(m) ? `<span class="mcset">${mcChips(m)}</span>` : ''}${w.length ? `<span class="small mcw">⚠️ ${esc(w.join('; '))}</span>` : ''}</button></li>`; }).join('')}</ol>
           <details class="mctips"><summary>ℹ️ Na co myslet v úzké vysoké nádobě</summary><ul>${MCTIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
-          <p class="small mut" style="margin-top:6px">Nastavení: program / REVERSE (zpětný chod) / čas / teplota / stupeň – jak se zadává na hrnci. Do hrnce recept dostaneš tlačítkem „Do Monsieur Cuisine“.</p></section>`;
+          <p class="small mut" style="margin-top:6px">Nastavení: program / REVERSE (zpětný chod) / čas / teplota / stupeň – jak se zadává na hrnci. Do hrnce recept dostaneš tlačítkem „Do Monsieur Cuisine“.</p>${typeof KUCH !== 'undefined' ? '<button class="link" data-act="kuStr" data-id="r">Jak se robot ovládá</button>' : ''}</section>`;
       }
     }
     if (r.note) h += `<p class="small mut" style="margin-top:12px">${esc(r.note)}</p>`;

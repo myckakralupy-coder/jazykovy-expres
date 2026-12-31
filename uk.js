@@ -175,7 +175,8 @@ const Uk = (() => {
     return `<span class="ukshop">${typeof Shop !== 'undefined' && Shop.joined ? `🛒 Na seznamu ${n ? (n === 1 ? 'je 1 věc' : n < 5 ? `jsou ${n} věci` : `je ${n} věcí`) : 'nic není'} <button class="link" data-act="tab" data-tab="shop">Otevřít seznam</button>` : '🛒 Nákupní seznam na tomhle zařízení není připojený.'}</span>`;
   }
   /* u praní a sušení rovnou odkaz na návod */
-  const navodL = t => (typeof DOMACI !== 'undefined' && /prádl|vyprat|praní|pračk|sušičk/i.test(t.title || '') ? `<span class="ukshop"><button class="link" data-act="dpNavod" data-id="${/vypr|praní|pračk|prát/i.test(t.title) ? 'prat' : /sušičk|usuš/i.test(t.title) ? 'susit' : ''}">Jak na to</button></span>` : '');
+  /* Jak na to u úkolu: praní a sušení z části Prádlo, myčka z části Kuchyň (otevře se rovnou přes úkoly) */
+  const navodL = t => { if (typeof DOMACI === 'undefined') return ''; const n = t.title || '', a = /prádl|vyprat|praní|pračk|sušičk/i.test(n) ? ['dpNavod', /vypr|praní|pračk|prát/i.test(n) ? 'prat' : /sušičk|usuš/i.test(n) ? 'susit' : ''] : /myčk/i.test(n) ? [/vykl[ií]|vynd|vyskl|uklid|prázdn/i.test(n) ? 'kuVyk' : 'kuPus', ''] : /robot|monsieur/i.test(n) ? ['kuStr', 'r'] : null; return a ? `<span class="ukshop"><button class="link" data-act="${a[0]}" data-id="${a[1]}">Jak na to</button></span>` : ''; };
   /* karta pro toho, kdo úkol dělá */
   function myCard(x) {
     const { t, k } = x, e = stOf(t, k), s = stat(e), a = acked(t);

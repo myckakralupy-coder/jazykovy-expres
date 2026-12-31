@@ -5,14 +5,14 @@
 const Hledat = (() => {
   let res = [], timer = 0;
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Výživa', 'Motory', 'Hodinky', 'Domácí práce', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
-  const MAX = { Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
+  const ORDER = ['Aplikace', 'Nastavení', 'Recepty', 'Fitness', 'Výživa', 'Motory', 'Hodinky', 'Domácí práce', 'Kuchyň', 'Léky', 'Úkoly', 'Kalendář', 'Rodina', 'Nákup', 'Slovíčka'];
+  const MAX = { 'Domácí práce': 9, Kuchyň: 9, Aplikace: 6, Nastavení: 6, Recepty: 6, Léky: 6, Úkoly: 5, Kalendář: 5, Rodina: 5, Nákup: 5, Slovíčka: 6 };
   const goTab = tab => () => { V.lang = 'hub'; V.tab = tab; render(); window.scrollTo(0, 0); };
   const act = (name, data) => () => { const el = document.createElement('button'); Object.assign(el.dataset, data || {}); if (ACT[name]) ACT[name](el); };
   const then = (f, g) => () => { f(); setTimeout(g, 80); };
   /* všechno, co jde najít – sestaví se při každém otevření (data se mezitím mohou změnit) */
   function index(p) {
-    const L = [], admin = Acct.isAdmin(), add = (g, t, s, ico, fn, kw) => L.push({ g, t, s: s || '', ico: ico || 'grid', fn, kw: fold([t, s, kw].join(' ')) });
+    const L = [], admin = Acct.isAdmin(), add = (g, t, s, ico, fn, kw, pr) => L.push({ g, t, s: s || '', ico: ico || 'grid', fn, pr: pr || 0, kw: fold([t, s, kw].join(' ')) }); /* pr: při stejné shodě výš */
     /* aplikace */
     add('Aplikace', 'Domů', 'přehled dne', 'home', goTab('home'), 'hlavní rozcestník');
     add('Aplikace', 'Učení', 'jazyky a školní předměty', 'grid', goTab('hub'), 'lekce');
@@ -41,10 +41,19 @@ const Hledat = (() => {
       for (const k of MOTORY.KAP) m(k.n, k.d, 'moKap', { id: k.id }, K[k.id] || ''); m('Jízda s řazením', 'spojka, plyn a řadicí páka', 'moHra', { id: 'jizda' }, 'převodovka řidič simulátor hra'); m('Dílna', 'poznej, co se porouchalo', 'moHra', { id: 'dilna' }, 'závada oprava mechanik kontrolka');
     }
     if (typeof DOMACI !== 'undefined') {
-      const z = act('subj', { id: 'dp' }), d = (t, s, f, kw) => add('Domácí práce', t, s, 'shirt', then(z, f), kw), D = DomData;
+      const z = act('subj', { id: 'dp' }), d = (t, s, f, kw, pr) => add('Domácí práce', t, s, 'shirt', then(z, f), kw, pr), D = DomData;
       d('Vyfotit prádlo', 'kam patří a jak ho vyprat', act('dpFoto'), 'fotka třídění kam s tím praní domácnost'); d('Vyprat krok za krokem', 'pračka Samsung', act('dpPrat'), 'návod jak prát praní prádlo'); d('Usušit krok za krokem', 'sušička LG', act('dpSusit'), 'návod jak sušit sušení prádlo'); d('Kolik se vejde do pračky', 'spočítá kila', act('dpVejde', { id: 'prat' }), 'náplň váha buben prádlo');
       for (const [k, x] of Object.entries(D.TYPY)) d(x.n, 'jak vyprat a usušit', act('dpTyp', { id: k }), 'praní prádlo ' + (x.mat ? (D.LAT[x.mat] || {}).n || '' : '')); for (const [k, x] of Object.entries(D.KOSE)) d('Hromádka: ' + x.n, x.co, act('dpHrom', { id: k }), 'jak třídit prádlo'); for (const x of D.SKV) d('Skvrna: ' + x.n, x.k[0], act('dpSkv', { id: x.id }), 'vyčistit flek');
-      d('Co hlásí pračka nebo sušička', 'chybové kódy a co s nimi', act('dpKod'), 'chyba error porucha displej kód svítí pípá'); for (const x of DomKody.KODY) d(`${DomKody.jmeno(x)}: ${x.n}`, DomKody.STROJ[x.s].join(' '), act('dpKod', { id: x.id }), 'kód chyba error hlásí porucha displej ' + (x.w || ''));
+      d('Co to hlásí', 'chybové kódy pračky, sušičky a kuchyně', act('dpKod'), 'chyba error porucha displej kód svítí pípá pračka sušička trouba myčka deska robot', 2); for (const x of DomKody.KODY) if ('ps'.includes(x.s)) d(`${DomKody.jmeno(x)}: ${x.n}`, DomKody.STROJ[x.s].slice(0, 2).join(' '), act('dpKod', { id: x.id }), 'kód chyba error hlásí porucha displej ' + (x.w || ''));
+      /* kuchyň */
+      const K = KuchData, kz = then(z, act('dpJdi', { id: 'kuhome' })), k = (t, s, a, o, kw, pr) => add('Kuchyň', t, s, 'pot', then(kz, act(a, o)), kw, pr);
+      for (const [i, n, w] of [['t', 'Trouba', 'péct pečení siemens'], ['m', 'Myčka', 'nádobí bosch'], ['d', 'Varná deska', 'plotna indukce sporák faber vařit'], ['r', 'Robot Monsieur Cuisine', 'mixér lidl vařit']]) k(n, 'krok za krokem', 'kuStr', { id: i }, w + ' návod', 2);
+      k('Pustit myčku', 'krok za krokem', 'kuPus', {}, 'zapnout nádobí tableta', 1); k('Vyklidit myčku', 'odkud začít', 'kuVyk', {}, 'vyndat nádobí', 1); k('Co kam v myčce', 'koše, zásuvka a co do ní nesmí', 'kuKam', {}, 'nádobí naskládat'); k('Hoří olej na pánvi', 'co udělat hned', 'kuHor', {}, 'oheň požár hasit kouř'); k('Poskládat robota', 'nože, nádoba, víko', 'kuSlo', {}, 'monsieur cuisine složit');
+      for (const x of K.KODY) k(`${DomKody.jmeno(x)}: ${x.n}`, DomKody.STROJ[x.s].slice(0, 2).join(' '), 'dpKod', { id: x.id }, 'kód chyba error hlásí porucha displej ' + (x.w || ''));
+      for (const x of Object.values(K.PEC)) k(x.n, `trouba, výška ${x.v.join(' a ')}, ${x.obal ? 'podle obalu' : x.st ? `gril ${x.st}` : `${x.t[0]} °C`}`, 'kuPec', { id: x.id }, 'péct upéct trouba na kolik stupňů ' + ({ d: 'drůbež', m: 'maso', y: 'ryba', k: 'koláč', c: 'cukroví', b: 'pečivo' }[x.s] || ''));
+      for (const x of K.VAR) k(x.n, 'na varné desce', 'kuVarD', { id: x.id }, 'vařit uvařit plotna stupeň'); for (const x of K.NT) k('Trouba: ' + x.n, 'návod', 'kuNT', { id: x.id }, 'siemens'); for (const x of K.NM) k('Myčka: ' + x.n, 'návod', 'kuNM', { id: x.id }, 'bosch nádobí'); for (const x of K.ND) k('Deska: ' + x.n, 'návod', 'kuND', { id: x.id }, 'faber plotna indukce'); for (const x of K.NR) k('Robot: ' + x.n, 'návod', 'kuNR', { id: x.id }, 'monsieur cuisine');
+      for (const x of K.PRR) k('Robot: ' + x.n, x.na, 'kuProg', { id: x.id }, 'monsieur cuisine program'); for (const x of K.POT) k(x.n, DomKody.STROJ[x.s][0] + ', co s tím', 'kuPot', { id: x.id }, 'problém nejde ' + (x.w || '')); for (const h of KUCH.HRY) k(h.n, h.d, 'kuHra', { id: h.id }, 'hra kuchyň');
+      for (const [i, n, w] of [['sek', 'Robot: nasekat a namlít', K.SEK.map(x => x.n).join(' ')], ['para', 'Robot: jak dlouho v páře', K.PARA.map(x => x.n).join(' ')], ['smo', 'Robot: smoothie', 'ovoce banán mango mrkev'], ['pom', 'Robot: pomalé vaření', 'guláš pečeně']]) k(n, 'stupně a časy', 'kuTab', { id: i }, w);
       D.NEH.forEach((x, i) => d(x.n, 'co s tím', act('dpNeh', { id: i }), 'nehoda problém prádlo')); d('Do sušičky nikdy', 'co se zničí', act('dpNik'), 'zákaz sušení'); d('Péče o pračku a sušičku', 'filtry, buben, nádobka', act('dpPece'), 'čištění údržba pračka sušička'); for (const h of DOMACI.HRA) d(h.n, h.d, act('dpHra', { id: h.id }), 'hra prádlo');
     }
     if (typeof HODINKY !== 'undefined') {
@@ -121,7 +130,7 @@ const Hledat = (() => {
     if (!f) return base.filter(e => e.g === 'Aplikace' && !SUBJECTS.some(s => s.name === e.t)).slice(0, 11).concat(base.filter(e => e.g === 'Nastavení').slice(0, 4));
     const L = base.map(e => Object.assign({}, e, { sc: score(e, f) })).filter(e => e.sc > 0).concat(words(p, q.trim()));
     const out = [];
-    for (const g of ORDER) out.push(...L.filter(e => e.g === g).sort((a, b) => b.sc - a.sc || String(a.t).localeCompare(String(b.t), 'cs')).slice(0, MAX[g]));
+    for (const g of ORDER) out.push(...L.filter(e => e.g === g).sort((a, b) => b.sc - a.sc || (b.pr || 0) - (a.pr || 0) || String(a.t).localeCompare(String(b.t), 'cs')).slice(0, MAX[g]));
     return out;
   }
   function draw() {
