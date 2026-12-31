@@ -30,6 +30,9 @@ Rodinná aplikace: Jazykový expres (němčina a angličtina), školní předmě
 | `motjizda.js`, `motzvuk.js`, `motdata.js`, `motmapa.js` | jízda s řazením, počítaný zvuk motorů, slovníček a otázky, schéma okruhů |
 | `hod.js`, `hod.css` | Hodinky: lekce čtení ručiček, trénink, minutovka, strojek zevnitř a hodinářská dílna |
 | `hod3d.js`, `hodcif.js`, `hoddata.js`, `hod/` | 3D strojky (mechanický, automat, na baterku), ciferník s ručičkami, díly, závady, otázky a obrázky kapitol |
+| `dom.js`, `dom.css` | Domácí práce, část Prádlo: vyfotit a roztřídit, vyprat, usušit, visačka, okénko na chybové kódy, hra |
+| `domdata.js`, `domkody.js`, `domobr.js` | pravidla třídění, programy, skvrny a otázky, chybové kódy pračky a sušičky, kresby oblečení a symbolů |
+| `domfoto.js`, `domsit.bin` | rozpoznání prádla z fotky přímo v telefonu (barvy počítá program, druh malá neuronová síť) |
 | `vyz.js`, `vyz.css` | Výživa: témata, pomůcky na vyzkoušení, doplňky, hra Pravda, nebo mýtus a seznam dílů |
 | `vyzdata.js`, `vyzobr.js` | obsah Výživy (témata, doplňky, otázky, díly podcastu) a její kresby |
 | `fit.js`, `fit.css` | Fitness: profil každého člena, etapy podle věku, plán tréninku, výběr svalu, programy, pokrok |
@@ -77,6 +80,7 @@ Po otevření je **Domů** – hlavní rozcestník, kde je všechno na jednom m�
   - **Nákup** – společný nákupní seznam (dokud není založený, nabídne Založit).
   - **Dárky** – soukromý Dárkovník každého přihlášeného; děti jde mít společné s druhým rodičem.
   - **Fitness** – tréninky podle věku a domácí posilovny, jóga, dech a jídelníček.
+  - **Domácí práce** – prádlo: kam co patří, jak vyprat a usušit, co hlásí pračka a sušička.
   - **Výživa** – co jíst, co pít a které doplňky mají smysl, stručně a bez pověr.
   - **Rodina** – členové, přihlášení a práva (správce), výzva týdne, žebříček.
 - **Aplikace** – všechny aplikace z Učení jedním klepnutím: Němčina, Angličtina, Matematika, Čeština, Dějepis, Přírodopis, Poznávačka ptáků, Vyfotit úlohu, Čeština pro dospělé a Být v obraze. U jazyků je vidět, kolik slovíček čeká na opakování.
@@ -398,6 +402,18 @@ Práce → karta Fashion Avenue → **📦 Odesílání** (nebo z přehledu z Fa
 - **Pravda, nebo mýtus?** jsou kola po deseti tvrzeních (karta se dá přetáhnout prstem). Chyby se vrací, dokud je člověk neumí. K tomu otázky podle témat a test na známku.
 - Podcast sponzoruje výrobce doplňků, aplikace to u doplňků píše. Lékaře nenahrazuje.
 - **Doplnit nový díl:** témata `TEM`, doplňky `DOP`, otázky a seznam `DILY` jsou ve `vyzdata.js`. Po úpravě zvyšte číslo `CACHE` v `sw.js`.
+
+## Domácí práce (prádlo)
+
+- **Kde:** Domů → **Domácí práce**, nebo Učení → Doma. V Úkolovníku je u úkolů s praním odkaz **Jak na to**.
+- **Vyfotit prádlo:** jeden kus nebo celá hromádka. Ukáže se, na kterou hromádku patří, jaký program, teplota a prostředek a jestli smí do sušičky. Na fotce hromádky jsou vyznačené kusy, které k sobě nepatří. Druh i barva jdou opravit jedním ťuknutím.
+- **Fotka zůstává v telefonu.** Nikam se neposílá ani neukládá a nepoužívá se žádná placená AI. Barvy počítá program, druh oblečení malá neuronová síť v souboru `domsit.bin` (1,6 MB). Funguje i bez internetu.
+- **Co z fotky nepozná:** látku. Na tu se aplikace zeptá, nebo ji přečte z vyfocené visačky. Druh určí na zkušebních fotkách správně asi v 84 případech ze 100, správná možnost je mezi prvními třemi asi v 97.
+- **Krok za krokem:** Vyprat (6 kroků) a Usušit (5 kroků) pro všechny hromádky. Další pomůcky: Kolik se vejde, symboly na visačce, 12 skvrn, co nesmí do sušičky, péče o stroje a rady, když se něco pokazí.
+- **Co to hlásí?** Okénko na kódy z displeje. Pozná kód i napsaný jinak (SC místo 5C, 0C místo OC), hláskovaný („pět cé“) nebo popsaný slovy („neždímá“). Pod okénkem je celý seznam pro oba stroje.
+- **Odkud to je:** programy, náplně, údržba a kódy podle návodů Samsung řady WW80M6/WW90M6 a LG řady RC8, napsané vlastními slovy. U sušičky RC8TV9AV se může název programu o slovo lišit. Skvrny a třídění jsou běžné rady do domácnosti. Visačka má vždycky přednost.
+- **Doplnit kód:** řádek do `KODY` v `domkody.js` (stroj, kód, co to znamená, kroky, slova pro hledání). Po každé úpravě zvyšte číslo `CACHE` v `sw.js`.
+- **Licence:** síť MobileNetV3 small (projekt timm, Apache 2.0) s vlastní poslední vrstvou, naučenou na volně použitelné sbírce Clothing dataset Alexeje Grigoreva.
 
 ## Poznávačka ptáků (přírodopis)
 

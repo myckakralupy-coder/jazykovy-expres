@@ -11,10 +11,11 @@ const MODS = {
   vo: Object.assign(OBRAZ, { home: 'ohome', name: 'Být v obraze', color: '#93325f' }),
   mo: Object.assign(MOTORY, { home: 'mohome', name: 'Motory', color: '#3c5468' }),
   vy: Object.assign(VYZIVA, { home: 'vyhome', name: 'Výživa', color: '#8a6a00' }),
-  ho: Object.assign(HODINKY, { home: 'hohome', name: 'Hodinky', color: '#14555c' })
+  ho: Object.assign(HODINKY, { home: 'hohome', name: 'Hodinky', color: '#14555c' }),
+  dp: Object.assign(DOMACI, { home: 'dphome', name: 'Domácí práce', color: '#2a66a8' })
 };
 /* předměty postavené na společném motoru otázek (QUIZ) */
-const QMODS = ['cz', 'dj', 'pr', 'cd', 'vo', 'mo', 'ho', 'vy'];
+const QMODS = ['cz', 'dj', 'pr', 'cd', 'vo', 'mo', 'ho', 'vy', 'dp'];
 const modOf = l => MODS[l] || null;
 
 /* ---------- drobnosti UI ---------- */
@@ -201,6 +202,7 @@ const SUBJECTS = [
   { id: 'pr', kind: 'quiz', name: 'Přírodopis', sub: '7. ročník · obratlovci a rostliny', color: '#5b7f1f', dark: '#34531a' },
   { id: 'mo', kind: 'motor', name: 'Motory', sub: 'Benzin, nafta, dvoutakt, elektro a převodovka ve 3D', color: '#3c5468', dark: '#22303c' },
   { id: 'ho', kind: 'hod', name: 'Hodinky', sub: 'Čtení ručiček a strojek ve 3D', color: '#14555c', dark: '#0c3338' },
+  { id: 'dp', kind: 'dom', name: 'Domácí práce', sub: 'Prádlo: kam s ním, praní a sušení', color: '#2a66a8', dark: '#1b4c80' },
   { id: 'vy', kind: 'vyz', name: 'Výživa', sub: 'Jídlo, pití a doplňky bez pověr', color: '#8a6a00', dark: '#5c4700' },
   { id: 'cd', kind: 'cd', name: 'Čeština pro dospělé', sub: 'Opakování všeho podstatného · pravopis, tvary, čárky', color: '#2a6f85', dark: '#1d4a5a' },
   { id: 'vo', kind: 'quiz', grp: 'adult', name: 'Být v obraze', sub: 'Pro dospělé · moderní témata a všeobecný přehled', color: '#93325f', dark: '#5f2140' }
@@ -227,6 +229,10 @@ function subjInfo(p, s) {
   if (s.kind === 'hod') {
     const c = HODINKY.summary(p);
     return { on: !!c.started, pct: c.pct, line: c.started ? `Lekce: ${c.done} z ${c.total}` : 'Čti ručičky a podívej se dovnitř strojku', next: `Hotovo ${c.done} z ${c.total} lekcí`, go: c.started ? 'Pokračovat' : 'Začít' };
+  }
+  if (s.kind === 'dom') {
+    const c = DOMACI.summary(p);
+    return { on: !!c.started, pct: c.pct, line: 'Vyfoť prádlo a dozvíš se, kam patří', next: `Umíš ${c.done} z ${c.total} věcí`, go: c.started ? 'Pokračovat' : 'Začít' };
   }
   if (s.kind === 'vyz') {
     const c = VYZIVA.summary(p);
@@ -266,6 +272,7 @@ function homeTileHTML(id) {
   if (id === 'leky') { if (!Acct.can('leky')) return ''; const x = Lek.homeInfo(p); return areaTile({ id, tab: 'leky', ic: 'pill', name: 'Léky', col: '#2a6fdb', lines: x.lines, n: x.n }); }
   if (id === 'recepty') { if (!Acct.can('recepty')) return ''; const x = Rec.homeInfo(); return areaTile({ id, tab: 'recepty', ic: 'pot', name: 'Recepty', col: '#a8601e', lines: x.lines }); }
   if (id === 'fitness') { if (typeof Fit === 'undefined' || !Acct.can('fitness')) return ''; const x = Fit.homeInfo(p); return areaTile({ id, tab: 'fitness', ic: 'dumb', name: 'Fitness', col: Fit.COL, lines: x.lines, n: x.n }); }
+  if (id === 'domaci') { const h = DOMACI.hromady(), n = h.reduce((a, x) => a + x.n, 0); return areaTile({ id, subj: 'dp', ic: 'shirt', name: 'Domácí práce', col: '#2a66a8', lines: [{ t: n ? `Roztříděno ${n} ${plural(n, 'kus', 'kusy', 'kusů')}` : 'Vyfoť prádlo a poradím, kam s ním' }, { t: n ? h.map(x => DomData.KOSE[x.k].n).join(', ') : '' }] }); }
   if (id === 'vyziva') { const c = VYZIVA.summary(p); return areaTile({ id, subj: 'vy', ic: 'plate', name: 'Výživa', col: '#8a6a00', lines: [{ t: p.age === 'adult' ? 'Jídlo a doplňky bez pověr' : 'Co jíst, co pít a proč' }, { t: c.started ? `Přečteno ${c.done} z ${c.total} témat` : '' }] }); }
   if (id === 'prace') { if (typeof Prace === 'undefined' || !Prace.can()) return ''; const x = Prace.homeInfo(); return areaTile({ id, tab: 'prace', ic: 'brief', name: 'Práce', col: '#3b5b92', lines: x.lines, n: x.n }); }
   if (id === 'family') {
@@ -295,7 +302,7 @@ function appsHTML(p) {
   if (typeof Pz !== 'undefined') school.push(app({ col: '#5b7f1f', attrs: 'data-act="pzOpen" data-m="home"', ico: '<span class="aemo2" aria-hidden="true">🐦</span>', name: 'Poznávačka ptáků' }));
   if (typeof Foto !== 'undefined') school.push(app({ col: '#495057', attrs: 'data-act="foto" data-subj="auto"', ico: ic('device'), name: 'Vyfotit úlohu' }));
   const adult = SUBJECTS.filter(s => s.kind === 'cd' || s.grp === 'adult').map(subj);
-  const zdr = SUBJECTS.filter(s => s.kind === 'vyz').map(subj);
+  const zdr = SUBJECTS.filter(s => s.kind === 'vyz' || s.kind === 'dom').map(subj);
   const all = (p.age !== 'adult' ? [school, lang, zdr, adult] : [lang, adult, zdr, school]).flat();
   return `<section class="sec homeapps"><h2 class="hubh">Aplikace <span class="hubsub">jazyky, škola a pro dospělé</span></h2><div class="agrid">${all.join('')}</div></section>`;
 }
@@ -337,7 +344,7 @@ function vHome(p) {
   const kids = p.auto ? '' : kidsHTML(p), adult = p.age === 'adult';
   if (!p.auto) h += Kal.homeHTML(p);
   if (adult) h += kids;
-  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'leky', 'recepty', 'fitness', 'vyziva', 'prace', 'family'].map(homeTileHTML).join('')}</div>`;
+  h += `<div class="atiles">${['learn', 'ukoly', 'skola', 'shop', 'darky', 'kal', 'leky', 'recepty', 'fitness', 'vyziva', 'domaci', 'prace', 'family'].map(homeTileHTML).join('')}</div>`;
   if (!adult) h += kids;
   const sn = setupNotice(p);
   if (sn) h += `<div style="margin-top:18px">${sn}</div>`;
@@ -361,9 +368,10 @@ function vHub(p) {
     school: grp('Škola', '7. ročník', SUBJECTS.filter(s => ['math', 'cz', 'quiz'].includes(s.kind) && s.grp !== 'adult'), foto),
     tech: grp('Jak věci fungují', 'motory a hodinky ve 3D', SUBJECTS.filter(s => s.kind === 'motor' || s.kind === 'hod')),
     jidlo: grp('Jídlo a zdraví', 'krátce a bez pověr', SUBJECTS.filter(s => s.kind === 'vyz')),
+    doma: grp('Doma', 'aby se nic nezničilo', SUBJECTS.filter(s => s.kind === 'dom')),
     adult: grp('Pro dospělé', 'čeština a přehled', SUBJECTS.filter(s => s.kind === 'cd' || s.grp === 'adult'))
   };
-  h += (kid ? ['tech', 'school', 'lang', 'jidlo', 'adult'] : ['lang', 'adult', 'jidlo', 'tech', 'school']).map(k => G[k]).join('');
+  h += (kid ? ['tech', 'school', 'lang', 'jidlo', 'doma', 'adult'] : ['lang', 'adult', 'jidlo', 'doma', 'tech', 'school']).map(k => G[k]).join('');
   return h;
 }
 function subjChips(x) {
@@ -915,7 +923,7 @@ function switchLang(l) {
 function dlgSubj(p) {
   const it = (l, name, sub) => `<button class="subj${V.lang === l ? ' on' : ''}" data-subj="${l}">${modOf(l) ? MODS[l].badge() : flag(l)}<span class="grow"><b>${name}</b><span class="small mut">${sub}</span></span>${V.lang === l ? ic('check') : ''}</button>`;
   const lsub = l => p.langs.includes(l) ? '12 stanic – od pozdravů po cestování' : 'Přidat – ostatní postup zůstane';
-  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('dj', 'Dějepis – 7. ročník', 'Středověk a raný novověk podle učebnice')}${it('pr', 'Přírodopis – 7. ročník', 'Obratlovci a rostliny, s obrázky')}${it('mo', 'Motory', 'Benzin, nafta, dvoutakt, elektro a převodovka')}${it('ho', 'Hodinky', 'Čtení ručiček a strojek ve 3D')}${it('vy', 'Výživa', 'Jídlo, pití a doplňky bez pověr')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}${it('vo', 'Být v obraze', 'Moderní témata a všeobecný přehled pro dospělé')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
+  openDlg(`<h2>Co se budeme učit?</h2><div class="subjs">${it('de', 'Němčina', lsub('de'))}${it('en', 'Angličtina', lsub('en'))}${it('ma', 'Matematika – 7. ročník', 'Zlomky, celá a racionální čísla, příprava na test')}${it('cz', 'Čeština – 7. ročník', 'Pravopis, tvarosloví a skladba podle učebnice')}${it('dj', 'Dějepis – 7. ročník', 'Středověk a raný novověk podle učebnice')}${it('pr', 'Přírodopis – 7. ročník', 'Obratlovci a rostliny, s obrázky')}${it('mo', 'Motory', 'Benzin, nafta, dvoutakt, elektro a převodovka')}${it('ho', 'Hodinky', 'Čtení ručiček a strojek ve 3D')}${it('dp', 'Domácí práce', 'Prádlo: kam s ním, praní a sušení')}${it('vy', 'Výživa', 'Jídlo, pití a doplňky bez pověr')}${it('cd', 'Čeština pro dospělé', 'Opakování všeho podstatného: pravopis, tvary, čárky')}${it('vo', 'Být v obraze', 'Moderní témata a všeobecný přehled pro dospělé')}</div><div class="acts"><button class="btn ghost" data-act="dlgClose">Zavřít</button></div>`, d => {
     d.querySelectorAll('[data-subj]').forEach(b => { b.onclick = () => { const l = b.dataset.subj; closeDlg(); if (!modOf(l) && !p.langs.includes(l)) p.langs = p.langs.concat(l); switchLang(l); }; });
   }, 'Vybrat předmět');
 }
@@ -1194,7 +1202,7 @@ const ACT = {
   wipe() { confirmDlg('Smazat všechna data?', 'Smažou se všichni členové a jejich postup v tomto zařízení. Bez zálohy to nejde vrátit.', 'Smazat vše', () => { try { localStorage.removeItem(LS_KEY); localStorage.removeItem('jx1:last'); localStorage.removeItem('jx1:fam'); localStorage.removeItem('jx1:famt'); localStorage.removeItem('jx1:shop'); } catch (e) { /* nic */ } location.reload(); }, 'Nechat', true); }
 };
 
-Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, typeof Pis !== 'undefined' ? Pis.acts : {}, typeof Prace !== 'undefined' ? Prace.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, typeof Fit !== 'undefined' ? Object.assign({}, Fit.acts, FitDech.acts, FitJidlo.acts) : {}, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, MOTORY.acts, VYZIVA.acts, HODINKY.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
+Object.assign(ACT, Acct.acts, Uk.acts, typeof Rz !== 'undefined' ? Rz.acts : {}, typeof Pocasi !== 'undefined' ? Pocasi.acts : {}, typeof Upoz !== 'undefined' ? Upoz.acts : {}, typeof Pis !== 'undefined' ? Pis.acts : {}, typeof Prace !== 'undefined' ? Prace.acts : {}, Dk.acts, Kal.acts, Lek.acts, Rec.acts, typeof Fit !== 'undefined' ? Object.assign({}, Fit.acts, FitDech.acts, FitJidlo.acts) : {}, Hledat.acts, MATH.acts, CESTINA.acts, CESTINA_D.acts, DEJEPIS.acts, PRIRODOPIS.acts, OBRAZ.acts, MOTORY.acts, VYZIVA.acts, HODINKY.acts, DOMACI.acts, Shop.acts, Skola.acts, typeof Pz !== 'undefined' ? Pz.acts : {}, typeof Baka !== 'undefined' ? Baka.acts : {});
 
 /* ---------- globální události ---------- */
 document.addEventListener('click', e => {

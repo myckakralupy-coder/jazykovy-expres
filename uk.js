@@ -16,7 +16,7 @@ const Uk = (() => {
   const PTS = [0, 1, 2, 3, 5];
   /* nejčastější pomoc v domácnosti – jedním klepnutím */
   const TPL = [['🗑️', 'Vynést koš'], ['🍽️', 'Vyndat myčku'], ['🧼', 'Umýt nádobí'], ['🍴', 'Prostřít a sklidit stůl'], ['🛏️', 'Ustlat postel'], ['🧹', 'Uklidit pokoj'],
-    ['🧽', 'Vysát'], ['🧺', 'Pověsit prádlo'], ['👕', 'Složit a uklidit prádlo'], ['🪴', 'Zalít květiny'], ['🐕', 'Vyvenčit psa'], ['🛒', 'Nakoupit podle seznamu'],
+    ['🧽', 'Vysát'], ['🫧', 'Vyprat prádlo'], ['🧺', 'Pověsit prádlo'], ['👕', 'Složit a uklidit prádlo'], ['🪴', 'Zalít květiny'], ['🐕', 'Vyvenčit psa'], ['🛒', 'Nakoupit podle seznamu'],
     ['📚', 'Udělat úkoly do školy'], ['🎒', 'Připravit tašku na zítra'], ['👟', 'Uklidit boty a bundu'], ['🥪', 'Připravit si svačinu']];
   const SHOP_T = 'Nakoupit podle seznamu';
 
@@ -174,13 +174,15 @@ const Uk = (() => {
     const n = shopOpen();
     return `<span class="ukshop">${typeof Shop !== 'undefined' && Shop.joined ? `🛒 Na seznamu ${n ? (n === 1 ? 'je 1 věc' : n < 5 ? `jsou ${n} věci` : `je ${n} věcí`) : 'nic není'} <button class="link" data-act="tab" data-tab="shop">Otevřít seznam</button>` : '🛒 Nákupní seznam na tomhle zařízení není připojený.'}</span>`;
   }
+  /* u praní a sušení rovnou odkaz na návod */
+  const navodL = t => (typeof DOMACI !== 'undefined' && /prádl|vyprat|praní|pračk|sušičk/i.test(t.title || '') ? `<span class="ukshop"><button class="link" data-act="dpNavod" data-id="${/vypr|praní|pračk|prát/i.test(t.title) ? 'prat' : /sušičk|usuš/i.test(t.title) ? 'susit' : ''}">Jak na to</button></span>` : '');
   /* karta pro toho, kdo úkol dělá */
   function myCard(x) {
     const { t, k } = x, e = stOf(t, k), s = stat(e), a = acked(t);
     const btn = !a ? `<button class="btn ukgo" data-act="ukAck" data-id="${t.id}">Beru to 👍</button>`
       : s === 'todo' || s === 'back' ? `<button class="btn ukgo" data-act="ukDone" data-id="${t.id}" data-k="${k}">${ic('check')} Hotovo</button>`
       : s === 'done' ? `<button class="link small" data-act="ukUndo" data-id="${t.id}" data-k="${k}">Ještě ne</button>` : '';
-    return `<div class="ukc uk-${!a ? 'new' : s}${overdue(t, k) ? ' uk-late' : ''}"><span class="ukemo" aria-hidden="true">${t.emo || '📋'}</span><div class="grow"><b>${esc(t.title)}</b><span class="small mut">${esc(whenTxt(t))}${t.by !== t.for ? ' · od: ' + esc(nm(t.by)) : ''}${t.pts ? ' · ⭐ ' + t.pts : ''}</span>${t.note ? `<span class="small uknote">${esc(t.note)}</span>` : ''}${s === 'back' && e.note ? `<span class="small ukback">↩ ${esc(e.note)}</span>` : ''}${shopLine(t)}${a && s !== 'todo' ? chip(t, k) : ''}</div><div class="ukact">${btn}</div></div>`;
+    return `<div class="ukc uk-${!a ? 'new' : s}${overdue(t, k) ? ' uk-late' : ''}"><span class="ukemo" aria-hidden="true">${t.emo || '📋'}</span><div class="grow"><b>${esc(t.title)}</b><span class="small mut">${esc(whenTxt(t))}${t.by !== t.for ? ' · od: ' + esc(nm(t.by)) : ''}${t.pts ? ' · ⭐ ' + t.pts : ''}</span>${t.note ? `<span class="small uknote">${esc(t.note)}</span>` : ''}${s === 'back' && e.note ? `<span class="small ukback">↩ ${esc(e.note)}</span>` : ''}${shopLine(t)}${navodL(t)}${a && s !== 'todo' ? chip(t, k) : ''}</div><div class="ukact">${btn}</div></div>`;
   }
   /* karta pro rodiče: stav a co s tím */
   function boardCard(x) {
